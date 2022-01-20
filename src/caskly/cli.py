@@ -1,0 +1,134 @@
+"""Command-line entry point.
+
+Global options come before the command::
+
+    caskly --db estate.db --actor marwan --json block list
+
+Every handler returns a plain dict; ``--json`` prints it verbatim and
+the default text mode renders the same structure for humans. Errors
+are typed (:mod:`caskly.errors`) and map to exit codes 1 (a negative
+answer about valid input) and 2 (unusable input or environment).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+from caskly import __version__, vineyard
+from caskly.errors import CasklyError
+from caskly.render import render
+from caskly.schema import SCHEMA_VERSION
+from caskly.store import Store, rows_dict
+
+DEFAULT_DB = os.environ.get("CASKLY_DB", "caskly.db")
+
+
+def _init(store: Store, args: argparse.Namespace) -> dict[str, Any]:
+    return {
+        "database": str(store.path),
+        "schema_version": store.schema_version,
+        "status": "ready",
+    }
+
+
+def _audit(store: Store, args: argparse.Namespace) -> dict[str, Any]:
+    sql = "SELECT * FROM audit_log WHERE 1 = 1"
+    params: list[Any] = []
+    if args.entity:
+        sql += " AND entity = ?"
+        params.append(args.entity)
+    if args.actor_filter:
+        sql += " AND actor = ?"
+        params.append(args.actor_filter)
+    sql += " ORDER BY id DESC LIMIT ?"
+    params.append(max(1, min(args.limit, 1000)))
+    entries = rows_dict(store.all(sql, tuple(params)))
+    for entry in entries:
+        try:
+            entry["details"] = json.loads(str(entry["details"]))
+        except json.JSONDecodeError:
+            entry["details"] = {}
+    return {"audit": entries}
+
+
+def _doctor(store: Store, args: argparse.Namespace) -> dict[str, Any]:
+    integrity = str(store.scalar("PRAGMA integrity_check"))
+    foreign = store.all("PRAGMA foreign_key_check")
+    tables = [
+        str(row[0])
+        for row in store.all(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+            " AND name NOT LIKE 'sqlite_%' ORDER BY name"
+        )
+    ]
+    counts = {
+        table: int(store.scalar(f"SELECT COUNT(*) FROM {table}") or 0)  # noqa: S608
+        for table in tables
+    }
+    return {
+        "database": str(store.path),
+        "schema_version": store.schema_version,
+        "supported_schema_version": SCHEMA_VERSION,
+        "integrity": integrity,
+        "foreign_key_violations": len(foreign),
+        "tables": counts,
+        "healthy": integrity == "ok" and not foreign,
+    }
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="caskly",
+        description="Vineyard and winery operations CLI",
+    )
+    parser.add_argument("--db", default=DEFAULT_DB, help="database path")
+    parser.add_argument(
+        "--actor",
+        default=os.environ.get("CASKLY_ACTOR"),
+        help="who is making a change (required for mutations)",
+    )
+    parser.add_argument("--json", action="store_true", help="emit JSON")
+    parser.add_argument("--version", action="version", version=f"caskly {__version__}")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("init", help="create or upgrade the database")
+    p.set_defaults(handler=_init, creates_db=True)
+    p = sub.add_parser("doctor", help="integrity and schema health check")
+    p.set_defaults(handler=_doctor)
+    p = sub.add_parser("audit", help="recent audit entries")
+    p.add_argument("--entity")
+    p.add_argument("--actor-filter")
+    p.add_argument("--limit", type=int, default=50)
+    p.set_defaults(handler=_audit)
+
+    vineyard.register(sub)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    creates = bool(getattr(args, "creates_db", False))
+    try:
+        store = Store.open(Path(args.db), create=creates)
+        try:
+            result = args.handler(store, args)
+        finally:
+            store.close()
+    except CasklyError as exc:
+        if args.json:
+            print(json.dumps({"error": exc.code, "message": exc.message}))
+        else:
+            print(f"error [{exc.code}]: {exc.message}", file=sys.stderr)
+        return exc.exit_code
+    if args.json:
+        print(json.dumps(result, indent=2, sort_keys=True))
+    else:
+        print(render(result))
+    return 0

@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to Caskly are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions
+follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2023-12-24
+
+### Added
+
+- Project scaffold: stdlib-only Python 3.10+ CLI, SQLite storage with
+  append-only migrations, `0600` database files, `BEGIN IMMEDIATE`
+  mutations with same-transaction audit rows and a required actor.
+- Typed errors with stable codes and the 0/1/2 exit-code contract;
+  `--json` output for every command; scaled-integer quantities
+  (cents, grams, millilitres, Brix ×10) parsed exactly via Decimal.
+- Vineyard structure: varieties, blocks with an
+  active/fallow/retired lifecycle, and plantings with clone,
+  rootstock, row runs and a young/producing/grafted/removed
+  lifecycle. Live row runs cannot overlap; fallow/retired blocks
+  reject new plantings and blocks with producing vines cannot go
+  fallow or retired.
+- `vineyard` summary (area, live vines, density, variety mix),
+  `doctor` integrity check and `audit` listing.

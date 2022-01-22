@@ -1,0 +1,80 @@
+# Caskly
+
+Vineyard and winery operations from the command line: blocks and
+plantings, pest and disease scouting, spray records with withholding
+periods, harvest picks and bins, crush and fermentation, barrel
+ageing, blending, bottling, cellar stock, customers and invoicing,
+tastings and wine-club shipments, compliance reporting, equipment
+maintenance and staff tasks — one SQLite database, no dependencies
+beyond Python 3.10+.
+
+## Quick start
+
+```sh
+pip install .
+caskly --db estate.db init
+caskly --db estate.db --actor marwan variety add "Cabernet Sauvignon" \
+    --color red --typical-brix 24.5
+caskly --db estate.db --actor marwan block add NORTH \
+    --name "North Slope" --area-ha 2.5 --soil "gravelly loam"
+caskly --db estate.db --actor marwan planting add --block NORTH \
+    --variety "Cabernet Sauvignon" --clone 337 --rootstock 101-14 \
+    --row-start 1 --row-end 20 --vines 4000 --planted-on 2015-04-10
+caskly --db estate.db block show NORTH
+caskly --db estate.db --json vineyard
+```
+
+`--db` defaults to `$CASKLY_DB` or `caskly.db`; `--actor` defaults to
+`$CASKLY_ACTOR` and is required for every mutation. Every mutation is
+audited in the same transaction that applies it.
+
+## Conventions
+
+- **Exit codes:** `0` answered, `1` a negative answer about valid
+  input (conflict, illegal transition, withholding period in force),
+  `2` unusable input or environment.
+- **Exact quantities:** money is integer USD cents; weights, volumes
+  and lab readings are scaled integers (grams, millilitres,
+  Brix ×10, pH ×100). The CLI takes human decimals and converts
+  exactly — never through binary floats.
+- **JSON everywhere:** every command accepts the global `--json`
+  flag and emits the same structure the text renderer prints.
+- **Private by default:** the database file is created `0600`.
+- **Append-only schema:** databases from any earlier release upgrade
+  in place; migrations are never edited after shipping.
+
+## Features
+
+### Vineyard structure
+
+Grape varieties (colour, origin, typical harvest Brix), blocks
+(area, soil, aspect, elevation, active/fallow/retired lifecycle) and
+plantings (clone, rootstock, row runs, vine counts, spacing,
+young/producing/grafted/removed lifecycle). Live row runs in a block
+cannot overlap, a fallow or retired block takes no new planting, and
+a block cannot go fallow or retired while vines are still producing.
+`caskly vineyard` summarises area, live vines, density and the
+variety mix.
+
+### Reporting and audit
+
+`caskly doctor` checks schema version, SQLite integrity and foreign
+keys and counts every table. `caskly audit` lists recent mutations
+with actor, action and details.
+
+## Development
+
+```sh
+pip install -e ".[dev]"
+ruff check src tests
+ruff format src tests
+mypy src
+python -m pytest -q --cov=src/caskly --cov-fail-under=90
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and
+[CHANGELOG.md](CHANGELOG.md) for release history.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

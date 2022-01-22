@@ -1,0 +1,49 @@
+# Caskly architecture
+
+Caskly is a single-process, stdlib-only Python CLI over one SQLite
+database. It is built for a small estate team that needs records it
+can trust — spray withholding periods, harvest weights, cellar
+movements, invoices — without running a server.
+
+## Layers
+
+- `caskly.cli` — argument parsing, global `--db` / `--actor` /
+  `--json`, error-to-exit-code mapping. Domain modules register
+  their own subcommands; handlers return plain dicts.
+- `caskly.render` — renders handler dicts as text tables and
+  key/value blocks. `--json` prints the same dict verbatim, so text
+  and JSON can never disagree about content.
+- Domain modules (`vineyard`, and later scouting/sprays, harvest,
+  cellar, sales…) — validation, state machines and cross-entity
+  rules. Each exposes `register(subparsers)`.
+- `caskly.common` — shared reference resolution (block by code,
+  variety by name, …).
+- `caskly.store` — connection handling, migrations, the
+  `BEGIN IMMEDIATE` write transaction and audit rows.
+- `caskly.schema` — append-only migration list. A database from any
+  earlier release upgrades in place; shipped migrations never change.
+- `caskly.values` — exact scaled-integer parsing/formatting (cents,
+  grams, millilitres, Brix ×10, pH ×100) via `Decimal`; no binary
+  floats ever touch a stored quantity.
+- `caskly.errors` — typed errors with stable codes.
+
+## Invariants
+
+1. Every mutation requires an actor and writes an audit row in the
+   same transaction as the change.
+2. Writers serialize with `BEGIN IMMEDIATE`; foreign keys are on.
+3. The database file is `0600`.
+4. Exit codes: 0 answered, 1 negative answer about valid input
+   (conflict, illegal transition, withholding in force, insufficient
+   quantity), 2 unusable input or environment.
+5. State machines are explicit: illegal transitions are rejected with
+   `illegal_transition`, never silently coerced.
+6. Cross-entity rules live in the domain module that owns the
+   mutation and are checked inside the write transaction (e.g.
+   planting row-run overlap, block retirement with producing vines).
+
+## Schema
+
+Schema version 1: `audit_log`, `varieties`, `blocks`, `plantings`.
+Later rounds append migrations for scouting/sprays, harvest,
+fermentation, barrels, bottling, stock, sales and compliance.

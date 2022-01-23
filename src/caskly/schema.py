@@ -75,6 +75,54 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_plantings_variety ON plantings(variety_id);
         """,
     ),
+    (
+        2,
+        """
+        CREATE TABLE scout_observations (
+            id INTEGER PRIMARY KEY,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            planting_id INTEGER REFERENCES plantings(id),
+            observed_on TEXT NOT NULL,
+            category TEXT NOT NULL
+                CHECK (category IN ('pest', 'disease', 'nutrition',
+                                    'weather', 'other')),
+            subject TEXT NOT NULL,
+            severity INTEGER NOT NULL CHECK (severity BETWEEN 0 AND 5),
+            incidence_pct_x10 INTEGER
+                CHECK (incidence_pct_x10 IS NULL
+                       OR incidence_pct_x10 BETWEEN 0 AND 1000),
+            growth_stage TEXT
+                CHECK (growth_stage IS NULL OR growth_stage IN
+                    ('dormant', 'budburst', 'shoot_growth', 'flowering',
+                     'fruit_set', 'veraison', 'ripening', 'harvest',
+                     'post_harvest')),
+            scout TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_scout_block ON scout_observations(block_id, observed_on);
+
+        CREATE TABLE spray_applications (
+            id INTEGER PRIMARY KEY,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            scheduled_on TEXT NOT NULL,
+            applied_on TEXT,
+            product TEXT NOT NULL,
+            active_ingredient TEXT NOT NULL DEFAULT '',
+            target TEXT NOT NULL DEFAULT '',
+            rate_ml_per_ha INTEGER
+                CHECK (rate_ml_per_ha IS NULL OR rate_ml_per_ha > 0),
+            withholding_days INTEGER NOT NULL
+                CHECK (withholding_days BETWEEN 0 AND 365),
+            operator TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'applied', 'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_spray_block ON spray_applications(block_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

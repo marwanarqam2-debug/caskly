@@ -45,5 +45,8 @@ movements, invoices — without running a server.
 ## Schema
 
 Schema version 1: `audit_log`, `varieties`, `blocks`, `plantings`.
-Later rounds append migrations for scouting/sprays, harvest,
+Version 2 adds `scout_observations` and `spray_applications`; the
+withholding rule lives in `protection.active_restrictions` and is
+shared by `spray check` and harvest. Later rounds append migrations
+for harvest,
 fermentation, barrels, bottling, stock, sales and compliance.

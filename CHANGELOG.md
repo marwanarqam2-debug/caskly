@@ -6,6 +6,18 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2023-12-24
+
+### Added
+
+- Crop protection: scouting observations (category, subject, 0-5
+  severity with notes required at 4-5, incidence, growth stage) with
+  list filters and a severity summary by block and subject.
+- Spray applications with a planned/applied/cancelled lifecycle,
+  product/rate/withholding-period records, duplicate-application
+  detection, `spray check` harvest clearance (exit 1 inside a
+  withholding period) and an all-blocks restrictions report.
+
 ## [0.1.0] - 2023-12-24
 
 ### Added

@@ -56,6 +56,18 @@ a block cannot go fallow or retired while vines are still producing.
 `caskly vineyard` summarises area, live vines, density and the
 variety mix.
 
+### Scouting and sprays
+
+Scouts record pest, disease, nutrition and weather observations per
+block or planting with a 0-5 severity scale (severity 4-5 requires
+notes), incidence percentage and growth stage; `scout summary` rolls
+severity up by block and subject. Sprays are planned, applied or
+cancelled, with product, active ingredient, target, rate and a
+withholding period (pre-harvest interval). `spray check --block NORTH
+--on 2026-09-01` answers whether the block may be picked that day —
+exit 1 with the earliest clearance date while a withholding period
+is in force — and `spray restrictions` reports every block at once.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

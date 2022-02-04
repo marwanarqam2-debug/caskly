@@ -123,6 +123,44 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_spray_block ON spray_applications(block_id, status);
         """,
     ),
+    (
+        3,
+        """
+        CREATE TABLE harvest_picks (
+            id INTEGER PRIMARY KEY,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            planting_id INTEGER REFERENCES plantings(id),
+            picked_on TEXT NOT NULL,
+            kg_grams INTEGER NOT NULL CHECK (kg_grams > 0),
+            brix_x10 INTEGER CHECK (brix_x10 IS NULL
+                                    OR brix_x10 BETWEEN 50 AND 400),
+            ph_x100 INTEGER CHECK (ph_x100 IS NULL
+                                   OR ph_x100 BETWEEN 200 AND 600),
+            ta_x100 INTEGER CHECK (ta_x100 IS NULL
+                                   OR ta_x100 BETWEEN 0 AND 3000),
+            method TEXT NOT NULL DEFAULT 'hand'
+                CHECK (method IN ('hand', 'machine')),
+            crew TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'accepted', 'rejected')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_picks_block ON harvest_picks(block_id, picked_on);
+
+        CREATE TABLE harvest_bins (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            pick_id INTEGER NOT NULL REFERENCES harvest_picks(id),
+            kg_grams INTEGER NOT NULL CHECK (kg_grams > 0),
+            status TEXT NOT NULL DEFAULT 'full'
+                CHECK (status IN ('full', 'in_transit', 'emptied', 'rejected')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_bins_pick ON harvest_bins(pick_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

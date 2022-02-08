@@ -68,6 +68,16 @@ withholding period (pre-harvest interval). `spray check --block NORTH
 exit 1 with the earliest clearance date while a withholding period
 is in force — and `spray restrictions` reports every block at once.
 
+### Harvest
+
+Picks record weight, Brix/pH/TA ripeness readings, method and crew
+per block or planting. A pick inside a spray withholding period is
+refused (exit 1, with the clearance date), and only producing
+plantings can be picked. Bins subdivide a pick for transport and may
+never total more than the pick weight; rejected picks freeze their
+bins. `harvest yield --season 2026` reports tonnes per hectare, kg
+per vine and weight-averaged Brix by block and variety.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

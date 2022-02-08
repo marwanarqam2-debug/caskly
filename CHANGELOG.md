@@ -6,6 +6,19 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.0] - 2023-12-24
+
+### Added
+
+- Harvest picks with weight and Brix/pH/TA readings, guarded by spray
+  withholding periods and the producing-planting rule, with a
+  ripeness note against the variety's typical Brix and a
+  recorded/accepted/rejected lifecycle.
+- Harvest bins that subdivide a pick without exceeding its weight,
+  with a full/in-transit/emptied/rejected lifecycle frozen by pick
+  rejection, plus a season yield report (t/ha, kg/vine, weighted
+  Brix) by block and variety.
+
 ## [0.2.0] - 2023-12-24
 
 ### Added

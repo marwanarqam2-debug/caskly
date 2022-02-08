@@ -20,7 +20,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from caskly import __version__, harvest, protection, vineyard
+from caskly import __version__, cellar, harvest, protection, vineyard
 from caskly.errors import CasklyError
 from caskly.render import render
 from caskly.schema import SCHEMA_VERSION
@@ -110,6 +110,7 @@ def build_parser() -> argparse.ArgumentParser:
     vineyard.register(sub)
     protection.register(sub)
     harvest.register(sub)
+    cellar.register(sub)
     return parser
 
 

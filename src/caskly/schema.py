@@ -161,6 +161,61 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_bins_pick ON harvest_bins(pick_id, status);
         """,
     ),
+    (
+        4,
+        """
+        CREATE TABLE vessels (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            kind TEXT NOT NULL DEFAULT 'tank'
+                CHECK (kind IN ('tank', 'barrel', 'cask', 'amphora', 'bin')),
+            material TEXT NOT NULL DEFAULT '',
+            capacity_ml INTEGER NOT NULL CHECK (capacity_ml > 0),
+            location TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'empty'
+                CHECK (status IN ('empty', 'in_use', 'cleaning',
+                                  'maintenance', 'retired')),
+            acquired_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_vessels_status ON vessels(status, kind);
+
+        CREATE TABLE wine_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2100),
+            variety_id INTEGER REFERENCES varieties(id),
+            style TEXT NOT NULL DEFAULT 'red'
+                CHECK (style IN ('red', 'white', 'rose', 'sparkling',
+                                 'fortified', 'dessert')),
+            status TEXT NOT NULL DEFAULT 'must'
+                CHECK (status IN ('must', 'fermenting', 'ageing', 'ready',
+                                  'bottled', 'archived')),
+            volume_ml INTEGER NOT NULL DEFAULT 0 CHECK (volume_ml >= 0),
+            vessel_id INTEGER REFERENCES vessels(id),
+            started_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_lots_vessel ON wine_lots(vessel_id, status);
+        CREATE INDEX idx_lots_vintage ON wine_lots(vintage, status);
+
+        CREATE TABLE crush_sources (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            pick_id INTEGER NOT NULL REFERENCES harvest_picks(id),
+            kg_grams INTEGER NOT NULL CHECK (kg_grams > 0),
+            juice_ml INTEGER NOT NULL CHECK (juice_ml > 0),
+            crushed_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_crush_lot ON crush_sources(lot_id);
+        CREATE INDEX idx_crush_pick ON crush_sources(pick_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

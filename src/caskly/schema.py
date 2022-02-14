@@ -216,6 +216,62 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_crush_pick ON crush_sources(pick_id);
         """,
     ),
+    (
+        5,
+        """
+        CREATE TABLE lab_readings (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            taken_on TEXT NOT NULL,
+            brix_x10 INTEGER CHECK (brix_x10 IS NULL
+                                    OR brix_x10 BETWEEN -20 AND 400),
+            ph_x100 INTEGER CHECK (ph_x100 IS NULL
+                                   OR ph_x100 BETWEEN 200 AND 600),
+            ta_x100 INTEGER CHECK (ta_x100 IS NULL
+                                   OR ta_x100 BETWEEN 0 AND 3000),
+            va_x100 INTEGER CHECK (va_x100 IS NULL
+                                   OR va_x100 BETWEEN 0 AND 500),
+            free_so2_mg_l INTEGER CHECK (free_so2_mg_l IS NULL
+                                         OR free_so2_mg_l BETWEEN 0 AND 500),
+            total_so2_mg_l INTEGER CHECK (total_so2_mg_l IS NULL
+                                          OR total_so2_mg_l BETWEEN 0 AND 1000),
+            alcohol_x10 INTEGER CHECK (alcohol_x10 IS NULL
+                                       OR alcohol_x10 BETWEEN 0 AND 250),
+            temp_c_x10 INTEGER CHECK (temp_c_x10 IS NULL
+                                      OR temp_c_x10 BETWEEN -50 AND 500),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_lab_lot ON lab_readings(lot_id, taken_on);
+
+        CREATE TABLE cellar_additions (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            added_on TEXT,
+            kind TEXT NOT NULL CHECK (kind IN ('yeast', 'nutrient', 'so2',
+                'acid', 'sugar', 'enzyme', 'fining', 'other')),
+            product TEXT NOT NULL,
+            amount_mg INTEGER NOT NULL CHECK (amount_mg > 0),
+            dose_note TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_additions_lot ON cellar_additions(lot_id, kind);
+
+        CREATE TABLE malolactic (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL UNIQUE REFERENCES wine_lots(id),
+            status TEXT NOT NULL DEFAULT 'not_started'
+                CHECK (status IN ('not_started', 'in_progress',
+                                  'complete', 'blocked')),
+            strain TEXT NOT NULL DEFAULT '',
+            started_on TEXT,
+            completed_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0] - 2023-12-24
+
+### Added
+
+- Cellar vessels (tank/barrel/cask/amphora/bin) with capacity and a cleaning/maintenance/retired lifecycle; in_use is derived from occupancy and an occupied vessel refuses manual status changes.
+- Wine lots with a must/fermenting/ageing/ready/bottled/archived lifecycle, vessel transfers, exact volume-conserving splits and reasoned volume adjustments.
+- Crush intake drawing down accepted picks into must/fermenting lots with cumulative-weight, vintage, variety and juice-yield guards, plus a cellar capacity/utilisation summary.
+
 ## [0.3.0] - 2023-12-24
 
 ### Added

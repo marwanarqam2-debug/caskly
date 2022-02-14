@@ -50,3 +50,4 @@ withholding rule lives in `protection.active_restrictions` and is
 shared by `spray check` and harvest. Later rounds append migrations
 for harvest (`harvest_picks`, `harvest_bins` in version 3),
 fermentation, barrels, bottling, stock, sales and compliance.
+Version 4 adds vessels, wine_lots and crush_sources; occupancy and capacity rules live in cellar.py.

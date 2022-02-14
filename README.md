@@ -78,6 +78,19 @@ never total more than the pick weight; rejected picks freeze their
 bins. `harvest yield --season 2026` reports tonnes per hectare, kg
 per vine and weight-averaged Brix by block and variety.
 
+### Cellar vessels, lots and crush
+
+Vessels (tank/barrel/cask/amphora/bin, capacity, location) hold at
+most one wine lot and never more than their capacity; `in_use` is
+derived from occupancy, never set by hand. Wine lots move through
+must/fermenting/ageing/ready/bottled/archived, transfer between
+vessels, split with exact volume conservation, and record measured
+volume adjustments with a reason. `crush add` draws down accepted
+harvest picks into a must or fermenting lot — cumulative kilograms
+may never exceed the pick, vintage and variety must match, and the
+juice yield must sit in a plausible 300-900 ml/kg window. `caskly
+cellar` summarises capacity, wine volume and utilisation.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] - 2023-12-24
+
+### Added
+
+- Lab readings per lot (Brix, pH, TA, VA, free/total SO2, alcohol, temperature) with sanity warnings and a latest-reading board.
+- Fermentation health report: active/sluggish/stuck/dry from the Brix curve, estimated alcohol from sugar drop, molecular SO2 versus the 0.5 mg/L target, and a KMS dose calculator for free-SO2 targets.
+- Cellar additions by total amount or g/hL dose rate with per-kind totals, and per-lot malolactic tracking with strain and dates.
+
 ## [0.4.0] - 2023-12-24
 
 ### Added

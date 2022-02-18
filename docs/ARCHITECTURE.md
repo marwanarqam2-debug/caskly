@@ -51,3 +51,4 @@ shared by `spray check` and harvest. Later rounds append migrations
 for harvest (`harvest_picks`, `harvest_bins` in version 3),
 fermentation, barrels, bottling, stock, sales and compliance.
 Version 4 adds vessels, wine_lots and crush_sources; occupancy and capacity rules live in cellar.py.
+Version 5 adds lab_readings, cellar_additions and malolactic; ferment health and SO2 maths live in fermentation.py.

@@ -91,6 +91,19 @@ may never exceed the pick, vintage and variety must match, and the
 juice yield must sit in a plausible 300-900 ml/kg window. `caskly
 cellar` summarises capacity, wine volume and utilisation.
 
+### Fermentation and lab
+
+`lab add` records Brix, pH, TA, volatile acidity, free/total SO2,
+alcohol and temperature per lot, warning on high VA, high total SO2,
+out-of-range pH and free-over-total SO2. `ferment` judges each live
+lot active, sluggish, stuck or dry from its Brix curve, estimates
+alcohol from the sugar drop, and computes molecular SO2 from free
+SO2 and pH against the 0.5 mg/L protection target; `lab so2` gives
+the potassium-metabisulfite dose to reach a free-SO2 target.
+Cellar additions accept a total amount or a g/hL dose rate converted
+against lot volume, and malolactic fermentation is tracked per lot
+(not started / in progress / blocked / complete, with strain).
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

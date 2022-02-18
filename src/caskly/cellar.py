@@ -190,8 +190,9 @@ def add_vessel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         try:
             cur = store.conn.execute(
                 "INSERT INTO vessels (code, kind, material, capacity_ml,"
-                " location, status, acquired_on, notes, created_at)"
-                " VALUES (?, ?, ?, ?, ?, 'empty', ?, ?, ?)",
+                " location, status, acquired_on, notes, created_at,"
+                " toast, oak_origin, fill_number)"
+                " VALUES (?, ?, ?, ?, ?, 'empty', ?, ?, ?, ?, ?, ?)",
                 (
                     code,
                     require_choice(args.kind, "kind", VESSEL_KINDS),
@@ -201,6 +202,9 @@ def add_vessel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                     acquired,
                     optional_text(args.notes),
                     now_iso(),
+                    optional_text(args.toast),
+                    optional_text(args.oak_origin),
+                    args.fill_number,
                 ),
             )
         except sqlite3.IntegrityError as exc:
@@ -726,6 +730,9 @@ def register(sub: argparse._SubParsersAction[Any]) -> None:
     p.add_argument("--material")
     p.add_argument("--location")
     p.add_argument("--acquired-on")
+    p.add_argument("--toast", help="barrel toast, e.g. medium-plus")
+    p.add_argument("--oak-origin", help="e.g. French, American, Hungarian")
+    p.add_argument("--fill-number", type=int, help="1 for a new barrel")
     p.add_argument("--notes")
     p.set_defaults(handler=add_vessel)
     p = vessel.add_parser("list", help="list vessels")

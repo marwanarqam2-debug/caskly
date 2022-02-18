@@ -272,6 +272,33 @@ MIGRATIONS: list[tuple[int, str]] = [
         );
         """,
     ),
+    (
+        6,
+        """
+        ALTER TABLE vessels ADD COLUMN toast TEXT NOT NULL DEFAULT '';
+        ALTER TABLE vessels ADD COLUMN oak_origin TEXT NOT NULL DEFAULT '';
+        ALTER TABLE vessels ADD COLUMN fill_number INTEGER
+            CHECK (fill_number IS NULL OR fill_number >= 1);
+
+        CREATE TABLE cellar_operations (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            kind TEXT NOT NULL CHECK (kind IN ('rack', 'topping',
+                'lees_stir', 'oak', 'sample')),
+            on_date TEXT,
+            from_vessel_id INTEGER REFERENCES vessels(id),
+            to_vessel_id INTEGER REFERENCES vessels(id),
+            source_lot_id INTEGER REFERENCES wine_lots(id),
+            volume_before_ml INTEGER NOT NULL CHECK (volume_before_ml >= 0),
+            volume_after_ml INTEGER NOT NULL CHECK (volume_after_ml >= 0),
+            loss_ml INTEGER NOT NULL DEFAULT 0 CHECK (loss_ml >= 0),
+            product TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_operations_lot ON cellar_operations(lot_id, kind);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

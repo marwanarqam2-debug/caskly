@@ -299,6 +299,58 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_operations_lot ON cellar_operations(lot_id, kind);
         """,
     ),
+    (
+        7,
+        """
+        CREATE TABLE blend_plans (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'approved', 'executed',
+                                  'cancelled')),
+            target_volume_ml INTEGER NOT NULL CHECK (target_volume_ml > 0),
+            destination_lot_id INTEGER REFERENCES wine_lots(id),
+            new_lot_code TEXT,
+            new_lot_name TEXT NOT NULL DEFAULT '',
+            new_lot_vintage INTEGER
+                CHECK (new_lot_vintage IS NULL
+                       OR new_lot_vintage BETWEEN 1900 AND 2100),
+            new_lot_style TEXT
+                CHECK (new_lot_style IS NULL OR new_lot_style IN
+                    ('red', 'white', 'rose', 'sparkling', 'fortified',
+                     'dessert')),
+            new_lot_status TEXT
+                CHECK (new_lot_status IS NULL OR new_lot_status IN
+                    ('ageing', 'ready')),
+            destination_vessel_id INTEGER REFERENCES vessels(id),
+            executed_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            -- Exactly one destination mode at creation (enforced in
+            -- blending.add_plan); after execution destination_lot_id
+            -- also points at the lot a new-lot plan created.
+            CHECK (destination_lot_id IS NOT NULL
+                   OR new_lot_code IS NOT NULL)
+        );
+        CREATE INDEX idx_blends_status ON blend_plans(status);
+
+        CREATE TABLE blend_components (
+            id INTEGER PRIMARY KEY,
+            plan_id INTEGER NOT NULL REFERENCES blend_plans(id),
+            source_lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            percent_x100 INTEGER NOT NULL
+                CHECK (percent_x100 BETWEEN 1 AND 10000),
+            drawn_ml INTEGER CHECK (drawn_ml IS NULL OR drawn_ml >= 0),
+            created_at TEXT NOT NULL,
+            UNIQUE (plan_id, source_lot_id)
+        );
+        CREATE INDEX idx_blend_components_plan
+            ON blend_components(plan_id);
+        CREATE INDEX idx_blend_components_source
+            ON blend_components(source_lot_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -104,6 +104,17 @@ Cellar additions accept a total amount or a g/hL dose rate converted
 against lot volume, and malolactic fermentation is tracked per lot
 (not started / in progress / blocked / complete, with strain).
 
+### Ageing operations
+
+Racking moves a lot to a new vessel with a declared lees loss and
+frees the source; topping moves wine from a source lot into a barrel
+lot conserving total volume (styles must match, vintage/variety
+mismatches warn). Lees stirring, oak work and sampling are recorded
+as cellar operations with before/after volumes, so losses are
+accounted. Barrels carry toast, oak origin and fill number.
+`ageing report` lists live lots with ullage and flags barrels
+overdue for topping against a configurable interval.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

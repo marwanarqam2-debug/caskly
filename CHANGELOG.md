@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.0] - 2023-12-24
+
+### Added
+
+- Racking with declared lees loss and topping from a source lot with exact volume conservation, style matching and vintage/variety warnings.
+- Recorded cellar operations (rack, topping, lees stirring, oak, sampling) with before/after volumes and per-lot loss totals.
+- Barrel toast, oak origin and fill number on vessels, plus an ageing report with ullage and overdue-topping flags.
+
 ## [0.5.0] - 2023-12-24
 
 ### Added

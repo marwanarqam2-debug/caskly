@@ -115,6 +115,23 @@ accounted. Barrels carry toast, oak origin and fill number.
 `ageing report` lists live lots with ullage and flags barrels
 overdue for topping against a configurable interval.
 
+### Blending
+
+`blend add` drafts a plan drawing measured shares of existing lots
+into a destination — an existing lot to credit (`--dest-lot`) or a
+new lot created on execution (`--new-lot`, with vintage, style and
+vessel). Components carry percentages that must sum to 100 within
+0.5 points before approval; draws are normalised to the target
+volume so millilitres conserve exactly, and no component may draw
+more than its source holds — checked at approval and again at
+execution, because the cellar moves in between. Execution
+decrements the sources, credits or creates the destination, frees
+emptied vessels and records a volume-weighted lab estimate on the
+destination from each source's latest reading (pH combined through
+hydrogen-ion concentration, not averaged). `blend trial --volume-l
+100` scales a recipe to a bench volume and flags shortfalls without
+touching the cellar. Executed and cancelled plans are immutable.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

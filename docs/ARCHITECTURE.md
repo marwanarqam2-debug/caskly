@@ -53,3 +53,4 @@ fermentation, barrels, bottling, stock, sales and compliance.
 Version 4 adds vessels, wine_lots and crush_sources; occupancy and capacity rules live in cellar.py.
 Version 5 adds lab_readings, cellar_additions and malolactic; ferment health and SO2 maths live in fermentation.py.
 Version 6 adds cellar_operations and barrel detail columns on vessels; racking/topping rules live in ageing.py.
+Version 7 adds blend_plans and blend_components; recipe rules live in blending.py and execution (volume movement, weighted lab) in blend_execution.py.

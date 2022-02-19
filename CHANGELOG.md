@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.7.0] - 2023-12-24
+
+### Added
+
+- Blend plans with percentage components drawn from real cellar lots: percentages must sum to 100 within 0.5 points, draws normalise to the target volume exactly, and no component may draw more than its source holds (re-checked at execution).
+- Blend execution decrements sources, credits an existing destination lot or creates a new one in a vessel, frees emptied vessels, and records a volume-weighted lab estimate (pH via hydrogen-ion concentration) with lab-coverage reporting.
+- Trial-blend scaling to any bench volume with per-component shortfall flags; draft/approved/executed/cancelled state machine with immutable executed plans.
+
 ## [0.6.0] - 2023-12-24
 
 ### Added

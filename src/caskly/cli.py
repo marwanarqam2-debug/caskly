@@ -24,10 +24,12 @@ from caskly import (
     __version__,
     ageing,
     blending,
+    bottling,
     cellar,
     fermentation,
     harvest,
     protection,
+    stock,
     vineyard,
 )
 from caskly.errors import CasklyError
@@ -123,6 +125,8 @@ def build_parser() -> argparse.ArgumentParser:
     fermentation.register(sub)
     ageing.register(sub)
     blending.register(sub)
+    bottling.register(sub)
+    stock.register(sub)
     return parser
 
 

@@ -351,6 +351,74 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON blend_components(source_lot_id);
         """,
     ),
+    (
+        8,
+        """
+        CREATE TABLE bottling_runs (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'in_progress', 'completed',
+                                  'cancelled')),
+            bottle_ml INTEGER NOT NULL CHECK (bottle_ml BETWEEN 50 AND 6000),
+            closure_type TEXT NOT NULL DEFAULT 'cork'
+                CHECK (closure_type IN ('cork', 'screw_cap', 'crown_cap',
+                    'glass_stopper', 'synthetic')),
+            label_lot TEXT NOT NULL DEFAULT '',
+            planned_bottles INTEGER NOT NULL CHECK (planned_bottles > 0),
+            actual_bottles INTEGER
+                CHECK (actual_bottles IS NULL OR actual_bottles > 0),
+            bottles_per_case INTEGER NOT NULL DEFAULT 12
+                CHECK (bottles_per_case BETWEEN 1 AND 48),
+            loss_ml INTEGER NOT NULL DEFAULT 0 CHECK (loss_ml >= 0),
+            run_cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (run_cost_cents >= 0),
+            planned_on TEXT,
+            started_on TEXT,
+            completed_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_bottling_lot ON bottling_runs(lot_id, status);
+
+        CREATE TABLE bottling_qc (
+            id INTEGER PRIMARY KEY,
+            run_id INTEGER NOT NULL REFERENCES bottling_runs(id),
+            checked_on TEXT,
+            sample_bottles INTEGER NOT NULL CHECK (sample_bottles > 0),
+            fill_ml INTEGER CHECK (fill_ml IS NULL OR fill_ml > 0),
+            dissolved_oxygen_x100 INTEGER
+                CHECK (dissolved_oxygen_x100 IS NULL
+                       OR dissolved_oxygen_x100 BETWEEN 0 AND 2000),
+            defects INTEGER NOT NULL DEFAULT 0 CHECK (defects >= 0),
+            passed INTEGER NOT NULL CHECK (passed IN (0, 1)),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_bottling_qc_run ON bottling_qc(run_id);
+
+        CREATE TABLE finished_stock (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            run_id INTEGER NOT NULL UNIQUE REFERENCES bottling_runs(id),
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            bottle_ml INTEGER NOT NULL,
+            closure_type TEXT NOT NULL,
+            label_lot TEXT NOT NULL DEFAULT '',
+            bottles_per_case INTEGER NOT NULL,
+            cases_on_hand INTEGER NOT NULL DEFAULT 0
+                CHECK (cases_on_hand >= 0),
+            cases_reserved INTEGER NOT NULL DEFAULT 0
+                CHECK (cases_reserved >= 0),
+            loose_bottles INTEGER NOT NULL DEFAULT 0
+                CHECK (loose_bottles >= 0),
+            created_at TEXT NOT NULL,
+            CHECK (cases_reserved <= cases_on_hand)
+        );
+        CREATE INDEX idx_stock_lot ON finished_stock(lot_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -132,6 +132,23 @@ hydrogen-ion concentration, not averaged). `blend trial --volume-l
 100` scales a recipe to a bench volume and flags shortfalls without
 touching the cellar. Executed and cancelled plans are immutable.
 
+### Bottling and finished stock
+
+`bottling add` plans a run from a `ready` lot: bottle size, closure
+type, label lot, planned bottles, bottles per case and run cost.
+Planned volume may never exceed the lot — checked at plan, start
+and completion, where the draw is actual bottles plus declared fill
+loss, reported as fill-loss and variance percentages. QC checks
+recorded while the run is in progress (mean fill volume, dissolved
+oxygen, defects) are judged against fixed thresholds (fill within
+2% of nominal, DO at most 1.00 mg/L, no defects), and a run cannot
+complete until its latest check passes. Completion packs full cases
+into finished stock with loose bottles tracked separately and
+traceability to run, source lot and label lot; cost per bottle and
+per case come from the run cost. A lot emptied by bottling becomes
+`bottled` and frees its vessel. `stock list` shows cases on hand,
+reserved and available.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.0] - 2023-12-24
+
+### Added
+
+- Bottling runs from ready lots (bottle size, closure type, label lot, planned vs actual bottles, bottles per case) with planned/actual volume never exceeding the lot, fill-loss and variance percentages, and cost per bottle/case from run costs in cents.
+- In-progress QC checks (fill volume, dissolved oxygen, defects) judged against fixed thresholds; completion requires the latest check to pass.
+- Finished-goods case stock with loose bottles, on-hand/reserved/available cases and traceability to run, source lot and label lot; emptied lots become bottled and free their vessel.
+
 ## [0.7.0] - 2023-12-24
 
 ### Added

@@ -419,6 +419,93 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_stock_lot ON finished_stock(lot_id);
         """,
     ),
+    (
+        9,
+        """
+        CREATE TABLE customers (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL DEFAULT 'trade'
+                CHECK (kind IN ('trade', 'retail', 'club')),
+            email TEXT NOT NULL DEFAULT '',
+            phone TEXT NOT NULL DEFAULT '',
+            address TEXT NOT NULL DEFAULT '',
+            credit_limit_cents INTEGER
+                CHECK (credit_limit_cents IS NULL
+                       OR credit_limit_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'suspended')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_customers_kind ON customers(kind, status);
+
+        CREATE TABLE orders (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            customer_id INTEGER NOT NULL REFERENCES customers(id),
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'confirmed', 'shipped',
+                                  'delivered', 'cancelled')),
+            discount_pct_x100 INTEGER NOT NULL DEFAULT 0
+                CHECK (discount_pct_x100 BETWEEN 0 AND 10000),
+            ordered_on TEXT,
+            shipped_on TEXT,
+            delivered_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_orders_customer ON orders(customer_id, status);
+
+        CREATE TABLE order_lines (
+            id INTEGER PRIMARY KEY,
+            order_id INTEGER NOT NULL REFERENCES orders(id),
+            stock_id INTEGER NOT NULL REFERENCES finished_stock(id),
+            cases INTEGER NOT NULL CHECK (cases > 0),
+            unit_price_cents INTEGER NOT NULL
+                CHECK (unit_price_cents >= 0),
+            created_at TEXT NOT NULL,
+            UNIQUE (order_id, stock_id)
+        );
+        CREATE INDEX idx_order_lines_order ON order_lines(order_id);
+        CREATE INDEX idx_order_lines_stock ON order_lines(stock_id);
+
+        CREATE TABLE invoices (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            order_id INTEGER NOT NULL UNIQUE REFERENCES orders(id),
+            status TEXT NOT NULL DEFAULT 'issued'
+                CHECK (status IN ('issued', 'partially_paid', 'paid')),
+            issued_on TEXT NOT NULL,
+            due_on TEXT NOT NULL,
+            tax_pct_x100 INTEGER NOT NULL DEFAULT 0
+                CHECK (tax_pct_x100 BETWEEN 0 AND 10000),
+            subtotal_cents INTEGER NOT NULL CHECK (subtotal_cents >= 0),
+            discount_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (discount_cents >= 0),
+            tax_cents INTEGER NOT NULL DEFAULT 0 CHECK (tax_cents >= 0),
+            total_cents INTEGER NOT NULL CHECK (total_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_invoices_status ON invoices(status, due_on);
+
+        CREATE TABLE payments (
+            id INTEGER PRIMARY KEY,
+            invoice_id INTEGER NOT NULL REFERENCES invoices(id),
+            paid_on TEXT NOT NULL,
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            method TEXT NOT NULL DEFAULT 'bank'
+                CHECK (method IN ('bank', 'card', 'cash', 'cheque',
+                                  'other')),
+            reference TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_payments_invoice ON payments(invoice_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

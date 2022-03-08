@@ -128,3 +128,45 @@ def test_text_output_and_unknown_ref(cli: Cli) -> None:
     assert "NORTH" in out and "North Slope" in out
     err = cli.fails(2, "block", "show", "SOUTH")
     assert err["error"] == "not_found"
+
+
+def test_old_database_upgrades_in_place(tmp_path: Path) -> None:
+    """A v6 database (pre-blending) upgrades with its data intact."""
+    path = tmp_path / "old.db"
+    conn = sqlite3.connect(str(path))
+    for version, sql in MIGRATIONS:
+        if version <= 6:
+            conn.executescript(sql)
+            conn.execute(f"PRAGMA user_version = {version}")
+    conn.execute(
+        "INSERT INTO blocks (code, name, area_m2, created_at)"
+        " VALUES ('NORTH', 'North Slope', 25000, '2026-12-24T00:00:00Z')"
+    )
+    conn.commit()
+    conn.close()
+    store = Store.open(path)
+    try:
+        assert store.schema_version == SCHEMA_VERSION
+        assert store.scalar("SELECT name FROM blocks WHERE code = 'NORTH'") == (
+            "North Slope"
+        )
+        for table in (
+            "blend_plans",
+            "blend_components",
+            "bottling_runs",
+            "finished_stock",
+            "customers",
+            "orders",
+            "invoices",
+            "payments",
+        ):
+            assert (
+                store.scalar(
+                    "SELECT COUNT(*) FROM sqlite_master"
+                    " WHERE type = 'table' AND name = ?",
+                    (table,),
+                )
+                == 1
+            )
+    finally:
+        store.close()

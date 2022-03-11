@@ -149,6 +149,24 @@ per case come from the run cost. A lot emptied by bottling becomes
 `bottled` and frees its vessel. `stock list` shows cases on hand,
 reserved and available.
 
+### Customers, orders and invoicing
+
+Customers are trade, retail or wine-club accounts, optionally with
+a credit limit; suspended customers cannot confirm orders. An order
+is drafted with case lines priced per case and an optional discount
+percentage, then confirmed — which reserves finished stock so the
+same cases cannot be promised twice and checks the customer's
+exposure (unpaid invoice balances plus confirmed/shipped uninvoiced
+totals) against their credit limit. Shipping draws the reserved
+cases out of stock; cancelling a confirmed order releases the
+reservation. Invoices are raised once an order has shipped (one per
+order), freezing subtotal and discount and adding tax on the
+discounted amount, all in integer cents. Payments cannot exceed the
+balance; status moves issued, partially paid, paid, and overdue is
+derived from the due date. `caskly sales` summarises orders,
+invoiced/collected/outstanding amounts, overdue invoices and case
+stock.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

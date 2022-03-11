@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.9.0] - 2023-12-24
+
+### Added
+
+- Customers (trade/retail/club, optional credit limit, active/suspended) and sales orders with per-case line pricing and order discount; confirmation reserves finished stock (overselling refused), checks credit exposure, shipping draws stock down and cancelling releases the reservation.
+- Invoicing from shipped/delivered orders (one per order) with tax on the discounted total in integer cents, payments that cannot exceed the balance, issued/partially-paid/paid states and overdue derived from the due date.
+- `sales` summary: orders by status, invoiced/collected/outstanding, overdue invoices and case availability.
+
 ## [0.8.0] - 2023-12-24
 
 ### Added

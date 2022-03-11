@@ -55,3 +55,4 @@ Version 5 adds lab_readings, cellar_additions and malolactic; ferment health and
 Version 6 adds cellar_operations and barrel detail columns on vessels; racking/topping rules live in ageing.py.
 Version 7 adds blend_plans and blend_components; recipe rules live in blending.py and execution (volume movement, weighted lab) in blend_execution.py.
 Version 8 adds bottling_runs, bottling_qc and finished_stock; run/QC rules live in bottling.py, stock views in stock.py.
+Version 9 adds customers, orders, order_lines, invoices and payments; order queries/totals/exposure live in orders.py, handlers in customers.py, sales.py and invoicing.py.

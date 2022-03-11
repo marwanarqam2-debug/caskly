@@ -506,6 +506,72 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_payments_invoice ON payments(invoice_id);
         """,
     ),
+    (
+        10,
+        """
+        CREATE TABLE weather_observations (
+            id INTEGER PRIMARY KEY,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            observed_on TEXT NOT NULL,
+            temp_min_x10 INTEGER NOT NULL
+                CHECK (temp_min_x10 BETWEEN -300 AND 600),
+            temp_max_x10 INTEGER NOT NULL
+                CHECK (temp_max_x10 BETWEEN -300 AND 600),
+            rainfall_mm_x10 INTEGER
+                CHECK (rainfall_mm_x10 IS NULL
+                       OR rainfall_mm_x10 BETWEEN 0 AND 5000),
+            humidity_pct INTEGER
+                CHECK (humidity_pct IS NULL
+                       OR humidity_pct BETWEEN 0 AND 100),
+            wind_kmh_x10 INTEGER
+                CHECK (wind_kmh_x10 IS NULL
+                       OR wind_kmh_x10 BETWEEN 0 AND 3000),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (block_id, observed_on),
+            CHECK (temp_min_x10 <= temp_max_x10)
+        );
+        CREATE INDEX idx_weather_block
+            ON weather_observations(block_id, observed_on);
+
+        CREATE TABLE phenology_events (
+            id INTEGER PRIMARY KEY,
+            planting_id INTEGER NOT NULL REFERENCES plantings(id),
+            season INTEGER NOT NULL CHECK (season BETWEEN 1900 AND 2100),
+            stage TEXT NOT NULL CHECK (stage IN ('dormant', 'budburst',
+                'shoot_growth', 'flowering', 'fruit_set', 'veraison',
+                'ripening', 'harvest', 'post_harvest')),
+            observed_on TEXT NOT NULL,
+            pct_vines_x10 INTEGER
+                CHECK (pct_vines_x10 IS NULL
+                       OR pct_vines_x10 BETWEEN 0 AND 1000),
+            observer TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (planting_id, season, stage)
+        );
+        CREATE INDEX idx_phenology_planting
+            ON phenology_events(planting_id, season);
+
+        CREATE TABLE frost_alerts (
+            id INTEGER PRIMARY KEY,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            forecast_on TEXT NOT NULL,
+            forecast_min_x10 INTEGER NOT NULL
+                CHECK (forecast_min_x10 BETWEEN -300 AND 20),
+            actual_min_x10 INTEGER
+                CHECK (actual_min_x10 IS NULL
+                       OR actual_min_x10 BETWEEN -300 AND 600),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'acknowledged', 'resolved')),
+            mitigation TEXT NOT NULL DEFAULT '',
+            damage TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_frost_block ON frost_alerts(block_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

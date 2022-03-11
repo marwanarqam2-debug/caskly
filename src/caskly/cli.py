@@ -34,6 +34,7 @@ from caskly import (
     sales,
     stock,
     vineyard,
+    weather,
 )
 from caskly.errors import CasklyError
 from caskly.render import render
@@ -133,6 +134,7 @@ def build_parser() -> argparse.ArgumentParser:
     customers.register(sub)
     sales.register(sub)
     invoicing.register(sub)
+    weather.register(sub)
     return parser
 
 

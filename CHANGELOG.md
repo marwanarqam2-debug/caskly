@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.10.0] - 2023-12-24
+
+### Added
+
+- Daily weather per block with growing-degree-day (base 10 C), rainfall, frost-day and heat-day season summaries.
+- Phenology tracking per planting and season with stage-order and date-monotonicity guards, plus a latest-stage board.
+- Frost alerts from forecasts at or below 2 C with severity bands, mitigation, acknowledgement/resolution lifecycle and actual-minimum/damage recording.
+
 ## [0.9.0] - 2023-12-24
 
 ### Added

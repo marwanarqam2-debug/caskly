@@ -167,6 +167,19 @@ derived from the due date. `caskly sales` summarises orders,
 invoiced/collected/outstanding amounts, overdue invoices and case
 stock.
 
+### Weather, phenology and frost
+
+`weather add` records a day per block (min/max temperature, rain,
+humidity, wind); `weather summary --season` derives growing degree
+days (base 10 C), rainfall, frost days and heat days. `phenology
+add` tracks when a planting reaches each growth stage in a season,
+rejecting duplicate stages and records whose dates contradict the
+stage order; `phenology board` shows the latest stage per planting.
+`frost add` raises an alert from a forecast minimum at or below
+2 C with watch/frost/severe severity and the mitigation planned;
+alerts move open, acknowledged, resolved, recording the actual
+minimum and any damage.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

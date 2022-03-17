@@ -572,6 +572,71 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_frost_block ON frost_alerts(block_id, status);
         """,
     ),
+    (
+        11,
+        """
+        CREATE TABLE equipment (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL DEFAULT 'other'
+                CHECK (kind IN ('tractor', 'sprayer', 'harvester',
+                    'press', 'pump', 'forklift', 'other')),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'maintenance', 'retired')),
+            acquired_on TEXT,
+            service_interval_days INTEGER
+                CHECK (service_interval_days IS NULL
+                       OR service_interval_days BETWEEN 1 AND 3650),
+            last_serviced_on TEXT,
+            meter_hours_x10 INTEGER
+                CHECK (meter_hours_x10 IS NULL OR meter_hours_x10 >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_equipment_status ON equipment(status, kind);
+
+        CREATE TABLE maintenance_records (
+            id INTEGER PRIMARY KEY,
+            equipment_id INTEGER NOT NULL REFERENCES equipment(id),
+            kind TEXT NOT NULL
+                CHECK (kind IN ('service', 'repair', 'inspection')),
+            on_date TEXT NOT NULL,
+            cost_cents INTEGER NOT NULL DEFAULT 0 CHECK (cost_cents >= 0),
+            meter_hours_x10 INTEGER
+                CHECK (meter_hours_x10 IS NULL OR meter_hours_x10 >= 0),
+            technician TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_maintenance_equipment
+            ON maintenance_records(equipment_id, on_date);
+
+        CREATE TABLE tasks (
+            id INTEGER PRIMARY KEY,
+            title TEXT NOT NULL,
+            kind TEXT NOT NULL DEFAULT 'other'
+                CHECK (kind IN ('vineyard', 'cellar', 'maintenance',
+                    'harvest', 'other')),
+            block_id INTEGER REFERENCES blocks(id),
+            equipment_id INTEGER REFERENCES equipment(id),
+            assignee TEXT NOT NULL DEFAULT '',
+            priority TEXT NOT NULL DEFAULT 'normal'
+                CHECK (priority IN ('low', 'normal', 'high', 'urgent')),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'in_progress', 'done',
+                    'cancelled')),
+            due_on TEXT,
+            estimate_minutes INTEGER
+                CHECK (estimate_minutes IS NULL OR estimate_minutes > 0),
+            completed_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_tasks_status ON tasks(status, due_on);
+        CREATE INDEX idx_tasks_equipment ON tasks(equipment_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

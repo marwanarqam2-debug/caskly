@@ -30,6 +30,7 @@ from caskly import (
     fermentation,
     harvest,
     invoicing,
+    operations,
     protection,
     sales,
     stock,
@@ -135,6 +136,7 @@ def build_parser() -> argparse.ArgumentParser:
     sales.register(sub)
     invoicing.register(sub)
     weather.register(sub)
+    operations.register(sub)
     return parser
 
 

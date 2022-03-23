@@ -57,3 +57,4 @@ Version 7 adds blend_plans and blend_components; recipe rules live in blending.p
 Version 8 adds bottling_runs, bottling_qc and finished_stock; run/QC rules live in bottling.py, stock views in stock.py.
 Version 9 adds customers, orders, order_lines, invoices and payments; order queries/totals/exposure live in orders.py, handlers in customers.py, sales.py and invoicing.py.
 Version 10 adds weather_observations, phenology_events and frost_alerts; GDD and stage-order rules live in weather.py.
+Version 11 adds equipment, maintenance_records and tasks; service-due and task rules live in operations.py.

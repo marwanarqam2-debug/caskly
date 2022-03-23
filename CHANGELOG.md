@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.11.0] - 2023-12-24
+
+### Added
+
+- Equipment register with service intervals, derived next-due dates and overdue/due-soon flags; maintenance records (service/repair/inspection) with costs, where only services and inspections reset the clock and meter readings cannot go backwards.
+- Prioritised staff tasks linked to blocks/equipment with open/in-progress/done/cancelled lifecycle; completing with --record-service writes the service record.
+- Retirement guards (open tasks block it, retired is terminal) and an ops report of overdue servicing and tasks.
+
 ## [0.10.0] - 2023-12-24
 
 ### Added

@@ -180,6 +180,22 @@ stage order; `phenology board` shows the latest stage per planting.
 alerts move open, acknowledged, resolved, recording the actual
 minimum and any damage.
 
+### Equipment, maintenance and tasks
+
+`equipment add` registers tractors, sprayers, presses and the rest
+with an optional service interval and meter hours; the next service
+due date is derived from the last service, with overdue and
+due-soon (14 days) flags. `equipment maintenance` records services,
+repairs and inspections with cost in cents -- only services and
+inspections reset the service clock, and meter readings cannot go
+backwards. `task add` creates prioritised staff tasks linked to a
+block and/or equipment (maintenance tasks must name their machine),
+moving open, in progress, done or cancelled; completing a task with
+`--record-service` also writes the service record. Equipment with
+open tasks cannot be retired, and retired equipment refuses new
+tasks and maintenance. `caskly ops` reports overdue servicing,
+machines in maintenance and open/overdue tasks.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

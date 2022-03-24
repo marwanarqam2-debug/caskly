@@ -637,6 +637,98 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_tasks_equipment ON tasks(equipment_id, status);
         """,
     ),
+    (
+        12,
+        """
+        CREATE TABLE club_memberships (
+            id INTEGER PRIMARY KEY,
+            customer_id INTEGER NOT NULL UNIQUE REFERENCES customers(id),
+            tier TEXT NOT NULL DEFAULT 'classic'
+                CHECK (tier IN ('classic', 'reserve', 'collector')),
+            discount_pct_x100 INTEGER NOT NULL
+                CHECK (discount_pct_x100 BETWEEN 0 AND 10000),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'paused', 'cancelled')),
+            joined_on TEXT NOT NULL,
+            cases_per_shipment INTEGER NOT NULL DEFAULT 1
+                CHECK (cases_per_shipment > 0),
+            shipments_per_year INTEGER NOT NULL DEFAULT 4
+                CHECK (shipments_per_year BETWEEN 1 AND 12),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_club_status ON club_memberships(status, tier);
+
+        CREATE TABLE club_shipments (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            membership_id INTEGER NOT NULL REFERENCES club_memberships(id),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'packed', 'shipped',
+                    'cancelled')),
+            planned_on TEXT,
+            shipped_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_club_shipments_member
+            ON club_shipments(membership_id, status);
+
+        CREATE TABLE club_shipment_lines (
+            id INTEGER PRIMARY KEY,
+            shipment_id INTEGER NOT NULL REFERENCES club_shipments(id),
+            stock_id INTEGER NOT NULL REFERENCES finished_stock(id),
+            cases INTEGER NOT NULL CHECK (cases > 0),
+            unit_price_cents INTEGER NOT NULL
+                CHECK (unit_price_cents >= 0),
+            created_at TEXT NOT NULL,
+            UNIQUE (shipment_id, stock_id)
+        );
+        CREATE INDEX idx_club_lines_shipment
+            ON club_shipment_lines(shipment_id);
+
+        CREATE TABLE tastings (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            title TEXT NOT NULL,
+            on_date TEXT NOT NULL,
+            host TEXT NOT NULL DEFAULT '',
+            capacity INTEGER NOT NULL CHECK (capacity BETWEEN 1 AND 1000),
+            fee_cents INTEGER NOT NULL DEFAULT 0 CHECK (fee_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'scheduled'
+                CHECK (status IN ('scheduled', 'completed', 'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_tastings_date ON tastings(on_date, status);
+
+        CREATE TABLE tasting_bookings (
+            id INTEGER PRIMARY KEY,
+            tasting_id INTEGER NOT NULL REFERENCES tastings(id),
+            customer_id INTEGER REFERENCES customers(id),
+            guest_name TEXT NOT NULL,
+            seats INTEGER NOT NULL CHECK (seats > 0),
+            status TEXT NOT NULL DEFAULT 'booked'
+                CHECK (status IN ('booked', 'attended', 'no_show',
+                    'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_tasting_bookings
+            ON tasting_bookings(tasting_id, status);
+
+        CREATE TABLE tasting_wines (
+            id INTEGER PRIMARY KEY,
+            tasting_id INTEGER NOT NULL REFERENCES tastings(id),
+            stock_id INTEGER NOT NULL REFERENCES finished_stock(id),
+            bottles_opened INTEGER NOT NULL CHECK (bottles_opened > 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (tasting_id, stock_id)
+        );
+        CREATE INDEX idx_tasting_wines ON tasting_wines(tasting_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

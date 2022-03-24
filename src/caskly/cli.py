@@ -26,6 +26,7 @@ from caskly import (
     blending,
     bottling,
     cellar,
+    club,
     customers,
     fermentation,
     harvest,
@@ -34,6 +35,7 @@ from caskly import (
     protection,
     sales,
     stock,
+    tastings,
     vineyard,
     weather,
 )
@@ -137,6 +139,8 @@ def build_parser() -> argparse.ArgumentParser:
     invoicing.register(sub)
     weather.register(sub)
     operations.register(sub)
+    club.register(sub)
+    tastings.register(sub)
     return parser
 
 

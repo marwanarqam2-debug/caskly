@@ -196,6 +196,23 @@ open tasks cannot be retired, and retired equipment refuses new
 tasks and maintenance. `caskly ops` reports overdue servicing,
 machines in maintenance and open/overdue tasks.
 
+### Wine club and tastings
+
+`club join` starts a membership for a club customer at a tier with
+a fixed member discount (classic 10%, reserve 15%, collector 20%);
+memberships pause, resume and cancel, and a packed shipment blocks
+cancellation. `club shipment` plans a member shipment with priced
+case lines; `club pack` reserves finished stock exactly like a
+confirmed order (overselling refused, paused memberships frozen),
+`club ship` draws the reserved cases out, and cancelling a packed
+shipment releases the reservation. `tasting add` schedules a
+cellar-door tasting with seat capacity and per-seat fee; bookings
+for customers or named guests hold seats so the room cannot be
+oversold, cancelling frees seats, and completing turns unmarked
+bookings into no-shows. `tasting pour` opens bottles from finished
+stock -- loose bottles first, then breaking unreserved cases --
+and a tasting that has opened bottles cannot be cancelled.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

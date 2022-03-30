@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.12.0] - 2023-12-24
+
+### Added
+
+- Wine-club memberships with tier discounts (classic 10%, reserve 15%, collector 20%), pause/resume/cancel lifecycle, and shipments that reserve stock on packing, draw it down on shipping and release it on cancellation; overselling and frozen (paused) memberships refused.
+- Cellar-door tastings with seat capacity and per-seat fees, customer/guest bookings that cannot oversell the room, attendance and no-show handling on completion.
+- Bottles poured drawn from finished stock loose-first then by breaking unreserved cases; reserved cases are never touched and a poured tasting cannot be cancelled.
+
 ## [0.11.0] - 2023-12-24
 
 ### Added

@@ -729,6 +729,53 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_tasting_wines ON tasting_wines(tasting_id);
         """,
     ),
+    (
+        13,
+        """
+        CREATE TABLE compliance_returns (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            kind TEXT NOT NULL DEFAULT 'monthly'
+                CHECK (kind IN ('monthly', 'quarterly', 'annual',
+                    'custom')),
+            period_start TEXT NOT NULL,
+            period_end TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'filed', 'accepted',
+                    'rejected')),
+            duty_rate_cents_per_litre INTEGER NOT NULL DEFAULT 0
+                CHECK (duty_rate_cents_per_litre >= 0),
+            filed_on TEXT,
+            reference TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (period_end >= period_start)
+        );
+        CREATE INDEX idx_compliance_period
+            ON compliance_returns(period_start, period_end, status);
+
+        CREATE TABLE compliance_lines (
+            id INTEGER PRIMARY KEY,
+            return_id INTEGER NOT NULL
+                REFERENCES compliance_returns(id),
+            category TEXT NOT NULL
+                CHECK (category IN ('bottled', 'bottling_loss',
+                    'trade_dispatch', 'club_dispatch',
+                    'tasting_pour')),
+            computed_ml INTEGER NOT NULL DEFAULT 0
+                CHECK (computed_ml >= 0),
+            declared_ml INTEGER
+                CHECK (declared_ml IS NULL OR declared_ml >= 0),
+            bottles INTEGER NOT NULL DEFAULT 0 CHECK (bottles >= 0),
+            cases INTEGER NOT NULL DEFAULT 0 CHECK (cases >= 0),
+            sources INTEGER NOT NULL DEFAULT 0 CHECK (sources >= 0),
+            created_at TEXT NOT NULL,
+            UNIQUE (return_id, category)
+        );
+        CREATE INDEX idx_compliance_lines_return
+            ON compliance_lines(return_id, category);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

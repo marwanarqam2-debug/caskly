@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.13.0] - 2023-12-24
+
+### Added
+
+- Compliance returns (monthly/quarterly/annual/custom) computed from the books: completed bottling and losses, trade and club dispatch, and tasting pours in the period, frozen as a line snapshot with bottles/cases/source counts.
+- Declared volumes per category with variance against the computed snapshot; filing is blocked beyond 5% variance unless explicitly acknowledged, and never before the period ends.
+- Overlapping live returns are refused so a litre cannot be declared twice; draft/filed/accepted/rejected lifecycle with reopen-after-rejection guarded against replacement returns, plus a duty estimate on dispatched volume at the return's rate per litre and a filed-volumes summary.
+
 ## [0.12.0] - 2023-12-24
 
 ### Added

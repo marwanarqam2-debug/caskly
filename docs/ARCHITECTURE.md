@@ -59,3 +59,4 @@ Version 9 adds customers, orders, order_lines, invoices and payments; order quer
 Version 10 adds weather_observations, phenology_events and frost_alerts; GDD and stage-order rules live in weather.py.
 Version 11 adds equipment, maintenance_records and tasks; service-due and task rules live in operations.py.
 Version 12 adds club_memberships, club_shipments, club_shipment_lines, tastings, tasting_bookings and tasting_wines; club rules live in club.py, tasting rules in tastings.py.
+Version 13 adds compliance_returns and compliance_lines; period, variance and duty rules live in compliance.py.

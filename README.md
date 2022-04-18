@@ -213,6 +213,21 @@ bookings into no-shows. `tasting pour` opens bottles from finished
 stock -- loose bottles first, then breaking unreserved cases --
 and a tasting that has opened bottles cannot be cancelled.
 
+### Compliance returns
+
+`compliance add` opens a monthly, quarterly, annual or custom return
+for a period; `compliance compute` snapshots the period from the
+books themselves — completed bottling runs and their losses, trade
+orders and club shipments dispatched, bottles opened for tastings —
+so the declaration cannot drift from the cellar records. Declared
+volumes can be recorded per category and filing is blocked when they
+differ from the books by more than 5% unless the variance is
+explicitly acknowledged. Live returns may not overlap, so a litre
+cannot be declared twice; returns move draft, filed, accepted or
+rejected (a rejected return can reopen unless a replacement covers
+the period), duty is estimated on dispatched volume at the return's
+rate per litre, and `compliance summary` totals filed volumes.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

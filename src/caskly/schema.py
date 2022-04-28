@@ -776,6 +776,51 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON compliance_lines(return_id, category);
         """,
     ),
+    (
+        14,
+        """
+        CREATE TABLE vineyard_work (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            planting_id INTEGER REFERENCES plantings(id),
+            kind TEXT NOT NULL
+                CHECK (kind IN ('pruning', 'shoot_thinning',
+                    'leaf_removal', 'hedging', 'tying', 'suckering',
+                    'cover_crop', 'fertilising', 'irrigation',
+                    'other')),
+            on_date TEXT NOT NULL,
+            row_start INTEGER CHECK (row_start IS NULL OR row_start >= 1),
+            row_end INTEGER
+                CHECK (row_end IS NULL OR row_end >= row_start),
+            water_ml INTEGER NOT NULL DEFAULT 0 CHECK (water_ml >= 0),
+            method TEXT NOT NULL DEFAULT ''
+                CHECK (method IN ('', 'drip', 'sprinkler', 'furrow',
+                    'flood', 'manual')),
+            soil_moisture_before_x10 INTEGER
+                CHECK (soil_moisture_before_x10 IS NULL
+                       OR soil_moisture_before_x10 BETWEEN 0 AND 1000),
+            soil_moisture_after_x10 INTEGER
+                CHECK (soil_moisture_after_x10 IS NULL
+                       OR soil_moisture_after_x10 BETWEEN 0 AND 1000),
+            crew_hours_x10 INTEGER NOT NULL DEFAULT 0
+                CHECK (crew_hours_x10 >= 0),
+            cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (cost_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (kind != 'irrigation' OR water_ml > 0),
+            CHECK (kind = 'irrigation' OR water_ml = 0)
+        );
+        CREATE INDEX idx_work_block
+            ON vineyard_work(block_id, on_date, kind);
+        CREATE INDEX idx_work_planting
+            ON vineyard_work(planting_id, on_date);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

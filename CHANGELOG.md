@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.14.0] - 2023-12-24
+
+### Added
+
+- Vineyard field work: pruning, shoot thinning, leaf removal, hedging, tying, suckering, cover-crop, fertilising and irrigation passes per block/planting with row-run bounds, crew hours and cost (with cost per hectare).
+- Irrigation records water volume and method with derived depth in millimetres over the worked area and soil-moisture before/after, warning when moisture did not rise.
+- Duplicate passes refused, retired blocks and removed plantings refuse work, mistaken records voided with a reason and excluded from the season/block summary of passes, hours, cost, water and days since irrigation.
+
 ## [0.13.0] - 2023-12-24
 
 ### Added

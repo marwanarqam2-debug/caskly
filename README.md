@@ -228,6 +228,21 @@ rejected (a rejected return can reopen unless a replacement covers
 the period), duty is estimated on dispatched volume at the return's
 rate per litre, and `compliance summary` totals filed volumes.
 
+### Field work and irrigation
+
+`work add` records a canopy or soil pass — pruning, shoot thinning,
+leaf removal, hedging, tying, suckering, cover-crop work,
+fertilising — against a block and optionally a planting, whose row
+run bounds the rows worked; crew hours and cost are kept with cost
+per hectare derived. Irrigation passes carry water volume and method
+(drip by default), derive the depth in millimetres over the worked
+area, and keep soil-moisture readings before and after, warning when
+moisture did not rise. An identical pass is refused as a duplicate,
+retired blocks and removed plantings take no work, and a mistaken
+record is voided with a reason rather than deleted. `work summary`
+rolls passes, hours, cost and irrigation water up by kind and block
+for a season, with days since the last irrigation.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

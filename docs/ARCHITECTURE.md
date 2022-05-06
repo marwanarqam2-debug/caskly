@@ -60,3 +60,4 @@ Version 10 adds weather_observations, phenology_events and frost_alerts; GDD and
 Version 11 adds equipment, maintenance_records and tasks; service-due and task rules live in operations.py.
 Version 12 adds club_memberships, club_shipments, club_shipment_lines, tastings, tasting_bookings and tasting_wines; club rules live in club.py, tasting rules in tastings.py.
 Version 13 adds compliance_returns and compliance_lines; period, variance and duty rules live in compliance.py.
+Version 14 adds vineyard_work; canopy/irrigation rules and depth maths live in fieldwork.py.

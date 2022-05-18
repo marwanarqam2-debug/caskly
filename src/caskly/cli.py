@@ -38,6 +38,7 @@ from caskly import (
     sales,
     stock,
     tastings,
+    transfer,
     vineyard,
     weather,
 )
@@ -145,6 +146,7 @@ def build_parser() -> argparse.ArgumentParser:
     tastings.register(sub)
     compliance.register(sub)
     fieldwork.register(sub)
+    transfer.register(sub)
     return parser
 
 

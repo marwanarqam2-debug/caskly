@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.15.0] - 2023-12-24
+
+### Added
+
+- Backup snapshots via the SQLite online backup API (0600, overwrite-guarded) with verify: integrity, foreign keys, schema version, table counts and SHA-256.
+- JSON export of all tables (or a chosen subset) with format/schema/count metadata, written 0600.
+- Import that preserves ids into an empty database only -- --replace required over live data -- validating format, schema version, known tables/columns and foreign keys in one transaction so a bad file changes nothing; the importing database keeps its own audit trail.
+
 ## [0.14.0] - 2023-12-24
 
 ### Added

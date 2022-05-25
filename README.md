@@ -243,6 +243,21 @@ record is voided with a reason rather than deleted. `work summary`
 rolls passes, hours, cost and irrigation water up by kind and block
 for a season, with days since the last irrigation.
 
+### Backup, export and import
+
+`backup create estate-2026.db` takes a consistent snapshot through
+SQLite's online backup API, written `0600` and refusing to overwrite
+without `--force`; `backup verify` re-opens a snapshot read-only and
+reports integrity, foreign-key violations, schema version, table
+counts and the file's SHA-256. `export` dumps every table (or a
+chosen `--table` subset) to one JSON document with format, schema
+and count metadata. `import` loads such a document back preserving
+ids, but only into an empty database unless `--replace` is given —
+merging two estates' books by accident is exactly what it refuses.
+Format, schema version, table and column names and foreign keys are
+validated inside one transaction, so a bad file changes nothing, and
+the importing database keeps its own audit trail.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

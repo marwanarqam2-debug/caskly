@@ -821,6 +821,40 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON vineyard_work(planting_id, on_date);
         """,
     ),
+    (
+        15,
+        """
+        CREATE TABLE crop_estimates (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            planting_id INTEGER REFERENCES plantings(id),
+            season INTEGER NOT NULL CHECK (season BETWEEN 1900 AND 2100),
+            estimated_on TEXT NOT NULL,
+            method TEXT NOT NULL DEFAULT 'bunch_count'
+                CHECK (method IN ('bunch_count', 'berry_sample',
+                    'lag_phase', 'historical')),
+            vines_sampled INTEGER NOT NULL CHECK (vines_sampled > 0),
+            bunches_per_vine_x10 INTEGER NOT NULL
+                CHECK (bunches_per_vine_x10 BETWEEN 0 AND 1000),
+            bunch_weight_grams INTEGER NOT NULL
+                CHECK (bunch_weight_grams BETWEEN 1 AND 5000),
+            target_t_per_ha_x100 INTEGER
+                CHECK (target_t_per_ha_x100 IS NULL
+                       OR target_t_per_ha_x100 > 0),
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'confirmed', 'superseded',
+                    'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_estimates_block
+            ON crop_estimates(block_id, season, status);
+        CREATE INDEX idx_estimates_planting
+            ON crop_estimates(planting_id, season, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

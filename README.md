@@ -258,6 +258,10 @@ Format, schema version, table and column names and foreign keys are
 validated inside one transaction, so a bad file changes nothing, and
 the importing database keeps its own audit trail.
 
+### Crop estimation
+
+`caskly estimate add EST-1 --block NORTH --planting 1 --season 2026 --on 2026-08-01 --vines-sampled 120 --bunches-per-vine 18.5 --bunch-weight-g 140` forecasts yield from a field sample: kg per vine, tonnes, tonnes per hectare, a confidence band from the sampled share of vines, and an optional target-yield comparison. `estimate confirm` makes it the live forecast (superseding the previous one for that scope and season); `estimate report --season 2026` puts confirmed forecasts beside actual harvested weight with variance, and names blocks still missing a forecast.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

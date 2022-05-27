@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.16.0] - 2023-12-24
+
+### Added
+
+- Crop yield estimates from field samples (vines sampled, bunches per vine, bunch weight) scaled to planting or block: kg per vine, forecast tonnes and tonnes per hectare, sample-share confidence band and target-yield comparison with over-crop thinning warning.
+- Draft/confirmed/superseded/void lifecycle -- confirming supersedes the previous confirmed estimate for the same scope and season, so one live forecast per scope.
+- Season report of confirmed forecast versus actual harvested weight with variance percentage, flagging blocks with no confirmed estimate.
+
 ## [0.15.0] - 2023-12-24
 
 ### Added

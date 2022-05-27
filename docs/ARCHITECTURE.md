@@ -62,3 +62,4 @@ Version 12 adds club_memberships, club_shipments, club_shipment_lines, tastings,
 Version 13 adds compliance_returns and compliance_lines; period, variance and duty rules live in compliance.py.
 Version 14 adds vineyard_work; canopy/irrigation rules and depth maths live in fieldwork.py.
 Data safety (backup/export/import) lives in transfer.py; no schema change.
+- crop.py: sampled yield forecasts (draft/confirmed/superseded/void) with confidence bands and forecast-vs-actual variance against harvest picks.

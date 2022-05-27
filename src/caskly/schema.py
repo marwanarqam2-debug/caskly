@@ -855,6 +855,46 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON crop_estimates(planting_id, season, status);
         """,
     ),
+    (
+        16,
+        """
+        CREATE TABLE soil_analyses (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            sampled_on TEXT NOT NULL,
+            depth_cm INTEGER NOT NULL DEFAULT 20
+                CHECK (depth_cm BETWEEN 5 AND 200),
+            ph_x100 INTEGER NOT NULL CHECK (ph_x100 BETWEEN 300 AND 1000),
+            organic_matter_x10 INTEGER
+                CHECK (organic_matter_x10 IS NULL
+                       OR organic_matter_x10 BETWEEN 0 AND 300),
+            nitrogen_ppm INTEGER CHECK (nitrogen_ppm IS NULL
+                OR nitrogen_ppm BETWEEN 0 AND 1000),
+            phosphorus_ppm INTEGER CHECK (phosphorus_ppm IS NULL
+                OR phosphorus_ppm BETWEEN 0 AND 1000),
+            potassium_ppm INTEGER CHECK (potassium_ppm IS NULL
+                OR potassium_ppm BETWEEN 0 AND 5000),
+            calcium_ppm INTEGER CHECK (calcium_ppm IS NULL
+                OR calcium_ppm BETWEEN 0 AND 20000),
+            magnesium_ppm INTEGER CHECK (magnesium_ppm IS NULL
+                OR magnesium_ppm BETWEEN 0 AND 5000),
+            ec_x100 INTEGER CHECK (ec_x100 IS NULL
+                OR ec_x100 BETWEEN 0 AND 2000),
+            texture TEXT NOT NULL DEFAULT ''
+                CHECK (texture IN ('', 'sand', 'loamy_sand', 'sandy_loam',
+                    'loam', 'clay_loam', 'clay', 'silt')),
+            lab TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_soil_block
+            ON soil_analyses(block_id, sampled_on, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

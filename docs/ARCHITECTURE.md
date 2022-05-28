@@ -63,3 +63,4 @@ Version 13 adds compliance_returns and compliance_lines; period, variance and du
 Version 14 adds vineyard_work; canopy/irrigation rules and depth maths live in fieldwork.py.
 Data safety (backup/export/import) lives in transfer.py; no schema change.
 - crop.py: sampled yield forecasts (draft/confirmed/superseded/void) with confidence bands and forecast-vs-actual variance against harvest picks.
+- soil.py: lab analyses with nutrient rating bands, deficiency/warning derivation and depth-scaled lime/P/K planning figures.

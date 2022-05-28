@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.17.0] - 2023-12-24
+
+### Added
+
+- Soil lab analyses per block (pH, organic matter, N/P/K/Ca/Mg ppm, EC, texture, depth) rated low/adequate/high against documented vineyard bands, with deficiency lists and acidity/salinity/organic-matter warnings.
+- Indicative amendment plan from the latest analysis: lime tonnes per hectare toward pH 6.5 and phosphorus/potassium kg per hectare to target levels, scaled by sampling depth and labelled as planning figures.
+- Duplicate live sample per block/date/depth refused; report shows latest analysis per block, deficiencies, stale samples and unsampled blocks.
+
 ## [0.16.0] - 2023-12-24
 
 ### Added

@@ -262,6 +262,10 @@ the importing database keeps its own audit trail.
 
 `caskly estimate add EST-1 --block NORTH --planting 1 --season 2026 --on 2026-08-01 --vines-sampled 120 --bunches-per-vine 18.5 --bunch-weight-g 140` forecasts yield from a field sample: kg per vine, tonnes, tonnes per hectare, a confidence band from the sampled share of vines, and an optional target-yield comparison. `estimate confirm` makes it the live forecast (superseding the previous one for that scope and season); `estimate report --season 2026` puts confirmed forecasts beside actual harvested weight with variance, and names blocks still missing a forecast.
 
+### Soil analysis and nutrition
+
+`caskly soil add SOIL-1 --block NORTH --on 2026-02-01 --ph 5.2 --organic-matter 1.1 --nitrogen-ppm 6 --phosphorus-ppm 9 --potassium-ppm 60` records a lab result and rates each nutrient low/adequate/high with a deficiency list and acidity, salinity and organic-matter warnings. `soil plan --block NORTH` derives indicative lime (t/ha toward pH 6.5) and phosphorus/potassium (kg/ha to target, depth-scaled) figures from the latest analysis. `soil report --as-of 2029-01-01` shows the latest sample per block, deficiencies, stale samples and blocks never sampled.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

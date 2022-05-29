@@ -895,6 +895,49 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON soil_analyses(block_id, sampled_on, status);
         """,
     ),
+    (
+        17,
+        """
+        CREATE TABLE spray_programmes (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            season INTEGER NOT NULL CHECK (season BETWEEN 1900 AND 2100),
+            expected_harvest_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'active', 'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_programmes_block
+            ON spray_programmes(block_id, season, status);
+
+        CREATE TABLE spray_programme_steps (
+            id INTEGER PRIMARY KEY,
+            programme_id INTEGER NOT NULL
+                REFERENCES spray_programmes(id),
+            seq INTEGER NOT NULL CHECK (seq > 0),
+            planned_on TEXT NOT NULL,
+            growth_stage TEXT NOT NULL
+                CHECK (growth_stage IN ('dormant', 'budburst',
+                    'shoot_growth', 'flowering', 'fruit_set', 'veraison',
+                    'ripening', 'harvest', 'post_harvest')),
+            product TEXT NOT NULL,
+            active_ingredient TEXT NOT NULL DEFAULT '',
+            target TEXT NOT NULL DEFAULT '',
+            rate_ml_per_ha INTEGER
+                CHECK (rate_ml_per_ha IS NULL OR rate_ml_per_ha > 0),
+            withholding_days INTEGER NOT NULL
+                CHECK (withholding_days BETWEEN 0 AND 365),
+            spray_id INTEGER REFERENCES spray_applications(id),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (programme_id, seq)
+        );
+        CREATE INDEX idx_programme_steps
+            ON spray_programme_steps(programme_id, planned_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

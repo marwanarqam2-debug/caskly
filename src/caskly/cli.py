@@ -35,6 +35,7 @@ from caskly import (
     harvest,
     invoicing,
     operations,
+    programme,
     protection,
     sales,
     soil,
@@ -151,6 +152,7 @@ def build_parser() -> argparse.ArgumentParser:
     transfer.register(sub)
     crop.register(sub)
     soil.register(sub)
+    programme.register(sub)
     return parser
 
 

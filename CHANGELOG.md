@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.18.0] - 2023-12-24
+
+### Added
+
+- Season spray programmes per block: dated steps by growth stage with product, active ingredient, target, rate and withholding period, checked as a whole -- a step whose withholding cannot clear the expected harvest date is refused, and repeating the same active ingredient consecutively raises a resistance-rotation warning.
+- Activation materialises steps as planned spray applications exactly once, refusing (and rolling back) when a matching planned spray already exists; draft programmes can be cancelled, activated ones are history.
+- Season report of programme progress by spray status, flagging blocks without an active programme.
+
 ## [0.17.0] - 2023-12-24
 
 ### Added

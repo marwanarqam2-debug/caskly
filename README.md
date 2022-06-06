@@ -266,6 +266,10 @@ the importing database keeps its own audit trail.
 
 `caskly soil add SOIL-1 --block NORTH --on 2026-02-01 --ph 5.2 --organic-matter 1.1 --nitrogen-ppm 6 --phosphorus-ppm 9 --potassium-ppm 60` records a lab result and rates each nutrient low/adequate/high with a deficiency list and acidity, salinity and organic-matter warnings. `soil plan --block NORTH` derives indicative lime (t/ha toward pH 6.5) and phosphorus/potassium (kg/ha to target, depth-scaled) figures from the latest analysis. `soil report --as-of 2029-01-01` shows the latest sample per block, deficiencies, stale samples and blocks never sampled.
 
+### Spray programmes
+
+`caskly programme add PROG-26 --block NORTH --season 2026 --expected-harvest 2026-09-20` starts a draft; `programme step PROG-26 --on 2026-04-10 --stage budburst --product SulfurFlow --active-ingredient sulfur --withholding-days 7` adds dated steps. A step whose withholding period cannot clear the expected harvest is refused, and repeating an active ingredient consecutively warns about resistance rotation. `programme activate PROG-26` creates the planned sprays (once only, rolling back on duplicates) for the existing spray machinery to apply and enforce. `programme report --season 2026` shows progress and blocks without an active programme.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

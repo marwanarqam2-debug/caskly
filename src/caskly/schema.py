@@ -938,6 +938,63 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON spray_programme_steps(programme_id, planned_on);
         """,
     ),
+    (
+        18,
+        """
+        CREATE TABLE supplies (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            category TEXT NOT NULL
+                CHECK (category IN ('bottle', 'closure', 'label',
+                    'capsule', 'carton', 'yeast', 'nutrient', 'chemical',
+                    'filter', 'cleaning', 'other')),
+            unit TEXT NOT NULL DEFAULT 'each'
+                CHECK (unit IN ('each', 'g', 'kg', 'ml', 'l')),
+            reorder_level INTEGER NOT NULL DEFAULT 0
+                CHECK (reorder_level >= 0),
+            shelf_life_days INTEGER
+                CHECK (shelf_life_days IS NULL
+                    OR shelf_life_days BETWEEN 1 AND 3650),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'discontinued')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE supply_lots (
+            id INTEGER PRIMARY KEY,
+            supply_id INTEGER NOT NULL REFERENCES supplies(id),
+            lot_code TEXT NOT NULL COLLATE NOCASE,
+            received_on TEXT NOT NULL,
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            unit_cost_cents INTEGER NOT NULL CHECK (unit_cost_cents >= 0),
+            expires_on TEXT,
+            supplier TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'available'
+                CHECK (status IN ('available', 'quarantined', 'void')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (supply_id, lot_code)
+        );
+        CREATE INDEX idx_supply_lots
+            ON supply_lots(supply_id, expires_on, status);
+
+        CREATE TABLE supply_movements (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES supply_lots(id),
+            kind TEXT NOT NULL
+                CHECK (kind IN ('issue', 'return', 'adjust')),
+            quantity INTEGER NOT NULL CHECK (quantity != 0),
+            moved_on TEXT NOT NULL,
+            reference TEXT NOT NULL DEFAULT '',
+            reason TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_supply_movements
+            ON supply_movements(lot_id, moved_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

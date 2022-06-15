@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.19.0] - 2023-12-24
+
+### Added
+
+- Dry-goods and cellar supplies (bottles, closures, labels, capsules, cartons, yeast, nutrients, chemicals, filter media, cleaning) stocked as dated lots with supplier, unit cost and expiry derived from shelf life when not stated; expired-on-arrival deliveries refused and duplicate lot codes rejected.
+- Issuing is first-expiry-first-out across available lots, never touches expired or quarantined stock, rolls back whole when short, warns on near-expiry lots, and can be tied to a validated bottling run; returns go back to their exact lot capped at net-issued, adjustments need a reason and cannot drive a lot negative, and lots with movements cannot be voided away.
+- Report values stock at lot cost, flags supplies at or below reorder level, and lists expiring and expired lots.
+
 ## [0.18.0] - 2023-12-24
 
 ### Added

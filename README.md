@@ -270,6 +270,10 @@ the importing database keeps its own audit trail.
 
 `caskly programme add PROG-26 --block NORTH --season 2026 --expected-harvest 2026-09-20` starts a draft; `programme step PROG-26 --on 2026-04-10 --stage budburst --product SulfurFlow --active-ingredient sulfur --withholding-days 7` adds dated steps. A step whose withholding period cannot clear the expected harvest is refused, and repeating an active ingredient consecutively warns about resistance rotation. `programme activate PROG-26` creates the planned sprays (once only, rolling back on duplicates) for the existing spray machinery to apply and enforce. `programme report --season 2026` shows progress and blocks without an active programme.
 
+### Dry-goods supplies
+
+`supply add/receive/issue/return/adjust/quarantine/release/report` tracks bottles, closures, labels, yeast and cellar chemicals as dated lots. Issuing is first-expiry-first-out and refuses expired or quarantined stock; the report flags reorder levels and expiring lots and values what is on hand at lot cost.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

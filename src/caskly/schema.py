@@ -995,6 +995,80 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON supply_movements(lot_id, moved_on);
         """,
     ),
+    (
+        19,
+        """
+        CREATE TABLE growers (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            region TEXT NOT NULL DEFAULT '',
+            contact TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'inactive')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE grape_contracts (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            grower_id INTEGER NOT NULL REFERENCES growers(id),
+            variety_id INTEGER NOT NULL REFERENCES varieties(id),
+            season INTEGER NOT NULL CHECK (season BETWEEN 1900 AND 2100),
+            target_grams INTEGER NOT NULL CHECK (target_grams > 0),
+            price_cents_per_kg INTEGER NOT NULL
+                CHECK (price_cents_per_kg > 0),
+            min_brix_x10 INTEGER
+                CHECK (min_brix_x10 IS NULL
+                    OR min_brix_x10 BETWEEN 50 AND 400),
+            max_brix_x10 INTEGER
+                CHECK (max_brix_x10 IS NULL
+                    OR max_brix_x10 BETWEEN 50 AND 400),
+            discount_bp_per_tenth INTEGER NOT NULL DEFAULT 0
+                CHECK (discount_bp_per_tenth BETWEEN 0 AND 10000),
+            tolerance_pct INTEGER NOT NULL DEFAULT 10
+                CHECK (tolerance_pct BETWEEN 0 AND 100),
+            window_start TEXT,
+            window_end TEXT,
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'active', 'closed',
+                    'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_contracts_season
+            ON grape_contracts(season, status, grower_id);
+
+        CREATE TABLE grape_deliveries (
+            id INTEGER PRIMARY KEY,
+            contract_id INTEGER NOT NULL REFERENCES grape_contracts(id),
+            delivered_on TEXT NOT NULL,
+            gross_grams INTEGER NOT NULL CHECK (gross_grams > 0),
+            tare_grams INTEGER NOT NULL CHECK (tare_grams >= 0),
+            net_grams INTEGER NOT NULL CHECK (net_grams > 0),
+            brix_x10 INTEGER
+                CHECK (brix_x10 IS NULL OR brix_x10 BETWEEN 50 AND 400),
+            ph_x100 INTEGER
+                CHECK (ph_x100 IS NULL OR ph_x100 BETWEEN 200 AND 600),
+            ta_x100 INTEGER
+                CHECK (ta_x100 IS NULL OR ta_x100 BETWEEN 0 AND 3000),
+            vehicle TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending', 'accepted', 'rejected')),
+            reject_reason TEXT NOT NULL DEFAULT '',
+            adjusted_price_cents_per_kg INTEGER
+                CHECK (adjusted_price_cents_per_kg IS NULL
+                    OR adjusted_price_cents_per_kg >= 0),
+            payable_cents INTEGER
+                CHECK (payable_cents IS NULL OR payable_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_deliveries_contract
+            ON grape_deliveries(contract_id, status, delivered_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

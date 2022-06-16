@@ -1069,6 +1069,48 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON grape_deliveries(contract_id, status, delivered_on);
         """,
     ),
+    (
+        20,
+        """
+        CREATE TABLE vine_censuses (
+            id INTEGER PRIMARY KEY,
+            planting_id INTEGER NOT NULL REFERENCES plantings(id),
+            counted_on TEXT NOT NULL,
+            rows_from INTEGER NOT NULL CHECK (rows_from >= 1),
+            rows_to INTEGER NOT NULL CHECK (rows_to >= rows_from),
+            vines_expected INTEGER NOT NULL CHECK (vines_expected > 0),
+            healthy INTEGER NOT NULL CHECK (healthy >= 0),
+            weak INTEGER NOT NULL DEFAULT 0 CHECK (weak >= 0),
+            diseased INTEGER NOT NULL DEFAULT 0 CHECK (diseased >= 0),
+            dead INTEGER NOT NULL DEFAULT 0 CHECK (dead >= 0),
+            missing INTEGER NOT NULL DEFAULT 0 CHECK (missing >= 0),
+            counted_by TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_censuses_planting
+            ON vine_censuses(planting_id, counted_on, status);
+
+        CREATE TABLE replant_records (
+            id INTEGER PRIMARY KEY,
+            planting_id INTEGER NOT NULL REFERENCES plantings(id),
+            census_id INTEGER REFERENCES vine_censuses(id),
+            planted_on TEXT NOT NULL,
+            vines INTEGER NOT NULL CHECK (vines > 0),
+            rootstock TEXT NOT NULL DEFAULT '',
+            cost_cents INTEGER NOT NULL DEFAULT 0 CHECK (cost_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'planted'
+                CHECK (status IN ('planted', 'established', 'failed')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_replants_planting
+            ON replant_records(planting_id, planted_on, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

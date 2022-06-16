@@ -274,6 +274,10 @@ the importing database keeps its own audit trail.
 
 `supply add/receive/issue/return/adjust/quarantine/release/report` tracks bottles, closures, labels, yeast and cellar chemicals as dated lots. Issuing is first-expiry-first-out and refuses expired or quarantined stock; the report flags reorder levels and expiring lots and values what is on hand at lot cost.
 
+### Grape supply contracts
+
+`grower add/list` and `contract add/activate/deliver/accept/reject/report` manage bought-in fruit: a contract fixes target weight, price per kilogram and a Brix spec with a below-spec discount; deliveries are weighed gross/tare, priced on acceptance, capped at target plus tolerance, and the season report shows fulfilment, shortfalls and money owed per grower.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

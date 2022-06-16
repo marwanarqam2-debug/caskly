@@ -66,3 +66,4 @@ Data safety (backup/export/import) lives in transfer.py; no schema change.
 - soil.py: lab analyses with nutrient rating bands, deficiency/warning derivation and depth-scaled lime/P/K planning figures.
 - programme.py: season spray programmes with withholding-vs-harvest checks, rotation warnings and once-only activation into planned sprays.
 supplies.py: dry-goods lots, FEFO issuing, quarantine, reorder/expiry/valuation (schema 18).
+contracts.py: growers, grape contracts, priced deliveries, fulfilment report (schema 19).

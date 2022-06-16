@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.20.0] - 2023-12-24
+
+### Added
+
+- Growers and grape supply contracts: variety, season, target weight, price per kilogram, minimum/maximum Brix spec, below-spec discount in basis points per tenth of a Brix, tolerance percentage and a delivery window; draft/active/closed/cancelled lifecycle with guards (no cancelling accepted history, no deactivating a grower with live contracts).
+- Deliveries weighed gross and tare with net derived; accepting prices the load -- full price at spec, discounted below spec, refused outright when the contract allows no discount or the Brix was not recorded -- and accepted weight cannot pass target plus tolerance without an explicit --allow-over; rejections need a reason.
+- Season report of contracted versus accepted weight, weighted Brix, shortfalls beyond tolerance and payables per contract and grower.
+
 ## [0.19.0] - 2023-12-24
 
 ### Added

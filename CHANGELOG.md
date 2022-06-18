@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.21.0] - 2023-12-24
+
+### Added
+
+- Vine health censuses per planting and row range: healthy, weak, diseased, dead and missing counted against the vines expected in that range (planting density pro-rated by rows), with survival and productive percentages, uncounted and disease-share warnings, and a trend against the previous census; one live census per planting per date, voidable with a reason, removed plantings refuse counting.
+- Replant batches recorded against the gaps the latest census found -- cumulative replanting cannot exceed missing plus dead without an explicit --allow-over, failed batches reopen their gaps, established batches close them, with cost per vine.
+- Report flags plantings below a survival threshold, never-counted and stale censuses, and the total vines still to replant.
+
 ## [0.20.0] - 2023-12-24
 
 ### Added

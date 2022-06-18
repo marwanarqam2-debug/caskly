@@ -278,6 +278,10 @@ the importing database keeps its own audit trail.
 
 `grower add/list` and `contract add/activate/deliver/accept/reject/report` manage bought-in fruit: a contract fixes target weight, price per kilogram and a Brix spec with a below-spec discount; deliveries are weighed gross/tare, priced on acceptance, capped at target plus tolerance, and the season report shows fulfilment, shortfalls and money owed per grower.
 
+### Vine census and replanting
+
+`census add/list/report` counts healthy, weak, diseased, dead and missing vines per planting against the number expected in the counted rows, tracks survival as a trend between censuses, and `replant add/establish/fail` records new vines capped by the gaps the latest census found.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

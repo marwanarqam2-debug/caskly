@@ -40,6 +40,7 @@ from caskly import (
     programme,
     protection,
     sales,
+    sensory,
     soil,
     stock,
     supplies,
@@ -159,6 +160,7 @@ def build_parser() -> argparse.ArgumentParser:
     supplies.register(sub)
     contracts.register(sub)
     census.register(sub)
+    sensory.register(sub)
     return parser
 
 

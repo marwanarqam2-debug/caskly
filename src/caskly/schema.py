@@ -1111,6 +1111,67 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON replant_records(planting_id, planted_on, status);
         """,
     ),
+    (
+        21,
+        """
+        CREATE TABLE sensory_sessions (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            held_on TEXT NOT NULL,
+            purpose TEXT NOT NULL DEFAULT 'quality'
+                CHECK (purpose IN ('blend', 'release', 'ageing',
+                    'quality', 'benchmark')),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'open', 'closed',
+                    'cancelled')),
+            min_tasters INTEGER NOT NULL DEFAULT 3
+                CHECK (min_tasters BETWEEN 1 AND 50),
+            location TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_sensory_sessions
+            ON sensory_sessions(status, held_on);
+
+        CREATE TABLE sensory_samples (
+            id INTEGER PRIMARY KEY,
+            session_id INTEGER NOT NULL REFERENCES sensory_sessions(id),
+            lot_id INTEGER REFERENCES wine_lots(id),
+            benchmark_name TEXT NOT NULL DEFAULT '',
+            blind_code TEXT NOT NULL COLLATE NOCASE,
+            position INTEGER NOT NULL CHECK (position >= 1),
+            revealed INTEGER NOT NULL DEFAULT 0 CHECK (revealed IN (0, 1)),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK ((lot_id IS NOT NULL) != (benchmark_name != '')),
+            UNIQUE (session_id, blind_code),
+            UNIQUE (session_id, position)
+        );
+        CREATE INDEX idx_sensory_samples
+            ON sensory_samples(session_id, position);
+        CREATE INDEX idx_sensory_samples_lot
+            ON sensory_samples(lot_id);
+
+        CREATE TABLE sensory_scores (
+            id INTEGER PRIMARY KEY,
+            sample_id INTEGER NOT NULL REFERENCES sensory_samples(id),
+            taster TEXT NOT NULL COLLATE NOCASE,
+            appearance INTEGER NOT NULL CHECK (appearance BETWEEN 0 AND 15),
+            aroma INTEGER NOT NULL CHECK (aroma BETWEEN 0 AND 30),
+            palate INTEGER NOT NULL CHECK (palate BETWEEN 0 AND 40),
+            finish INTEGER NOT NULL CHECK (finish BETWEEN 0 AND 15),
+            faults TEXT NOT NULL DEFAULT '',
+            verdict TEXT NOT NULL DEFAULT 'hold'
+                CHECK (verdict IN ('reject', 'hold', 'ready',
+                    'excellent')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (sample_id, taster)
+        );
+        CREATE INDEX idx_sensory_scores
+            ON sensory_scores(sample_id, taster);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

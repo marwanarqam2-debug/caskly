@@ -282,6 +282,10 @@ the importing database keeps its own audit trail.
 
 `census add/list/report` counts healthy, weak, diseased, dead and missing vines per planting against the number expected in the counted rows, tracks survival as a trend between censuses, and `replant add/establish/fail` records new vines capped by the gaps the latest census found.
 
+### Blind sensory panels
+
+`sensory add/sample/open/score/close/reveal/list/show/report` runs blind tastings of wine lots and benchmark wines: 100-point score cards with a fixed fault vocabulary, identity masked until reveal, consensus recommendations that fault majorities can override, taster calibration and lot score history.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.22.0] - 2023-12-24
+
+### Added
+
+- Blind sensory panels: sessions by purpose (blend, release, ageing, quality, benchmark) pour estate lots or external benchmark wines under blind codes; lot identity is masked in every view until the session is closed and explicitly revealed.
+- Each taster scores a sample once on a 100-point card (appearance 15, aroma 30, palate 40, finish 15) with faults from a fixed vocabulary and a verdict; severe-fault and score/verdict mismatches warn at entry, and closing requires every sample to reach the session minimum panel size.
+- Consensus reports mean, median, spread, component means, fault and verdict counts and a derived recommendation -- a majority severe-fault or reject call overrides generous scores. Report adds fault totals, taster calibration (harsh/lenient flags against the panel mean) and a lot consensus history with trend.
+
 ## [0.21.0] - 2023-12-24
 
 ### Added

@@ -68,3 +68,4 @@ Data safety (backup/export/import) lives in transfer.py; no schema change.
 supplies.py: dry-goods lots, FEFO issuing, quarantine, reorder/expiry/valuation (schema 18).
 contracts.py: growers, grape contracts, priced deliveries, fulfilment report (schema 19).
 census.py: vine health censuses, survival trend, gap-capped replanting (schema 20).
+sensory.py: blind panels, masked samples, 100-point cards, consensus and taster calibration (schema 21).

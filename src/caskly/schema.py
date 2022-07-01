@@ -1172,6 +1172,84 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON sensory_scores(sample_id, taster);
         """,
     ),
+    (
+        22,
+        """
+        CREATE TABLE crews (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            leader TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'inactive')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE crew_members (
+            id INTEGER PRIMARY KEY,
+            crew_id INTEGER NOT NULL REFERENCES crews(id),
+            name TEXT NOT NULL COLLATE NOCASE,
+            role TEXT NOT NULL DEFAULT 'picker'
+                CHECK (role IN ('picker', 'driver', 'supervisor')),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'left')),
+            joined_on TEXT,
+            left_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_crew_members ON crew_members(crew_id, status);
+
+        CREATE TABLE crew_shifts (
+            id INTEGER PRIMARY KEY,
+            crew_id INTEGER NOT NULL REFERENCES crews(id),
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            pick_id INTEGER REFERENCES harvest_picks(id),
+            worked_on TEXT NOT NULL,
+            start_minute INTEGER NOT NULL
+                CHECK (start_minute BETWEEN 0 AND 1439),
+            end_minute INTEGER NOT NULL
+                CHECK (end_minute BETWEEN 1 AND 1440),
+            break_minutes INTEGER NOT NULL DEFAULT 0
+                CHECK (break_minutes >= 0),
+            pay_basis TEXT NOT NULL DEFAULT 'piece'
+                CHECK (pay_basis IN ('piece', 'hourly', 'mixed')),
+            piece_rate_cents_per_kg INTEGER NOT NULL DEFAULT 0
+                CHECK (piece_rate_cents_per_kg >= 0),
+            hourly_rate_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (hourly_rate_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'closed', 'paid', 'cancelled')),
+            paid_on TEXT,
+            pay_reference TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (end_minute > start_minute)
+        );
+        CREATE INDEX idx_crew_shifts
+            ON crew_shifts(crew_id, worked_on, status);
+        CREATE INDEX idx_crew_shifts_block
+            ON crew_shifts(block_id, worked_on);
+
+        CREATE TABLE shift_entries (
+            id INTEGER PRIMARY KEY,
+            shift_id INTEGER NOT NULL REFERENCES crew_shifts(id),
+            member_id INTEGER NOT NULL REFERENCES crew_members(id),
+            kg_grams INTEGER NOT NULL DEFAULT 0 CHECK (kg_grams >= 0),
+            bins INTEGER NOT NULL DEFAULT 0 CHECK (bins >= 0),
+            hours_minutes INTEGER
+                CHECK (hours_minutes IS NULL OR hours_minutes > 0),
+            bonus_cents INTEGER NOT NULL DEFAULT 0 CHECK (bonus_cents >= 0),
+            deduction_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (deduction_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (shift_id, member_id)
+        );
+        CREATE INDEX idx_shift_entries ON shift_entries(shift_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

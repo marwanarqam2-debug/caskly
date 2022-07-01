@@ -30,6 +30,7 @@ from caskly import (
     club,
     compliance,
     contracts,
+    crews,
     crop,
     customers,
     fermentation,
@@ -161,6 +162,7 @@ def build_parser() -> argparse.ArgumentParser:
     contracts.register(sub)
     census.register(sub)
     sensory.register(sub)
+    crews.register(sub)
     return parser
 
 

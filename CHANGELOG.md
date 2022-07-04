@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.23.0] - 2023-12-24
+
+### Added
+
+- Harvest crews with members by role (picker, driver, supervisor), joining and leaving guarded against open shifts, and crew deactivation refused while a shift is open.
+- Crew shifts in a block with start/end/break times, overlap refusal per crew, and piece, hourly or mixed pay -- mixed pays the greater of piece and hourly so a slow block still pays a floor; rates required per basis, shifts capped at 16 hours.
+- Shift entries record kilograms, bins, part-shift hours, bonus and deduction; when a shift is tied to a harvest pick, claimed kilograms cannot exceed the pick weight without an explicit override. Closing freezes pay and flags effective hourly rates below a floor; paying records date and reference. Season report totals kilograms, hours, gross and unpaid pay, productivity and cost per kilogram by crew, member and block.
+
 ## [0.22.0] - 2023-12-24
 
 ### Added

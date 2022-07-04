@@ -286,6 +286,10 @@ the importing database keeps its own audit trail.
 
 `sensory add/sample/open/score/close/reveal/list/show/report` runs blind tastings of wine lots and benchmark wines: 100-point score cards with a fixed fault vocabulary, identity masked until reveal, consensus recommendations that fault majorities can override, taster calibration and lot score history.
 
+### Harvest crews and piece-rate pay
+
+`crew add/member/leave/shift/entry/close/pay/cancel/shifts/report` manages picking crews and what the work cost: piece, hourly or mixed (greater-of) pay, entries capped by the linked pick weight, below-floor effective-rate flags, and season productivity and cost-per-kilogram reporting.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

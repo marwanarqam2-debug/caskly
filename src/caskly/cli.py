@@ -27,6 +27,7 @@ from caskly import (
     bottling,
     cellar,
     census,
+    certification,
     club,
     compliance,
     contracts,
@@ -163,6 +164,7 @@ def build_parser() -> argparse.ArgumentParser:
     census.register(sub)
     sensory.register(sub)
     crews.register(sub)
+    certification.register(sub)
     return parser
 
 

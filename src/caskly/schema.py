@@ -1250,6 +1250,77 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_shift_entries ON shift_entries(shift_id);
         """,
     ),
+    (
+        23,
+        """
+        CREATE TABLE certifications (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            scheme TEXT NOT NULL
+                CHECK (scheme IN ('organic', 'biodynamic', 'sustainable',
+                    'appellation', 'food_safety', 'other')),
+            certifier TEXT NOT NULL,
+            block_id INTEGER REFERENCES blocks(id),
+            status TEXT NOT NULL DEFAULT 'applied'
+                CHECK (status IN ('applied', 'auditing', 'certified',
+                    'suspended', 'lapsed', 'withdrawn')),
+            certificate_no TEXT NOT NULL DEFAULT '',
+            issued_on TEXT,
+            expires_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_certifications
+            ON certifications(status, scheme, expires_on);
+
+        CREATE TABLE cert_audits (
+            id INTEGER PRIMARY KEY,
+            certification_id INTEGER NOT NULL
+                REFERENCES certifications(id),
+            kind TEXT NOT NULL DEFAULT 'initial'
+                CHECK (kind IN ('initial', 'surveillance',
+                    'recertification', 'unannounced')),
+            scheduled_on TEXT NOT NULL,
+            completed_on TEXT,
+            auditor TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'scheduled'
+                CHECK (status IN ('scheduled', 'in_progress',
+                    'completed', 'cancelled')),
+            outcome TEXT
+                CHECK (outcome IS NULL OR outcome IN
+                    ('pass', 'pass_with_findings', 'fail')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_cert_audits
+            ON cert_audits(certification_id, status, scheduled_on);
+
+        CREATE TABLE audit_findings (
+            id INTEGER PRIMARY KEY,
+            audit_id INTEGER NOT NULL REFERENCES cert_audits(id),
+            severity TEXT NOT NULL
+                CHECK (severity IN ('critical', 'major', 'minor',
+                    'observation')),
+            clause TEXT NOT NULL DEFAULT '',
+            description TEXT NOT NULL,
+            owner TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'in_progress', 'resolved',
+                    'verified')),
+            raised_on TEXT NOT NULL,
+            due_on TEXT,
+            evidence TEXT NOT NULL DEFAULT '',
+            resolved_on TEXT,
+            resolved_by TEXT NOT NULL DEFAULT '',
+            verified_on TEXT,
+            verified_by TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_audit_findings
+            ON audit_findings(audit_id, status, severity, due_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

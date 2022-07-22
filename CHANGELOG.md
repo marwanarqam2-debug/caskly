@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.24.0] - 2023-12-24
+
+### Added
+
+- Certification schemes (organic, biodynamic, sustainable, appellation, food safety) scoped to the estate or one block, with certifier, certificate number and validity window; applied/auditing/certified/suspended/lapsed/withdrawn lifecycle with reasons required for suspension and withdrawal.
+- Audits (initial, surveillance, recertification, unannounced) scheduled, started and completed with the outcome derived from findings -- an audit with open critical findings cannot pass, override or not, and one live audit per certification at a time.
+- Findings carry severity, clause, owner and a due date derived from severity (critical 7 days, major 30, minor 90, observation 180), move open to in-progress to resolved to verified, need evidence to resolve, and cannot be verified by whoever resolved them.
+- Certificates issue only from a fresh (180-day) non-failed audit with no unverified critical/major findings; reinstatement from suspension waits for critical findings to verify closed. Report shows days to expiry, expiring-soon and expired-but-marked-certified certificates, overdue corrective actions and next surveillance due dates.
+
 ## [0.23.0] - 2023-12-24
 
 ### Added

@@ -70,3 +70,4 @@ contracts.py: growers, grape contracts, priced deliveries, fulfilment report (sc
 census.py: vine health censuses, survival trend, gap-capped replanting (schema 20).
 sensory.py: blind panels, masked samples, 100-point cards, consensus and taster calibration (schema 21).
 crews.py: harvest crews, shifts, piece/hourly/mixed pay capped by pick weight (schema 22).
+certification.py: schemes, audits, severity findings, corrective actions, issue guards (schema 23).

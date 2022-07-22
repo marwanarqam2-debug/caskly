@@ -290,6 +290,10 @@ the importing database keeps its own audit trail.
 
 `crew add/member/leave/shift/entry/close/pay/cancel/shifts/report` manages picking crews and what the work cost: piece, hourly or mixed (greater-of) pay, entries capped by the linked pick weight, below-floor effective-rate flags, and season productivity and cost-per-kilogram reporting.
 
+### Certification and audits
+
+`cert add/audit/start/finding/progress/resolve/verify/complete/issue/suspend/reinstate/report` tracks organic, biodynamic, sustainable, appellation and food-safety claims: audit outcomes derived from findings, severity-derived corrective-action due dates, evidence-based resolution with independent verification, and issuing blocked by stale audits or open critical/major findings.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -38,6 +38,7 @@ from caskly import (
     fieldwork,
     harvest,
     invoicing,
+    nursery,
     operations,
     programme,
     protection,
@@ -165,6 +166,7 @@ def build_parser() -> argparse.ArgumentParser:
     sensory.register(sub)
     crews.register(sub)
     certification.register(sub)
+    nursery.register(sub)
     return parser
 
 

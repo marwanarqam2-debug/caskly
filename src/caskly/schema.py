@@ -1321,6 +1321,62 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON audit_findings(audit_id, status, severity, due_on);
         """,
     ),
+    (
+        24,
+        """
+        CREATE TABLE nursery_batches (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            variety_id INTEGER NOT NULL REFERENCES varieties(id),
+            clone TEXT NOT NULL DEFAULT '',
+            rootstock TEXT NOT NULL DEFAULT '',
+            method TEXT NOT NULL DEFAULT 'grafted'
+                CHECK (method IN ('grafted', 'own_rooted')),
+            source_block_id INTEGER REFERENCES blocks(id),
+            status TEXT NOT NULL DEFAULT 'collected'
+                CHECK (status IN ('collected', 'callusing', 'planted',
+                    'growing', 'graded', 'dispatched', 'failed',
+                    'closed')),
+            quantity_started INTEGER NOT NULL CHECK (quantity_started > 0),
+            quantity_struck INTEGER
+                CHECK (quantity_struck IS NULL OR quantity_struck >= 0),
+            quantity_first INTEGER NOT NULL DEFAULT 0
+                CHECK (quantity_first >= 0),
+            quantity_second INTEGER NOT NULL DEFAULT 0
+                CHECK (quantity_second >= 0),
+            quantity_culled INTEGER NOT NULL DEFAULT 0
+                CHECK (quantity_culled >= 0),
+            dispatched_first INTEGER NOT NULL DEFAULT 0
+                CHECK (dispatched_first >= 0),
+            dispatched_second INTEGER NOT NULL DEFAULT 0
+                CHECK (dispatched_second >= 0),
+            collected_on TEXT NOT NULL,
+            graded_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (quantity_struck IS NULL
+                   OR quantity_struck <= quantity_started),
+            CHECK (dispatched_first <= quantity_first),
+            CHECK (dispatched_second <= quantity_second)
+        );
+        CREATE INDEX idx_nursery_batches
+            ON nursery_batches(status, variety_id, collected_on);
+
+        CREATE TABLE nursery_dispatches (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL REFERENCES nursery_batches(id),
+            block_id INTEGER REFERENCES blocks(id),
+            destination TEXT NOT NULL DEFAULT '',
+            grade TEXT NOT NULL CHECK (grade IN ('first', 'second')),
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            dispatched_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_nursery_dispatches
+            ON nursery_dispatches(batch_id, dispatched_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -1377,6 +1377,60 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON nursery_dispatches(batch_id, dispatched_on);
         """,
     ),
+    (
+        25,
+        """
+        CREATE TABLE water_sources (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL
+                CHECK (kind IN ('bore', 'dam', 'river', 'mains',
+                    'recycled')),
+            licence_no TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'restricted', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_water_sources
+            ON water_sources(status, kind);
+
+        CREATE TABLE water_allocations (
+            id INTEGER PRIMARY KEY,
+            source_id INTEGER NOT NULL REFERENCES water_sources(id),
+            season_year INTEGER NOT NULL
+                CHECK (season_year BETWEEN 2000 AND 2100),
+            allocated_kl INTEGER NOT NULL CHECK (allocated_kl > 0),
+            carryover_kl INTEGER NOT NULL DEFAULT 0
+                CHECK (carryover_kl >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (source_id, season_year)
+        );
+        CREATE INDEX idx_water_allocations
+            ON water_allocations(source_id, season_year);
+
+        CREATE TABLE water_uses (
+            id INTEGER PRIMARY KEY,
+            source_id INTEGER NOT NULL REFERENCES water_sources(id),
+            block_id INTEGER REFERENCES blocks(id),
+            used_on TEXT NOT NULL,
+            quantity_kl INTEGER NOT NULL CHECK (quantity_kl > 0),
+            purpose TEXT NOT NULL DEFAULT 'irrigation'
+                CHECK (purpose IN ('irrigation', 'frost_protection',
+                    'cellar', 'amenity', 'other')),
+            meter_kl INTEGER
+                CHECK (meter_kl IS NULL OR meter_kl >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_water_uses
+            ON water_uses(source_id, used_on);
+        CREATE INDEX idx_water_uses_block
+            ON water_uses(block_id, used_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

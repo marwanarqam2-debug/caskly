@@ -50,6 +50,7 @@ from caskly import (
     tastings,
     transfer,
     vineyard,
+    water,
     weather,
 )
 from caskly.errors import CasklyError
@@ -167,6 +168,7 @@ def build_parser() -> argparse.ArgumentParser:
     crews.register(sub)
     certification.register(sub)
     nursery.register(sub)
+    water.register(sub)
     return parser
 
 

@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.25.0] - 2023-12-24
+
+### Added
+
+- Nursery propagation batches (schema v24): grafted and own-rooted cuttings from collection through callusing, planting out, grading and dispatch
+- Shrinking-count rules enforced: struck <= started, graded + culled <= struck, dispatched <= graded per grade; grafted batches must calluse first
+- Take and grade-out percentages with low-take warnings, dispatch to blocks or external destinations, pipeline report by variety
+
 ## [0.24.0] - 2023-12-24
 
 ### Added

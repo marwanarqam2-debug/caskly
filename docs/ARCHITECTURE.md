@@ -71,3 +71,4 @@ census.py: vine health censuses, survival trend, gap-capped replanting (schema 2
 sensory.py: blind panels, masked samples, 100-point cards, consensus and taster calibration (schema 21).
 crews.py: harvest crews, shifts, piece/hourly/mixed pay capped by pick weight (schema 22).
 certification.py: schemes, audits, severity findings, corrective actions, issue guards (schema 23).
+nursery.py: propagation batches, callusing, grading, dispatch, take report (schema 24).

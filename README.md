@@ -298,6 +298,10 @@ the importing database keeps its own audit trail.
 
 `nursery add|calluse|plant|grow|grade|dispatch|fail|close|list|show|report` tracks propagation batches from scion collection to dispatch. Counts only shrink: struck cannot exceed started, graded plus culled cannot exceed struck, and dispatched cannot exceed graded. Take and grade-out percentages are reported with low-take warnings.
 
+### Water sources and allocations
+
+`water source-add|source-list|source-show|source-status|allocate|use|uses|report` tracks where irrigation water comes from and how much of each season's allocation is left. Use beyond allocated plus carryover kilolitres is refused unless explicitly allowed, restricted sources refuse amenity use, and cumulative meter readings are cross-checked against logged use.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

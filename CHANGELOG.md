@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.26.0] - 2023-12-24
+
+### Added
+
+- Water sources, seasonal allocations and metered use (schema v25): bore/dam/river/mains/recycled sources with licence numbers and active/restricted/retired status
+- Use is capped by allocated plus carryover kilolitres per season unless explicitly allowed over; restricted sources refuse amenity use; meter readings must be monotonic with delta cross-checks
+- Season report with remaining volume, percent used, near-limit and over-allocated warnings
+
 ## [0.25.0] - 2023-12-24
 
 ### Added

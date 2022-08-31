@@ -34,6 +34,7 @@ from caskly import (
     crews,
     crop,
     customers,
+    export,
     fermentation,
     fieldwork,
     harvest,
@@ -169,6 +170,7 @@ def build_parser() -> argparse.ArgumentParser:
     certification.register(sub)
     nursery.register(sub)
     water.register(sub)
+    export.register(sub)
     return parser
 
 

@@ -1431,6 +1431,68 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON water_uses(block_id, used_on);
         """,
     ),
+    (
+        26,
+        """
+        CREATE TABLE export_consignments (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            customer_id INTEGER NOT NULL REFERENCES customers(id),
+            market TEXT NOT NULL,
+            incoterm TEXT NOT NULL DEFAULT 'fob'
+                CHECK (incoterm IN ('exw', 'fca', 'fob', 'cfr', 'cif',
+                    'dap', 'ddp')),
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'packing', 'ready',
+                    'dispatched', 'arrived', 'cancelled')),
+            freight_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (freight_cents >= 0),
+            dispatched_on TEXT,
+            arrived_on TEXT,
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_export_consignments
+            ON export_consignments(status, market, customer_id);
+
+        CREATE TABLE export_lines (
+            id INTEGER PRIMARY KEY,
+            consignment_id INTEGER NOT NULL
+                REFERENCES export_consignments(id),
+            stock_id INTEGER NOT NULL REFERENCES finished_stock(id),
+            cases INTEGER NOT NULL CHECK (cases > 0),
+            price_per_case_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (price_per_case_cents >= 0),
+            created_at TEXT NOT NULL,
+            UNIQUE (consignment_id, stock_id)
+        );
+        CREATE INDEX idx_export_lines
+            ON export_lines(consignment_id, stock_id);
+
+        CREATE TABLE export_documents (
+            id INTEGER PRIMARY KEY,
+            consignment_id INTEGER NOT NULL
+                REFERENCES export_consignments(id),
+            kind TEXT NOT NULL
+                CHECK (kind IN ('certificate_of_origin',
+                    'health_certificate', 'lab_analysis',
+                    'bill_of_lading', 'packing_list',
+                    'commercial_invoice', 'phytosanitary')),
+            required INTEGER NOT NULL DEFAULT 1
+                CHECK (required IN (0, 1)),
+            status TEXT NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending', 'issued')),
+            reference TEXT NOT NULL DEFAULT '',
+            issued_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (consignment_id, kind)
+        );
+        CREATE INDEX idx_export_documents
+            ON export_documents(consignment_id, status, kind);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

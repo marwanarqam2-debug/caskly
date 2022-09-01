@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.27.0] - 2023-12-24
+
+### Added
+
+- Export consignments (schema v26): customer, market, Incoterms and freight, with case lines that reserve finished stock on entry and release on removal or cancellation
+- Standard document checklist (commercial invoice, packing list, certificate of origin, bill of lading) auto-created; ready and dispatch are gated on every required document being issued, and dispatch re-checks the gate
+- Dispatch decrements on-hand and reserved cases; report by status and market with goods value, landed cost per case and missing-document consignments
+
 ## [0.26.0] - 2023-12-24
 
 ### Added

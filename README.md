@@ -302,6 +302,10 @@ the importing database keeps its own audit trail.
 
 `water source-add|source-list|source-show|source-status|allocate|use|uses|report` tracks where irrigation water comes from and how much of each season's allocation is left. Use beyond allocated plus carryover kilolitres is refused unless explicitly allowed, restricted sources refuse amenity use, and cumulative meter readings are cross-checked against logged use.
 
+### Export consignments
+
+`consignment add|list|show|line|unline|document|require-doc|ready|dispatch|arrive|cancel|report` runs export shipments. Case lines reserve finished stock immediately, the standard document checklist must be fully issued before a consignment can be marked ready or dispatched, and cancelling releases every reservation.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

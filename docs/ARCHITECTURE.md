@@ -73,3 +73,4 @@ crews.py: harvest crews, shifts, piece/hourly/mixed pay capped by pick weight (s
 certification.py: schemes, audits, severity findings, corrective actions, issue guards (schema 23).
 nursery.py: propagation batches, callusing, grading, dispatch, take report (schema 24).
 water.py: sources, seasonal allocations, capped metered use, season report (schema 25).
+export.py: consignments, case reservation, document gating, dispatch (schema 26).

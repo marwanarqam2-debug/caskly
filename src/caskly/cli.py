@@ -46,6 +46,7 @@ from caskly import (
     sales,
     sensory,
     soil,
+    sparkling,
     stock,
     supplies,
     tastings,
@@ -171,6 +172,7 @@ def build_parser() -> argparse.ArgumentParser:
     nursery.register(sub)
     water.register(sub)
     export.register(sub)
+    sparkling.register(sub)
     return parser
 
 

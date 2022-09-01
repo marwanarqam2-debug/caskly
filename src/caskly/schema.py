@@ -1493,6 +1493,118 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON export_documents(consignment_id, status, kind);
         """,
     ),
+    (
+        27,
+        """
+        CREATE TABLE sparkling_batches (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            method TEXT NOT NULL DEFAULT 'traditional'
+                CHECK (method IN ('traditional', 'transfer',
+                    'ancestral')),
+            status TEXT NOT NULL DEFAULT 'tirage'
+                CHECK (status IN ('tirage', 'ageing_on_lees',
+                    'riddling', 'disgorged', 'finished', 'cancelled')),
+            bottles_filled INTEGER NOT NULL CHECK (bottles_filled > 0),
+            bottle_ml INTEGER NOT NULL
+                CHECK (bottle_ml BETWEEN 100 AND 15000),
+            tirage_on TEXT NOT NULL,
+            yeast_g_per_l_x100 INTEGER NOT NULL DEFAULT 0
+                CHECK (yeast_g_per_l_x100 >= 0),
+            sugar_g_per_l_x100 INTEGER NOT NULL DEFAULT 0
+                CHECK (sugar_g_per_l_x100 >= 0),
+            target_pressure_bar_x10 INTEGER NOT NULL DEFAULT 60
+                CHECK (target_pressure_bar_x10 BETWEEN 10 AND 100),
+            min_lees_months INTEGER NOT NULL DEFAULT 9
+                CHECK (min_lees_months BETWEEN 0 AND 240),
+            lees_override_reason TEXT NOT NULL DEFAULT '',
+            disgorged_bottles INTEGER NOT NULL DEFAULT 0
+                CHECK (disgorged_bottles >= 0),
+            disgorged_on TEXT,
+            dosage_g_per_l_x100 INTEGER
+                CHECK (dosage_g_per_l_x100 IS NULL
+                       OR dosage_g_per_l_x100 >= 0),
+            sweetness TEXT
+                CHECK (sweetness IS NULL OR sweetness IN
+                    ('brut_nature', 'extra_brut', 'brut', 'extra_dry',
+                     'dry', 'demi_sec', 'doux')),
+            closure TEXT
+                CHECK (closure IS NULL OR closure IN
+                    ('cork', 'crown', 'screwcap', 'glass_stopper')),
+            finished_on TEXT,
+            cancelled_on TEXT,
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_sparkling_batches
+            ON sparkling_batches(status, lot_id, tirage_on);
+
+        CREATE TABLE sparkling_riddling (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL REFERENCES sparkling_batches(id),
+            riddled_on TEXT NOT NULL,
+            method TEXT NOT NULL
+                CHECK (method IN ('hand', 'gyropalette')),
+            bottles_turned INTEGER NOT NULL CHECK (bottles_turned > 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_sparkling_riddling
+            ON sparkling_riddling(batch_id, riddled_on);
+
+        CREATE TABLE sparkling_pressure (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL REFERENCES sparkling_batches(id),
+            read_on TEXT NOT NULL,
+            pressure_bar_x10 INTEGER NOT NULL
+                CHECK (pressure_bar_x10 BETWEEN 0 AND 150),
+            sample_bottles INTEGER NOT NULL DEFAULT 1
+                CHECK (sample_bottles > 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_sparkling_pressure
+            ON sparkling_pressure(batch_id, read_on);
+
+        CREATE TABLE sparkling_losses (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL REFERENCES sparkling_batches(id),
+            stage TEXT NOT NULL
+                CHECK (stage IN ('tirage', 'ageing_on_lees',
+                    'riddling', 'disgorging')),
+            kind TEXT NOT NULL
+                CHECK (kind IN ('breakage', 'leakage', 'oxidised',
+                    'sample', 'cancelled', 'other')),
+            bottles INTEGER NOT NULL CHECK (bottles > 0),
+            reason TEXT NOT NULL,
+            recorded_on TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_sparkling_losses
+            ON sparkling_losses(batch_id, stage, kind);
+
+        CREATE TABLE sparkling_disgorgements (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL REFERENCES sparkling_batches(id),
+            disgorged_on TEXT NOT NULL,
+            bottles INTEGER NOT NULL CHECK (bottles > 0),
+            dosage_g_per_l_x100 INTEGER NOT NULL
+                CHECK (dosage_g_per_l_x100 >= 0),
+            sweetness TEXT NOT NULL
+                CHECK (sweetness IN ('brut_nature', 'extra_brut',
+                    'brut', 'extra_dry', 'dry', 'demi_sec', 'doux')),
+            closure TEXT NOT NULL
+                CHECK (closure IN ('cork', 'crown', 'screwcap',
+                    'glass_stopper')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_sparkling_disgorgements
+            ON sparkling_disgorgements(batch_id, disgorged_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

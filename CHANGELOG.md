@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.28.0] - 2023-12-24
+
+### Added
+
+- Sparkling programme (schema v27): tirage batches from ageing/ready base lots with lot volume deducted at bottling, yeast/sugar, target pressure and a configurable minimum lees age
+- Lees-age gate on riddling and disgorging with an explicit audited override; riddling records, pressure readings with traditional-method range warnings, per-stage breakage/loss tracking
+- Tranche disgorging with dosage-derived sweetness category (brut nature to doux) and closure; cancellation before disgorging writes bottles off without restoring lot volume; report by stage with lees-age distribution, disgorging yield and losses
+
 ## [0.27.0] - 2023-12-24
 
 ### Added

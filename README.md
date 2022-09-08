@@ -306,6 +306,10 @@ the importing database keeps its own audit trail.
 
 `consignment add|list|show|line|unline|document|require-doc|ready|dispatch|arrive|cancel|report` runs export shipments. Case lines reserve finished stock immediately, the standard document checklist must be fully issued before a consignment can be marked ready or dispatched, and cancelling releases every reservation.
 
+### Sparkling programme
+
+`sparkling add|age|riddle|pressure|loss|disgorge|finish|cancel|list|show|report` runs traditional-method production. Tirage bottles an ageing or ready base lot and deducts its volume at once; riddling and disgorging are gated on the batch's minimum lees age (an explicit override reason is recorded and audited), dosage derives the sweetness category from brut nature to doux, and breakage is tracked per stage so remaining bottles on lees are always exact. Cancelling before disgorging writes the bottles off rather than restoring lot volume.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

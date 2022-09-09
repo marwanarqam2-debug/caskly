@@ -310,6 +310,10 @@ the importing database keeps its own audit trail.
 
 `sparkling add|age|riddle|pressure|loss|disgorge|finish|cancel|list|show|report` runs traditional-method production. Tirage bottles an ageing or ready base lot and deducts its volume at once; riddling and disgorging are gated on the batch's minimum lees age (an explicit override reason is recorded and audited), dosage derives the sweetness category from brut nature to doux, and breakage is tracked per stage so remaining bottles on lees are always exact. Cancelling before disgorging writes the bottles off rather than restoring lot volume.
 
+### Customer returns and credit notes
+
+`return add|line|receive|inspect|release|credit|reject|cancel|list|show|report` handles wine coming back against shipped or delivered orders. Lines are capped at ordered cases minus live returns' claims, inspection restocks resaleable cases, destroys damaged/faulty ones and holds quarantine cases until a release decision, and credit notes (whole or partial, never double-crediting) reverse the order discount and invoice tax exactly, applying against the invoice balance still owed or becoming refund due / account credit without mutating invoice totals.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

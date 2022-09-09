@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.29.0] - 2023-12-24
+
+### Added
+
+- Customer returns (schema v28): returns against shipped/delivered orders by reason kind, lines capped at ordered cases minus live returns' claims so cases cannot be returned or credited twice
+- Per-line inspection fates: resaleable restocks, damaged/faulty destroyed, quarantine held until a release decision restocks or destroys; rejection/cancellation only before inspection
+- Credit notes in whole or partial tranches reversing order discount and invoice tax half-up per note, applied against net invoice balance owed with refund-due/account-credit remainder and invoice totals never mutated; report by reason/customer with return rate and resaleable recovery
+
 ## [0.28.0] - 2023-12-24
 
 ### Added

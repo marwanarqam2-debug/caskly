@@ -75,3 +75,4 @@ nursery.py: propagation batches, callusing, grading, dispatch, take report (sche
 water.py: sources, seasonal allocations, capped metered use, season report (schema 25).
 export.py: consignments, case reservation, document gating, dispatch (schema 26).
 sparkling.py: tirage, lees ageing gate, riddling, pressure, tranche disgorging with dosage sweetness, per-stage losses (schema 27).
+returns.py: customer returns, inspection fates, quarantine release, credit notes applied/refund-due/account-credit (schema 28).

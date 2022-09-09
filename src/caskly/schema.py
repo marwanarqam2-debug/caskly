@@ -1605,6 +1605,95 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON sparkling_disgorgements(batch_id, disgorged_on);
         """,
     ),
+    (
+        28,
+        """
+        CREATE TABLE customer_returns (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            order_id INTEGER NOT NULL REFERENCES orders(id),
+            reason_kind TEXT NOT NULL DEFAULT 'other'
+                CHECK (reason_kind IN ('corked', 'faulty', 'damaged',
+                    'wrong_item', 'over_supply', 'recall', 'other')),
+            status TEXT NOT NULL DEFAULT 'requested'
+                CHECK (status IN ('requested', 'received',
+                    'inspected', 'credited', 'rejected', 'cancelled')),
+            requested_on TEXT,
+            received_on TEXT,
+            inspected_on TEXT,
+            credited_on TEXT,
+            close_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_customer_returns
+            ON customer_returns(status, order_id, reason_kind);
+
+        CREATE TABLE return_lines (
+            id INTEGER PRIMARY KEY,
+            return_id INTEGER NOT NULL
+                REFERENCES customer_returns(id),
+            stock_id INTEGER NOT NULL REFERENCES finished_stock(id),
+            cases INTEGER NOT NULL CHECK (cases > 0),
+            condition TEXT
+                CHECK (condition IS NULL OR condition IN
+                    ('resaleable', 'damaged', 'faulty', 'quarantine')),
+            disposition TEXT NOT NULL DEFAULT 'pending'
+                CHECK (disposition IN ('pending', 'restocked',
+                    'destroyed', 'quarantined', 'released_restocked',
+                    'released_destroyed')),
+            credited_cases INTEGER NOT NULL DEFAULT 0
+                CHECK (credited_cases >= 0
+                       AND credited_cases <= cases),
+            inspected_on TEXT,
+            created_at TEXT NOT NULL,
+            UNIQUE (return_id, stock_id)
+        );
+        CREATE INDEX idx_return_lines
+            ON return_lines(return_id, stock_id, disposition);
+
+        CREATE TABLE credit_notes (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            return_id INTEGER NOT NULL
+                REFERENCES customer_returns(id),
+            invoice_id INTEGER REFERENCES invoices(id),
+            issued_on TEXT NOT NULL,
+            gross_cents INTEGER NOT NULL CHECK (gross_cents >= 0),
+            discount_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (discount_cents >= 0),
+            net_cents INTEGER NOT NULL CHECK (net_cents >= 0),
+            tax_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (tax_cents >= 0),
+            total_cents INTEGER NOT NULL CHECK (total_cents >= 0),
+            applied_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (applied_cents >= 0),
+            refund_due_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (refund_due_cents >= 0),
+            status TEXT NOT NULL
+                CHECK (status IN ('applied', 'partially_applied',
+                    'refund_due', 'account_credit')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_credit_notes
+            ON credit_notes(return_id, invoice_id, status);
+
+        CREATE TABLE credit_note_lines (
+            id INTEGER PRIMARY KEY,
+            credit_note_id INTEGER NOT NULL
+                REFERENCES credit_notes(id),
+            return_line_id INTEGER NOT NULL
+                REFERENCES return_lines(id),
+            cases INTEGER NOT NULL CHECK (cases > 0),
+            unit_price_cents INTEGER NOT NULL
+                CHECK (unit_price_cents >= 0),
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_credit_note_lines
+            ON credit_note_lines(credit_note_id, return_line_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

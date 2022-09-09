@@ -43,6 +43,7 @@ from caskly import (
     operations,
     programme,
     protection,
+    returns,
     sales,
     sensory,
     soil,
@@ -173,6 +174,7 @@ def build_parser() -> argparse.ArgumentParser:
     water.register(sub)
     export.register(sub)
     sparkling.register(sub)
+    returns.register(sub)
     return parser
 
 

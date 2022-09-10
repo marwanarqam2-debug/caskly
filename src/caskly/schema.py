@@ -1694,6 +1694,83 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON credit_note_lines(credit_note_id, return_line_id);
         """,
     ),
+    (
+        29,
+        """
+        CREATE TABLE barrels (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            cooperage TEXT NOT NULL,
+            oak_origin TEXT NOT NULL DEFAULT 'french'
+                CHECK (oak_origin IN ('french', 'american',
+                    'hungarian', 'other')),
+            toast TEXT NOT NULL DEFAULT 'medium'
+                CHECK (toast IN ('light', 'medium', 'medium_plus',
+                    'heavy', 'untoasted')),
+            capacity_ml INTEGER NOT NULL CHECK (capacity_ml > 0),
+            purchased_on TEXT NOT NULL,
+            cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (cost_cents >= 0),
+            life_years INTEGER NOT NULL DEFAULT 5
+                CHECK (life_years BETWEEN 1 AND 50),
+            status TEXT NOT NULL DEFAULT 'new'
+                CHECK (status IN ('new', 'filled', 'empty_clean',
+                    'empty_dirty', 'repair', 'retired')),
+            retired_on TEXT,
+            retire_reason TEXT NOT NULL DEFAULT '',
+            salvage_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (salvage_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_barrels
+            ON barrels(status, oak_origin, toast);
+
+        CREATE TABLE barrel_fills (
+            id INTEGER PRIMARY KEY,
+            barrel_id INTEGER NOT NULL REFERENCES barrels(id),
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            filled_on TEXT NOT NULL,
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            emptied_on TEXT,
+            recovered_ml INTEGER
+                CHECK (recovered_ml IS NULL OR recovered_ml >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_barrel_fills
+            ON barrel_fills(barrel_id, emptied_on);
+        CREATE INDEX idx_barrel_fills_lot
+            ON barrel_fills(lot_id, emptied_on);
+
+        CREATE TABLE barrel_sanitation (
+            id INTEGER PRIMARY KEY,
+            barrel_id INTEGER NOT NULL REFERENCES barrels(id),
+            sanitised_on TEXT NOT NULL,
+            method TEXT NOT NULL
+                CHECK (method IN ('steam', 'sulfur', 'ozone',
+                    'water', 'citric')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_barrel_sanitation
+            ON barrel_sanitation(barrel_id, sanitised_on);
+
+        CREATE TABLE barrel_repairs (
+            id INTEGER PRIMARY KEY,
+            barrel_id INTEGER NOT NULL REFERENCES barrels(id),
+            started_on TEXT NOT NULL,
+            completed_on TEXT,
+            description TEXT NOT NULL,
+            cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (cost_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_barrel_repairs
+            ON barrel_repairs(barrel_id, completed_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

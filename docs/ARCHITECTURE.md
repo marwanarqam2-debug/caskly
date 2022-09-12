@@ -76,3 +76,4 @@ water.py: sources, seasonal allocations, capped metered use, season report (sche
 export.py: consignments, case reservation, document gating, dispatch (schema 26).
 sparkling.py: tirage, lees ageing gate, riddling, pressure, tranche disgorging with dosage sweetness, per-stage losses (schema 27).
 returns.py: customer returns, inspection fates, quarantine release, credit notes applied/refund-due/account-credit (schema 28).
+barrels.py: oak assets, fills with lot-overfill warning, angel's share, sanitation gate, repairs, depreciation (schema 29).

@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.30.0] - 2023-12-24
+
+### Added
+
+- Barrel programme (schema v29): individual oak assets with cooperage, origin, toast, capacity, purchase cost and configurable depreciation life
+- Fills link live lots without deducting lot volume (active-fill overfill warning instead); emptying records recovered wine and annualised angel's-share evaporation with leak warnings; refill gated on sanitation dated on or after last emptying
+- Fill-count oak impact (new oak/seasoned/neutral), repair cycle returning barrels dirty, retirement with salvage, straight-line book value and report by status/oak/toast with overdue sanitation and evaporation totals
+
 ## [0.29.0] - 2023-12-24
 
 ### Added

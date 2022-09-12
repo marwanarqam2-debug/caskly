@@ -314,6 +314,10 @@ the importing database keeps its own audit trail.
 
 `return add|line|receive|inspect|release|credit|reject|cancel|list|show|report` handles wine coming back against shipped or delivered orders. Lines are capped at ordered cases minus live returns' claims, inspection restocks resaleable cases, destroys damaged/faulty ones and holds quarantine cases until a release decision, and credit notes (whole or partial, never double-crediting) reverse the order discount and invoice tax exactly, applying against the invoice balance still owed or becoming refund due / account credit without mutating invoice totals.
 
+### Barrel programme
+
+`barrel add|fill|empty|sanitise|repair|repair-done|retire|list|show|report` tracks individual oak barrels as assets (cooperage, origin, toast, capacity, cost). Fills link a live lot without deducting lot volume, warning when active fills exceed it; emptying annualises evaporation as the angel's share; refilling after emptying is gated on a sanitation record dated on or after the emptying. Fill count drives the oak-impact category (new oak to neutral), repairs return barrels dirty, retirement records salvage, and the report carries straight-line book value, overdue sanitation and total evaporation.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

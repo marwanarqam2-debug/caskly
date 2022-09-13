@@ -1771,6 +1771,75 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON barrel_repairs(barrel_id, completed_on);
         """,
     ),
+    (
+        30,
+        """
+        CREATE TABLE wine_shows (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            region TEXT NOT NULL DEFAULT '',
+            entry_deadline TEXT NOT NULL,
+            judging_on TEXT NOT NULL,
+            results_on TEXT,
+            entry_fee_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (entry_fee_cents >= 0),
+            bottles_required INTEGER NOT NULL DEFAULT 4
+                CHECK (bottles_required BETWEEN 1 AND 48),
+            gold_x10 INTEGER NOT NULL DEFAULT 950
+                CHECK (gold_x10 BETWEEN 0 AND 1000),
+            silver_x10 INTEGER NOT NULL DEFAULT 900
+                CHECK (silver_x10 BETWEEN 0 AND 1000),
+            bronze_x10 INTEGER NOT NULL DEFAULT 850
+                CHECK (bronze_x10 BETWEEN 0 AND 1000),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'closed', 'judged',
+                    'cancelled')),
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (gold_x10 > silver_x10
+                AND silver_x10 > bronze_x10)
+        );
+        CREATE INDEX idx_wine_shows
+            ON wine_shows(status, entry_deadline);
+
+        CREATE TABLE show_entries (
+            id INTEGER PRIMARY KEY,
+            show_id INTEGER NOT NULL REFERENCES wine_shows(id),
+            stock_id INTEGER NOT NULL REFERENCES finished_stock(id),
+            class_name TEXT NOT NULL,
+            entered_on TEXT NOT NULL,
+            fee_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (fee_cents >= 0),
+            fee_paid_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (fee_paid_cents >= 0),
+            fee_waived INTEGER NOT NULL DEFAULT 0
+                CHECK (fee_waived IN (0, 1)),
+            waive_reason TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'entered'
+                CHECK (status IN ('entered', 'shipped', 'judged',
+                    'withdrawn')),
+            shipped_on TEXT,
+            bottles_sent INTEGER NOT NULL DEFAULT 0
+                CHECK (bottles_sent >= 0),
+            judged_on TEXT,
+            score_x10 INTEGER
+                CHECK (score_x10 IS NULL
+                    OR score_x10 BETWEEN 0 AND 1000),
+            trophy INTEGER NOT NULL DEFAULT 0
+                CHECK (trophy IN (0, 1)),
+            judge_notes TEXT NOT NULL DEFAULT '',
+            withdraw_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_show_entries
+            ON show_entries(show_id, status);
+        CREATE INDEX idx_show_entries_stock
+            ON show_entries(stock_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

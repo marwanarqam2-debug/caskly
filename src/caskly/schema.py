@@ -1840,6 +1840,82 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON show_entries(stock_id, status);
         """,
     ),
+    (
+        31,
+        """
+        CREATE TABLE chemicals (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            hazard_class TEXT NOT NULL DEFAULT 'none'
+                CHECK (hazard_class IN ('acid', 'alkali', 'oxidiser',
+                    'flammable', 'toxic', 'corrosive',
+                    'environmental', 'none')),
+            signal_word TEXT NOT NULL DEFAULT 'warning'
+                CHECK (signal_word IN ('danger', 'warning', 'none')),
+            location TEXT NOT NULL,
+            sds_on TEXT NOT NULL,
+            sds_review_months INTEGER NOT NULL DEFAULT 60
+                CHECK (sds_review_months BETWEEN 1 AND 240),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'archived')),
+            override_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_chemicals
+            ON chemicals(status, location, hazard_class);
+
+        CREATE TABLE safety_incidents (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            occurred_on TEXT NOT NULL,
+            kind TEXT NOT NULL DEFAULT 'near_miss'
+                CHECK (kind IN ('injury', 'near_miss', 'spill',
+                    'property_damage', 'environmental')),
+            severity TEXT NOT NULL DEFAULT 'minor'
+                CHECK (severity IN ('minor', 'moderate', 'serious',
+                    'critical')),
+            location TEXT NOT NULL DEFAULT '',
+            block_id INTEGER REFERENCES blocks(id),
+            chemical_id INTEGER REFERENCES chemicals(id),
+            person TEXT NOT NULL DEFAULT '',
+            description TEXT NOT NULL,
+            lost_time_days INTEGER NOT NULL DEFAULT 0
+                CHECK (lost_time_days >= 0),
+            status TEXT NOT NULL DEFAULT 'reported'
+                CHECK (status IN ('reported', 'investigating',
+                    'actions_open', 'closed')),
+            root_cause TEXT NOT NULL DEFAULT '',
+            closed_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_safety_incidents
+            ON safety_incidents(status, severity, occurred_on);
+        CREATE INDEX idx_safety_incidents_chemical
+            ON safety_incidents(chemical_id, status);
+
+        CREATE TABLE corrective_actions (
+            id INTEGER PRIMARY KEY,
+            incident_id INTEGER NOT NULL
+                REFERENCES safety_incidents(id),
+            description TEXT NOT NULL,
+            owner TEXT NOT NULL,
+            due_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'done', 'verified')),
+            done_on TEXT,
+            done_by TEXT NOT NULL DEFAULT '',
+            evidence TEXT NOT NULL DEFAULT '',
+            verified_on TEXT,
+            verified_by TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_corrective_actions
+            ON corrective_actions(incident_id, status, due_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

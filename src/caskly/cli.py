@@ -45,6 +45,7 @@ from caskly import (
     programme,
     protection,
     returns,
+    safety,
     sales,
     sensory,
     shows,
@@ -179,6 +180,7 @@ def build_parser() -> argparse.ArgumentParser:
     returns.register(sub)
     barrels.register(sub)
     shows.register(sub)
+    safety.register(sub)
     return parser
 
 

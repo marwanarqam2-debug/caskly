@@ -318,6 +318,10 @@ the importing database keeps its own audit trail.
 
 `barrel add|fill|empty|sanitise|repair|repair-done|retire|list|show|report` tracks individual oak barrels as assets (cooperage, origin, toast, capacity, cost). Fills link a live lot without deducting lot volume, warning when active fills exceed it; emptying annualises evaporation as the angel's share; refilling after emptying is gated on a sanitation record dated on or after the emptying. Fill count drives the oak-impact category (new oak to neutral), repairs return barrels dirty, retirement records salvage, and the report carries straight-line book value, overdue sanitation and total evaporation.
 
+### Wine shows and competitions
+
+`show add|enter|pay|waive|ship|withdraw|judge|close|cancel|list|show|report` runs competition entries against finished stock. Entering is gated on the deadline, sample bottles ship only after the fee is paid or waived (loose bottles first, then breaking unreserved cases), and medals are derived from the score against each show's own gold/silver/bronze thresholds, with trophies reserved for gold.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

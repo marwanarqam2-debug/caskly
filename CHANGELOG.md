@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.31.0] - 2023-12-24
+
+### Added
+
+- Wine shows and competitions (schema v30): shows with entry deadline, judging date, per-entry fee, sample-bottle requirement and configurable gold/silver/bronze score thresholds
+- Entries link finished stock by class (one live entry per stock per class), are refused after the deadline, and ship sample bottles only once the fee is paid in full or waived with a reason; shipping draws loose bottles first and breaks unreserved cases for the rest
+- Judging derives the medal from the score against the show thresholds, trophies require gold, results cannot predate judging day, and the report totals fees, medal strike rate, best scores and upcoming deadlines
+
 ## [0.30.0] - 2023-12-24
 
 ### Added

@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.32.0] - 2023-12-24
+
+### Added
+
+- Chemical register (schema v31): hazard class, signal word, storage location and SDS issue date with a review interval deriving the due date; expired and expiring safety data sheets are flagged until renewed
+- Storage incompatibility enforced at registration -- acids with alkalis and oxidisers with flammables cannot share a location without a recorded override reason, and live clashes surface in views and the report
+- Safety incidents (injury/near-miss/spill/property/environmental) with severity flow reported to investigating to actions-open to closed: spills must name the chemical, lost-time days only on injuries, serious and critical incidents cannot skip investigation, and closing needs a root cause with no open corrective actions
+- Corrective actions derive due dates from severity, need evidence to complete, and cannot be verified by whoever completed them; the safety report totals lost-time days, days since the last lost-time injury, overdue actions and stale SDSs
+
 ## [0.31.0] - 2023-12-24
 
 ### Added

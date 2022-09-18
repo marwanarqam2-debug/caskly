@@ -322,6 +322,10 @@ the importing database keeps its own audit trail.
 
 `show add|enter|pay|waive|ship|withdraw|judge|close|cancel|list|show|report` runs competition entries against finished stock. Entering is gated on the deadline, sample bottles ship only after the fee is paid or waived (loose bottles first, then breaking unreserved cases), and medals are derived from the score against each show's own gold/silver/bronze thresholds, with trophies reserved for gold.
 
+### Safety, chemicals and incidents
+
+`chemical add|list|show|sds|archive`, `incident add|list|show|investigate|action|action-done|action-verify|close` and `safety report` cover the hazardous-chemical register and incident management. SDS review dates are derived and flagged when stale, incompatible hazard classes cannot share a storage location without a recorded override, spills must name the chemical, serious incidents must be investigated before closing, and corrective actions need evidence plus independent verification.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

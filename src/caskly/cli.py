@@ -42,6 +42,7 @@ from caskly import (
     invoicing,
     nursery,
     operations,
+    pricing,
     programme,
     protection,
     returns,
@@ -181,6 +182,7 @@ def build_parser() -> argparse.ArgumentParser:
     barrels.register(sub)
     shows.register(sub)
     safety.register(sub)
+    pricing.register(sub)
     return parser
 
 

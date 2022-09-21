@@ -1916,6 +1916,62 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON corrective_actions(incident_id, status, due_on);
         """,
     ),
+    (
+        32,
+        """
+        CREATE TABLE price_lists (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            channel TEXT NOT NULL DEFAULT 'trade'
+                CHECK (channel IN ('trade', 'retail', 'club',
+                    'export', 'cellar_door')),
+            effective_from TEXT NOT NULL,
+            effective_to TEXT,
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'active', 'archived')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_price_lists
+            ON price_lists(channel, status, effective_from);
+
+        CREATE TABLE price_lines (
+            id INTEGER PRIMARY KEY,
+            list_id INTEGER NOT NULL REFERENCES price_lists(id),
+            stock_id INTEGER NOT NULL REFERENCES finished_stock(id),
+            min_cases INTEGER NOT NULL DEFAULT 1
+                CHECK (min_cases > 0),
+            case_price_cents INTEGER NOT NULL
+                CHECK (case_price_cents > 0),
+            created_at TEXT NOT NULL,
+            UNIQUE (list_id, stock_id, min_cases)
+        );
+        CREATE INDEX idx_price_lines
+            ON price_lines(list_id, stock_id, min_cases);
+
+        CREATE TABLE promotions (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            channel TEXT NOT NULL DEFAULT 'trade'
+                CHECK (channel IN ('trade', 'retail', 'club',
+                    'export', 'cellar_door')),
+            stock_id INTEGER REFERENCES finished_stock(id),
+            percent_off INTEGER NOT NULL
+                CHECK (percent_off BETWEEN 1 AND 90),
+            min_cases INTEGER NOT NULL DEFAULT 1
+                CHECK (min_cases > 0),
+            starts_on TEXT NOT NULL,
+            ends_on TEXT,
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'cancelled')),
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_promotions
+            ON promotions(channel, status, starts_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

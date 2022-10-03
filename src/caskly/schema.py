@@ -1972,6 +1972,54 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON promotions(channel, status, starts_on);
         """,
     ),
+    (
+        33,
+        """
+        CREATE TABLE gift_cards (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            kind TEXT NOT NULL DEFAULT 'gift_card'
+                CHECK (kind IN ('gift_card', 'voucher')),
+            initial_cents INTEGER NOT NULL CHECK (initial_cents >= 0),
+            balance_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (balance_cents >= 0),
+            issued_on TEXT NOT NULL,
+            expires_on TEXT NOT NULL,
+            purchaser_id INTEGER REFERENCES customers(id),
+            recipient TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'frozen', 'voided',
+                    'expired')),
+            frozen_reason TEXT NOT NULL DEFAULT '',
+            void_reason TEXT NOT NULL DEFAULT '',
+            replaces_id INTEGER REFERENCES gift_cards(id),
+            replaced_by_id INTEGER REFERENCES gift_cards(id),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_gift_cards
+            ON gift_cards(status, expires_on);
+
+        CREATE TABLE gift_card_txns (
+            id INTEGER PRIMARY KEY,
+            card_id INTEGER NOT NULL REFERENCES gift_cards(id),
+            kind TEXT NOT NULL
+                CHECK (kind IN ('issue', 'redeem', 'top_up', 'refund',
+                    'void_writeoff', 'expire_writeoff',
+                    'replace_out', 'replace_in')),
+            amount_cents INTEGER NOT NULL,
+            balance_after_cents INTEGER NOT NULL
+                CHECK (balance_after_cents >= 0),
+            reference TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            note TEXT NOT NULL DEFAULT '',
+            created_on TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_gift_card_txns
+            ON gift_card_txns(card_id, id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

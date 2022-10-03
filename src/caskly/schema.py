@@ -2020,6 +2020,68 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON gift_card_txns(card_id, id);
         """,
     ),
+    (
+        34,
+        """
+        CREATE TABLE futures_campaigns (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            case_price_cents INTEGER NOT NULL
+                CHECK (case_price_cents > 0),
+            cases_offered INTEGER NOT NULL CHECK (cases_offered > 0),
+            opens_on TEXT NOT NULL,
+            closes_on TEXT NOT NULL,
+            delivery_from TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'open', 'closed',
+                    'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_futures_campaigns
+            ON futures_campaigns(status, closes_on);
+
+        CREATE TABLE futures_allocations (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            campaign_id INTEGER NOT NULL
+                REFERENCES futures_campaigns(id),
+            customer_id INTEGER NOT NULL REFERENCES customers(id),
+            cases_offered INTEGER NOT NULL CHECK (cases_offered > 0),
+            cases_accepted INTEGER
+                CHECK (cases_accepted IS NULL OR cases_accepted > 0),
+            case_price_cents INTEGER NOT NULL
+                CHECK (case_price_cents > 0),
+            status TEXT NOT NULL DEFAULT 'offered'
+                CHECK (status IN ('offered', 'accepted', 'declined',
+                    'expired', 'fulfilled', 'cancelled')),
+            offered_on TEXT NOT NULL,
+            responded_on TEXT,
+            fulfilled_on TEXT,
+            stock_id INTEGER REFERENCES finished_stock(id),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_futures_allocations
+            ON futures_allocations(campaign_id, status);
+
+        CREATE TABLE futures_payments (
+            id INTEGER PRIMARY KEY,
+            allocation_id INTEGER NOT NULL
+                REFERENCES futures_allocations(id),
+            kind TEXT NOT NULL CHECK (kind IN ('payment', 'refund')),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            method TEXT NOT NULL DEFAULT 'bank',
+            reference TEXT NOT NULL DEFAULT '',
+            paid_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_futures_payments
+            ON futures_payments(allocation_id, id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

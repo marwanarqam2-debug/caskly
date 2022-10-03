@@ -38,6 +38,7 @@ from caskly import (
     export,
     fermentation,
     fieldwork,
+    futures,
     giftcards,
     harvest,
     invoicing,
@@ -185,6 +186,7 @@ def build_parser() -> argparse.ArgumentParser:
     safety.register(sub)
     pricing.register(sub)
     giftcards.register(sub)
+    futures.register(sub)
     return parser
 
 

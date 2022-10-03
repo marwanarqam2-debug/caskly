@@ -79,3 +79,4 @@ returns.py: customer returns, inspection fates, quarantine release, credit notes
 barrels.py: oak assets, fills with lot-overfill warning, angel's share, sanitation gate, repairs, depreciation (schema 29).
 shows.py: wine-show entries, fee gate, sample shipping from stock, derived medals (schema 30).
 safety.py: chemical register with SDS expiry and storage incompatibility, incidents and corrective actions (schema 31).
+pricing.py: channel price lists, quantity tiers, promotions and quotes with below-cost warning (schema 32).

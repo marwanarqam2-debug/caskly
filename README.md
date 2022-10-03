@@ -326,6 +326,10 @@ the importing database keeps its own audit trail.
 
 `chemical add|list|show|sds|archive`, `incident add|list|show|investigate|action|action-done|action-verify|close` and `safety report` cover the hazardous-chemical register and incident management. SDS review dates are derived and flagged when stale, incompatible hazard classes cannot share a storage location without a recorded override, spills must name the chemical, serious incidents must be investigated before closing, and corrective actions need evidence plus independent verification.
 
+### Pricing, tiers and promotions
+
+`price list-add|lists|show|line|unline|activate|archive|promo-add|promo-cancel|promos|quote|report` prices finished stock per sales channel. Draft lists take quantity-tier lines (a higher tier may never price above a lower one), activation makes a list immutable and forbids overlapping active lists on a channel, promotions refuse to overlap where both could apply, and `price quote` resolves list, tier and promotion into gross/discount/net with a below-cost warning where bottling cost is known.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

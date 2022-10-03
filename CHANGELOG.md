@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.33.0] - 2023-12-24
+
+### Added
+
+- Channel price lists (schema v32): trade/retail/club/export/cellar-door lists over effective windows, draft-only line editing, active lists immutable, and two active lists for one channel may not overlap in time
+- Quantity tier lines per stock: a higher minimum-case tier may never price above a lower one, so a bulk buyer paying more is refused as a data error
+- Percentage promotions per stock or whole channel with minimum cases; overlapping promotions that could both apply to one wine refuse at creation, so a quote never guesses which discount wins
+- price quote resolves the active list for a channel and date, picks the best qualifying tier, applies the one fitting promotion, totals gross/discount/net half-up per line, derives per-case cost from the bottling run where recorded and warns below cost; unpriced stock errors by name, and the report flags expiring lists and unpriced stock
+
 ## [0.32.0] - 2023-12-24
 
 ### Added

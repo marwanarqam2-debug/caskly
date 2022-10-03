@@ -80,3 +80,4 @@ barrels.py: oak assets, fills with lot-overfill warning, angel's share, sanitati
 shows.py: wine-show entries, fee gate, sample shipping from stock, derived medals (schema 30).
 safety.py: chemical register with SDS expiry and storage incompatibility, incidents and corrective actions (schema 31).
 pricing.py: channel price lists, quantity tiers, promotions and quotes with below-cost warning (schema 32).
+giftcards.py: gift cards/vouchers liability ledger, freeze/replace, expiry breakage (schema 33).

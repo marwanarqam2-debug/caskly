@@ -330,6 +330,10 @@ the importing database keeps its own audit trail.
 
 `price list-add|lists|show|line|unline|activate|archive|promo-add|promo-cancel|promos|quote|report` prices finished stock per sales channel. Draft lists take quantity-tier lines (a higher tier may never price above a lower one), activation makes a list immutable and forbids overlapping active lists on a channel, promotions refuse to overlap where both could apply, and `price quote` resolves list, tier and promotion into gross/discount/net with a below-cost warning where bottling cost is known.
 
+### Gift cards and vouchers
+
+`giftcard issue|show|list|redeem|topup|refund|freeze|unfreeze|void|replace|extend|expire-sweep|report` runs stored-value cards as a liability ledger. Redemption is partial-friendly but capped at the balance and refused on frozen, voided or expired cards; refunds can never exceed what was put on the card; a lost card is frozen then replaced with its exact balance moved to a new code; voiding and expiry write unspent value off as breakage, which the report totals beside outstanding liability and redemption rate.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

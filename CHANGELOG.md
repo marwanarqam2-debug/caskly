@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.34.0] - 2023-12-24
+
+### Added
+
+- Gift cards and vouchers (schema v33): stored-value cards issued for a face value with optional purchaser customer and recipient, expiring two years from issue by default, every movement a ledger row with the balance after it so outstanding liability always reconciles
+- Partial redemption capped at the balance, never on a frozen, voided or expired card and never after expiry; top-ups on live cards, and refunds restore spent value without ever exceeding everything put on the card
+- Lost-card flow: freeze with a reason, then replacement moves the exact remaining balance to a new code and voids the old one, so liability neither doubles nor vanishes
+- Voiding and the expiry sweep write unspent balances off as breakage in the ledger; expiry extension for goodwill, and the report totals liability by status, redemption rate, breakage and expiring buckets
+
 ## [0.33.0] - 2023-12-24
 
 ### Added

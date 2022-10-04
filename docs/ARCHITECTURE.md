@@ -81,3 +81,4 @@ shows.py: wine-show entries, fee gate, sample shipping from stock, derived medal
 safety.py: chemical register with SDS expiry and storage incompatibility, incidents and corrective actions (schema 31).
 pricing.py: channel price lists, quantity tiers, promotions and quotes with below-cost warning (schema 32).
 giftcards.py: gift cards/vouchers liability ledger, freeze/replace, expiry breakage (schema 33).
+futures.py: en primeur campaigns, allocations, tranche payments, stock fulfilment (schema 34).

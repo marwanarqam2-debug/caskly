@@ -334,6 +334,10 @@ the importing database keeps its own audit trail.
 
 `giftcard issue|show|list|redeem|topup|refund|freeze|unfreeze|void|replace|extend|expire-sweep|report` runs stored-value cards as a liability ledger. Redemption is partial-friendly but capped at the balance and refused on frozen, voided or expired cards; refunds can never exceed what was put on the card; a lost card is frozen then replaced with its exact balance moved to a new code; voiding and expiry write unspent value off as breakage, which the report totals beside outstanding liability and redemption rate.
 
+### En primeur futures
+
+`futures campaign-add|open|close|cancel-campaign|show|campaigns|offer|accept|decline|pay|cancel|fulfil|allocations|report` sells a vintage before bottling. A campaign's case cap is bounded by what the lot volume could physically fill, offers reserve cases against that cap, partial acceptance releases the remainder, payments are capped at the balance, cancellations refund in the ledger, and fulfilment draws paid cases from finished stock of the same lot once delivery opens.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

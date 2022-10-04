@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.35.0] - 2023-12-24
+
+### Added
+
+- En primeur futures (schema v34): campaigns offer a capped number of cases from one unbottled lot at a fixed case price inside an offer window with a later delivery date, and the cap is physical -- never more cases than the lot volume could fill at twelve 750 ml bottles
+- Allocations offered to active customers reserve cases against the campaign cap, one live allocation per customer; accepting in part releases the rest to the pool, declining or campaign close expiry releases all of it, and the case price is snapshotted at offer time
+- Payments in tranches capped at the balance due; cancelling an allocation or a whole campaign refunds every payment in the ledger instead of deleting it
+- Fulfilment only after the campaign has closed, the delivery date has arrived and the allocation is paid in full, drawing real cases from finished stock of the same lot and refusing other lots or reserved cases; report totals sell-through, due, paid and outstanding
+
 ## [0.34.0] - 2023-12-24
 
 ### Added

@@ -2082,6 +2082,91 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON futures_payments(allocation_id, id);
         """,
     ),
+    (
+        35,
+        """
+        CREATE TABLE insurance_policies (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            insurer TEXT NOT NULL,
+            peril TEXT NOT NULL
+                CHECK (peril IN ('hail', 'frost', 'fire', 'flood',
+                    'drought', 'disease', 'multi_peril')),
+            starts_on TEXT NOT NULL,
+            ends_on TEXT NOT NULL,
+            premium_cents INTEGER NOT NULL CHECK (premium_cents > 0),
+            deductible_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (deductible_cents >= 0),
+            aggregate_limit_cents INTEGER NOT NULL
+                CHECK (aggregate_limit_cents > 0),
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'active', 'cancelled',
+                    'expired')),
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_insurance_policies
+            ON insurance_policies(status, ends_on);
+
+        CREATE TABLE policy_blocks (
+            id INTEGER PRIMARY KEY,
+            policy_id INTEGER NOT NULL
+                REFERENCES insurance_policies(id),
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            insured_value_cents INTEGER NOT NULL
+                CHECK (insured_value_cents > 0),
+            created_at TEXT NOT NULL,
+            UNIQUE (policy_id, block_id)
+        );
+        CREATE INDEX idx_policy_blocks_block
+            ON policy_blocks(block_id);
+
+        CREATE TABLE insurance_claims (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            policy_id INTEGER NOT NULL
+                REFERENCES insurance_policies(id),
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            peril TEXT NOT NULL
+                CHECK (peril IN ('hail', 'frost', 'fire', 'flood',
+                    'drought', 'disease')),
+            incident_on TEXT NOT NULL,
+            filed_on TEXT NOT NULL,
+            description TEXT NOT NULL,
+            claimed_loss_cents INTEGER NOT NULL
+                CHECK (claimed_loss_cents > 0),
+            assessed_loss_cents INTEGER
+                CHECK (assessed_loss_cents IS NULL
+                       OR assessed_loss_cents >= 0),
+            assessor TEXT NOT NULL DEFAULT '',
+            payout_cents INTEGER
+                CHECK (payout_cents IS NULL OR payout_cents > 0),
+            status TEXT NOT NULL DEFAULT 'filed'
+                CHECK (status IN ('filed', 'assessed', 'approved',
+                    'paid', 'denied', 'withdrawn')),
+            denial_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_insurance_claims
+            ON insurance_claims(policy_id, status);
+
+        CREATE TABLE claim_payments (
+            id INTEGER PRIMARY KEY,
+            claim_id INTEGER NOT NULL REFERENCES insurance_claims(id),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            method TEXT NOT NULL DEFAULT 'bank'
+                CHECK (method IN ('bank', 'cheque', 'other')),
+            reference TEXT NOT NULL DEFAULT '',
+            paid_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_claim_payments
+            ON claim_payments(claim_id, id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

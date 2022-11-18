@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.36.0] - 2023-12-24
+
+### Added
+
+- Crop insurance (schema v35): policies insure named blocks against hail, frost, fire, flood, drought, disease or multi-peril for a fixed term, each block with its own insured value and the sum capped by the policy aggregate limit
+- Activation refuses double insurance -- another active policy on the same block against the same peril over overlapping dates -- and retired blocks cannot be covered
+- Claims must fall inside the term on a covered block for a covered peril, be filed within ninety days of term end, and cannot exceed the block insured value or duplicate an earlier claim for the same incident
+- Assessment caps at the claimed loss; approval applies the deductible then caps at insured value and remaining aggregate, below-deductible claims must be denied, and payment is in tranches capped at the approved payout; report totals premium, payouts, outstanding and loss ratio
+
 ## [0.35.0] - 2023-12-24
 
 ### Added

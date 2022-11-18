@@ -338,6 +338,10 @@ the importing database keeps its own audit trail.
 
 `futures campaign-add|open|close|cancel-campaign|show|campaigns|offer|accept|decline|pay|cancel|fulfil|allocations|report` sells a vintage before bottling. A campaign's case cap is bounded by what the lot volume could physically fill, offers reserve cases against that cap, partial acceptance releases the remainder, payments are capped at the balance, cancellations refund in the ledger, and fulfilment draws paid cases from finished stock of the same lot once delivery opens.
 
+### Crop insurance
+
+`insurance policy-add|cover|activate|cancel|expire-sweep|show|list|claim-file|claim-assess|claim-approve|claim-deny|claim-withdraw|claim-pay|claim-show|claims|report` insures blocks against named perils. Insured values sum to no more than the aggregate limit, activation refuses double insurance on a block, claims are checked against term, cover and filing window, and approval applies the deductible before capping at the remaining limit, with tranche payments and a loss-ratio report.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

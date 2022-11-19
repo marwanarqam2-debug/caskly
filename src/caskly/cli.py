@@ -48,6 +48,7 @@ from caskly import (
     pricing,
     programme,
     protection,
+    recall,
     returns,
     safety,
     sales,
@@ -189,6 +190,7 @@ def build_parser() -> argparse.ArgumentParser:
     giftcards.register(sub)
     futures.register(sub)
     insurance.register(sub)
+    recall.register(sub)
     return parser
 
 

@@ -2167,6 +2167,91 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON claim_payments(claim_id, id);
         """,
     ),
+    (
+        36,
+        """
+        CREATE TABLE recalls (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            stock_id INTEGER NOT NULL REFERENCES finished_stock(id),
+            reason TEXT NOT NULL
+                CHECK (reason IN ('glass_fragments',
+                    'microbial_spoilage', 'labelling_error',
+                    'undeclared_allergen', 'closure_failure',
+                    'chemical_contamination', 'other')),
+            severity TEXT NOT NULL DEFAULT 'class_ii'
+                CHECK (severity IN ('class_i', 'class_ii',
+                    'class_iii')),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'contained', 'closed',
+                    'cancelled')),
+            opened_on TEXT NOT NULL,
+            closed_on TEXT,
+            description TEXT NOT NULL,
+            regulator_ref TEXT NOT NULL DEFAULT '',
+            cases_quarantined INTEGER NOT NULL DEFAULT 0
+                CHECK (cases_quarantined >= 0),
+            quarantine_disposition TEXT NOT NULL DEFAULT ''
+                CHECK (quarantine_disposition IN ('', 'destroyed',
+                    'released')),
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_recalls ON recalls(status, severity);
+
+        CREATE TABLE recall_notices (
+            id INTEGER PRIMARY KEY,
+            recall_id INTEGER NOT NULL REFERENCES recalls(id),
+            customer_id INTEGER NOT NULL REFERENCES customers(id),
+            notified_on TEXT NOT NULL,
+            method TEXT NOT NULL DEFAULT 'email',
+            acknowledged_on TEXT,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (recall_id, customer_id)
+        );
+
+        CREATE TABLE recall_recoveries (
+            id INTEGER PRIMARY KEY,
+            recall_id INTEGER NOT NULL REFERENCES recalls(id),
+            customer_id INTEGER NOT NULL REFERENCES customers(id),
+            cases INTEGER NOT NULL CHECK (cases > 0),
+            recovered_on TEXT NOT NULL,
+            condition TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_recall_recoveries
+            ON recall_recoveries(recall_id, customer_id);
+
+        CREATE TABLE recall_writeoffs (
+            id INTEGER PRIMARY KEY,
+            recall_id INTEGER NOT NULL REFERENCES recalls(id),
+            customer_id INTEGER NOT NULL REFERENCES customers(id),
+            cases INTEGER NOT NULL CHECK (cases > 0),
+            reason TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_recall_writeoffs
+            ON recall_writeoffs(recall_id, customer_id);
+
+        CREATE TABLE recall_costs (
+            id INTEGER PRIMARY KEY,
+            recall_id INTEGER NOT NULL REFERENCES recalls(id),
+            kind TEXT NOT NULL
+                CHECK (kind IN ('freight', 'destruction', 'refund',
+                    'testing', 'notification', 'other')),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            incurred_on TEXT NOT NULL,
+            reference TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_recall_costs ON recall_costs(recall_id, id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

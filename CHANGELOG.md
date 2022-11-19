@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.37.0] - 2023-12-24
+
+### Added
+
+- Product recalls (schema v36): an incident is opened against one finished-stock lot with reason, severity class and regulator reference, one live recall per lot, and traces forward through order lines to every customer actually shipped cases of it
+- Containment quarantines unreserved on-hand cases out of saleable stock; class I quarantine must be destroyed, lower classes may be released, and cancelling a false alarm restores the stock
+- Customers are notified (singly or all) and acknowledge before recoveries or write-offs are recorded against them, each capped at the cases that customer was shipped
+- Closure requires every affected customer notified, every shipped case recovered or written off with a reason, and quarantined cases disposed of; freight, destruction, refund, testing and notification costs accumulate in a ledger and the report totals recovery rate and cost by severity
+
 ## [0.36.0] - 2023-12-24
 
 ### Added

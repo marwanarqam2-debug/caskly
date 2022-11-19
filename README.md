@@ -342,6 +342,10 @@ the importing database keeps its own audit trail.
 
 `insurance policy-add|cover|activate|cancel|expire-sweep|show|list|claim-file|claim-assess|claim-approve|claim-deny|claim-withdraw|claim-pay|claim-show|claims|report` insures blocks against named perils. Insured values sum to no more than the aggregate limit, activation refuses double insurance on a block, claims are checked against term, cover and filing window, and approval applies the deductible before capping at the remaining limit, with tranche payments and a loss-ratio report.
 
+### Product recalls
+
+`recall open|contain|notify|acknowledge|recover|writeoff|dispose|cost|close|cancel|show|list|report` runs traceability incidents over finished stock. Opening traces shipped customers through order lines, containment quarantines unreserved cases out of saleable stock, recoveries and write-offs are capped per customer at what they were shipped, and closure requires full notification, accounting and disposition, with a cost ledger and recovery report.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

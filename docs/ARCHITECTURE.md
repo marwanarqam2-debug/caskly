@@ -83,3 +83,4 @@ pricing.py: channel price lists, quantity tiers, promotions and quotes with belo
 giftcards.py: gift cards/vouchers liability ledger, freeze/replace, expiry breakage (schema 33).
 futures.py: en primeur campaigns, allocations, tranche payments, stock fulfilment (schema 34).
 insurance.py: crop insurance policies over blocks, double-insurance refusal, claim assessment with deductible and aggregate caps (schema 35).
+recall.py: product recall incidents, forward trace to shipped customers, quarantine, recovery accounting and cost ledger (schema 36).

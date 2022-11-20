@@ -2252,6 +2252,87 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_recall_costs ON recall_costs(recall_id, id);
         """,
     ),
+    (
+        37,
+        """
+        CREATE TABLE discharge_permits (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            authority TEXT NOT NULL,
+            discharge_point TEXT NOT NULL,
+            starts_on TEXT NOT NULL,
+            ends_on TEXT NOT NULL,
+            max_daily_volume_l INTEGER NOT NULL
+                CHECK (max_daily_volume_l > 0),
+            bod_limit_x10 INTEGER NOT NULL CHECK (bod_limit_x10 > 0),
+            tss_limit_x10 INTEGER NOT NULL CHECK (tss_limit_x10 > 0),
+            ph_min_x100 INTEGER NOT NULL
+                CHECK (ph_min_x100 BETWEEN 0 AND 1400),
+            ph_max_x100 INTEGER NOT NULL
+                CHECK (ph_max_x100 BETWEEN 0 AND 1400),
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'active', 'suspended',
+                    'expired')),
+            suspension_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (ph_max_x100 > ph_min_x100)
+        );
+        CREATE INDEX idx_discharge_permits
+            ON discharge_permits(status, ends_on);
+
+        CREATE TABLE effluent_discharges (
+            id INTEGER PRIMARY KEY,
+            permit_id INTEGER NOT NULL
+                REFERENCES discharge_permits(id),
+            discharged_on TEXT NOT NULL,
+            volume_l INTEGER NOT NULL CHECK (volume_l > 0),
+            source TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_effluent_discharges
+            ON effluent_discharges(permit_id, discharged_on);
+
+        CREATE TABLE effluent_samples (
+            id INTEGER PRIMARY KEY,
+            permit_id INTEGER NOT NULL
+                REFERENCES discharge_permits(id),
+            sampled_on TEXT NOT NULL,
+            bod_x10 INTEGER CHECK (bod_x10 IS NULL OR bod_x10 >= 0),
+            tss_x10 INTEGER CHECK (tss_x10 IS NULL OR tss_x10 >= 0),
+            ph_x100 INTEGER
+                CHECK (ph_x100 IS NULL
+                       OR ph_x100 BETWEEN 0 AND 1400),
+            lab TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_effluent_samples
+            ON effluent_samples(permit_id, sampled_on);
+
+        CREATE TABLE effluent_breaches (
+            id INTEGER PRIMARY KEY,
+            sample_id INTEGER NOT NULL
+                REFERENCES effluent_samples(id),
+            parameter TEXT NOT NULL
+                CHECK (parameter IN ('bod', 'tss', 'ph')),
+            measured_x INTEGER NOT NULL,
+            limit_text TEXT NOT NULL,
+            severity TEXT NOT NULL
+                CHECK (severity IN ('minor', 'major')),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'acknowledged',
+                    'resolved')),
+            acknowledged_by TEXT NOT NULL DEFAULT '',
+            corrective_action TEXT NOT NULL DEFAULT '',
+            resolved_on TEXT,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_effluent_breaches
+            ON effluent_breaches(status, parameter);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

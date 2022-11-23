@@ -35,6 +35,7 @@ from caskly import (
     crews,
     crop,
     customers,
+    effluent,
     export,
     fermentation,
     fieldwork,
@@ -191,6 +192,7 @@ def build_parser() -> argparse.ArgumentParser:
     futures.register(sub)
     insurance.register(sub)
     recall.register(sub)
+    effluent.register(sub)
     return parser
 
 

@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.38.0] - 2023-12-24
+
+### Added
+
+- Effluent discharge permits with daily volume caps and BOD/TSS/pH quality limits (schema v37)
+- Lab samples raise severity-graded breaches; three open breaches auto-suspend the permit
+- Discharge refused while draft, suspended, expired or outside the permit term; reinstatement only once every breach is resolved
+
 ## [0.37.0] - 2023-12-24
 
 ### Added

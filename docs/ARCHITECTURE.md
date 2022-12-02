@@ -84,3 +84,4 @@ giftcards.py: gift cards/vouchers liability ledger, freeze/replace, expiry break
 futures.py: en primeur campaigns, allocations, tranche payments, stock fulfilment (schema 34).
 insurance.py: crop insurance policies over blocks, double-insurance refusal, claim assessment with deductible and aggregate caps (schema 35).
 recall.py: product recall incidents, forward trace to shipped customers, quarantine, recovery accounting and cost ledger (schema 36).
+effluent.py: discharge permits, daily volume caps, BOD/TSS/pH sample breaches with auto-suspension and reinstatement gates (schema 37).

@@ -2333,6 +2333,61 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON effluent_breaches(status, parameter);
         """,
     ),
+    (
+        38,
+        """
+        CREATE TABLE excise_warehouses (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            licence_no TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'suspended', 'closed')),
+            capacity_ml INTEGER NOT NULL CHECK (capacity_ml > 0),
+            guarantee_cents INTEGER NOT NULL CHECK (guarantee_cents >= 0),
+            opened_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_excise_warehouses
+            ON excise_warehouses(status, code);
+
+        CREATE TABLE excise_movements (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            kind TEXT NOT NULL
+                CHECK (kind IN ('receipt', 'transfer', 'removal_domestic',
+                    'removal_export', 'removal_destruction')),
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'dispatched', 'received',
+                    'cancelled')),
+            from_warehouse_id INTEGER REFERENCES excise_warehouses(id),
+            to_warehouse_id INTEGER REFERENCES excise_warehouses(id),
+            wine TEXT NOT NULL,
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            received_ml INTEGER
+                CHECK (received_ml IS NULL OR received_ml >= 0),
+            abv_x100 INTEGER NOT NULL
+                CHECK (abv_x100 BETWEEN 1 AND 10000),
+            duty_rate_cents INTEGER NOT NULL CHECK (duty_rate_cents >= 0),
+            duty_cents INTEGER NOT NULL DEFAULT 0 CHECK (duty_cents >= 0),
+            duty_paid_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (duty_paid_cents >= 0),
+            reference TEXT NOT NULL DEFAULT '',
+            dispatched_on TEXT,
+            received_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (from_warehouse_id IS NULL OR to_warehouse_id IS NULL
+                OR from_warehouse_id != to_warehouse_id),
+            CHECK (duty_paid_cents <= duty_cents)
+        );
+        CREATE INDEX idx_excise_movements_from
+            ON excise_movements(from_warehouse_id, status);
+        CREATE INDEX idx_excise_movements_to
+            ON excise_movements(to_warehouse_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.39.0] - 2023-12-24
+
+### Added
+
+- Excise bonded warehouses with licence, capacity and financial guarantee (schema v38)
+- Duty-suspended receipts, transfers and removals; domestic duty per litre of pure alcohol
+- Transfer shortages beyond a 0.5% allowance charged duty; guarantee caps unpaid duty plus in-transit exposure
+
 ## [0.38.0] - 2023-12-24
 
 ### Added

@@ -350,6 +350,10 @@ the importing database keeps its own audit trail.
 
 `caskly effluent permit-add|activate|suspend|reinstate|expire-sweep|show|list|discharge|discharges|sample|breaches|breach-ack|breach-resolve|report` runs treated-wastewater discharge under permit. Volume is preventive: a discharge past the daily cap, or while the permit is draft, suspended, expired or outside its term, is refused. Quality is detective: each lab sample outside its BOD, TSS or pH limit raises a severity-graded breach, three open breaches auto-suspend the permit, and reinstatement waits until every breach is resolved with its corrective action.
 
+### Excise and bonded warehouses
+
+`caskly excise warehouse-add|warehouse-suspend|warehouse-reinstate|warehouse-close|warehouse-show|warehouses|movement-add|dispatch|receive|cancel|duty-pay|movement-show|movements|report` runs wine held under duty suspension. Receipts credit bond, transfers debit at dispatch and credit what actually arrives (shortages beyond a 0.5% transit allowance are charged duty), and domestic removals charge duty per litre of pure alcohol while export and supervised-destruction removals are duty-free against a reference. Unpaid duty plus potential duty on wine in transit may never exceed the warehouse guarantee, and a warehouse closes only empty with no duty outstanding.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

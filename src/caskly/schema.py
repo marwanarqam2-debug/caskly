@@ -2388,6 +2388,66 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON excise_movements(to_warehouse_id, status);
         """,
     ),
+    (
+        39,
+        """
+        CREATE TABLE instruments (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL
+                CHECK (kind IN ('hydrometer', 'refractometer', 'ph_meter',
+                    'titrator', 'thermometer', 'scale',
+                    'spectrophotometer', 'gas_analyser')),
+            serial_no TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            location TEXT NOT NULL,
+            unit TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'in_service'
+                CHECK (status IN ('in_service', 'quarantined', 'retired')),
+            interval_days INTEGER NOT NULL
+                CHECK (interval_days BETWEEN 1 AND 3650),
+            tolerance_x1000 INTEGER NOT NULL CHECK (tolerance_x1000 > 0),
+            commissioned_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_instruments ON instruments(status, kind);
+
+        CREATE TABLE calibrations (
+            id INTEGER PRIMARY KEY,
+            instrument_id INTEGER NOT NULL REFERENCES instruments(id),
+            calibrated_on TEXT NOT NULL,
+            due_on TEXT NOT NULL,
+            standard TEXT NOT NULL,
+            as_found_x1000 INTEGER NOT NULL,
+            as_left_x1000 INTEGER NOT NULL,
+            result TEXT NOT NULL
+                CHECK (result IN ('pass', 'adjusted', 'fail')),
+            technician TEXT NOT NULL,
+            certificate TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_calibrations
+            ON calibrations(instrument_id, calibrated_on);
+
+        CREATE TABLE instrument_checks (
+            id INTEGER PRIMARY KEY,
+            instrument_id INTEGER NOT NULL REFERENCES instruments(id),
+            checked_on TEXT NOT NULL,
+            reference_x1000 INTEGER NOT NULL,
+            measured_x1000 INTEGER NOT NULL,
+            deviation_x1000 INTEGER NOT NULL,
+            within_tolerance INTEGER NOT NULL
+                CHECK (within_tolerance IN (0, 1)),
+            checked_by TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_instrument_checks
+            ON instrument_checks(instrument_id, checked_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

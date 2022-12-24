@@ -26,6 +26,7 @@ from caskly import (
     barrels,
     blending,
     bottling,
+    calibration,
     cellar,
     census,
     certification,
@@ -195,6 +196,7 @@ def build_parser() -> argparse.ArgumentParser:
     recall.register(sub)
     effluent.register(sub)
     excise.register(sub)
+    calibration.register(sub)
     return parser
 
 

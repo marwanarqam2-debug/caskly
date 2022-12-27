@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.40.0] - 2023-12-24
+
+### Added
+
+- Laboratory instrument register with interval, tolerance and serial identity (schema v39)
+- Calibration result derived from as-found/as-left error; failure quarantines the instrument
+- Verification checks quarantine on out-of-tolerance deviation and cannot extend an expired calibration
+
 ## [0.39.0] - 2023-12-24
 
 ### Added

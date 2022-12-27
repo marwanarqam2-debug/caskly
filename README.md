@@ -354,6 +354,10 @@ the importing database keeps its own audit trail.
 
 `caskly excise warehouse-add|warehouse-suspend|warehouse-reinstate|warehouse-close|warehouse-show|warehouses|movement-add|dispatch|receive|cancel|duty-pay|movement-show|movements|report` runs wine held under duty suspension. Receipts credit bond, transfers debit at dispatch and credit what actually arrives (shortages beyond a 0.5% transit allowance are charged duty), and domestic removals charge duty per litre of pure alcohol while export and supervised-destruction removals are duty-free against a reference. Unpaid duty plus potential duty on wine in transit may never exceed the warehouse guarantee, and a warehouse closes only empty with no duty outstanding.
 
+### Instrument calibration
+
+`caskly calibration instrument-add|instrument-retire|instrument-show|instruments|calibrate|calibrations|check|checks|overdue|report` keeps the lab instrument register. A calibration's result is derived from its as-found and as-left error against tolerance: pass, adjusted, or fail-and-quarantine, with the next due date one interval out. Verification checks between calibrations quarantine immediately on an out-of-tolerance deviation, cannot substitute for a missing or expired calibration, and only a passing calibration returns a quarantined instrument to service.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

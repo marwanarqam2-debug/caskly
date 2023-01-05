@@ -2448,6 +2448,79 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON instrument_checks(instrument_id, checked_on);
         """,
     ),
+    (
+        40,
+        """
+        CREATE TABLE staff_members (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            role TEXT NOT NULL
+                CHECK (role IN ('vineyard', 'cellar', 'laboratory',
+                    'visitor', 'administration', 'manager')),
+            employment TEXT NOT NULL DEFAULT 'permanent'
+                CHECK (employment IN ('permanent', 'seasonal', 'casual',
+                    'contractor')),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'left')),
+            started_on TEXT NOT NULL,
+            left_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (left_on IS NULL OR left_on >= started_on)
+        );
+        CREATE INDEX idx_staff_members ON staff_members(status, role);
+
+        CREATE TABLE qualification_types (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            category TEXT NOT NULL
+                CHECK (category IN ('spray_operator', 'chemical_handling',
+                    'forklift', 'tractor', 'chainsaw', 'confined_space',
+                    'working_at_height', 'first_aid', 'food_safety',
+                    'responsible_service', 'electrical', 'other')),
+            validity_days INTEGER NOT NULL
+                CHECK (validity_days BETWEEN 0 AND 36500),
+            warning_days INTEGER NOT NULL DEFAULT 60
+                CHECK (warning_days BETWEEN 0 AND 730),
+            required_for TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_qualification_types
+            ON qualification_types(category, code);
+
+        CREATE TABLE training_records (
+            id INTEGER PRIMARY KEY,
+            staff_id INTEGER NOT NULL REFERENCES staff_members(id),
+            qualification_id INTEGER NOT NULL
+                REFERENCES qualification_types(id),
+            status TEXT NOT NULL DEFAULT 'current'
+                CHECK (status IN ('current', 'superseded', 'revoked')),
+            completed_on TEXT NOT NULL,
+            expires_on TEXT,
+            provider TEXT NOT NULL,
+            certificate_no TEXT NOT NULL DEFAULT '',
+            score_percent INTEGER
+                CHECK (score_percent IS NULL
+                    OR score_percent BETWEEN 0 AND 100),
+            verified_by TEXT NOT NULL DEFAULT '',
+            verified_on TEXT,
+            revoked_reason TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (expires_on IS NULL OR expires_on > completed_on)
+        );
+        CREATE INDEX idx_training_records_staff
+            ON training_records(staff_id, status);
+        CREATE INDEX idx_training_records_qual
+            ON training_records(qualification_id, status);
+        CREATE UNIQUE INDEX idx_training_one_current
+            ON training_records(staff_id, qualification_id)
+            WHERE status = 'current';
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

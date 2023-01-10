@@ -358,6 +358,10 @@ the importing database keeps its own audit trail.
 
 `caskly calibration instrument-add|instrument-retire|instrument-show|instruments|calibrate|calibrations|check|checks|overdue|report` keeps the lab instrument register. A calibration's result is derived from its as-found and as-left error against tolerance: pass, adjusted, or fail-and-quarantine, with the next due date one interval out. Verification checks between calibrations quarantine immediately on an out-of-tolerance deviation, cannot substitute for a missing or expired calibration, and only a passing calibration returns a quarantined instrument to service.
 
+### Staff training and competency
+
+`caskly training staff-add|staff-leave|staff-show|staff|qualification-add|qualifications|record-add|record-verify|record-revoke|records|check|expiring|report` keeps the people register and the tickets gated work depends on -- spray operator, forklift, confined space, first aid. A qualification type carries its validity (or is a lifetime award) and warning window; recording a completion derives expiry and supersedes the previous current record so exactly one record per person and type is live. Verification happens once and never by the holder, revoking does not revive superseded evidence, and the competency check answers plainly whether a named person may do gated work on a named date. The report flags every active person missing a qualification their role requires.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

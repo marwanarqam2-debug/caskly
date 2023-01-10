@@ -87,3 +87,4 @@ recall.py: product recall incidents, forward trace to shipped customers, quarant
 effluent.py: discharge permits, daily volume caps, BOD/TSS/pH sample breaches with auto-suspension and reinstatement gates (schema 37).
 excise.py: bonded warehouses, duty-suspended movements, shortage duty, guarantee-capped exposure and duty ledger (schema 38).
 calibration.py: instrument register, derived calibration results, verification checks, quarantine and compliance reporting (schema 39).
+training.py: staff register, qualification types, superseding training records, verification, revocation, competency check and requirement gaps (schema 40).

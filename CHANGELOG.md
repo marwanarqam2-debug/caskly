@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.41.0] - 2023-12-24
+
+### Added
+
+- Staff register with role, employment kind and leaving flow; qualification types with validity, warning window and role requirements (schema v40)
+- Training records derive expiry, supersede the previous current record, verify once and never by the holder; revocation does not revive superseded evidence
+- Competency check answers whether a person may do gated work on a date; expiring list and report flag requirement gaps by role
+
 ## [0.40.0] - 2023-12-24
 
 ### Added

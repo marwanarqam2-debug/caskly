@@ -2521,6 +2521,96 @@ MIGRATIONS: list[tuple[int, str]] = [
             WHERE status = 'current';
         """,
     ),
+    (
+        41,
+        """
+        CREATE TABLE compost_batches (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            location TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'building'
+                CHECK (status IN ('building', 'active', 'curing',
+                    'mature', 'closed', 'rejected')),
+            started_on TEXT NOT NULL,
+            activated_on TEXT,
+            curing_on TEXT,
+            matured_on TEXT,
+            finished_kg INTEGER
+                CHECK (finished_kg IS NULL OR finished_kg > 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_compost_batches
+            ON compost_batches(status, started_on);
+
+        CREATE TABLE compost_inputs (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL REFERENCES compost_batches(id),
+            material TEXT NOT NULL
+                CHECK (material IN ('pomace', 'stems', 'lees',
+                    'prunings', 'manure', 'straw', 'cardboard',
+                    'green_waste', 'woodchip', 'other')),
+            kg INTEGER NOT NULL CHECK (kg > 0),
+            cn_x10 INTEGER NOT NULL CHECK (cn_x10 > 0),
+            moisture_percent INTEGER
+                CHECK (moisture_percent IS NULL
+                    OR moisture_percent BETWEEN 0 AND 100),
+            added_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_compost_inputs
+            ON compost_inputs(batch_id, material);
+
+        CREATE TABLE compost_logs (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL REFERENCES compost_batches(id),
+            logged_on TEXT NOT NULL,
+            temperature_x10 INTEGER NOT NULL,
+            moisture_percent INTEGER
+                CHECK (moisture_percent IS NULL
+                    OR moisture_percent BETWEEN 0 AND 100),
+            turned INTEGER NOT NULL DEFAULT 0 CHECK (turned IN (0, 1)),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_compost_logs
+            ON compost_logs(batch_id, logged_on);
+
+        CREATE TABLE compost_applications (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL REFERENCES compost_batches(id),
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            kg INTEGER NOT NULL CHECK (kg > 0),
+            applied_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_compost_applications
+            ON compost_applications(batch_id, applied_on);
+
+        CREATE TABLE waste_loads (
+            id INTEGER PRIMARY KEY,
+            stream TEXT NOT NULL
+                CHECK (stream IN ('glass', 'cardboard', 'plastic',
+                    'metal', 'chemical_containers', 'green_waste',
+                    'general', 'hazardous')),
+            destination TEXT NOT NULL
+                CHECK (destination IN ('recycled', 'composted',
+                    'landfill', 'hazardous_disposal', 'reused')),
+            kg INTEGER NOT NULL CHECK (kg > 0),
+            contractor TEXT NOT NULL DEFAULT '',
+            docket TEXT NOT NULL DEFAULT '',
+            cost_cents INTEGER NOT NULL DEFAULT 0 CHECK (cost_cents >= 0),
+            removed_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_waste_loads
+            ON waste_loads(destination, removed_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

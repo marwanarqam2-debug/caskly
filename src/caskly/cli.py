@@ -32,6 +32,7 @@ from caskly import (
     certification,
     club,
     compliance,
+    compost,
     contracts,
     crews,
     crop,
@@ -199,6 +200,7 @@ def build_parser() -> argparse.ArgumentParser:
     excise.register(sub)
     calibration.register(sub)
     training.register(sub)
+    compost.register(sub)
     return parser
 
 

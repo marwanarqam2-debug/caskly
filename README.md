@@ -362,6 +362,10 @@ the importing database keeps its own audit trail.
 
 `caskly training staff-add|staff-leave|staff-show|staff|qualification-add|qualifications|record-add|record-verify|record-revoke|records|check|expiring|report` keeps the people register and the tickets gated work depends on -- spray operator, forklift, confined space, first aid. A qualification type carries its validity (or is a lifetime award) and warning window; recording a completion derives expiry and supersedes the previous current record so exactly one record per person and type is live. Verification happens once and never by the holder, revoking does not revive superseded evidence, and the competency check answers plainly whether a named person may do gated work on a named date. The report flags every active person missing a qualification their role requires.
 
+### Waste and compost
+
+`caskly compost batch-add|input-add|activate|log|cure|mature|reject|batch-show|batches|apply|applications|waste-add|waste|report` tracks what leaves the site and what returns to the soil. Waste loads are recorded by stream and destination so the diversion rate is measured, and hazardous loads cannot leave without a licensed contractor and docket. Compost batches are built from weighed inputs whose C:N ratios combine into a weighted recipe; activation refuses a pile too small, single-material, or outside the C:N band that heats. Temperature and turning logs evidence the thermophilic phase, maturity is earned with age, hot days and a cooled pile, and finished compost is spread on blocks capped at the finished mass with the rate per hectare derived from block area.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

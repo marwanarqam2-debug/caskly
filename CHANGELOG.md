@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.42.0] - 2023-12-24
+
+### Added
+
+- Waste loads by stream and destination with measured diversion rate; hazardous loads need contractor and docket (schema v41)
+- Compost batches from weighed inputs with weighted C:N recipe; activation refuses piles that cannot heat
+- Temperature/turning logs evidence the hot phase; maturity needs age, hot days and a cooled pile; applications to blocks capped at finished mass with kg/ha rate
+
 ## [0.41.0] - 2023-12-24
 
 ### Added

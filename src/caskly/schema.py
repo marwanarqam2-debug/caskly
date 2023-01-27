@@ -2611,6 +2611,79 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON waste_loads(destination, removed_on);
         """,
     ),
+    (
+        42,
+        """
+        CREATE TABLE tour_products (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL
+                CHECK (kind IN ('tour', 'tasting', 'masterclass',
+                    'dinner', 'private_event')),
+            capacity INTEGER NOT NULL CHECK (capacity > 0),
+            min_party INTEGER NOT NULL DEFAULT 1 CHECK (min_party > 0),
+            duration_minutes INTEGER NOT NULL
+                CHECK (duration_minutes BETWEEN 5 AND 1440),
+            price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
+            deposit_percent INTEGER NOT NULL DEFAULT 50
+                CHECK (deposit_percent BETWEEN 0 AND 100),
+            active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (min_party <= capacity)
+        );
+        CREATE INDEX idx_tour_products ON tour_products(active, kind);
+
+        CREATE TABLE tour_sessions (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            product_id INTEGER NOT NULL REFERENCES tour_products(id),
+            session_date TEXT NOT NULL,
+            start_time TEXT NOT NULL,
+            guide TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'scheduled'
+                CHECK (status IN ('scheduled', 'confirmed',
+                    'completed', 'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_tour_sessions
+            ON tour_sessions(product_id, session_date, status);
+
+        CREATE TABLE tour_bookings (
+            id INTEGER PRIMARY KEY,
+            session_id INTEGER NOT NULL REFERENCES tour_sessions(id),
+            guest_name TEXT NOT NULL,
+            contact TEXT NOT NULL,
+            party_size INTEGER NOT NULL CHECK (party_size > 0),
+            status TEXT NOT NULL DEFAULT 'held'
+                CHECK (status IN ('held', 'confirmed', 'waitlisted',
+                    'checked_in', 'no_show', 'cancelled')),
+            booked_on TEXT NOT NULL,
+            cancelled_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_tour_bookings
+            ON tour_bookings(session_id, status);
+
+        CREATE TABLE tour_payments (
+            id INTEGER PRIMARY KEY,
+            booking_id INTEGER NOT NULL REFERENCES tour_bookings(id),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents != 0),
+            kind TEXT NOT NULL CHECK (kind IN ('payment', 'refund')),
+            paid_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK ((kind = 'payment' AND amount_cents > 0)
+                OR (kind = 'refund' AND amount_cents < 0))
+        );
+        CREATE INDEX idx_tour_payments
+            ON tour_payments(booking_id, paid_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -63,6 +63,7 @@ from caskly import (
     stock,
     supplies,
     tastings,
+    tours,
     training,
     transfer,
     vineyard,
@@ -201,6 +202,7 @@ def build_parser() -> argparse.ArgumentParser:
     calibration.register(sub)
     training.register(sub)
     compost.register(sub)
+    tours.register(sub)
     return parser
 
 

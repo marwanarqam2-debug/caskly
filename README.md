@@ -366,6 +366,10 @@ the importing database keeps its own audit trail.
 
 `caskly compost batch-add|input-add|activate|log|cure|mature|reject|batch-show|batches|apply|applications|waste-add|waste|report` tracks what leaves the site and what returns to the soil. Waste loads are recorded by stream and destination so the diversion rate is measured, and hazardous loads cannot leave without a licensed contractor and docket. Compost batches are built from weighed inputs whose C:N ratios combine into a weighted recipe; activation refuses a pile too small, single-material, or outside the C:N band that heats. Temperature and turning logs evidence the thermophilic phase, maturity is earned with age, hot days and a cooled pile, and finished compost is spread on blocks capped at the finished mass with the rate per hectare derived from block area.
 
+### Cellar-door tours and visitor bookings
+
+`caskly tours product-add|product-retire|products|session-add|session-confirm|session-cancel|session-complete|session-show|sessions|booking-add|booking-pay|booking-cancel|check-in|bookings|report` runs the visitor programme. A product sets capacity, minimum viable party, duration, ticket price and deposit percent; sessions are scheduled against it with a guide. Bookings can never oversell a session -- held and confirmed places together are capped at capacity and waitlisted parties are promoted in order when places free up. Money is tracked per booking: deposit due at booking, balance before the session, cancellation refunds scaled by notice given, a cancelled session refunds everyone in full, and no-shows are not refunded. A session cannot run below its minimum party without an explicit override, check-in is per booking on the day, and the report separates gross takings, refunds and net with occupancy and no-show rates.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

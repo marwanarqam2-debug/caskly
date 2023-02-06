@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.43.0] - 2023-12-24
+
+### Added
+
+- Cellar-door tour products and sessions with capacity, minimum party, ticket price and deposit percent (schema v42)
+- Bookings hold places without overselling; waitlisted parties are promoted in order as places free up
+- Deposit and balance tracked per booking; cancellation refunds scale with notice, session cancellation refunds in full, no-shows get nothing; report separates gross, refunds and net with occupancy and no-show rates
+
 ## [0.42.0] - 2023-12-24
 
 ### Added

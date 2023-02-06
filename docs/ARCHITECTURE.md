@@ -89,3 +89,4 @@ excise.py: bonded warehouses, duty-suspended movements, shortage duty, guarantee
 calibration.py: instrument register, derived calibration results, verification checks, quarantine and compliance reporting (schema 39).
 training.py: staff register, qualification types, superseding training records, verification, revocation, competency check and requirement gaps (schema 40).
 compost.py: waste streams with diversion rate, C:N recipe compost batches, hot-phase logs, maturity gates and block application (schema 41).
+tours.py: tour products, sessions, capacity-capped bookings, waitlist promotion, deposit/refund ladder and visitor report (schema 42).

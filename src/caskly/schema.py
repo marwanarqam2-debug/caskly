@@ -2684,6 +2684,82 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON tour_payments(booking_id, paid_on);
         """,
     ),
+    (
+        43,
+        """
+        CREATE TABLE ship_permits (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            state TEXT NOT NULL CHECK (length(state) = 2),
+            channel TEXT NOT NULL DEFAULT 'dtc'
+                CHECK (channel IN ('dtc', 'wholesale', 'retail')),
+            permit_no TEXT NOT NULL,
+            issued_on TEXT NOT NULL,
+            expires_on TEXT NOT NULL,
+            recipient_cap_ml INTEGER NOT NULL CHECK (recipient_cap_ml > 0),
+            state_cap_ml INTEGER CHECK (state_cap_ml > 0),
+            tax_bp INTEGER NOT NULL DEFAULT 0
+                CHECK (tax_bp BETWEEN 0 AND 3000),
+            fee_cents INTEGER NOT NULL DEFAULT 0 CHECK (fee_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'suspended', 'revoked')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (expires_on > issued_on),
+            CHECK (state_cap_ml IS NULL
+                OR state_cap_ml >= recipient_cap_ml)
+        );
+        CREATE INDEX idx_ship_permits
+            ON ship_permits(state, channel, status);
+
+        CREATE TABLE ship_dry_areas (
+            id INTEGER PRIMARY KEY,
+            state TEXT NOT NULL CHECK (length(state) = 2),
+            zip_prefix TEXT NOT NULL,
+            note TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (state, zip_prefix)
+        );
+
+        CREATE TABLE shipments (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            permit_id INTEGER NOT NULL REFERENCES ship_permits(id),
+            recipient TEXT NOT NULL,
+            zip TEXT NOT NULL,
+            cases INTEGER NOT NULL CHECK (cases > 0),
+            bottles_per_case INTEGER NOT NULL
+                CHECK (bottles_per_case BETWEEN 1 AND 48),
+            bottle_ml INTEGER NOT NULL
+                CHECK (bottle_ml BETWEEN 50 AND 3000),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            value_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (value_cents >= 0),
+            tax_bp INTEGER NOT NULL DEFAULT 0
+                CHECK (tax_bp BETWEEN 0 AND 3000),
+            tax_cents INTEGER NOT NULL DEFAULT 0 CHECK (tax_cents >= 0),
+            age_verified INTEGER NOT NULL DEFAULT 0
+                CHECK (age_verified IN (0, 1)),
+            carrier TEXT NOT NULL DEFAULT '',
+            tracking TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'shipped', 'delivered',
+                    'refused', 'returned', 'cancelled')),
+            ship_on TEXT NOT NULL,
+            dispatched_on TEXT,
+            delivered_on TEXT,
+            closed_on TEXT,
+            close_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_shipments_permit
+            ON shipments(permit_id, ship_on, status);
+        CREATE INDEX idx_shipments_recipient
+            ON shipments(recipient, ship_on, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

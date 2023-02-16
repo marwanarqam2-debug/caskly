@@ -57,6 +57,7 @@ from caskly import (
     safety,
     sales,
     sensory,
+    shipping,
     shows,
     soil,
     sparkling,
@@ -203,6 +204,7 @@ def build_parser() -> argparse.ArgumentParser:
     training.register(sub)
     compost.register(sub)
     tours.register(sub)
+    shipping.register(sub)
     return parser
 
 

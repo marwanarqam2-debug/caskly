@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.44.0] - 2023-12-24
+
+### Added
+
+- State shipping permits by channel with issue/expiry, per-recipient and whole-state annual volume caps, tax rate and fee; overlapping permits for one state and channel conflict (schema v43)
+- Dry-area ZIP prefixes block shipments; eligibility check answers with every reason and the recipient headroom without recording anything
+- Shipments reserve cap headroom while planned, dispatch re-checks the permit on the actual date, refused and returned shipments free the cap, and tax is frozen from the permit rate at planning; report totals volume, value and tax by state with permits expiring within sixty days
+
 ## [0.43.0] - 2023-12-24
 
 ### Added

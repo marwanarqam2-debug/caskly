@@ -90,3 +90,4 @@ calibration.py: instrument register, derived calibration results, verification c
 training.py: staff register, qualification types, superseding training records, verification, revocation, competency check and requirement gaps (schema 40).
 compost.py: waste streams with diversion rate, C:N recipe compost batches, hot-phase logs, maturity gates and block application (schema 41).
 tours.py: tour products, sessions, capacity-capped bookings, waitlist promotion, deposit/refund ladder and visitor report (schema 42).
+shipping.py: state DTC permits, recipient/state annual caps, dry areas, eligibility check, shipment lifecycle and tax reporting (schema 43).

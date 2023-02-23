@@ -2760,6 +2760,88 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON shipments(recipient, ship_on, status);
         """,
     ),
+    (
+        44,
+        """
+        CREATE TABLE leases (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            landlord TEXT NOT NULL,
+            parcel TEXT NOT NULL,
+            block_id INTEGER REFERENCES blocks(id),
+            area_centi_ha INTEGER NOT NULL CHECK (area_centi_ha > 0),
+            start_on TEXT NOT NULL,
+            end_on TEXT NOT NULL,
+            rent_basis TEXT NOT NULL DEFAULT 'fixed'
+                CHECK (rent_basis IN ('fixed', 'per_ha')),
+            rent_cents INTEGER NOT NULL CHECK (rent_cents > 0),
+            escalation_bp INTEGER NOT NULL DEFAULT 0
+                CHECK (escalation_bp BETWEEN 0 AND 2500),
+            frequency TEXT NOT NULL DEFAULT 'annual'
+                CHECK (frequency IN ('annual', 'semiannual',
+                    'quarterly', 'monthly')),
+            notice_days INTEGER NOT NULL DEFAULT 90
+                CHECK (notice_days BETWEEN 0 AND 730),
+            renewal_options INTEGER NOT NULL DEFAULT 0
+                CHECK (renewal_options BETWEEN 0 AND 10),
+            renewal_years INTEGER NOT NULL DEFAULT 5
+                CHECK (renewal_years BETWEEN 1 AND 30),
+            renewals_used INTEGER NOT NULL DEFAULT 0
+                CHECK (renewals_used >= 0),
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'active', 'terminated',
+                    'completed')),
+            terminated_on TEXT,
+            termination_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (end_on > start_on),
+            CHECK (renewals_used <= renewal_options)
+        );
+        CREATE INDEX idx_leases_parcel ON leases(parcel, status);
+        CREATE INDEX idx_leases_end ON leases(status, end_on);
+
+        CREATE TABLE lease_instalments (
+            id INTEGER PRIMARY KEY,
+            lease_id INTEGER NOT NULL REFERENCES leases(id),
+            kind TEXT NOT NULL DEFAULT 'rent'
+                CHECK (kind IN ('rent', 'termination_fee')),
+            due_on TEXT NOT NULL,
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'cancelled')),
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_lease_instalments
+            ON lease_instalments(lease_id, due_on, status);
+
+        CREATE TABLE lease_payments (
+            id INTEGER PRIMARY KEY,
+            instalment_id INTEGER NOT NULL
+                REFERENCES lease_instalments(id),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            paid_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_lease_payments
+            ON lease_payments(instalment_id, paid_on);
+
+        CREATE TABLE lease_reviews (
+            id INTEGER PRIMARY KEY,
+            lease_id INTEGER NOT NULL REFERENCES leases(id),
+            effective_on TEXT NOT NULL,
+            old_rent_cents INTEGER NOT NULL,
+            new_rent_cents INTEGER NOT NULL,
+            reason TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_lease_reviews
+            ON lease_reviews(lease_id, effective_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

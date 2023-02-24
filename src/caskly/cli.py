@@ -47,6 +47,7 @@ from caskly import (
     harvest,
     insurance,
     invoicing,
+    leases,
     nursery,
     operations,
     pricing,
@@ -205,6 +206,7 @@ def build_parser() -> argparse.ArgumentParser:
     compost.register(sub)
     tours.register(sub)
     shipping.register(sub)
+    leases.register(sub)
     return parser
 
 

@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.45.0] - 2023-12-24
+
+### Added
+
+- Land leases with landlord, parcel, optional block link, area, term, fixed or per-hectare rent, annual escalation, payment frequency, notice days and renewal options (schema v44)
+- Activation generates the escalating rent schedule and refuses a second active lease on the same parcel over overlapping dates; payments are a ledger per instalment with partial balances, refused overpayment and derived arrears
+- Market rent reviews reprice future unpaid instalments only; renewal consumes an option, enforces the notice deadline without an override reason and schedules the new years at continuing escalation; termination cancels future instalments, keeps arrears and can add a fee; report totals leased area, annual commitment, next-twelve-months dues, arrears and notice deadlines
+
 ## [0.44.0] - 2023-12-24
 
 ### Added

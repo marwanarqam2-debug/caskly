@@ -91,3 +91,4 @@ training.py: staff register, qualification types, superseding training records, 
 compost.py: waste streams with diversion rate, C:N recipe compost batches, hot-phase logs, maturity gates and block application (schema 41).
 tours.py: tour products, sessions, capacity-capped bookings, waitlist promotion, deposit/refund ladder and visitor report (schema 42).
 shipping.py: state DTC permits, recipient/state annual caps, dry areas, eligibility check, shipment lifecycle and tax reporting (schema 43).
+leases.py: land leases, escalating rent schedules, instalment payment ledger, rent reviews, renewal options, termination and arrears reporting (schema 44).

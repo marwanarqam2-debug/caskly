@@ -2842,6 +2842,74 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON lease_reviews(lease_id, effective_on);
         """,
     ),
+    (
+        45,
+        """
+        CREATE TABLE nets (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            kind TEXT NOT NULL DEFAULT 'bird'
+                CHECK (kind IN ('bird', 'hail', 'shade', 'insect')),
+            material TEXT NOT NULL,
+            mesh_mm_x10 INTEGER NOT NULL CHECK (mesh_mm_x10 BETWEEN 1 AND 1000),
+            length_cm INTEGER NOT NULL CHECK (length_cm >= 100),
+            width_cm INTEGER NOT NULL CHECK (width_cm >= 100),
+            purchased_on TEXT NOT NULL,
+            cost_cents INTEGER NOT NULL CHECK (cost_cents > 0),
+            expected_seasons INTEGER NOT NULL
+                CHECK (expected_seasons BETWEEN 1 AND 40),
+            status TEXT NOT NULL DEFAULT 'stored'
+                CHECK (status IN ('stored', 'deployed', 'repair', 'retired')),
+            condition_percent INTEGER NOT NULL DEFAULT 100
+                CHECK (condition_percent BETWEEN 0 AND 100),
+            retired_on TEXT,
+            salvage_cents INTEGER NOT NULL DEFAULT 0 CHECK (salvage_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_nets_status ON nets(status, kind);
+
+        CREATE TABLE net_deployments (
+            id INTEGER PRIMARY KEY,
+            net_id INTEGER NOT NULL REFERENCES nets(id),
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            deployed_on TEXT NOT NULL,
+            removed_on TEXT,
+            rows_covered INTEGER NOT NULL CHECK (rows_covered >= 1),
+            area_centi_ha INTEGER NOT NULL CHECK (area_centi_ha > 0),
+            crew_hours_centi INTEGER NOT NULL DEFAULT 0
+                CHECK (crew_hours_centi >= 0),
+            damage_percent INTEGER NOT NULL DEFAULT 0
+                CHECK (damage_percent BETWEEN 0 AND 100),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (removed_on IS NULL OR removed_on >= deployed_on)
+        );
+        CREATE INDEX idx_net_deployments
+            ON net_deployments(net_id, removed_on);
+        CREATE INDEX idx_net_deployments_block
+            ON net_deployments(block_id, removed_on);
+
+        CREATE TABLE net_repairs (
+            id INTEGER PRIMARY KEY,
+            net_id INTEGER NOT NULL REFERENCES nets(id),
+            reported_on TEXT NOT NULL,
+            kind TEXT NOT NULL
+                CHECK (kind IN ('tear', 'edge', 'clips', 'uv', 'seam')),
+            severity TEXT NOT NULL CHECK (severity IN ('minor', 'major')),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'done')),
+            done_on TEXT,
+            cost_cents INTEGER NOT NULL DEFAULT 0 CHECK (cost_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_net_repairs ON net_repairs(net_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

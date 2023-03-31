@@ -48,6 +48,7 @@ from caskly import (
     insurance,
     invoicing,
     leases,
+    machinery,
     netting,
     nursery,
     operations,
@@ -209,6 +210,7 @@ def build_parser() -> argparse.ArgumentParser:
     shipping.register(sub)
     leases.register(sub)
     netting.register(sub)
+    machinery.register(sub)
     return parser
 
 

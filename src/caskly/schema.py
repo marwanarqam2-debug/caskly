@@ -2910,6 +2910,86 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_net_repairs ON net_repairs(net_id, status);
         """,
     ),
+    (
+        46,
+        """
+        CREATE TABLE machines (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            kind TEXT NOT NULL DEFAULT 'tractor'
+                CHECK (kind IN ('tractor', 'harvester', 'sprayer', 'mower',
+                    'forklift', 'ute', 'implement')),
+            make_model TEXT NOT NULL,
+            year INTEGER NOT NULL CHECK (year BETWEEN 1950 AND 2100),
+            cost_cents INTEGER NOT NULL CHECK (cost_cents > 0),
+            expected_life_hours INTEGER NOT NULL
+                CHECK (expected_life_hours BETWEEN 100 AND 100000),
+            service_interval_hours INTEGER NOT NULL
+                CHECK (service_interval_hours BETWEEN 10 AND 5000),
+            tank_ml INTEGER NOT NULL DEFAULT 0 CHECK (tank_ml >= 0),
+            hours_centi INTEGER NOT NULL DEFAULT 0 CHECK (hours_centi >= 0),
+            last_service_hours_centi INTEGER NOT NULL DEFAULT 0
+                CHECK (last_service_hours_centi >= 0),
+            last_service_on TEXT,
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'out_of_service', 'retired')),
+            retired_on TEXT,
+            salvage_cents INTEGER NOT NULL DEFAULT 0 CHECK (salvage_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_machines_status ON machines(status, kind);
+
+        CREATE TABLE machine_services (
+            id INTEGER PRIMARY KEY,
+            machine_id INTEGER NOT NULL REFERENCES machines(id),
+            serviced_on TEXT NOT NULL,
+            kind TEXT NOT NULL
+                CHECK (kind IN ('minor', 'major', 'inspection', 'tyres',
+                    'hydraulics')),
+            hours_centi INTEGER NOT NULL CHECK (hours_centi >= 0),
+            cost_cents INTEGER NOT NULL DEFAULT 0 CHECK (cost_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_machine_services
+            ON machine_services(machine_id, serviced_on);
+
+        CREATE TABLE machine_fuel (
+            id INTEGER PRIMARY KEY,
+            machine_id INTEGER NOT NULL REFERENCES machines(id),
+            filled_on TEXT NOT NULL,
+            litres_ml INTEGER NOT NULL CHECK (litres_ml > 0),
+            cost_cents INTEGER NOT NULL CHECK (cost_cents > 0),
+            hours_centi INTEGER NOT NULL CHECK (hours_centi >= 0),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_machine_fuel ON machine_fuel(machine_id, filled_on);
+
+        CREATE TABLE machine_breakdowns (
+            id INTEGER PRIMARY KEY,
+            machine_id INTEGER NOT NULL REFERENCES machines(id),
+            opened_on TEXT NOT NULL,
+            closed_on TEXT,
+            kind TEXT NOT NULL
+                CHECK (kind IN ('engine', 'hydraulics', 'electrical',
+                    'tyre', 'pto', 'other')),
+            description TEXT NOT NULL,
+            repair_cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (repair_cost_cents >= 0),
+            downtime_days INTEGER NOT NULL DEFAULT 0
+                CHECK (downtime_days >= 0),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (closed_on IS NULL OR closed_on >= opened_on)
+        );
+        CREATE INDEX idx_machine_breakdowns
+            ON machine_breakdowns(machine_id, closed_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

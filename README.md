@@ -378,6 +378,8 @@ the importing database keeps its own audit trail.
 
 `caskly leases add|activate|schedule|pay|review|renew|terminate|complete|show|list|report` keeps the long promise of leased land and its arithmetic in one place. A lease records landlord, parcel, optional block, area, term, fixed or per-hectare rent, annual escalation, payment frequency, notice days and renewal options. Activation generates the rent schedule -- every instalment priced from the annual rent, escalated at each anniversary and split by frequency -- and refuses a second active lease on the same parcel over overlapping dates. Payments are a ledger against instalments: partial payments leave a balance, overpayment is refused, and overdue arrears are derived from due dates. A market rent review reprices future unpaid instalments and leaves paid history untouched; renewal consumes an option, enforces the notice deadline unless an override reason is recorded, and schedules the new years at the continuing escalation. Early termination cancels future instalments, keeps arrears on the books and can add a termination fee, and completion requires expiry with a clean ledger. The report totals leased area, annual rent commitment, rent per hectare, dues in the next twelve months, arrears and upcoming notice deadlines.
 
+/tmp/readme_netting.md
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

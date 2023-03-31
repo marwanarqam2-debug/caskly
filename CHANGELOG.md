@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.46.0] - 2023-12-24
+
+### Added
+
+- Bird, hail, shade and insect nets as tracked assets with mesh, dimensions, cost and expected seasons (schema 45)
+- Deployment coverage gates against net and block area, worn-out and open-major-repair refusal, removal damage wearing condition down
+- Repair ledger restoring condition, retirement with salvage, coverage and book-value report
+
 ## [0.45.0] - 2023-12-24
 
 ### Added

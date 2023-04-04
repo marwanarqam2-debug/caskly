@@ -3068,6 +3068,69 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON cellarage_payments(account_id, paid_on);
         """,
     ),
+    (
+        48,
+        """
+        CREATE TABLE till_sessions (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            location TEXT NOT NULL DEFAULT 'cellar_door'
+                CHECK (location IN ('cellar_door', 'tasting_room',
+                    'market', 'event')),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'closed')),
+            float_cents INTEGER NOT NULL CHECK (float_cents >= 0),
+            opened_on TEXT NOT NULL,
+            closed_on TEXT,
+            counted_cash_cents INTEGER
+                CHECK (counted_cash_cents IS NULL
+                    OR counted_cash_cents >= 0),
+            variance_cents INTEGER,
+            variance_note TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK ((status = 'closed') = (closed_on IS NOT NULL))
+        );
+        CREATE INDEX idx_till_sessions
+            ON till_sessions(location, status, opened_on);
+
+        CREATE TABLE till_entries (
+            id INTEGER PRIMARY KEY,
+            session_id INTEGER NOT NULL REFERENCES till_sessions(id),
+            kind TEXT NOT NULL
+                CHECK (kind IN ('sale', 'refund', 'payout', 'payin')),
+            tender TEXT NOT NULL
+                CHECK (tender IN ('cash', 'card', 'giftcard')),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            giftcard_id INTEGER REFERENCES gift_cards(id),
+            reference TEXT NOT NULL DEFAULT '',
+            note TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_on TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK ((tender = 'giftcard') = (giftcard_id IS NOT NULL)),
+            CHECK (kind IN ('sale', 'refund') OR tender = 'cash')
+        );
+        CREATE INDEX idx_till_entries
+            ON till_entries(session_id, kind, tender);
+        CREATE INDEX idx_till_entries_day
+            ON till_entries(created_on, kind);
+
+        CREATE TABLE till_sale_lines (
+            id INTEGER PRIMARY KEY,
+            entry_id INTEGER NOT NULL REFERENCES till_entries(id),
+            item TEXT NOT NULL,
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            unit_price_cents INTEGER NOT NULL
+                CHECK (unit_price_cents >= 0),
+            line_total_cents INTEGER NOT NULL
+                CHECK (line_total_cents >= 0),
+            CHECK (line_total_cents = quantity * unit_price_cents)
+        );
+        CREATE INDEX idx_till_sale_lines ON till_sale_lines(entry_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -28,6 +28,7 @@ from caskly import (
     bottling,
     calibration,
     cellar,
+    cellarage,
     census,
     certification,
     club,
@@ -211,6 +212,7 @@ def build_parser() -> argparse.ArgumentParser:
     leases.register(sub)
     netting.register(sub)
     machinery.register(sub)
+    cellarage.register(sub)
     return parser
 
 

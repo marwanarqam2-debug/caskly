@@ -94,3 +94,4 @@ shipping.py: state DTC permits, recipient/state annual caps, dry areas, eligibil
 leases.py: land leases, escalating rent schedules, instalment payment ledger, rent reviews, renewal options, termination and arrears reporting (schema 44).
 netting.py: net assets, deployment coverage gates, wear, repair ledger, book value (schema 45).
 machinery.py: fleet register, forward-only meter, service due, fuel, breakdown downtime (schema 46).
+cellarage.py: client storage accounts, insured-cap deposits, monthly fee accrual, arrears gate (schema 47).

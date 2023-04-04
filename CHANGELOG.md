@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.48.0] - 2023-12-24
+
+### Added
+
+- Client cellarage accounts with per-case monthly fee, insured cap and arrears grace period (schema 47)
+- Deposits refused above insured cap, withdrawals capped at cases on hand and blocked in arrears without an override reason
+- Idempotent whole-month fee billing, payment ledger, close only when empty and settled, stored-value report
+
 ## [0.47.0] - 2023-12-24
 
 ### Added

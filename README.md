@@ -382,6 +382,8 @@ the importing database keeps its own audit trail.
 
 /tmp/readme_machinery.md
 
+/tmp/readme_cellarage.md
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

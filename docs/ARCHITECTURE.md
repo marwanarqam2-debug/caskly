@@ -93,3 +93,4 @@ tours.py: tour products, sessions, capacity-capped bookings, waitlist promotion,
 shipping.py: state DTC permits, recipient/state annual caps, dry areas, eligibility check, shipment lifecycle and tax reporting (schema 43).
 leases.py: land leases, escalating rent schedules, instalment payment ledger, rent reviews, renewal options, termination and arrears reporting (schema 44).
 netting.py: net assets, deployment coverage gates, wear, repair ledger, book value (schema 45).
+machinery.py: fleet register, forward-only meter, service due, fuel, breakdown downtime (schema 46).

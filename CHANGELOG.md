@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.47.0] - 2023-12-24
+
+### Added
+
+- Machinery fleet register by kind, make/model, cost, expected life hours and service interval (schema 46)
+- Forward-only hour meter, hours-derived overdue service, tank-capped fuel with consumption and cost per hour
+- Breakdown downtime clock with out-of-service gating, retirement with salvage, fleet availability report
+
 ## [0.46.0] - 2023-12-24
 
 ### Added

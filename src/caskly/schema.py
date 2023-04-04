@@ -2990,6 +2990,84 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON machine_breakdowns(machine_id, closed_on);
         """,
     ),
+    (
+        47,
+        """
+        CREATE TABLE cellarage_accounts (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            owner TEXT NOT NULL,
+            fee_per_case_cents INTEGER NOT NULL CHECK (fee_per_case_cents > 0),
+            insured_cap_cents INTEGER NOT NULL CHECK (insured_cap_cents > 0),
+            grace_days INTEGER NOT NULL DEFAULT 30
+                CHECK (grace_days BETWEEN 0 AND 365),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'closed')),
+            opened_on TEXT NOT NULL,
+            closed_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_cellarage_accounts
+            ON cellarage_accounts(status, owner);
+
+        CREATE TABLE cellarage_deposits (
+            id INTEGER PRIMARY KEY,
+            account_id INTEGER NOT NULL REFERENCES cellarage_accounts(id),
+            wine TEXT NOT NULL,
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2100),
+            cases_deposited INTEGER NOT NULL CHECK (cases_deposited > 0),
+            cases_on_hand INTEGER NOT NULL CHECK (cases_on_hand >= 0),
+            bottles_per_case INTEGER NOT NULL
+                CHECK (bottles_per_case BETWEEN 1 AND 48),
+            declared_value_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (declared_value_cents >= 0),
+            deposited_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'stored'
+                CHECK (status IN ('stored', 'empty')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (cases_on_hand <= cases_deposited)
+        );
+        CREATE INDEX idx_cellarage_deposits
+            ON cellarage_deposits(account_id, status);
+
+        CREATE TABLE cellarage_withdrawals (
+            id INTEGER PRIMARY KEY,
+            deposit_id INTEGER NOT NULL REFERENCES cellarage_deposits(id),
+            cases INTEGER NOT NULL CHECK (cases > 0),
+            withdrawn_on TEXT NOT NULL,
+            override_reason TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_cellarage_withdrawals
+            ON cellarage_withdrawals(deposit_id, withdrawn_on);
+
+        CREATE TABLE cellarage_fees (
+            id INTEGER PRIMARY KEY,
+            account_id INTEGER NOT NULL REFERENCES cellarage_accounts(id),
+            billed_on TEXT NOT NULL,
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_cellarage_fees ON cellarage_fees(account_id, billed_on);
+
+        CREATE TABLE cellarage_payments (
+            id INTEGER PRIMARY KEY,
+            account_id INTEGER NOT NULL REFERENCES cellarage_accounts(id),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            paid_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_cellarage_payments
+            ON cellarage_payments(account_id, paid_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

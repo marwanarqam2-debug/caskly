@@ -68,6 +68,7 @@ from caskly import (
     stock,
     supplies,
     tastings,
+    till,
     tours,
     training,
     transfer,
@@ -213,6 +214,7 @@ def build_parser() -> argparse.ArgumentParser:
     netting.register(sub)
     machinery.register(sub)
     cellarage.register(sub)
+    till.register(sub)
     return parser
 
 

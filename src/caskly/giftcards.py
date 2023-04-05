@@ -310,6 +310,80 @@ def list_cards(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     return {"gift_cards": views, "count": len(views)}
 
 
+def redeem_amount(
+    store: Store,
+    card: sqlite3.Row,
+    amount: int,
+    on: date,
+    actor: str,
+    reference: str = "",
+    note: str = "",
+) -> int:
+    """Redeem ``amount`` cents inside the caller's transaction.
+
+    Shared by the giftcard commands and the till, so a gift-card
+    tender at the cellar door obeys exactly the same spendability
+    and balance rules as a direct redemption.
+    """
+    _require_spendable(card, on, "redemption")
+    balance = _record(
+        store,
+        card,
+        "redeem",
+        -amount,
+        on,
+        actor,
+        reference=reference,
+        note=note,
+    )
+    _audit(store, actor, "redeem", card, amount_cents=amount, balance_cents=balance)
+    return balance
+
+
+def refund_amount(
+    store: Store,
+    card: sqlite3.Row,
+    amount: int,
+    on: date,
+    actor: str,
+    reference: str = "",
+    note: str = "",
+) -> int:
+    """Credit ``amount`` cents back inside the caller's transaction.
+
+    A refund may never take the card above everything ever put on
+    it (issues, top-ups, replacement-in), so value cannot be
+    minted by refunding.
+    """
+    _require_spendable(card, on, "refund")
+    put_in = int(
+        store.scalar(
+            "SELECT COALESCE(SUM(amount_cents), 0) FROM gift_card_txns"
+            " WHERE card_id = ? AND kind IN ('issue', 'top_up',"
+            " 'replace_in')",
+            (card["id"],),
+        )
+    )
+    if int(card["balance_cents"]) + amount > put_in:
+        raise ValidationError(
+            f"refund of {format_money(amount)} would take gift card"
+            f" {card['code']} above the {format_money(put_in)} ever"
+            " put on it"
+        )
+    balance = _record(
+        store,
+        card,
+        "refund",
+        amount,
+        on,
+        actor,
+        reference=reference,
+        note=note,
+    )
+    _audit(store, actor, "refund", card, amount_cents=amount, balance_cents=balance)
+    return balance
+
+
 def redeem_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     amount = parse_money(args.amount, "amount")
     if amount <= 0:
@@ -317,24 +391,14 @@ def redeem_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     on = _on(args)
     with store.write(args.actor):
         card = get_card(store, args.code)
-        _require_spendable(card, on, "redemption")
-        balance = _record(
+        redeem_amount(
             store,
             card,
-            "redeem",
-            -amount,
+            amount,
             on,
             args.actor,
             reference=optional_text(args.ref, max_len=200),
             note=optional_text(args.note),
-        )
-        _audit(
-            store,
-            args.actor,
-            "redeem",
-            card,
-            amount_cents=amount,
-            balance_cents=balance,
         )
     return {"gift_card": card_view(store, get_card(store, args.code), as_of=on)}
 
@@ -374,38 +438,14 @@ def refund_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     on = _on(args)
     with store.write(args.actor):
         card = get_card(store, args.code)
-        _require_spendable(card, on, "refund")
-        put_in = int(
-            store.scalar(
-                "SELECT COALESCE(SUM(amount_cents), 0) FROM gift_card_txns"
-                " WHERE card_id = ? AND kind IN ('issue', 'top_up',"
-                " 'replace_in')",
-                (card["id"],),
-            )
-        )
-        if int(card["balance_cents"]) + amount > put_in:
-            raise ValidationError(
-                f"refund of {format_money(amount)} would take gift card"
-                f" {card['code']} above the {format_money(put_in)} ever"
-                " put on it"
-            )
-        balance = _record(
+        refund_amount(
             store,
             card,
-            "refund",
             amount,
             on,
             args.actor,
             reference=optional_text(args.ref, max_len=200),
             note=optional_text(args.note),
-        )
-        _audit(
-            store,
-            args.actor,
-            "refund",
-            card,
-            amount_cents=amount,
-            balance_cents=balance,
         )
     return {"gift_card": card_view(store, get_card(store, args.code), as_of=on)}
 

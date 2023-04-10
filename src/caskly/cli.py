@@ -23,6 +23,7 @@ from typing import Any
 from caskly import (
     __version__,
     ageing,
+    auctions,
     barrels,
     blending,
     bottling,
@@ -215,6 +216,7 @@ def build_parser() -> argparse.ArgumentParser:
     machinery.register(sub)
     cellarage.register(sub)
     till.register(sub)
+    auctions.register(sub)
     return parser
 
 

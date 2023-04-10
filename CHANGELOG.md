@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.49.0] - 2023-12-24
+
+### Added
+
+- Cellar-door till sessions (schema 48): one open drawer per location, counted float, tender ledger across cash, card and gift card, itemised sale lines that must sum to the sale, refunds and payouts capped by the cash in the drawer and by tender sales, cash-up variance with an explanation tolerance, and a daily takings report by tender
+- Gift-card tender at the till redeems and refunds through shared giftcards helpers, so the till and the liability ledger cannot drift
+- README: restored the netting, machinery and cellarage sections that earlier releases left as placeholder file paths
+
 ## [0.48.0] - 2023-12-24
 
 ### Added

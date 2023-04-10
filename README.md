@@ -378,11 +378,21 @@ the importing database keeps its own audit trail.
 
 `caskly leases add|activate|schedule|pay|review|renew|terminate|complete|show|list|report` keeps the long promise of leased land and its arithmetic in one place. A lease records landlord, parcel, optional block, area, term, fixed or per-hectare rent, annual escalation, payment frequency, notice days and renewal options. Activation generates the rent schedule -- every instalment priced from the annual rent, escalated at each anniversary and split by frequency -- and refuses a second active lease on the same parcel over overlapping dates. Payments are a ledger against instalments: partial payments leave a balance, overpayment is refused, and overdue arrears are derived from due dates. A market rent review reprices future unpaid instalments and leaves paid history untouched; renewal consumes an option, enforces the notice deadline unless an override reason is recorded, and schedules the new years at the continuing escalation. Early termination cancels future instalments, keeps arrears on the books and can add a termination fee, and completion requires expiry with a clean ledger. The report totals leased area, annual rent commitment, rent per hectare, dues in the next twelve months, arrears and upcoming notice deadlines.
 
-/tmp/readme_netting.md
+### Vineyard netting
 
-/tmp/readme_machinery.md
+`caskly netting net-add|deploy|retrieve|repair|retire|net-show|nets|report` tracks bird and hail netting as the capital asset it is. A net records type, material, area covered and cost; deployment onto a block is capped by the area the net can cover and a block cannot be double-covered beyond its area, retrieval returns it to store, and repairs log damage kind, severity and cost against the net. Retirement writes off the remaining book value, which depreciates over the net's expected life, and the report totals deployed coverage, repair spend and book value by type.
 
-/tmp/readme_cellarage.md
+### Machinery fleet
+
+`caskly machinery add|meter|service|fuel|breakdown|repair|retire|show|list|report` keeps the tractor and implement fleet honest. The hour meter only moves forward, service falls due by hours since the last service against the machine's interval, and fuel fills record litres, cost and the meter reading so consumption per hour is derived, not guessed. Breakdowns open and close with repair cost and downtime days, retirement records salvage value, and the report carries fleet book value, machines due or overdue for service, fuel burn and downtime.
+
+### Client cellarage
+
+`caskly cellarage add|deposit|withdraw|bill|pay|close|show|list|report` stores customers' wine for a monthly fee per case. A deposit whose declared value per case exceeds the account's insured cap is refused until cover is raised, withdrawals are capped at cases on hand, and fees accrue by whole calendar months on cases still stored -- billing is idempotent, so running it twice in a month charges once. Arrears past the grace period block withdrawals unless an override reason is recorded, closing requires no cases and no balance, and the report carries insured value stored, fee income billed and collected, arrears and the oldest wine.
+
+### Cellar-door till
+
+`caskly till open|sale|refund|payout|payin|close|show|list|report|day` runs the cellar-door drawer. A session opens at one location with a counted float and only one session per location may be open, because two drawers sharing a float can never be reconciled. Every movement is a ledger entry by tender -- cash, card, gift card -- and a gift-card sale really redeems the card (a refund credits it back) under the same rules as the giftcard commands. Sales may carry itemised lines that must sum exactly to the amount. Cash refunds and payouts can never exceed the cash physically in the drawer, card and gift-card refunds are capped by that tender's sales in the session, and closing counts the drawer against the ledger-derived expected cash: a variance beyond tolerance needs a written explanation before the session may close. The day report aggregates one date's takings across locations by tender, with items sold.
 
 ### Reporting and audit
 

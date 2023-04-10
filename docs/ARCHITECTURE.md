@@ -95,3 +95,4 @@ leases.py: land leases, escalating rent schedules, instalment payment ledger, re
 netting.py: net assets, deployment coverage gates, wear, repair ledger, book value (schema 45).
 machinery.py: fleet register, forward-only meter, service due, fuel, breakdown downtime (schema 46).
 cellarage.py: client storage accounts, insured-cap deposits, monthly fee accrual, arrears gate (schema 47).
+till.py: cellar-door till sessions, tender ledger, gift-card tender, sale lines, cash-up variance, daily takings (schema 48).

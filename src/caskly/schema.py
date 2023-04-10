@@ -3131,6 +3131,89 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_till_sale_lines ON till_sale_lines(entry_id);
         """,
     ),
+    (
+        49,
+        """
+        CREATE TABLE auctions (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            title TEXT NOT NULL,
+            held_on TEXT NOT NULL,
+            venue TEXT NOT NULL DEFAULT '',
+            buyer_premium_bp INTEGER NOT NULL DEFAULT 1500
+                CHECK (buyer_premium_bp BETWEEN 0 AND 10000),
+            min_increment_cents INTEGER NOT NULL
+                CHECK (min_increment_cents > 0),
+            settlement_days INTEGER NOT NULL DEFAULT 14
+                CHECK (settlement_days BETWEEN 0 AND 365),
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'open', 'closed', 'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_auctions ON auctions(status, held_on);
+
+        CREATE TABLE auction_lots (
+            id INTEGER PRIMARY KEY,
+            auction_id INTEGER NOT NULL REFERENCES auctions(id),
+            lot_number INTEGER NOT NULL CHECK (lot_number > 0),
+            wine TEXT NOT NULL,
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2100),
+            bottles INTEGER NOT NULL CHECK (bottles > 0),
+            seller TEXT NOT NULL DEFAULT '',
+            reserve_cents INTEGER NOT NULL CHECK (reserve_cents >= 0),
+            estimate_low_cents INTEGER
+                CHECK (estimate_low_cents IS NULL
+                    OR estimate_low_cents >= 0),
+            estimate_high_cents INTEGER
+                CHECK (estimate_high_cents IS NULL
+                    OR estimate_high_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'catalogued'
+                CHECK (status IN ('catalogued', 'open', 'sold',
+                    'unsold', 'withdrawn')),
+            hammer_cents INTEGER
+                CHECK (hammer_cents IS NULL OR hammer_cents > 0),
+            buyer TEXT,
+            sold_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (auction_id, lot_number),
+            CHECK (estimate_low_cents IS NULL
+                OR estimate_high_cents IS NULL
+                OR estimate_low_cents <= estimate_high_cents),
+            CHECK ((status = 'sold') = (hammer_cents IS NOT NULL))
+        );
+        CREATE INDEX idx_auction_lots
+            ON auction_lots(auction_id, status, lot_number);
+
+        CREATE TABLE auction_bids (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES auction_lots(id),
+            bidder TEXT NOT NULL,
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            bid_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_auction_bids
+            ON auction_bids(lot_id, amount_cents DESC);
+
+        CREATE TABLE auction_payments (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES auction_lots(id),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            method TEXT NOT NULL DEFAULT 'transfer'
+                CHECK (method IN ('cash', 'card', 'transfer')),
+            paid_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_auction_payments
+            ON auction_payments(lot_id, paid_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

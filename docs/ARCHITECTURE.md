@@ -96,3 +96,4 @@ netting.py: net assets, deployment coverage gates, wear, repair ledger, book val
 machinery.py: fleet register, forward-only meter, service due, fuel, breakdown downtime (schema 46).
 cellarage.py: client storage accounts, insured-cap deposits, monthly fee accrual, arrears gate (schema 47).
 till.py: cellar-door till sessions, tender ledger, gift-card tender, sale lines, cash-up variance, daily takings (schema 48).
+auctions.py: auction catalogue, increment bidding, reserve hammer/pass rules, buyer premium, settlement ledger (schema 49).

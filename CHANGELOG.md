@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.50.0] - 2023-12-24
+
+### Added
+
+- Wine auctions (schema 49): draft catalogue of lots with reserve and estimates, bidding that must beat the high bid by the minimum increment, hammer only at or above reserve, pass and withdraw rules, buyer premium frozen on the auction, settlement ledger capped at hammer plus premium with overdue flagging, and a sell-through report
+
 ## [0.49.0] - 2023-12-24
 
 ### Added

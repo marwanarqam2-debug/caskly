@@ -394,6 +394,10 @@ the importing database keeps its own audit trail.
 
 `caskly till open|sale|refund|payout|payin|close|show|list|report|day` runs the cellar-door drawer. A session opens at one location with a counted float and only one session per location may be open, because two drawers sharing a float can never be reconciled. Every movement is a ledger entry by tender -- cash, card, gift card -- and a gift-card sale really redeems the card (a refund credits it back) under the same rules as the giftcard commands. Sales may carry itemised lines that must sum exactly to the amount. Cash refunds and payouts can never exceed the cash physically in the drawer, card and gift-card refunds are capped by that tender's sales in the session, and closing counts the drawer against the ledger-derived expected cash: a variance beyond tolerance needs a written explanation before the session may close. The day report aggregates one date's takings across locations by tender, with items sold.
 
+### Wine auctions
+
+`caskly auction add|lot-add|open|lot-withdraw|bid|hammer|pass|pay|close|cancel|show|lot-show|list|report` runs the library-vintage sale. Lots are catalogued while the auction is in draft -- reserve, estimates, seller -- and the catalogue freezes when bidding opens; an auction cannot open empty. A bid must beat the current high bid by at least the minimum increment, though the first bid may open below reserve because reserve gates the hammer, not the bidding. A lot hammers only when the high bid meets reserve, a reserve-met lot cannot be passed, a lot under bid cannot be withdrawn, and the buyer owes hammer plus the buyer premium frozen on the auction. Settlement payments are a ledger capped at that total, lots still owing past the settlement window flag overdue, the auction closes only when every lot is sold, unsold or withdrawn, and the report carries sell-through, hammer and premium totals, collected versus outstanding and the top lot.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

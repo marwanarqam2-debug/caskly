@@ -3214,6 +3214,90 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON auction_payments(lot_id, paid_on);
         """,
     ),
+    (
+        50,
+        """
+        CREATE TABLE venue_spaces (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            capacity_seated INTEGER NOT NULL CHECK (capacity_seated > 0),
+            capacity_standing INTEGER NOT NULL
+                CHECK (capacity_standing > 0),
+            hire_fee_cents INTEGER NOT NULL CHECK (hire_fee_cents > 0),
+            deposit_percent INTEGER NOT NULL DEFAULT 25
+                CHECK (deposit_percent BETWEEN 1 AND 100),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (capacity_standing >= capacity_seated)
+        );
+        CREATE INDEX idx_venue_spaces ON venue_spaces(status, name);
+
+        CREATE TABLE venue_bookings (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            space_id INTEGER NOT NULL REFERENCES venue_spaces(id),
+            client TEXT NOT NULL,
+            event_kind TEXT NOT NULL DEFAULT 'wedding'
+                CHECK (event_kind IN ('wedding', 'celebration',
+                    'corporate', 'tasting')),
+            event_on TEXT NOT NULL,
+            guests INTEGER NOT NULL CHECK (guests > 0),
+            status TEXT NOT NULL DEFAULT 'enquiry'
+                CHECK (status IN ('enquiry', 'confirmed', 'completed',
+                    'cancelled')),
+            hire_fee_cents INTEGER NOT NULL CHECK (hire_fee_cents > 0),
+            deposit_due_cents INTEGER NOT NULL
+                CHECK (deposit_due_cents >= 0),
+            booked_on TEXT NOT NULL,
+            cancelled_on TEXT,
+            refund_percent INTEGER
+                CHECK (refund_percent IS NULL
+                    OR refund_percent BETWEEN 0 AND 100),
+            refund_due_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (refund_due_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (event_on >= booked_on),
+            CHECK ((status = 'cancelled') = (cancelled_on IS NOT NULL))
+        );
+        CREATE INDEX idx_venue_bookings
+            ON venue_bookings(space_id, event_on, status);
+        CREATE UNIQUE INDEX idx_venue_bookings_confirmed_day
+            ON venue_bookings(space_id, event_on)
+            WHERE status = 'confirmed';
+
+        CREATE TABLE venue_extras (
+            id INTEGER PRIMARY KEY,
+            booking_id INTEGER NOT NULL REFERENCES venue_bookings(id),
+            item TEXT NOT NULL,
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            unit_price_cents INTEGER NOT NULL
+                CHECK (unit_price_cents >= 0),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_venue_extras ON venue_extras(booking_id);
+
+        CREATE TABLE venue_payments (
+            id INTEGER PRIMARY KEY,
+            booking_id INTEGER NOT NULL REFERENCES venue_bookings(id),
+            kind TEXT NOT NULL CHECK (kind IN ('payment', 'refund')),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            method TEXT NOT NULL DEFAULT 'transfer'
+                CHECK (method IN ('cash', 'card', 'transfer')),
+            paid_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_venue_payments
+            ON venue_payments(booking_id, kind, paid_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

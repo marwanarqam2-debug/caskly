@@ -76,6 +76,7 @@ from caskly import (
     vineyard,
     water,
     weather,
+    weddings,
 )
 from caskly.errors import CasklyError
 from caskly.render import render
@@ -217,6 +218,7 @@ def build_parser() -> argparse.ArgumentParser:
     cellarage.register(sub)
     till.register(sub)
     auctions.register(sub)
+    weddings.register(sub)
     return parser
 
 

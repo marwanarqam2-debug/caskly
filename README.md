@@ -398,6 +398,10 @@ the importing database keeps its own audit trail.
 
 `caskly auction add|lot-add|open|lot-withdraw|bid|hammer|pass|pay|close|cancel|show|lot-show|list|report` runs the library-vintage sale. Lots are catalogued while the auction is in draft -- reserve, estimates, seller -- and the catalogue freezes when bidding opens; an auction cannot open empty. A bid must beat the current high bid by at least the minimum increment, though the first bid may open below reserve because reserve gates the hammer, not the bidding. A lot hammers only when the high bid meets reserve, a reserve-met lot cannot be passed, a lot under bid cannot be withdrawn, and the buyer owes hammer plus the buyer premium frozen on the auction. Settlement payments are a ledger capped at that total, lots still owing past the settlement window flag overdue, the auction closes only when every lot is sold, unsold or withdrawn, and the report carries sell-through, hammer and premium totals, collected versus outstanding and the top lot.
 
+### Wedding and event venue hire
+
+`caskly wedding space-add|space-retire|spaces|book|extra|pay|confirm|cancel|refund|complete|show|list|report` keeps the hire book for the barrel hall and the lawn. A space carries seated and standing capacities, a hire fee and the deposit percent that secures a date. A booking starts as an enquiry -- guests must fit the space -- with priced extras on top of the hire fee. Confirming requires the deposit paid and the date free: two confirmed bookings can never hold the same space on the same day, however many enquiries were chasing it. Payments are a ledger capped at the outstanding balance, cancellation refunds scale with notice from a full refund at six months down to nothing inside a fortnight (recorded as a refund owed and paid out through the same ledger), completion requires the day to have arrived with the balance settled, and a space with future confirmed bookings cannot retire under them. The report carries booked revenue, collected and outstanding, refunds owed, upcoming events and cancellations.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

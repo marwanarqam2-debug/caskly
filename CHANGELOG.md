@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.51.0] - 2023-12-24
+
+### Added
+
+- Wedding and event venue hire (schema 50): spaces with seated and standing capacities, hire fee and deposit percent; enquiries that must fit the space; confirmation gated on the deposit landing and the date being free (one confirmed booking per space per day, enforced in the schema too); priced extras, payment ledger capped at the outstanding balance, cancellation refunds tiered by notice from full at six months to nothing inside a fortnight, completion only once the day arrives and the balance settles, and a revenue and upcoming-events report
+
 ## [0.50.0] - 2023-12-24
 
 ### Added

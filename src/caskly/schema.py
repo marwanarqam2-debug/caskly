@@ -3298,6 +3298,112 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON venue_payments(booking_id, kind, paid_on);
         """,
     ),
+    (
+        51,
+        """
+        CREATE TABLE dining_tables (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            area TEXT NOT NULL DEFAULT 'terrace'
+                CHECK (area IN ('terrace', 'barrel_hall', 'garden',
+                    'private')),
+            seats INTEGER NOT NULL CHECK (seats > 0),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_dining_tables ON dining_tables(status, area);
+
+        CREATE TABLE menu_dishes (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            course TEXT NOT NULL DEFAULT 'main'
+                CHECK (course IN ('starter', 'main', 'dessert',
+                    'wine', 'coffee')),
+            price_cents INTEGER NOT NULL CHECK (price_cents > 0),
+            cost_cents INTEGER NOT NULL CHECK (cost_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            allergens TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (cost_cents <= price_cents)
+        );
+        CREATE INDEX idx_menu_dishes ON menu_dishes(status, course);
+
+        CREATE TABLE reservations (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            table_id INTEGER NOT NULL REFERENCES dining_tables(id),
+            guest TEXT NOT NULL,
+            party_size INTEGER NOT NULL CHECK (party_size > 0),
+            reserved_on TEXT NOT NULL,
+            slot TEXT NOT NULL DEFAULT 'dinner'
+                CHECK (slot IN ('lunch', 'dinner')),
+            status TEXT NOT NULL DEFAULT 'booked'
+                CHECK (status IN ('booked', 'seated', 'completed',
+                    'cancelled', 'no_show')),
+            deposit_due_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (deposit_due_cents >= 0),
+            service_percent INTEGER NOT NULL DEFAULT 10
+                CHECK (service_percent BETWEEN 0 AND 50),
+            refund_due_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (refund_due_cents >= 0),
+            forfeited_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (forfeited_cents >= 0),
+            booked_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (reserved_on >= booked_on)
+        );
+        CREATE INDEX idx_reservations
+            ON reservations(table_id, reserved_on, slot, status);
+        CREATE UNIQUE INDEX idx_reservations_slot
+            ON reservations(table_id, reserved_on, slot)
+            WHERE status IN ('booked', 'seated');
+
+        CREATE TABLE reservation_lines (
+            id INTEGER PRIMARY KEY,
+            reservation_id INTEGER NOT NULL
+                REFERENCES reservations(id),
+            dish_id INTEGER NOT NULL REFERENCES menu_dishes(id),
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            unit_price_cents INTEGER NOT NULL
+                CHECK (unit_price_cents > 0),
+            unit_cost_cents INTEGER NOT NULL
+                CHECK (unit_cost_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'ordered'
+                CHECK (status IN ('ordered', 'fired', 'served',
+                    'voided')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_reservation_lines
+            ON reservation_lines(reservation_id, status);
+
+        CREATE TABLE reservation_payments (
+            id INTEGER PRIMARY KEY,
+            reservation_id INTEGER NOT NULL
+                REFERENCES reservations(id),
+            kind TEXT NOT NULL
+                CHECK (kind IN ('payment', 'refund', 'tip')),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            method TEXT NOT NULL DEFAULT 'card'
+                CHECK (method IN ('cash', 'card', 'transfer')),
+            paid_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_reservation_payments
+            ON reservation_payments(reservation_id, kind, paid_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

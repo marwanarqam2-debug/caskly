@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.52.0] - 2023-12-24
+
+### Added
+
+- Winery restaurant (schema 51): dining tables by area and seats, menu dishes by course with plate cost and food-cost percent, slot reservations that cannot double-book a table, per-person deposit capped payments before seating, ordered-fired-served line state machine with void only before firing, repricing that never rewrites ordered lines, service-percent bill with tips ledgered separately, cancellation deposit ladder and no-show forfeiture, covers/revenue/food-cost report
+
 ## [0.51.0] - 2023-12-24
 
 ### Added

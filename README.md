@@ -402,6 +402,10 @@ the importing database keeps its own audit trail.
 
 `caskly wedding space-add|space-retire|spaces|book|extra|pay|confirm|cancel|refund|complete|show|list|report` keeps the hire book for the barrel hall and the lawn. A space carries seated and standing capacities, a hire fee and the deposit percent that secures a date. A booking starts as an enquiry -- guests must fit the space -- with priced extras on top of the hire fee. Confirming requires the deposit paid and the date free: two confirmed bookings can never hold the same space on the same day, however many enquiries were chasing it. Payments are a ledger capped at the outstanding balance, cancellation refunds scale with notice from a full refund at six months down to nothing inside a fortnight (recorded as a refund owed and paid out through the same ledger), completion requires the day to have arrived with the balance settled, and a space with future confirmed bookings cannot retire under them. The report carries booked revenue, collected and outstanding, refunds owed, upcoming events and cancellations.
 
+### Winery restaurant
+
+`caskly restaurant table-add|table-retire|tables|dish-add|dish-reprice|dish-retire|menu|book|pay|tip|refund|seat|order|fire|serve|void|cancel|no-show|complete|show|list|report` runs the terrace restaurant. Tables carry area and seats, dishes carry course, price and plate cost so food-cost percent is known live, and repricing never rewrites lines already ordered. A reservation holds one table for one lunch or dinner slot, with a per-person deposit that caps payments before seating and gates seating itself. Lines move ordered to fired to served (voided only before firing), the bill adds a frozen service percent with tips ledgered separately, cancellation refunds the deposit on a notice ladder, a no-show forfeits it, and the report carries covers, revenue, average spend, food cost and no-show rate.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

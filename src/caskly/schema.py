@@ -3404,6 +3404,113 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON reservation_payments(reservation_id, kind, paid_on);
         """,
     ),
+    (
+        52,
+        """
+        CREATE TABLE guest_rooms (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL DEFAULT 'room'
+                CHECK (kind IN ('room', 'suite', 'cottage')),
+            max_guests INTEGER NOT NULL CHECK (max_guests > 0),
+            base_rate_cents INTEGER NOT NULL
+                CHECK (base_rate_cents > 0),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_guest_rooms ON guest_rooms(status, code);
+
+        CREATE TABLE room_rates (
+            id INTEGER PRIMARY KEY,
+            room_id INTEGER NOT NULL REFERENCES guest_rooms(id),
+            label TEXT NOT NULL,
+            starts_on TEXT NOT NULL,
+            ends_on TEXT NOT NULL,
+            nightly_cents INTEGER NOT NULL CHECK (nightly_cents > 0),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (ends_on >= starts_on)
+        );
+        CREATE INDEX idx_room_rates
+            ON room_rates(room_id, starts_on, ends_on);
+
+        CREATE TABLE guest_stays (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            room_id INTEGER NOT NULL REFERENCES guest_rooms(id),
+            guest TEXT NOT NULL,
+            guests INTEGER NOT NULL CHECK (guests > 0),
+            check_in TEXT NOT NULL,
+            check_out TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'booked'
+                CHECK (status IN ('booked', 'checked_in', 'completed',
+                    'cancelled', 'no_show')),
+            room_total_cents INTEGER NOT NULL
+                CHECK (room_total_cents > 0),
+            deposit_due_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (deposit_due_cents >= 0),
+            refund_due_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (refund_due_cents >= 0),
+            forfeited_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (forfeited_cents >= 0),
+            booked_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (check_out > check_in),
+            CHECK (check_in >= booked_on)
+        );
+        CREATE INDEX idx_guest_stays
+            ON guest_stays(room_id, check_in, check_out, status);
+
+        CREATE TABLE stay_extras (
+            id INTEGER PRIMARY KEY,
+            stay_id INTEGER NOT NULL REFERENCES guest_stays(id),
+            item TEXT NOT NULL,
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            unit_price_cents INTEGER NOT NULL
+                CHECK (unit_price_cents >= 0),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_stay_extras ON stay_extras(stay_id);
+
+        CREATE TABLE stay_payments (
+            id INTEGER PRIMARY KEY,
+            stay_id INTEGER NOT NULL REFERENCES guest_stays(id),
+            kind TEXT NOT NULL CHECK (kind IN ('payment', 'refund')),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            method TEXT NOT NULL DEFAULT 'card'
+                CHECK (method IN ('cash', 'card', 'transfer')),
+            paid_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_stay_payments
+            ON stay_payments(stay_id, kind, paid_on);
+
+        CREATE TABLE housekeeping_tasks (
+            id INTEGER PRIMARY KEY,
+            room_id INTEGER NOT NULL REFERENCES guest_rooms(id),
+            kind TEXT NOT NULL DEFAULT 'clean'
+                CHECK (kind IN ('clean', 'inspect', 'maintenance')),
+            status TEXT NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending', 'done')),
+            due_on TEXT NOT NULL,
+            done_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK ((status = 'done') = (done_on IS NOT NULL))
+        );
+        CREATE INDEX idx_housekeeping
+            ON housekeeping_tasks(room_id, status, due_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

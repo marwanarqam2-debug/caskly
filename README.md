@@ -406,6 +406,10 @@ the importing database keeps its own audit trail.
 
 `caskly restaurant table-add|table-retire|tables|dish-add|dish-reprice|dish-retire|menu|book|pay|tip|refund|seat|order|fire|serve|void|cancel|no-show|complete|show|list|report` runs the terrace restaurant. Tables carry area and seats, dishes carry course, price and plate cost so food-cost percent is known live, and repricing never rewrites lines already ordered. A reservation holds one table for one lunch or dinner slot, with a per-person deposit that caps payments before seating and gates seating itself. Lines move ordered to fired to served (voided only before firing), the bill adds a frozen service percent with tips ledgered separately, cancellation refunds the deposit on a notice ladder, a no-show forfeits it, and the report carries covers, revenue, average spend, food cost and no-show rate.
 
+### Guest accommodation
+
+`caskly stay room-add|room-retire|rooms|rate-add|rates|book|pay|refund|check-in|extra|extend|check-out|cancel|no-show|task-add|task-done|tasks|show|list|report` runs the rooms above the barrel hall and the vineyard cottages. Seasonal rate windows override the base rate and may never overlap; a booking prices every night at booking time and freezes the total, with the first night as deposit. Two live stays can never overlap in one room, payments before arrival are capped at the deposit, a pending housekeeping task blocks check-in, checkout settles the balance and queues the next clean, extending reprices only the added nights, and the report carries room nights, average daily rate, 30-day occupancy, arrivals and dirty rooms.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

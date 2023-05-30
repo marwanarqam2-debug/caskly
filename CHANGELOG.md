@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.53.0] - 2023-12-24
+
+### Added
+
+- Guest accommodation (schema 52): rooms, suites and cottages with guest caps and base rates, non-overlapping seasonal rate windows, per-night pricing frozen at booking with first-night deposit, overlap-free stays where checkout day frees the room, deposit-capped pre-arrival payments, housekeeping tasks gating check-in and auto-queued at checkout, extras and stay extension repricing only added nights, cancellation ladder and no-show forfeiture, room-nights/ADR/30-day occupancy report
+
 ## [0.52.0] - 2023-12-24
 
 ### Added

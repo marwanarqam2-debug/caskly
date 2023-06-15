@@ -410,6 +410,10 @@ the importing database keeps its own audit trail.
 
 `caskly stay room-add|room-retire|rooms|rate-add|rates|book|pay|refund|check-in|extra|extend|check-out|cancel|no-show|task-add|task-done|tasks|show|list|report` runs the rooms above the barrel hall and the vineyard cottages. Seasonal rate windows override the base rate and may never overlap; a booking prices every night at booking time and freezes the total, with the first night as deposit. Two live stays can never overlap in one room, payments before arrival are capped at the deposit, a pending housekeeping task blocks check-in, checkout settles the balance and queues the next clean, extending reprices only the added nights, and the report carries room nights, average daily rate, 30-day occupancy, arrivals and dirty rooms.
 
+### Vineyard research trials
+
+`caskly trial add|treatment-add|plot-add|start|measure|cost|analysis|complete|abandon|show|list|report` runs the estate's small-plot experiments before a block is committed. A trial states its question, primary metric and minimum replicates; exactly one treatment is the control (enforced in the schema too), every treatment needs its replicate plots before the trial can start, and the design freezes once running. Measurements are per plot against a ranged metric catalogue -- Brix, yield per vine, pruning weight, clusters, disease incidence, berry weight -- stored scaled so means are exact. Costs ledger against the trial, completion requires the minimum measured replicates on the primary metric plus a written conclusion, abandoning requires a reason, and analysis reports per-treatment means, spread and delta against the control.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

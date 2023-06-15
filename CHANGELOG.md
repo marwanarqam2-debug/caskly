@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.54.0] - 2023-12-24
+
+### Added
+
+- Vineyard research trials (schema 53): stated question and primary metric, exactly one control treatment enforced in the schema, replicate plots per treatment gating the start, design frozen once running, per-plot measurements against a ranged metric catalogue (Brix, yield, pruning weight, clusters, disease incidence, berry weight) stored scaled-exact, trial cost ledger, completion gated on minimum measured replicates plus a written conclusion, abandonment with reason, analysis with per-treatment means, spread and delta versus control
+
 ## [0.53.0] - 2023-12-24
 
 ### Added

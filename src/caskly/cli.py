@@ -75,6 +75,7 @@ from caskly import (
     tours,
     training,
     transfer,
+    trials,
     vineyard,
     water,
     weather,
@@ -223,6 +224,7 @@ def build_parser() -> argparse.ArgumentParser:
     weddings.register(sub)
     restaurant.register(sub)
     stays.register(sub)
+    trials.register(sub)
     return parser
 
 

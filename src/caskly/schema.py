@@ -3511,6 +3511,99 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON housekeeping_tasks(room_id, status, due_on);
         """,
     ),
+    (
+        53,
+        """
+        CREATE TABLE research_trials (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            question TEXT NOT NULL,
+            location TEXT NOT NULL DEFAULT '',
+            primary_metric TEXT NOT NULL
+                CHECK (primary_metric IN ('brix',
+                    'yield_kg_per_vine', 'pruning_weight_kg',
+                    'clusters_per_vine', 'disease_incidence_pct',
+                    'berry_weight_g')),
+            min_replicates INTEGER NOT NULL DEFAULT 3
+                CHECK (min_replicates >= 2),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'running', 'completed',
+                    'abandoned')),
+            starts_on TEXT NOT NULL,
+            concluded_on TEXT,
+            conclusion TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK ((status IN ('completed', 'abandoned'))
+                = (concluded_on IS NOT NULL))
+        );
+        CREATE INDEX idx_research_trials
+            ON research_trials(status, starts_on);
+
+        CREATE TABLE trial_treatments (
+            id INTEGER PRIMARY KEY,
+            trial_id INTEGER NOT NULL
+                REFERENCES research_trials(id),
+            code TEXT NOT NULL COLLATE NOCASE,
+            name TEXT NOT NULL,
+            is_control INTEGER NOT NULL DEFAULT 0
+                CHECK (is_control IN (0, 1)),
+            description TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (trial_id, code)
+        );
+        CREATE UNIQUE INDEX idx_trial_one_control
+            ON trial_treatments(trial_id) WHERE is_control = 1;
+        CREATE INDEX idx_trial_treatments
+            ON trial_treatments(trial_id, code);
+
+        CREATE TABLE trial_plots (
+            id INTEGER PRIMARY KEY,
+            trial_id INTEGER NOT NULL
+                REFERENCES research_trials(id),
+            treatment_id INTEGER NOT NULL
+                REFERENCES trial_treatments(id),
+            code TEXT NOT NULL COLLATE NOCASE,
+            row_ref TEXT NOT NULL DEFAULT '',
+            vines INTEGER NOT NULL DEFAULT 20 CHECK (vines > 0),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (trial_id, code)
+        );
+        CREATE INDEX idx_trial_plots
+            ON trial_plots(trial_id, treatment_id);
+
+        CREATE TABLE trial_measurements (
+            id INTEGER PRIMARY KEY,
+            plot_id INTEGER NOT NULL REFERENCES trial_plots(id),
+            metric TEXT NOT NULL
+                CHECK (metric IN ('brix', 'yield_kg_per_vine',
+                    'pruning_weight_kg', 'clusters_per_vine',
+                    'disease_incidence_pct', 'berry_weight_g')),
+            value_scaled INTEGER NOT NULL CHECK (value_scaled >= 0),
+            measured_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_trial_measurements
+            ON trial_measurements(plot_id, metric, measured_on);
+
+        CREATE TABLE trial_costs (
+            id INTEGER PRIMARY KEY,
+            trial_id INTEGER NOT NULL
+                REFERENCES research_trials(id),
+            item TEXT NOT NULL,
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            spent_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_trial_costs ON trial_costs(trial_id, spent_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -32,6 +32,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
+from caskly.common import on_date
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -55,10 +56,6 @@ from caskly.values import (
 
 STATUSES = ("active", "closed")
 DEPOSIT_STATUSES = ("stored", "empty")
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
 
 
 def get_account(store: Store, ref: str) -> sqlite3.Row:
@@ -238,7 +235,7 @@ def account_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def account_deposit(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     wine = require_text(args.wine, "wine")
     vintage = require_int(args.vintage, "vintage", minimum=1900, maximum=2100)
     cases = require_int(args.cases, "cases", minimum=1, maximum=100000)
@@ -295,7 +292,7 @@ def account_deposit(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def account_withdraw(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     cases = require_int(args.cases, "cases", minimum=1, maximum=100000)
     override = optional_text(args.override_reason)
     with store.write(args.actor):
@@ -354,7 +351,7 @@ def account_withdraw(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def account_bill(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     """Bill accrued-but-unbilled fees; idempotent within a month."""
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         account = get_account(store, args.code)
         _require_active(account)
@@ -384,7 +381,7 @@ def account_bill(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def account_pay(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     amount = parse_money(args.amount, "amount")
     if amount <= 0:
         raise ValidationError("amount must be positive")
@@ -414,7 +411,7 @@ def account_pay(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def account_close(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         account = get_account(store, args.code)
         _require_active(account)
@@ -448,7 +445,7 @@ def account_close(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def account_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     account = get_account(store, args.code)
     deposits = store.all(
         "SELECT * FROM cellarage_deposits WHERE account_id = ?"
@@ -478,7 +475,7 @@ def account_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def account_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     sql = "SELECT * FROM cellarage_accounts WHERE 1 = 1"
     params: list[Any] = []
     if args.status:
@@ -492,7 +489,7 @@ def account_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def cellarage_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     rows = store.all("SELECT * FROM cellarage_accounts ORDER BY owner, code")
     views = [account_view(store, row, on) for row in rows]
     oldest = store.one(

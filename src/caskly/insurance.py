@@ -31,7 +31,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import get_block
+from caskly.common import entity_row_auditor, get_block, on_date
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -222,14 +222,7 @@ def claim_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, entity: str, row: sqlite3.Row, **d: Any
-) -> None:
-    store.audit(actor, f"insurance.{action}", entity, int(row["id"]), d)
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
+_audit = entity_row_auditor("insurance")
 
 
 def policy_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
@@ -496,7 +489,7 @@ def claim_file(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     code = require_code(args.code)
     peril = require_choice(args.peril, "peril", PERILS[:-1])
     incident = parse_date(args.incident_on, "incident-on")
-    filed = _on(args)
+    filed = on_date(args)
     claimed = parse_money(args.claimed_loss, "claimed-loss")
     if claimed <= 0:
         raise ValidationError("claimed-loss must be positive")
@@ -719,7 +712,7 @@ def claim_pay(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if amount <= 0:
         raise ValidationError("amount must be positive")
     method = require_choice(args.method, "method", METHODS)
-    paid_on = _on(args)
+    paid_on = on_date(args)
     with store.write(args.actor):
         claim = get_claim(store, args.code)
         if claim["status"] != "approved":

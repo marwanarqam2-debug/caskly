@@ -29,6 +29,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
+from caskly.common import on_date, row_auditor
 from caskly.customers import get_customer
 from caskly.errors import (
     InsufficientError,
@@ -156,16 +157,7 @@ def _summary(view: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, row: sqlite3.Row, **details: Any
-) -> None:
-    store.audit(
-        actor,
-        f"giftcard.{action}",
-        "gift_cards",
-        int(row["id"]),
-        {"code": row["code"], **details},
-    )
+_audit = row_auditor("giftcard", "gift_cards", include_code=True)
 
 
 def _record(
@@ -209,10 +201,6 @@ def _record(
     return balance
 
 
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
-
-
 def _require_spendable(row: sqlite3.Row, on: date, what: str) -> None:
     status = _derived_status(row)
     if status == "frozen":
@@ -242,7 +230,7 @@ def issue_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     amount = parse_money(args.amount, "amount")
     if amount <= 0:
         raise ValidationError("amount must be positive")
-    issued = _on(args)
+    issued = on_date(args)
     expires = (
         parse_date(args.expires, "expires")
         if args.expires
@@ -388,7 +376,7 @@ def redeem_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     amount = parse_money(args.amount, "amount")
     if amount <= 0:
         raise ValidationError("amount must be positive")
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         card = get_card(store, args.code)
         redeem_amount(
@@ -407,7 +395,7 @@ def topup_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     amount = parse_money(args.amount, "amount")
     if amount <= 0:
         raise ValidationError("amount must be positive")
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         card = get_card(store, args.code)
         _require_spendable(card, on, "top-up")
@@ -435,7 +423,7 @@ def refund_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     amount = parse_money(args.amount, "amount")
     if amount <= 0:
         raise ValidationError("amount must be positive")
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         card = get_card(store, args.code)
         refund_amount(
@@ -487,7 +475,7 @@ def unfreeze_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def void_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         card = get_card(store, args.code)
         if card["status"] in ("voided", "expired"):
@@ -522,7 +510,7 @@ def void_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def replace_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     new_code = require_code(args.new_code, "new-code")
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         card = get_card(store, args.code)
         if card["status"] != "frozen":

@@ -31,6 +31,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
+from caskly.common import on_date
 from caskly.errors import (
     NotFoundError,
     TransitionError,
@@ -43,7 +44,6 @@ from caskly.values import (
     format_scaled,
     now_iso,
     optional_text,
-    parse_date,
     parse_money,
     parse_scaled,
     percent,
@@ -65,10 +65,6 @@ KINDS = (
 STATUSES = ("active", "out_of_service", "retired")
 SERVICE_KINDS = ("minor", "major", "inspection", "tyres", "hydraulics")
 BREAKDOWN_KINDS = ("engine", "hydraulics", "electrical", "tyre", "pto", "other")
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
 
 
 def get_machine(store: Store, ref: str) -> sqlite3.Row:
@@ -260,7 +256,7 @@ def machine_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def machine_hours(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     reading = parse_scaled(args.reading, "reading", 100, minimum=0)
     with store.write(args.actor):
         machine = get_machine(store, args.code)
@@ -286,7 +282,7 @@ def machine_hours(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def machine_service(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     kind = require_choice(args.kind, "kind", SERVICE_KINDS)
     cost = parse_money(args.cost, "cost")
     if cost < 0:
@@ -325,7 +321,7 @@ def machine_service(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def machine_fuel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     litres_ml = parse_scaled(args.litres, "litres", 1000, minimum=1)
     cost = parse_money(args.cost, "cost")
     if cost <= 0:
@@ -366,7 +362,7 @@ def machine_fuel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def machine_breakdown(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     kind = require_choice(args.kind, "kind", BREAKDOWN_KINDS)
     description = require_text(args.description, "description")
     with store.write(args.actor):
@@ -396,7 +392,7 @@ def machine_breakdown(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def machine_repair(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     cost = parse_money(args.cost, "cost")
     if cost < 0:
         raise ValidationError("cost cannot be negative")
@@ -445,7 +441,7 @@ def machine_repair(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def machine_retire(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     salvage = parse_money(args.salvage, "salvage") if args.salvage else 0
     if salvage < 0:
         raise ValidationError("salvage cannot be negative")
@@ -474,7 +470,7 @@ def machine_retire(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def machine_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     machine = get_machine(store, args.code)
     services = store.all(
         "SELECT * FROM machine_services WHERE machine_id = ?"
@@ -514,7 +510,7 @@ def machine_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def machine_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     sql = "SELECT * FROM machines WHERE 1 = 1"
     params: list[Any] = []
     if args.status:
@@ -531,7 +527,7 @@ def machine_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def machinery_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     rows = store.all("SELECT * FROM machines ORDER BY kind, code")
     views = [machine_view(store, row, on) for row in rows]
     live = [v for v in views if v["status"] != "retired"]

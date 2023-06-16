@@ -39,6 +39,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
+from caskly.common import row_auditor
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -270,16 +271,7 @@ def _summary(view: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, ret: sqlite3.Row, **details: Any
-) -> None:
-    store.audit(
-        actor,
-        f"return.{action}",
-        "customer_returns",
-        int(ret["id"]),
-        {"code": ret["code"], **details},
-    )
+_audit = row_auditor("return", "customer_returns", include_code=True)
 
 
 def _require_status(row: sqlite3.Row, allowed: tuple[str, ...], what: str) -> None:

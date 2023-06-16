@@ -26,6 +26,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
+from caskly.common import entity_auditor, on_date
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -231,14 +232,7 @@ def product_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, entity: str, row_id: int, **d: Any
-) -> None:
-    store.audit(actor, f"tours.{action}", entity, row_id, d)
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
+_audit = entity_auditor("tours")
 
 
 def _promote_waitlist(store: Store, session: sqlite3.Row, actor: str) -> int:
@@ -469,7 +463,7 @@ def session_confirm(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def session_cancel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
-    on = _on(args)
+    on = on_date(args)
     refunded_total = 0
     with store.write(args.actor):
         session = get_session(store, args.code)
@@ -519,7 +513,7 @@ def session_cancel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def session_complete(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     no_shows = 0
     with store.write(args.actor):
         session = get_session(store, args.code)
@@ -615,7 +609,7 @@ def booking_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     guest = require_text(args.guest_name, "guest-name")
     contact = require_text(args.contact, "contact", max_len=200)
     party = require_int(args.party_size, "party-size", minimum=1, maximum=10000)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         session = get_session(store, args.session)
         if session["status"] not in ("scheduled", "confirmed"):
@@ -676,7 +670,7 @@ def booking_pay(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     amount = parse_money(args.amount, "amount")
     if amount <= 0:
         raise ValidationError("payment amount must be positive")
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         booking = _get_booking(store, args.booking_id)
         if booking["status"] in ("cancelled", "no_show"):
@@ -729,7 +723,7 @@ def _refund_percent(notice_days: int) -> int:
 
 
 def booking_cancel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         booking = _get_booking(store, args.booking_id)
         if booking["status"] not in ("held", "confirmed", "waitlisted"):
@@ -777,7 +771,7 @@ def booking_cancel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def booking_check_in(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         booking = _get_booking(store, args.booking_id)
         if booking["status"] not in ("held", "confirmed"):

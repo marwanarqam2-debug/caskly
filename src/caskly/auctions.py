@@ -30,6 +30,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
+from caskly.common import on_date
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -58,10 +59,6 @@ AUCTION_STATUSES = ("draft", "open", "closed", "cancelled")
 LOT_STATUSES = ("catalogued", "open", "sold", "unsold", "withdrawn")
 TERMINAL_LOTS = ("sold", "unsold", "withdrawn")
 PAYMENT_METHODS = ("cash", "card", "transfer")
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
 
 
 def get_auction(store: Store, ref: str) -> sqlite3.Row:
@@ -422,7 +419,7 @@ def lot_bid(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     amount = parse_money(args.amount, "amount")
     if amount <= 0:
         raise ValidationError("amount must be positive")
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         auction = get_auction(store, args.code)
         _require_status(auction, ("open",), "bidding")
@@ -468,7 +465,7 @@ def lot_bid(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def lot_hammer(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         auction = get_auction(store, args.code)
         _require_status(auction, ("open",), "hammering a lot")
@@ -508,7 +505,7 @@ def lot_hammer(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def lot_pass(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         auction = get_auction(store, args.code)
         _require_status(auction, ("open",), "passing a lot")
@@ -542,7 +539,7 @@ def lot_pay(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if amount <= 0:
         raise ValidationError("amount must be positive")
     method = require_choice(args.method, "method", PAYMENT_METHODS)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         auction = get_auction(store, args.code)
         lot = _get_lot(store, auction, args.lot)
@@ -650,13 +647,13 @@ def auction_cancel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def auction_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     auction = get_auction(store, args.code)
     return {"auction": auction_view(store, auction, on, with_lots=True)}
 
 
 def lot_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     auction = get_auction(store, args.code)
     lot = _get_lot(store, auction, args.lot)
     bids = [
@@ -692,7 +689,7 @@ def lot_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def auction_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     sql = "SELECT * FROM auctions WHERE 1 = 1"
     params: list[Any] = []
     if args.status:
@@ -704,7 +701,7 @@ def auction_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def auction_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     rows = store.all("SELECT * FROM auctions ORDER BY held_on, code")
     views = [auction_view(store, row, on) for row in rows]
     lots_offered = sum(int(v["lots"]) - int(v["lots_withdrawn"]) for v in views)

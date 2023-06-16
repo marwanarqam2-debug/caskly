@@ -32,6 +32,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
+from caskly.common import row_auditor
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -194,16 +195,7 @@ def _summary(view: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, show: sqlite3.Row, **details: Any
-) -> None:
-    store.audit(
-        actor,
-        f"show.{action}",
-        "wine_shows",
-        int(show["id"]),
-        {"code": show["code"], **details},
-    )
+_audit = row_auditor("show", "wine_shows", include_code=True)
 
 
 def _threshold(value: str | None, field: str, default: int) -> int:

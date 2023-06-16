@@ -34,6 +34,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
+from caskly.common import ledger_sum, on_date, tiered_refund_percent
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -65,15 +66,8 @@ CANCEL_TIERS = ((7, 100), (3, 50), (0, 0))
 MAX_NIGHTS = 90
 
 
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
-
-
 def cancel_refund_percent(days_notice: int) -> int:
-    for minimum, pct in CANCEL_TIERS:
-        if days_notice >= minimum:
-            return pct
-    return 0  # pragma: no cover - the 0 tier always matches
+    return tiered_refund_percent(CANCEL_TIERS, days_notice)
 
 
 def get_room(store: Store, ref: str) -> sqlite3.Row:
@@ -119,15 +113,8 @@ def price_nights(
     ]
 
 
-def _ledger(store: Store, stay_id: int, kind: str) -> int:
-    return int(
-        store.scalar(
-            "SELECT COALESCE(SUM(amount_cents), 0) FROM stay_payments"
-            " WHERE stay_id = ? AND kind = ?",
-            (stay_id, kind),
-        )
-        or 0
-    )
+def _ledger(store: Store, row_id: int, kind: str) -> int:
+    return ledger_sum(store, "stay_payments", "stay_id", row_id, kind)
 
 
 def _extras_cents(store: Store, stay_id: int) -> int:
@@ -264,7 +251,7 @@ def room_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def room_retire(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         room = get_room(store, args.code)
         if room["status"] != "active":
@@ -298,7 +285,7 @@ def room_retire(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def room_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     sql = "SELECT * FROM guest_rooms WHERE 1 = 1"
     params: list[Any] = []
     if args.status:
@@ -463,7 +450,7 @@ def _pay(store: Store, args: argparse.Namespace, kind: str) -> dict[str, Any]:
     if amount <= 0:
         raise ValidationError("amount must be positive")
     method = require_choice(args.method, "method", PAYMENT_METHODS)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         stay = get_stay(store, args.code)
         view = stay_view(store, stay)
@@ -522,7 +509,7 @@ def refund(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def check_in(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         stay = get_stay(store, args.code)
         if stay["status"] != "booked":
@@ -636,7 +623,7 @@ def extend(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def check_out(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         stay = get_stay(store, args.code)
         if stay["status"] != "checked_in":
@@ -681,7 +668,7 @@ def check_out(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def cancel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         stay = get_stay(store, args.code)
         if stay["status"] != "booked":
@@ -715,7 +702,7 @@ def cancel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def no_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         stay = get_stay(store, args.code)
         if stay["status"] != "booked":
@@ -776,7 +763,7 @@ def task_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def task_done(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         task = store.one("SELECT * FROM housekeeping_tasks WHERE id = ?", (args.task,))
         if task is None:
@@ -875,7 +862,7 @@ def stay_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     rows = store.all("SELECT * FROM guest_stays ORDER BY check_in, code")
     views = [stay_view(store, row) for row in rows]
     completed = [v for v in views if v["status"] == "completed"]

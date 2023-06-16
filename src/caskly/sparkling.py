@@ -32,6 +32,7 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_lot
+from caskly.common import row_auditor
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -288,16 +289,7 @@ def _summary(view: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, batch: sqlite3.Row, **details: Any
-) -> None:
-    store.audit(
-        actor,
-        f"sparkling.{action}",
-        "sparkling_batches",
-        int(batch["id"]),
-        {"code": batch["code"], **details},
-    )
+_audit = row_auditor("sparkling", "sparkling_batches", include_code=True)
 
 
 def _require_status(batch: sqlite3.Row, allowed: tuple[str, ...], what: str) -> None:

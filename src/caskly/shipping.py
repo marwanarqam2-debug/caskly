@@ -30,7 +30,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import litres, parse_litres
+from caskly.common import entity_auditor, litres, on_date, parse_litres
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -85,10 +85,6 @@ def _zip(value: str) -> str:
     return code
 
 
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
-
-
 def get_permit(store: Store, ref: str) -> sqlite3.Row:
     row = store.one(
         "SELECT * FROM ship_permits WHERE code = ? COLLATE NOCASE OR id = ?",
@@ -111,10 +107,7 @@ def get_shipment(store: Store, ref: str) -> sqlite3.Row:
     return row
 
 
-def _audit(
-    store: Store, actor: str, action: str, entity: str, entity_id: int, **details: Any
-) -> None:
-    store.audit(actor, action, entity, entity_id, details)
+_audit = entity_auditor("")
 
 
 def _derived_status(permit: sqlite3.Row, on: date) -> str:
@@ -371,7 +364,7 @@ def _permit_transition(
     to_status: str,
     reason_required: bool = False,
 ) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     reason = optional_text(getattr(args, "reason", None))
     if reason_required and not reason:
         raise ValidationError(f"--reason is required to {action} a permit")
@@ -410,7 +403,7 @@ def permit_suspend(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def permit_reinstate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         permit = get_permit(store, args.code)
         if permit["status"] != "suspended":
@@ -451,7 +444,7 @@ def permit_revoke(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def permit_renew(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     expires = parse_date(args.expires, "expires")
     fee = parse_money(args.fee, "fee") if args.fee else None
     if fee is not None and fee < 0:
@@ -492,7 +485,7 @@ def permit_renew(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def permit_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     sql = "SELECT * FROM ship_permits WHERE 1 = 1"
     params: list[Any] = []
     if args.state:
@@ -580,7 +573,7 @@ def dry_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def shipping_check(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     """Answer whether a shipment may go, without recording anything."""
-    on = _on(args)
+    on = on_date(args)
     permit = get_permit(store, args.permit)
     recipient = require_text(args.recipient, "recipient")
     zip_code = _zip(args.zip)
@@ -621,7 +614,7 @@ def shipment_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     bottle_ml = require_int(args.bottle_ml, "bottle-ml", minimum=50, maximum=3000)
     volume_ml = cases * bottles * bottle_ml
-    on = _on(args)
+    on = on_date(args)
     value = parse_money(args.value, "value") if args.value else 0
     if value < 0:
         raise ValidationError("value cannot be negative")
@@ -695,7 +688,7 @@ def shipment_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def shipment_dispatch(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         shipment = get_shipment(store, args.code)
         if shipment["status"] != "planned":
@@ -748,7 +741,7 @@ def _shipment_close(
     to_status: str,
     reason_required: bool = False,
 ) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     reason = optional_text(getattr(args, "reason", None))
     if reason_required and not reason:
         raise ValidationError(f"--reason is required to {action} a shipment")
@@ -862,7 +855,7 @@ def shipment_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def shipping_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     year = (
         require_int(args.year, "year", minimum=1900, maximum=9999)
         if args.year

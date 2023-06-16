@@ -34,6 +34,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
+from caskly.common import row_auditor
 from caskly.customers import get_customer
 from caskly.errors import (
     ConflictError,
@@ -320,20 +321,7 @@ def _require_status(row: sqlite3.Row, allowed: tuple[str, ...], what: str) -> No
         raise TransitionError(f"consignment {row['code']} is {row['status']}; {what}")
 
 
-def _audit(
-    store: Store,
-    actor: str,
-    action: str,
-    consignment: sqlite3.Row,
-    **details: Any,
-) -> None:
-    store.audit(
-        actor,
-        f"export.{action}",
-        "export_consignments",
-        int(consignment["id"]),
-        {"code": consignment["code"], **details},
-    )
+_audit = row_auditor("export", "export_consignments", include_code=True)
 
 
 def add_line(store: Store, args: argparse.Namespace) -> dict[str, Any]:

@@ -26,6 +26,7 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_lot
+from caskly.common import entity_row_auditor, on_date
 from caskly.customers import get_customer
 from caskly.errors import (
     InsufficientError,
@@ -240,25 +241,7 @@ def _summary(view: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store,
-    actor: str,
-    action: str,
-    entity: str,
-    row: sqlite3.Row,
-    **details: Any,
-) -> None:
-    store.audit(
-        actor,
-        f"futures.{action}",
-        entity,
-        int(row["id"]),
-        {"code": row["code"], **details},
-    )
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
+_audit = entity_row_auditor("futures", include_code=True)
 
 
 def add_campaign(store: Store, args: argparse.Namespace) -> dict[str, Any]:
@@ -424,7 +407,7 @@ def list_campaigns(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 def offer_allocation(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     code = require_code(args.code)
     cases = require_int(args.cases, "cases", minimum=1, maximum=1000000)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         campaign = get_campaign(store, args.campaign)
         if campaign["status"] != "open":
@@ -500,7 +483,7 @@ def offer_allocation(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _respond(store: Store, args: argparse.Namespace, accept: bool) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         allocation = get_allocation(store, args.code)
         if allocation["status"] != "offered":
@@ -575,7 +558,7 @@ def pay_allocation(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if amount <= 0:
         raise ValidationError("amount must be positive")
     method = require_choice(args.method, "method", PAYMENT_METHODS)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         allocation = get_allocation(store, args.code)
         if allocation["status"] != "accepted":
@@ -618,7 +601,7 @@ def pay_allocation(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def cancel_allocation(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         allocation = get_allocation(store, args.code)
         if allocation["status"] not in ("offered", "accepted"):
@@ -659,7 +642,7 @@ def cancel_allocation(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def fulfil_allocation(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         allocation = get_allocation(store, args.code)
         if allocation["status"] != "accepted":

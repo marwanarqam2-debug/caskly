@@ -29,7 +29,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import get_block
+from caskly.common import get_block, on_date
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -60,10 +60,6 @@ SEVERITIES = ("minor", "major")
 # Condition points a completed repair restores, by severity.
 REPAIR_RESTORE = {"minor": 10, "major": 30}
 LONG_DEPLOYMENT_DAYS = 240
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
 
 
 def get_net(store: Store, ref: str) -> sqlite3.Row:
@@ -215,7 +211,7 @@ def net_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def net_deploy(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     area = parse_scaled(args.area_ha, "area-ha", 100, minimum=1)
     rows = require_int(args.rows, "rows", minimum=1, maximum=10000)
     with store.write(args.actor):
@@ -285,7 +281,7 @@ def net_deploy(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def net_remove(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     damage = require_int(args.damage_percent, "damage-percent", minimum=0, maximum=100)
     hours = parse_scaled(args.crew_hours, "crew-hours", 100, minimum=0)
     with store.write(args.actor):
@@ -323,7 +319,7 @@ def net_remove(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def net_repair(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     kind = require_choice(args.kind, "kind", REPAIR_KINDS)
     severity = require_choice(args.severity, "severity", SEVERITIES)
     with store.write(args.actor):
@@ -371,7 +367,7 @@ def net_repair(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def net_repair_done(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     cost = parse_money(args.cost, "cost")
     if cost < 0:
         raise ValidationError("cost cannot be negative")
@@ -418,7 +414,7 @@ def net_repair_done(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def net_retire(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     salvage = parse_money(args.salvage, "salvage") if args.salvage else 0
     if salvage < 0:
         raise ValidationError("salvage cannot be negative")
@@ -454,7 +450,7 @@ def net_retire(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def net_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     net = get_net(store, args.code)
     history = store.all(
         "SELECT d.*, b.code AS block_code FROM net_deployments d"
@@ -497,7 +493,7 @@ def net_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def net_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     sql = "SELECT * FROM nets WHERE 1 = 1"
     params: list[Any] = []
     if args.status:
@@ -512,7 +508,7 @@ def net_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def netting_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     rows = store.all("SELECT * FROM nets ORDER BY kind, code")
     views = [net_view(store, row, on) for row in rows]
     live = store.all(

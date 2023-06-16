@@ -26,7 +26,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import get_block
+from caskly.common import entity_auditor, get_block, on_date
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -215,21 +215,14 @@ def batch_view(
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, entity: str, row_id: int, **d: Any
-) -> None:
-    store.audit(actor, f"compost.{action}", entity, row_id, d)
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
+_audit = entity_auditor("compost")
 
 
 def batch_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     code = require_code(args.code)
     name = require_text(args.name, "name")
     location = require_text(args.location, "location")
-    started = _on(args)
+    started = on_date(args)
     with store.write(args.actor):
         try:
             store.conn.execute(
@@ -274,7 +267,7 @@ def input_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         moisture = require_int(
             args.moisture_percent, "moisture-percent", minimum=0, maximum=100
         )
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         batch = get_batch(store, args.batch)
         if batch["status"] not in ("building", "active"):
@@ -315,7 +308,7 @@ def input_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def batch_activate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         batch = get_batch(store, args.batch)
         if batch["status"] != "building":
@@ -371,7 +364,7 @@ def log_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         moisture = require_int(
             args.moisture_percent, "moisture-percent", minimum=0, maximum=100
         )
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         batch = get_batch(store, args.batch)
         if batch["status"] not in ("active", "curing"):
@@ -413,7 +406,7 @@ def log_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def batch_cure(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         batch = get_batch(store, args.batch)
         if batch["status"] != "active":
@@ -452,7 +445,7 @@ def batch_cure(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def batch_mature(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     finished_kg = require_int(args.finished_kg, "finished-kg", minimum=1)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         batch = get_batch(store, args.batch)
         if batch["status"] != "curing":
@@ -567,7 +560,7 @@ def batch_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def application_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     kg = require_int(args.kg, "kg", minimum=1)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         batch = get_batch(store, args.batch)
         block = get_block(store, args.block)
@@ -670,7 +663,7 @@ def waste_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         raise ValidationError("cost cannot be negative")
     contractor = optional_text(args.contractor, max_len=200)
     docket = optional_text(args.docket, max_len=100)
-    on = _on(args)
+    on = on_date(args)
     if stream == "hazardous" or destination == "hazardous_disposal":
         if not contractor or not docket:
             raise ValidationError(

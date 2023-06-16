@@ -31,6 +31,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
+from caskly.common import on_date, row_auditor
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -45,7 +46,6 @@ from caskly.values import (
     format_money,
     now_iso,
     optional_text,
-    parse_date,
     parse_money,
     percent,
     require_choice,
@@ -210,12 +210,7 @@ def recall_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
     }
 
 
-def _audit(store: Store, actor: str, action: str, row: sqlite3.Row, **d: Any) -> None:
-    store.audit(actor, f"recall.{action}", "recalls", int(row["id"]), d)
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
+_audit = row_auditor("recall", "recalls")
 
 
 def _require_live(row: sqlite3.Row, what: str) -> None:
@@ -230,7 +225,7 @@ def recall_open(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_choice(args.reason, "reason", REASONS)
     severity = require_choice(args.severity, "severity", SEVERITIES)
     description = require_text(args.description, "description", max_len=1000)
-    opened = _on(args)
+    opened = on_date(args)
     with store.write(args.actor):
         stock = get_stock(store, args.stock)
         clash = store.one(
@@ -320,7 +315,7 @@ def _customer_party(
 
 
 def recall_notify(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    notified = _on(args)
+    notified = on_date(args)
     with store.write(args.actor):
         recall = get_recall(store, args.code)
         _require_live(recall, "notification")
@@ -367,7 +362,7 @@ def recall_notify(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def recall_acknowledge(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    acked = _on(args)
+    acked = on_date(args)
     with store.write(args.actor):
         recall = get_recall(store, args.code)
         _require_live(recall, "acknowledgement")
@@ -397,7 +392,7 @@ def recall_acknowledge(store: Store, args: argparse.Namespace) -> dict[str, Any]
 
 def recall_recover(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     cases = require_int(args.cases, "cases", minimum=1)
-    recovered_on = _on(args)
+    recovered_on = on_date(args)
     with store.write(args.actor):
         recall = get_recall(store, args.code)
         _require_live(recall, "recovery")
@@ -545,7 +540,7 @@ def recall_cost(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     amount = parse_money(args.amount, "amount")
     if amount <= 0:
         raise ValidationError("amount must be positive")
-    incurred = _on(args)
+    incurred = on_date(args)
     with store.write(args.actor):
         recall = get_recall(store, args.code)
         _require_live(recall, "cost recording")
@@ -568,7 +563,7 @@ def recall_cost(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def recall_close(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    closed = _on(args)
+    closed = on_date(args)
     with store.write(args.actor):
         recall = get_recall(store, args.code)
         _require_live(recall, "closure")

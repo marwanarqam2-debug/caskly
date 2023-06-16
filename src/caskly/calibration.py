@@ -32,6 +32,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
+from caskly.common import entity_auditor, on_date
 from caskly.errors import (
     NotFoundError,
     TransitionError,
@@ -183,14 +184,7 @@ def _check_view(row: sqlite3.Row) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, entity: str, row_id: int, **d: Any
-) -> None:
-    store.audit(actor, f"calibration.{action}", entity, row_id, d)
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
+_audit = entity_auditor("calibration")
 
 
 def instrument_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
@@ -301,7 +295,7 @@ def instrument_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def calibrate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     standard = require_text(args.standard, "standard")
     technician = require_text(args.technician, "technician")
     as_found = parse_scaled(args.as_found_error, "as-found-error", 1000)
@@ -388,7 +382,7 @@ def calibration_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def check_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     reference = parse_scaled(args.reference, "reference", 1000)
     measured = parse_scaled(args.measured, "measured", 1000)
     checked_by = require_text(args.checked_by, "checked-by")

@@ -32,7 +32,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import get_block
+from caskly.common import entity_row_auditor, get_block
 from caskly.errors import (
     NotFoundError,
     TransitionError,
@@ -194,21 +194,7 @@ def _chemical_summary(view: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store,
-    actor: str,
-    action: str,
-    entity: str,
-    row: sqlite3.Row,
-    **details: Any,
-) -> None:
-    store.audit(
-        actor,
-        f"safety.{action}",
-        entity,
-        int(row["id"]),
-        {"code": row["code"], **details},
-    )
+_audit = entity_row_auditor("safety")
 
 
 def add_chemical(store: Store, args: argparse.Namespace) -> dict[str, Any]:

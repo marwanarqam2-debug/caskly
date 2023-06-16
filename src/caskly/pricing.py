@@ -33,6 +33,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
+from caskly.common import row_auditor
 from caskly.errors import (
     NotFoundError,
     TransitionError,
@@ -142,16 +143,7 @@ def _list_summary(view: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, row: sqlite3.Row, **details: Any
-) -> None:
-    store.audit(
-        actor,
-        f"price.{action}",
-        "price_lists",
-        int(row["id"]),
-        {"code": row["code"], **details},
-    )
+_audit = row_auditor("price", "price_lists", include_code=True)
 
 
 def add_price_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:

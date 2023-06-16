@@ -33,6 +33,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
+from caskly.common import on_date
 from caskly.errors import (
     ConflictError,
     NotFoundError,
@@ -67,10 +68,6 @@ METRICS: dict[str, tuple[str, int, int]] = {
     "berry_weight_g": ("g", 0, 1000),
 }
 SCALE = 100
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
 
 
 def get_trial(store: Store, ref: str) -> sqlite3.Row:
@@ -372,7 +369,7 @@ def measure(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     metric = require_choice(args.metric, "metric", tuple(METRICS))
     unit, minimum, maximum = METRICS[metric]
     value = parse_scaled(args.value, "value", SCALE, minimum=minimum, maximum=maximum)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         trial = get_trial(store, args.trial)
         if trial["status"] != "running":
@@ -426,7 +423,7 @@ def cost(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     amount = parse_money(args.amount, "amount")
     if amount <= 0:
         raise ValidationError("amount must be positive")
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         trial = get_trial(store, args.trial)
         if trial["status"] not in ("planned", "running"):
@@ -513,7 +510,7 @@ def analysis(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def complete(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     conclusion = require_text(args.conclusion, "conclusion", max_len=1000)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         trial = get_trial(store, args.code)
         if trial["status"] != "running":
@@ -551,7 +548,7 @@ def complete(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def abandon(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason", max_len=1000)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         trial = get_trial(store, args.code)
         if trial["status"] not in ("planned", "running"):

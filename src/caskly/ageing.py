@@ -28,6 +28,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from caskly.cellar import get_lot, get_vessel
+from caskly.common import litres, parse_litres, sync_vessel_status
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -36,11 +37,9 @@ from caskly.errors import (
 )
 from caskly.store import Store, row_dict
 from caskly.values import (
-    format_scaled,
     now_iso,
     optional_text,
     parse_date,
-    parse_scaled,
     percent,
     require_choice,
 )
@@ -50,20 +49,12 @@ LIVE_STATUSES = ("fermenting", "ageing", "ready")
 DEFAULT_TOPPING_INTERVAL_DAYS = 30
 
 
-def _litres(ml: int) -> str:
-    return format_scaled(ml, 1000)
-
-
-def _parse_litres(value: str, field: str) -> int:
-    return parse_scaled(value, field, 1000, minimum=0)
-
-
 def _op_view(row: sqlite3.Row) -> dict[str, Any]:
     data = row_dict(row) or {}
     for field in ("volume_before_ml", "volume_after_ml", "loss_ml"):
         value = data.pop(field, None)
         data[field.removesuffix("_ml") + "_l"] = (
-            None if value is None else _litres(int(value))
+            None if value is None else litres(int(value))
         )
     return data
 
@@ -124,40 +115,19 @@ def _op_date(args: argparse.Namespace, lot: sqlite3.Row) -> date | None:
     return on
 
 
-def _sync_vessel(store: Store, vessel_id: int | None) -> None:
-    if vessel_id is None:
-        return
-    row = store.one("SELECT status FROM vessels WHERE id = ?", (vessel_id,))
-    if row is None or row["status"] not in ("empty", "in_use"):
-        return
-    occupant = store.one(
-        "SELECT id FROM wine_lots WHERE vessel_id = ? AND volume_ml > 0"
-        " AND status NOT IN ('bottled', 'archived') LIMIT 1",
-        (vessel_id,),
-    )
-    target = "in_use" if occupant is not None else "empty"
-    if target != row["status"]:
-        store.conn.execute(
-            "UPDATE vessels SET status = ? WHERE id = ?", (target, vessel_id)
-        )
-
-
-# --------------------------------------------------------------------- rack
-
-
 def rack_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     lot = get_lot(store, args.lot)
     _require_live(lot, "racking")
     destination = get_vessel(store, args.to_vessel)
     if lot["vessel_id"] is not None and int(lot["vessel_id"]) == int(destination["id"]):
         raise ValidationError(f"lot {lot['code']} is already in {destination['code']}")
-    loss_ml = _parse_litres(args.loss_l, "loss-l") if args.loss_l else 0
+    loss_ml = parse_litres(args.loss_l, "loss-l") if args.loss_l else 0
     before_ml = int(lot["volume_ml"])
     after_ml = before_ml - loss_ml
     if after_ml <= 0:
         raise InsufficientError(
-            f"loss of {_litres(loss_ml)} L leaves nothing of lot "
-            f"{lot['code']} ({_litres(before_ml)} L)"
+            f"loss of {litres(loss_ml)} L leaves nothing of lot "
+            f"{lot['code']} ({litres(before_ml)} L)"
         )
     on = _op_date(args, lot)
     old_vessel_id = None if lot["vessel_id"] is None else int(lot["vessel_id"])
@@ -179,9 +149,9 @@ def rack_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if after_ml > int(destination["capacity_ml"]):
             raise InsufficientError(
-                f"{_litres(after_ml)} L does not fit vessel "
+                f"{litres(after_ml)} L does not fit vessel "
                 f"{destination['code']} "
-                f"(capacity {_litres(int(destination['capacity_ml']))} L)"
+                f"(capacity {litres(int(destination['capacity_ml']))} L)"
             )
         store.conn.execute(
             "UPDATE wine_lots SET volume_ml = ?, vessel_id = ? WHERE id = ?",
@@ -198,8 +168,8 @@ def rack_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             after_ml=after_ml,
             notes=args.notes,
         )
-        _sync_vessel(store, old_vessel_id)
-        _sync_vessel(store, int(destination["id"]))
+        sync_vessel_status(store, old_vessel_id)
+        sync_vessel_status(store, int(destination["id"]))
         store.audit(
             args.actor,
             "ageing.rack",
@@ -208,13 +178,13 @@ def rack_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             {
                 "code": lot["code"],
                 "to_vessel": destination["code"],
-                "loss_l": _litres(loss_ml),
+                "loss_l": litres(loss_ml),
             },
         )
     return {
         "operation_id": op_id,
         "lot": _lot_summary(store, args.lot),
-        "loss_l": _litres(loss_ml),
+        "loss_l": litres(loss_ml),
         "loss_pct": percent(loss_ml, before_ml),
     }
 
@@ -224,7 +194,7 @@ def _lot_summary(store: Store, ref: str) -> dict[str, Any]:
     return {
         "code": lot["code"],
         "status": lot["status"],
-        "volume_l": _litres(int(lot["volume_ml"])),
+        "volume_l": litres(int(lot["volume_ml"])),
         "vessel_code": lot["vessel_code"],
     }
 
@@ -244,14 +214,14 @@ def top_up(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"style mismatch: lot {lot['code']} is {lot['style']} but "
             f"topping lot {source['code']} is {source['style']}"
         )
-    volume_ml = _parse_litres(args.volume_l, "volume-l")
+    volume_ml = parse_litres(args.volume_l, "volume-l")
     if volume_ml <= 0:
         raise ValidationError("volume-l must be positive")
     if volume_ml > int(source["volume_ml"]):
         raise InsufficientError(
             f"topping lot {source['code']} holds "
-            f"{_litres(int(source['volume_ml']))} L; cannot take "
-            f"{_litres(volume_ml)} L"
+            f"{litres(int(source['volume_ml']))} L; cannot take "
+            f"{litres(volume_ml)} L"
         )
     on = _op_date(args, lot)
     warnings: list[str] = []
@@ -274,9 +244,9 @@ def top_up(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     with store.write(args.actor):
         if lot["vessel_id"] is not None and after_ml > int(lot["vessel_capacity_ml"]):
             raise InsufficientError(
-                f"topping to {_litres(after_ml)} L overflows vessel "
+                f"topping to {litres(after_ml)} L overflows vessel "
                 f"{lot['vessel_code']} "
-                f"(capacity {_litres(int(lot['vessel_capacity_ml']))} L)"
+                f"(capacity {litres(int(lot['vessel_capacity_ml']))} L)"
             )
         store.conn.execute(
             "UPDATE wine_lots SET volume_ml = volume_ml - ? WHERE id = ?",
@@ -296,10 +266,12 @@ def top_up(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             after_ml=after_ml,
             notes=args.notes,
         )
-        _sync_vessel(
+        sync_vessel_status(
             store, None if source["vessel_id"] is None else int(source["vessel_id"])
         )
-        _sync_vessel(store, None if lot["vessel_id"] is None else int(lot["vessel_id"]))
+        sync_vessel_status(
+            store, None if lot["vessel_id"] is None else int(lot["vessel_id"])
+        )
         store.audit(
             args.actor,
             "ageing.topping",
@@ -308,7 +280,7 @@ def top_up(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             {
                 "code": lot["code"],
                 "source": source["code"],
-                "volume_l": _litres(volume_ml),
+                "volume_l": litres(volume_ml),
             },
         )
     return {
@@ -334,11 +306,11 @@ def record_operation(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if kind == "oak" and not product:
         raise ValidationError("oak work needs --product (e.g. 'medium toast staves')")
     if kind == "sample":
-        volume_ml = _parse_litres(args.volume_l, "volume-l") if args.volume_l else 750
+        volume_ml = parse_litres(args.volume_l, "volume-l") if args.volume_l else 750
         if volume_ml <= 0 or volume_ml >= before_ml:
             raise InsufficientError(
-                f"sample of {_litres(volume_ml)} L from lot {lot['code']} "
-                f"({_litres(before_ml)} L) is not possible"
+                f"sample of {litres(volume_ml)} L from lot {lot['code']} "
+                f"({litres(before_ml)} L) is not possible"
             )
         after_ml = before_ml - volume_ml
     with store.write(args.actor):
@@ -387,7 +359,7 @@ def list_operations(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     return {
         "lot_code": lot["code"],
         "operations": [_op_view(row) for row in rows],
-        "total_loss_l": _litres(total_loss),
+        "total_loss_l": litres(total_loss),
     }
 
 
@@ -440,8 +412,8 @@ def ageing_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 "vessel_kind": row["vessel_kind"],
                 "toast": row["vessel_toast"],
                 "fill_number": row["vessel_fill_number"],
-                "volume_l": _litres(volume),
-                "ullage_l": _litres(max(capacity - volume, 0)),
+                "volume_l": litres(volume),
+                "ullage_l": litres(max(capacity - volume, 0)),
                 "ullage_pct": percent(max(capacity - volume, 0), capacity),
                 "last_topped_or_racked": last_on,
                 "days_since": days_since,

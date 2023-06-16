@@ -36,6 +36,7 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_lot
+from caskly.common import row_auditor
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -276,16 +277,7 @@ def _summary(view: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, barrel: sqlite3.Row, **details: Any
-) -> None:
-    store.audit(
-        actor,
-        f"barrel.{action}",
-        "barrels",
-        int(barrel["id"]),
-        {"code": barrel["code"], **details},
-    )
+_audit = row_auditor("barrel", "barrels", include_code=True)
 
 
 def _require_status(barrel: sqlite3.Row, allowed: tuple[str, ...], what: str) -> None:

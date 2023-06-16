@@ -31,6 +31,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
+from caskly.common import entity_auditor
 from caskly.errors import (
     NotFoundError,
     TransitionError,
@@ -212,10 +213,7 @@ def _qualification_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, entity: str, row_id: int, **d: Any
-) -> None:
-    store.audit(actor, f"training.{action}", entity, row_id, d)
+_audit = entity_auditor("training")
 
 
 def _as_of(args: argparse.Namespace) -> date:

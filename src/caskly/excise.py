@@ -31,6 +31,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
+from caskly.common import entity_auditor, on_date
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -206,14 +207,7 @@ def movement_view(row: sqlite3.Row) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, entity: str, row_id: int, **d: Any
-) -> None:
-    store.audit(actor, f"excise.{action}", entity, row_id, d)
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
+_audit = entity_auditor("excise")
 
 
 def warehouse_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
@@ -440,7 +434,7 @@ def _require_active(warehouse: sqlite3.Row, what: str) -> None:
 
 
 def movement_dispatch(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         movement = get_movement(store, args.code)
         if movement["kind"] == "receipt":
@@ -516,7 +510,7 @@ def movement_dispatch(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def movement_receive(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         movement = get_movement(store, args.code)
         if movement["kind"] == "receipt":

@@ -32,6 +32,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
+from caskly.common import ledger_sum, on_date, tiered_refund_percent
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -64,15 +65,8 @@ PAYMENT_METHODS = ("cash", "card", "transfer")
 CANCEL_TIERS = ((2, 100), (1, 50), (0, 0))
 
 
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
-
-
 def cancel_refund_percent(days_notice: int) -> int:
-    for minimum, pct in CANCEL_TIERS:
-        if days_notice >= minimum:
-            return pct
-    return 0  # pragma: no cover - the 0 tier always matches
+    return tiered_refund_percent(CANCEL_TIERS, days_notice)
 
 
 def get_table(store: Store, ref: str) -> sqlite3.Row:
@@ -105,15 +99,8 @@ def get_reservation(store: Store, ref: str) -> sqlite3.Row:
     return row
 
 
-def _ledger(store: Store, reservation_id: int, kind: str) -> int:
-    return int(
-        store.scalar(
-            "SELECT COALESCE(SUM(amount_cents), 0) FROM reservation_payments"
-            " WHERE reservation_id = ? AND kind = ?",
-            (reservation_id, kind),
-        )
-        or 0
-    )
+def _ledger(store: Store, row_id: int, kind: str) -> int:
+    return ledger_sum(store, "reservation_payments", "reservation_id", row_id, kind)
 
 
 def _lines(store: Store, reservation_id: int) -> list[sqlite3.Row]:
@@ -264,7 +251,7 @@ def table_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def table_retire(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         table = get_table(store, args.code)
         if table["status"] != "active":
@@ -297,7 +284,7 @@ def table_retire(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def table_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     sql = "SELECT * FROM dining_tables WHERE 1 = 1"
     params: list[Any] = []
     if args.area:
@@ -506,7 +493,7 @@ def _pay(store: Store, args: argparse.Namespace, kind: str) -> dict[str, Any]:
     if amount <= 0:
         raise ValidationError("amount must be positive")
     method = require_choice(args.method, "method", PAYMENT_METHODS)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         reservation = get_reservation(store, args.code)
         view = reservation_view(store, reservation)
@@ -582,7 +569,7 @@ def refund(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def seat(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         reservation = get_reservation(store, args.code)
         if reservation["status"] != "booked":
@@ -713,7 +700,7 @@ def void_line(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def cancel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         reservation = get_reservation(store, args.code)
         if reservation["status"] != "booked":
@@ -748,7 +735,7 @@ def cancel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def no_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         reservation = get_reservation(store, args.code)
         if reservation["status"] != "booked":
@@ -876,7 +863,7 @@ def reservation_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     rows = store.all("SELECT * FROM reservations ORDER BY reserved_on, code")
     views = [reservation_view(store, row) for row in rows]
     completed = [v for v in views if v["status"] == "completed"]

@@ -31,6 +31,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
+from caskly.common import ledger_sum, on_date
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -59,10 +60,6 @@ SPACE_STATUSES = ("active", "retired")
 PAYMENT_METHODS = ("cash", "card", "transfer")
 # (minimum days of notice, refund percent of money paid), best first.
 REFUND_TIERS = ((180, 100), (90, 75), (30, 50), (14, 25), (0, 0))
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
 
 
 def refund_percent_for(days_notice: int) -> int:
@@ -103,15 +100,8 @@ def _extras_cents(store: Store, booking_id: int) -> int:
     )
 
 
-def _ledger(store: Store, booking_id: int, kind: str) -> int:
-    return int(
-        store.scalar(
-            "SELECT COALESCE(SUM(amount_cents), 0) FROM venue_payments"
-            " WHERE booking_id = ? AND kind = ?",
-            (booking_id, kind),
-        )
-        or 0
-    )
+def _ledger(store: Store, row_id: int, kind: str) -> int:
+    return ledger_sum(store, "venue_payments", "booking_id", row_id, kind)
 
 
 def _paid_cents(store: Store, booking_id: int) -> int:
@@ -235,7 +225,7 @@ def space_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def space_retire(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         space = get_space(store, args.code)
         if space["status"] != "active":
@@ -268,7 +258,7 @@ def space_retire(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def space_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     sql = "SELECT * FROM venue_spaces WHERE 1 = 1"
     params: list[Any] = []
     if args.status:
@@ -376,7 +366,7 @@ def booking_pay(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if amount <= 0:
         raise ValidationError("amount must be positive")
     method = require_choice(args.method, "method", PAYMENT_METHODS)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         booking = get_booking(store, args.code)
         if booking["status"] not in ("enquiry", "confirmed"):
@@ -458,7 +448,7 @@ def booking_confirm(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def booking_cancel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         booking = get_booking(store, args.code)
         if booking["status"] not in ("enquiry", "confirmed"):
@@ -500,7 +490,7 @@ def booking_refund(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if amount <= 0:
         raise ValidationError("amount must be positive")
     method = require_choice(args.method, "method", PAYMENT_METHODS)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         booking = get_booking(store, args.code)
         if booking["status"] != "cancelled":
@@ -533,7 +523,7 @@ def booking_refund(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def booking_complete(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         booking = get_booking(store, args.code)
         if booking["status"] != "confirmed":
@@ -618,7 +608,7 @@ def booking_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def wedding_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     rows = store.all("SELECT * FROM venue_bookings ORDER BY event_on, code")
     views = [booking_view(store, row) for row in rows]
     live = [v for v in views if v["status"] in ("confirmed", "completed")]

@@ -23,7 +23,7 @@ import argparse
 import sqlite3
 from typing import Any
 
-from caskly.common import get_variety
+from caskly.common import get_variety, litres, parse_litres, sync_vessel_status
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -75,14 +75,6 @@ MIN_YIELD_ML_PER_KG = 300
 MAX_YIELD_ML_PER_KG = 900
 
 
-def _litres(ml: int) -> str:
-    return format_scaled(ml, 1000)
-
-
-def _parse_litres(value: str, field: str = "volume-l") -> int:
-    return parse_scaled(value, field, 1000, minimum=0)
-
-
 # ------------------------------------------------------------------- lookups
 
 
@@ -123,10 +115,10 @@ def _occupant(store: Store, vessel_id: int) -> sqlite3.Row | None:
 def _vessel_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
     data = row_dict(row) or {}
     capacity = int(data.pop("capacity_ml"))
-    data["capacity_l"] = _litres(capacity)
+    data["capacity_l"] = litres(capacity)
     occupant = _occupant(store, int(row["id"]))
     used = 0 if occupant is None else int(occupant["volume_ml"])
-    data["used_l"] = _litres(used)
+    data["used_l"] = litres(used)
     data["fill_pct"] = percent(used, capacity)
     data["lot_code"] = None if occupant is None else occupant["code"]
     return data
@@ -135,24 +127,10 @@ def _vessel_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
 def _lot_view(row: sqlite3.Row) -> dict[str, Any]:
     data = row_dict(row) or {}
     volume = int(data.pop("volume_ml"))
-    data["volume_l"] = _litres(volume)
+    data["volume_l"] = litres(volume)
     capacity = data.pop("vessel_capacity_ml", None)
     data["fill_pct"] = None if not capacity else percent(volume, int(capacity))
     return data
-
-
-def _sync_vessel_status(store: Store, vessel_id: int | None) -> None:
-    """Re-derive empty/in_use from occupancy after a lot movement."""
-    if vessel_id is None:
-        return
-    row = store.one("SELECT status FROM vessels WHERE id = ?", (vessel_id,))
-    if row is None or row["status"] not in ("empty", "in_use"):
-        return
-    target = "in_use" if _occupant(store, vessel_id) is not None else "empty"
-    if target != row["status"]:
-        store.conn.execute(
-            "UPDATE vessels SET status = ? WHERE id = ?", (target, vessel_id)
-        )
 
 
 def _check_vessel_accepts(
@@ -170,8 +148,8 @@ def _check_vessel_accepts(
         )
     if volume_ml > int(vessel["capacity_ml"]):
         raise InsufficientError(
-            f"{_litres(volume_ml)} L does not fit vessel {vessel['code']} "
-            f"(capacity {_litres(int(vessel['capacity_ml']))} L)"
+            f"{litres(volume_ml)} L does not fit vessel {vessel['code']} "
+            f"(capacity {litres(int(vessel['capacity_ml']))} L)"
         )
 
 
@@ -217,7 +195,7 @@ def add_vessel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             "cellar.vessel_add",
             "vessel",
             vessel_id,
-            {"code": code, "capacity_l": _litres(capacity_ml)},
+            {"code": code, "capacity_l": litres(capacity_ml)},
         )
     return {"vessel": _vessel_view(store, get_vessel(store, code))}
 
@@ -291,7 +269,7 @@ def set_vessel_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 def add_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     code = require_code(args.code)
     vintage = require_int(args.vintage, "vintage", minimum=1900, maximum=2100)
-    volume_ml = _parse_litres(args.volume_l) if args.volume_l else 0
+    volume_ml = parse_litres(args.volume_l) if args.volume_l else 0
     variety_id: int | None = None
     if args.variety:
         variety_id = int(get_variety(store, args.variety)["id"])
@@ -328,13 +306,13 @@ def add_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             raise conflict_or_validation(exc, f"lot {code!r} already exists") from exc
         lot_id = int(cur.lastrowid or 0)
         if vessel is not None:
-            _sync_vessel_status(store, int(vessel["id"]))
+            sync_vessel_status(store, int(vessel["id"]))
         store.audit(
             args.actor,
             "cellar.lot_add",
             "wine_lot",
             lot_id,
-            {"code": code, "vintage": vintage, "volume_l": _litres(volume_ml)},
+            {"code": code, "vintage": vintage, "volume_l": litres(volume_ml)},
         )
     return {"lot": _lot_view(get_lot(store, code))}
 
@@ -376,7 +354,7 @@ def show_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     for row in sources:
         data = row_dict(row) or {}
         data["kg"] = format_scaled(int(data.pop("kg_grams")), 1000)
-        data["juice_l"] = _litres(int(data.pop("juice_ml")))
+        data["juice_l"] = litres(int(data.pop("juice_ml")))
         source_views.append(data)
     return {"lot": _lot_view(lot), "crush_sources": source_views}
 
@@ -390,7 +368,7 @@ def set_lot_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     if target == "bottled" and int(lot["volume_ml"]) > 0:
         raise TransitionError(
-            f"lot {lot['code']} still holds {_litres(int(lot['volume_ml']))} L; "
+            f"lot {lot['code']} still holds {litres(int(lot['volume_ml']))} L; "
             "bottle it through a bottling run or empty it first"
         )
     if target == "fermenting" and int(lot["volume_ml"]) == 0:
@@ -399,7 +377,7 @@ def set_lot_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         store.conn.execute(
             "UPDATE wine_lots SET status = ? WHERE id = ?", (target, lot["id"])
         )
-        _sync_vessel_status(
+        sync_vessel_status(
             store, None if lot["vessel_id"] is None else int(lot["vessel_id"])
         )
         store.audit(
@@ -430,9 +408,9 @@ def transfer_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             "UPDATE wine_lots SET vessel_id = ? WHERE id = ?",
             (None if vessel is None else vessel["id"], lot["id"]),
         )
-        _sync_vessel_status(store, old_vessel_id)
+        sync_vessel_status(store, old_vessel_id)
         if vessel is not None:
-            _sync_vessel_status(store, int(vessel["id"]))
+            sync_vessel_status(store, int(vessel["id"]))
         store.audit(
             args.actor,
             "cellar.lot_transfer",
@@ -453,13 +431,13 @@ def split_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if lot["status"] in ("bottled", "archived"):
         raise TransitionError(f"lot {lot['code']} is {lot['status']}; it cannot split")
     new_code = require_code(args.new_code, "new-code")
-    volume_ml = _parse_litres(args.volume_l)
+    volume_ml = parse_litres(args.volume_l)
     if volume_ml <= 0:
         raise ValidationError("volume-l must be positive")
     if volume_ml >= int(lot["volume_ml"]):
         raise InsufficientError(
-            f"split of {_litres(volume_ml)} L leaves nothing in lot "
-            f"{lot['code']} ({_litres(int(lot['volume_ml']))} L); "
+            f"split of {litres(volume_ml)} L leaves nothing in lot "
+            f"{lot['code']} ({litres(int(lot['volume_ml']))} L); "
             "transfer the whole lot instead"
         )
     vessel = get_vessel(store, args.vessel) if args.vessel else None
@@ -496,13 +474,13 @@ def split_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             ) from exc
         new_id = int(cur.lastrowid or 0)
         if vessel is not None:
-            _sync_vessel_status(store, int(vessel["id"]))
+            sync_vessel_status(store, int(vessel["id"]))
         store.audit(
             args.actor,
             "cellar.lot_split",
             "wine_lot",
             int(lot["id"]),
-            {"code": lot["code"], "into": new_code, "volume_l": _litres(volume_ml)},
+            {"code": lot["code"], "into": new_code, "volume_l": litres(volume_ml)},
         )
         store.audit(
             args.actor,
@@ -531,8 +509,8 @@ def adjust_lot_volume(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     new_volume = int(lot["volume_ml"]) + delta_ml
     if new_volume < 0:
         raise InsufficientError(
-            f"lot {lot['code']} holds {_litres(int(lot['volume_ml']))} L; "
-            f"cannot remove {_litres(-delta_ml)} L"
+            f"lot {lot['code']} holds {litres(int(lot['volume_ml']))} L; "
+            f"cannot remove {litres(-delta_ml)} L"
         )
     with store.write(args.actor):
         if lot["vessel_id"] is not None and delta_ml > 0:
@@ -542,7 +520,7 @@ def adjust_lot_volume(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             "UPDATE wine_lots SET volume_ml = ? WHERE id = ?",
             (new_volume, lot["id"]),
         )
-        _sync_vessel_status(
+        sync_vessel_status(
             store, None if lot["vessel_id"] is None else int(lot["vessel_id"])
         )
         store.audit(
@@ -552,7 +530,7 @@ def adjust_lot_volume(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             int(lot["id"]),
             {
                 "code": lot["code"],
-                "delta_l": _litres(delta_ml),
+                "delta_l": litres(delta_ml),
                 "reason": reason,
             },
         )
@@ -599,7 +577,7 @@ def add_crush(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"{lot['code']} is {lot['variety_name']}"
         )
     kg_grams = parse_scaled(args.kg, "kg", 1000, minimum=1)
-    juice_ml = _parse_litres(args.juice_l, "juice-l")
+    juice_ml = parse_litres(args.juice_l, "juice-l")
     if juice_ml <= 0:
         raise ValidationError("juice-l must be positive")
     yield_ml_per_kg = juice_ml * 1000 // kg_grams
@@ -648,7 +626,7 @@ def add_crush(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             "UPDATE wine_lots SET volume_ml = ? WHERE id = ?",
             (new_volume, lot["id"]),
         )
-        _sync_vessel_status(
+        sync_vessel_status(
             store, None if lot["vessel_id"] is None else int(lot["vessel_id"])
         )
         store.audit(
@@ -660,7 +638,7 @@ def add_crush(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 "code": lot["code"],
                 "pick": args.pick,
                 "kg": format_scaled(kg_grams, 1000),
-                "juice_l": _litres(juice_ml),
+                "juice_l": litres(juice_ml),
             },
         )
     return {
@@ -698,14 +676,14 @@ def cellar_summary(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
     def finish(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
         for entry in entries:
-            entry["volume_l"] = _litres(int(entry.pop("volume_ml")))
+            entry["volume_l"] = litres(int(entry.pop("volume_ml")))
         return entries
 
     return {
         "vessels": len(vessels),
         "vessels_by_status": vessel_status,
-        "capacity_l": _litres(capacity),
-        "wine_volume_l": _litres(volume),
+        "capacity_l": litres(capacity),
+        "wine_volume_l": litres(volume),
         "utilisation_pct": percent(volume, capacity),
         "lots_by_status": finish(
             [by_status[key] for key in LOT_STATUSES if key in by_status]

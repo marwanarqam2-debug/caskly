@@ -28,6 +28,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
+from caskly.common import entity_auditor, on_date
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -76,7 +77,7 @@ def _open_breaches(store: Store, permit_id: int) -> int:
     )
 
 
-def _volume_on(store: Store, permit_id: int, day: str) -> int:
+def _volumeon_date(store: Store, permit_id: int, day: str) -> int:
     return int(
         store.scalar(
             "SELECT COALESCE(SUM(volume_l), 0) FROM effluent_discharges"
@@ -155,14 +156,7 @@ def _breach_view(row: sqlite3.Row) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, entity: str, row_id: int, **d: Any
-) -> None:
-    store.audit(actor, f"effluent.{action}", entity, row_id, d)
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
+_audit = entity_auditor("effluent")
 
 
 def permit_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
@@ -392,11 +386,11 @@ def _require_dischargeable(permit: sqlite3.Row, on: date, what: str) -> None:
 
 def discharge_record(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     volume = require_int(args.volume_l, "volume-l", minimum=1)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         permit = get_permit(store, args.permit)
         _require_dischargeable(permit, on, "discharge")
-        already = _volume_on(store, int(permit["id"]), on.isoformat())
+        already = _volumeon_date(store, int(permit["id"]), on.isoformat())
         cap = int(permit["max_daily_volume_l"])
         if already + volume > cap:
             raise InsufficientError(
@@ -459,7 +453,7 @@ def discharge_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def sample_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     bod = parse_scaled(args.bod, "bod", 10, minimum=0) if args.bod else None
     tss = parse_scaled(args.tss, "tss", 10, minimum=0) if args.tss else None
     ph = parse_scaled(args.ph, "ph", 100, minimum=0, maximum=1400) if args.ph else None
@@ -637,7 +631,7 @@ def breach_ack(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def breach_resolve(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     action = require_text(args.corrective_action, "corrective-action", max_len=1000)
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         breach = _get_breach(store, args.id)
         if breach["status"] == "resolved":

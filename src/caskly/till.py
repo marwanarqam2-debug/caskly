@@ -29,6 +29,7 @@ from datetime import date
 from typing import Any
 
 from caskly import giftcards
+from caskly.common import on_date, row_auditor
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -41,7 +42,6 @@ from caskly.values import (
     format_money,
     now_iso,
     optional_text,
-    parse_date,
     parse_money,
     require_choice,
     require_code,
@@ -226,20 +226,7 @@ def _summary(view: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _audit(
-    store: Store, actor: str, action: str, row: sqlite3.Row, **details: Any
-) -> None:
-    store.audit(
-        actor,
-        f"till.{action}",
-        "till_sessions",
-        int(row["id"]),
-        {"code": row["code"], **details},
-    )
-
-
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
+_audit = row_auditor("till", "till_sessions", include_code=True)
 
 
 def open_session(store: Store, args: argparse.Namespace) -> dict[str, Any]:
@@ -248,7 +235,7 @@ def open_session(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     float_cents = parse_money(args.float_amount, "float")
     if float_cents < 0:
         raise ValidationError("float must not be negative")
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         clash = store.one(
             "SELECT code FROM till_sessions" " WHERE location = ? AND status = 'open'",
@@ -338,7 +325,7 @@ def _entry(store: Store, args: argparse.Namespace, kind: str) -> dict[str, Any]:
     amount = parse_money(args.amount, "amount")
     if amount <= 0:
         raise ValidationError("amount must be positive")
-    on = _on(args)
+    on = on_date(args)
     if kind in ("payout", "payin"):
         tender = "cash"
     else:
@@ -446,7 +433,7 @@ def close_session(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     counted = parse_money(args.counted, "counted")
     if counted < 0:
         raise ValidationError("counted must not be negative")
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         session = get_session(store, args.code)
         _require_open(session, "closing")
@@ -527,7 +514,7 @@ def till_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def till_day(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     """One day's takings across every location, by tender."""
-    on = _on(args)
+    on = on_date(args)
     rows = store.all(
         "SELECT e.*, s.code AS session_code, s.location"
         " FROM till_entries e JOIN till_sessions s ON s.id = e.session_id"

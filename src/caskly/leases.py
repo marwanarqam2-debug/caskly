@@ -32,7 +32,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import get_block
+from caskly.common import entity_auditor, get_block, on_date
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -63,10 +63,6 @@ PERIODS_PER_YEAR = {"annual": 1, "semiannual": 2, "quarterly": 4, "monthly": 12}
 LEASE_STATUSES = ("draft", "active", "terminated", "completed")
 
 
-def _on(args: argparse.Namespace) -> date:
-    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
-
-
 def _add_months(day: date, months: int) -> date:
     month = day.month - 1 + months
     year = day.year + month // 12
@@ -87,10 +83,7 @@ def get_lease(store: Store, ref: str) -> sqlite3.Row:
     return row
 
 
-def _audit(
-    store: Store, actor: str, action: str, entity: str, entity_id: int, **details: Any
-) -> None:
-    store.audit(actor, action, entity, entity_id, details)
+_audit = entity_auditor("")
 
 
 def _annual_rent_cents(lease: sqlite3.Row) -> int:
@@ -308,7 +301,7 @@ def lease_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def lease_activate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         lease = get_lease(store, args.code)
         if lease["status"] != "draft":
@@ -351,7 +344,7 @@ def lease_activate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def lease_schedule(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     lease = get_lease(store, args.code)
     rows = store.all(
         "SELECT * FROM lease_instalments WHERE lease_id = ? ORDER BY due_on, id",
@@ -374,7 +367,7 @@ def lease_schedule(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def lease_pay(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     amount = parse_money(args.amount, "amount")
     if amount <= 0:
         raise ValidationError("amount must be positive")
@@ -537,7 +530,7 @@ def lease_review(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def lease_renew(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     override = optional_text(args.override_reason)
     with store.write(args.actor):
         lease = get_lease(store, args.code)
@@ -586,7 +579,7 @@ def lease_renew(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def lease_terminate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     reason = require_text(args.reason, "reason")
     fee = parse_money(args.fee, "fee") if args.fee else 0
     if fee < 0:
@@ -639,7 +632,7 @@ def lease_terminate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def lease_complete(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     with store.write(args.actor):
         lease = get_lease(store, args.code)
         if lease["status"] != "active":
@@ -686,12 +679,12 @@ def lease_complete(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def lease_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     return {"lease": lease_view(store, get_lease(store, args.code), on)}
 
 
 def lease_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     sql = (
         "SELECT l.*, b.code AS block_code FROM leases l"
         " LEFT JOIN blocks b ON b.id = l.block_id WHERE 1 = 1"
@@ -709,7 +702,7 @@ def lease_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def leases_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
-    on = _on(args)
+    on = on_date(args)
     rows = store.all(
         "SELECT l.*, b.code AS block_code FROM leases l"
         " LEFT JOIN blocks b ON b.id = l.block_id ORDER BY l.end_on, l.code"

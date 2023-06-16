@@ -3604,6 +3604,176 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_trial_costs ON trial_costs(trial_id, spent_on);
         """,
     ),
+    (
+        54,
+        """
+        CREATE TABLE carbon_years (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            year INTEGER NOT NULL UNIQUE CHECK (year BETWEEN 2000 AND 2100),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'closed')),
+            bottles_produced INTEGER NOT NULL DEFAULT 0
+                CHECK (bottles_produced >= 0),
+            closed_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK ((status = 'closed') = (closed_on IS NOT NULL)),
+            CHECK (status = 'open' OR bottles_produced > 0)
+        );
+        CREATE INDEX idx_carbon_years ON carbon_years(status, year);
+
+        CREATE TABLE carbon_entries (
+            id INTEGER PRIMARY KEY,
+            year_id INTEGER NOT NULL REFERENCES carbon_years(id),
+            factor TEXT NOT NULL,
+            scope INTEGER NOT NULL CHECK (scope IN (1, 2, 3)),
+            category TEXT NOT NULL,
+            quantity_scaled INTEGER NOT NULL CHECK (quantity_scaled > 0),
+            co2e_grams INTEGER NOT NULL CHECK (co2e_grams >= 0),
+            source TEXT NOT NULL DEFAULT '',
+            entered_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_carbon_entries
+            ON carbon_entries(year_id, scope, category);
+
+        CREATE TABLE carbon_credits (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            registry TEXT NOT NULL,
+            serial TEXT NOT NULL,
+            vintage_year INTEGER NOT NULL
+                CHECK (vintage_year BETWEEN 2000 AND 2100),
+            project TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'purchased'
+                CHECK (status IN ('purchased', 'retired')),
+            purchased_grams INTEGER NOT NULL CHECK (purchased_grams > 0),
+            retired_grams INTEGER NOT NULL DEFAULT 0
+                CHECK (retired_grams >= 0
+                    AND retired_grams <= purchased_grams),
+            retired_year_id INTEGER REFERENCES carbon_years(id),
+            cost_cents INTEGER NOT NULL DEFAULT 0 CHECK (cost_cents >= 0),
+            purchased_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (registry, serial)
+        );
+        CREATE INDEX idx_carbon_credits
+            ON carbon_credits(status, retired_year_id);
+
+        CREATE TABLE carbon_targets (
+            id INTEGER PRIMARY KEY,
+            baseline_year_id INTEGER NOT NULL REFERENCES carbon_years(id),
+            reduction_percent INTEGER NOT NULL
+                CHECK (reduction_percent BETWEEN 1 AND 100),
+            target_year INTEGER NOT NULL
+                CHECK (target_year BETWEEN 2000 AND 2100),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
+    (
+        55,
+        """
+        CREATE TABLE apiary_sites (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            location TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE hives (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            site_id INTEGER NOT NULL REFERENCES apiary_sites(id),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'queenless', 'dead', 'removed')),
+            queen_line TEXT NOT NULL DEFAULT '',
+            queen_year INTEGER CHECK (queen_year BETWEEN 2000 AND 2100),
+            supers_on INTEGER NOT NULL DEFAULT 0 CHECK (supers_on >= 0),
+            established_on TEXT NOT NULL,
+            ended_on TEXT,
+            end_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK ((status IN ('dead', 'removed'))
+                = (ended_on IS NOT NULL))
+        );
+        CREATE INDEX idx_hives ON hives(site_id, status, code);
+
+        CREATE TABLE hive_inspections (
+            id INTEGER PRIMARY KEY,
+            hive_id INTEGER NOT NULL REFERENCES hives(id),
+            inspected_on TEXT NOT NULL,
+            queen_seen INTEGER NOT NULL DEFAULT 0
+                CHECK (queen_seen IN (0, 1)),
+            eggs_seen INTEGER NOT NULL DEFAULT 0
+                CHECK (eggs_seen IN (0, 1)),
+            brood_frames INTEGER NOT NULL
+                CHECK (brood_frames BETWEEN 0 AND 40),
+            stores_frames INTEGER NOT NULL
+                CHECK (stores_frames BETWEEN 0 AND 40),
+            temperament TEXT NOT NULL DEFAULT 'calm'
+                CHECK (temperament IN ('calm', 'nervous', 'defensive')),
+            varroa_per_100_scaled INTEGER
+                CHECK (varroa_per_100_scaled >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_hive_inspections
+            ON hive_inspections(hive_id, inspected_on);
+
+        CREATE TABLE hive_treatments (
+            id INTEGER PRIMARY KEY,
+            hive_id INTEGER NOT NULL REFERENCES hives(id),
+            product TEXT NOT NULL CHECK (product IN ('oxalic_acid',
+                'formic_acid', 'thymol', 'amitraz', 'hop_beta_acids')),
+            treated_on TEXT NOT NULL,
+            withholding_until TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (withholding_until >= treated_on)
+        );
+        CREATE INDEX idx_hive_treatments
+            ON hive_treatments(hive_id, treated_on);
+
+        CREATE TABLE honey_harvests (
+            id INTEGER PRIMARY KEY,
+            hive_id INTEGER NOT NULL REFERENCES hives(id),
+            harvested_on TEXT NOT NULL,
+            supers INTEGER NOT NULL CHECK (supers > 0),
+            honey_kg_scaled INTEGER NOT NULL CHECK (honey_kg_scaled > 0),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_honey_harvests
+            ON honey_harvests(hive_id, harvested_on);
+
+        CREATE TABLE queen_events (
+            id INTEGER PRIMARY KEY,
+            hive_id INTEGER NOT NULL REFERENCES hives(id),
+            event TEXT NOT NULL CHECK (event IN ('requeened',
+                'supersedure', 'swarm', 'queen_cell', 'marked')),
+            event_on TEXT NOT NULL,
+            queen_line TEXT NOT NULL DEFAULT '',
+            queen_year INTEGER CHECK (queen_year BETWEEN 2000 AND 2100),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_queen_events ON queen_events(hive_id, event_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

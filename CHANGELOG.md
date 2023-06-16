@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.55.0] - 2023-12-24
+
+### Added
+
+- Shared helpers extracted to common.py: one on-date, audit-writer, refund-tier and ledger-sum implementation bound per module instead of copy-pasted bodies
+- Operational logging on stderr (--log-level / CASKLY_LOG_LEVEL); env-backed --db/--actor defaults resolve per call under the cached parser
+- CONTRIBUTING.md, SECURITY.md threat model, .env.example, Dockerfile and Dependabot; CI pip cache and coverage artifact
+- Unit tests for the shared helpers and the scaled-integer value parsers
+
 ## [0.54.0] - 2023-12-24
 
 ### Added

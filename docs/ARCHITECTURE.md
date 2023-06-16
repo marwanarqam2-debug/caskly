@@ -101,3 +101,4 @@ weddings.py: venue spaces, enquiry-to-confirmed bookings, deposit and date-confl
 restaurant.py: dining tables, menu with plate cost, slot reservations, deposit gate, line state machine, service bill and tips (schema 51).
 stays.py: guest rooms, seasonal rates, per-night frozen pricing, housekeeping gate, extension and ADR report (schema 52).
 trials.py: research trials, one-control design, replicate gates, scaled measurements, delta-vs-control analysis (schema 53).
+Quality round 0.55.0: common.py owns the shared helpers; logging never touches the JSON payload.

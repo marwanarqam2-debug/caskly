@@ -24,11 +24,13 @@ from typing import Any
 from caskly import (
     __version__,
     ageing,
+    apiary,
     auctions,
     barrels,
     blending,
     bottling,
     calibration,
+    carbon,
     cellar,
     cellarage,
     census,
@@ -249,6 +251,8 @@ def build_parser() -> argparse.ArgumentParser:
     restaurant.register(sub)
     stays.register(sub)
     trials.register(sub)
+    carbon.register(sub)
+    apiary.register(sub)
     return parser
 
 

@@ -11,6 +11,7 @@ Conventions enforced here for every domain module:
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sqlite3
 from collections.abc import Iterator
@@ -21,6 +22,8 @@ from typing import Any
 from caskly.errors import NotFoundError, ValidationError
 from caskly.schema import MIGRATIONS, SCHEMA_VERSION
 from caskly.values import now_iso, require_text
+
+logger = logging.getLogger("caskly.store")
 
 
 class Store:
@@ -89,9 +92,11 @@ class Store:
             yield self.conn
         except BaseException:
             self.conn.execute("ROLLBACK")
+            logger.debug("write rolled back actor=%s", actor)
             raise
         else:
             self.conn.execute("COMMIT")
+            logger.debug("write committed actor=%s", actor)
 
     def audit(
         self,
@@ -101,6 +106,9 @@ class Store:
         entity_id: int | str,
         details: dict[str, Any] | None = None,
     ) -> None:
+        logger.debug(
+            "audit actor=%s action=%s entity=%s/%s", actor, action, entity, entity_id
+        )
         self.conn.execute(
             "INSERT INTO audit_log (at, actor, action, entity, entity_id, details)"
             " VALUES (?, ?, ?, ?, ?, ?)",

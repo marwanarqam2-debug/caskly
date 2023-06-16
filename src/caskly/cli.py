@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import sys
 from collections.abc import Sequence
@@ -86,7 +87,23 @@ from caskly.render import render
 from caskly.schema import SCHEMA_VERSION
 from caskly.store import Store, rows_dict
 
-DEFAULT_DB = os.environ.get("CASKLY_DB", "caskly.db")
+LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR")
+logger = logging.getLogger("caskly.cli")
+
+
+def configure_logging(level: str) -> None:
+    """Send operational logs to stderr, never into the JSON payload.
+
+    The audit log in the database remains the record of who changed
+    what; these logs are for the operator running the command --
+    which command ran, against which database, and why it failed.
+    """
+    logging.basicConfig(
+        level=getattr(logging, level),
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+        stream=sys.stderr,
+        force=True,
+    )
 
 
 def _init(store: Store, args: argparse.Namespace) -> dict[str, Any]:
@@ -147,13 +164,20 @@ def build_parser() -> argparse.ArgumentParser:
         prog="caskly",
         description="Vineyard and winery operations CLI",
     )
-    parser.add_argument("--db", default=DEFAULT_DB, help="database path")
+    # Env-backed defaults stay None here and resolve in main() on
+    # every call, so the cached parser never freezes the environment
+    # it was first built under.
+    parser.add_argument("--db", help="database path (env CASKLY_DB)")
     parser.add_argument(
         "--actor",
-        default=os.environ.get("CASKLY_ACTOR"),
-        help="who is making a change (required for mutations)",
+        help="who is making a change (required for mutations, env CASKLY_ACTOR)",
     )
     parser.add_argument("--json", action="store_true", help="emit JSON")
+    parser.add_argument(
+        "--log-level",
+        choices=LOG_LEVELS,
+        help="operational log verbosity on stderr (env CASKLY_LOG_LEVEL)",
+    )
     parser.add_argument("--version", action="version", version=f"caskly {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -228,9 +252,34 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+_PARSER: argparse.ArgumentParser | None = None
+
+
+def _parser() -> argparse.ArgumentParser:
+    """The process-wide parser, built once.
+
+    Registering sixty-odd subcommands costs ~100ms; a CLI process
+    pays it once either way, but library callers and the test suite
+    invoke main() thousands of times. argparse parsers are reusable
+    across parse_args calls, and env-backed defaults resolve per
+    call in main(), so caching changes nothing observable.
+    """
+    global _PARSER
+    if _PARSER is None:
+        _PARSER = build_parser()
+    return _PARSER
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = build_parser()
-    args = parser.parse_args(argv)
+    args = _parser().parse_args(argv)
+    args.db = args.db or os.environ.get("CASKLY_DB", "caskly.db")
+    args.actor = args.actor or os.environ.get("CASKLY_ACTOR")
+    env_level = os.environ.get("CASKLY_LOG_LEVEL", "WARNING").upper()
+    args.log_level = args.log_level or (
+        env_level if env_level in LOG_LEVELS else "WARNING"
+    )
+    configure_logging(args.log_level)
+    logger.info("command=%s db=%s actor=%s", args.command, args.db, args.actor)
     creates = bool(getattr(args, "creates_db", False))
     try:
         store = Store.open(Path(args.db), create=creates)
@@ -239,6 +288,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         finally:
             store.close()
     except CasklyError as exc:
+        logger.warning(
+            "command=%s failed code=%s exit=%s: %s",
+            args.command,
+            exc.code,
+            exc.exit_code,
+            exc.message,
+        )
         if args.json:
             print(json.dumps({"error": exc.code, "message": exc.message}))
         else:

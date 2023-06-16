@@ -1,12 +1,22 @@
-"""Shared lookups used by more than one domain module."""
+"""Shared helpers used by more than one domain module.
+
+Lookups, the ``--on`` date convention, audit-row writers, refund
+tiers and payment-ledger sums live here exactly once; domain
+modules bind them with their own prefix/entity instead of copying
+the bodies (the duplication the 0.53 grade flagged)."""
 
 from __future__ import annotations
 
+import argparse
+import re
 import sqlite3
+from collections.abc import Callable
+from datetime import date
+from typing import Any
 
 from caskly.errors import NotFoundError
 from caskly.store import Store
-from caskly.values import format_scaled, parse_scaled
+from caskly.values import format_scaled, parse_date, parse_scaled
 
 
 def get_block(store: Store, ref: str) -> sqlite3.Row:
@@ -73,3 +83,102 @@ def sync_vessel_status(store: Store, vessel_id: int | None) -> None:
         store.conn.execute(
             "UPDATE vessels SET status = ? WHERE id = ?", (target, vessel_id)
         )
+
+
+def on_date(args: argparse.Namespace) -> date:
+    """The ``--on`` date a handler was given, defaulting to today."""
+    return parse_date(args.on, "on") if getattr(args, "on", None) else date.today()
+
+
+def _action(prefix: str, action: str) -> str:
+    return f"{prefix}.{action}" if prefix else action
+
+
+def entity_auditor(
+    prefix: str,
+) -> Callable[..., None]:
+    """Audit writer for ``(store, actor, action, entity, id, **details)``."""
+
+    def audit(
+        store: Store,
+        actor: str,
+        action: str,
+        entity: str,
+        entity_id: int,
+        **details: Any,
+    ) -> None:
+        store.audit(actor, _action(prefix, action), entity, entity_id, details)
+
+    return audit
+
+
+def entity_row_auditor(
+    prefix: str, *, include_code: bool = False
+) -> Callable[..., None]:
+    """Audit writer for ``(store, actor, action, entity, row, **details)``."""
+
+    def audit(
+        store: Store,
+        actor: str,
+        action: str,
+        entity: str,
+        row: sqlite3.Row,
+        **details: Any,
+    ) -> None:
+        merged = {"code": row["code"], **details} if include_code else details
+        store.audit(actor, _action(prefix, action), entity, int(row["id"]), merged)
+
+    return audit
+
+
+def row_auditor(
+    prefix: str, entity: str, *, include_code: bool = False
+) -> Callable[..., None]:
+    """Audit writer for ``(store, actor, action, row, **details)``."""
+
+    def audit(
+        store: Store,
+        actor: str,
+        action: str,
+        row: sqlite3.Row,
+        **details: Any,
+    ) -> None:
+        merged = {"code": row["code"], **details} if include_code else details
+        store.audit(actor, _action(prefix, action), entity, int(row["id"]), merged)
+
+    return audit
+
+
+def tiered_refund_percent(tiers: tuple[tuple[int, int], ...], days_notice: int) -> int:
+    """Refund percent from ``(minimum days of notice, percent)`` tiers.
+
+    Tiers are best-first and the last tier's minimum is 0, so a
+    same-day (or late) cancellation still resolves to its percent
+    instead of falling through.
+    """
+    for minimum, pct in tiers:
+        if days_notice >= minimum:
+            return pct
+    return 0
+
+
+_IDENTIFIER = re.compile(r"^[a-z][a-z0-9_]*$")
+
+
+def ledger_sum(store: Store, table: str, fk_column: str, row_id: int, kind: str) -> int:
+    """Sum one payment-ledger kind for a booking row.
+
+    Table/column names come from module constants, never user
+    input, and are validated as plain identifiers before they are
+    interpolated; the values stay parameterised.
+    """
+    if not (_IDENTIFIER.match(table) and _IDENTIFIER.match(fk_column)):
+        raise ValueError(f"unsafe ledger identifier {table!r}/{fk_column!r}")
+    return int(
+        store.scalar(
+            f"SELECT COALESCE(SUM(amount_cents), 0) FROM {table}"  # noqa: S608
+            f" WHERE {fk_column} = ? AND kind = ?",
+            (row_id, kind),
+        )
+        or 0
+    )

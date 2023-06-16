@@ -26,7 +26,15 @@ caskly --db estate.db --json vineyard
 
 `--db` defaults to `$CASKLY_DB` or `caskly.db`; `--actor` defaults to
 `$CASKLY_ACTOR` and is required for every mutation. Every mutation is
-audited in the same transaction that applies it.
+audited in the same transaction that applies it. `--log-level`
+(`DEBUG`/`INFO`/`WARNING`/`ERROR`, env `$CASKLY_LOG_LEVEL`) controls
+operational logging on stderr; it never touches the JSON payload.
+See [.env.example](.env.example) for the three variables,
+[SECURITY.md](SECURITY.md) for the threat model (the actor is
+self-asserted; filesystem access to the database is full access),
+and [CONTRIBUTING.md](CONTRIBUTING.md) for the conventions. A
+[Dockerfile](Dockerfile) builds a stdlib-only image with the
+database on a `/data` volume.
 
 ## Conventions
 
@@ -430,8 +438,9 @@ mypy src
 python -m pytest -q --cov=src/caskly --cov-fail-under=90
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and
-[CHANGELOG.md](CHANGELOG.md) for release history.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design,
+[CONTRIBUTING.md](CONTRIBUTING.md) for the conventions every module
+follows, and [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## License
 

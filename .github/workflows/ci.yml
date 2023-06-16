@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-python@v4
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
       - name: Install dev tools
         run: pip install -e ".[dev]"
       - name: Lint
@@ -27,3 +28,10 @@ jobs:
         run: python -m pytest -q --cov=src/caskly --cov-fail-under=90
       - name: Audit dependencies
         run: pip-audit
+      - name: Upload coverage
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: .coverage
+          if-no-files-found: ignore

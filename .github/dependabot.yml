@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Dev tools are pinned exactly; Dependabot proposes the bumps so
+  # CI (lint, mypy, tests, pip-audit) vets each one.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

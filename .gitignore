@@ -13,3 +13,5 @@ build/
 *.db-wal
 *.db-shm
 *.sqlite3
+
+.env

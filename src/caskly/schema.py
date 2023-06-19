@@ -3774,6 +3774,108 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_queen_events ON queen_events(hive_id, event_on);
         """,
     ),
+    (
+        56,
+        """
+        CREATE TABLE stills (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('pot', 'column')),
+            material TEXT NOT NULL DEFAULT 'copper' CHECK (material IN
+                ('copper', 'stainless', 'copper_stainless')),
+            capacity_ml INTEGER NOT NULL CHECK (capacity_ml > 0),
+            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN
+                ('active', 'maintenance', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE marc_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            source TEXT NOT NULL CHECK (source IN
+                ('pomace', 'lees', 'wine')),
+            variety TEXT NOT NULL DEFAULT '',
+            vintage_year INTEGER NOT NULL
+                CHECK (vintage_year BETWEEN 1900 AND 2100),
+            received_on TEXT NOT NULL,
+            kg_received_scaled INTEGER NOT NULL
+                CHECK (kg_received_scaled > 0),
+            kg_remaining_scaled INTEGER NOT NULL
+                CHECK (kg_remaining_scaled >= 0),
+            status TEXT NOT NULL DEFAULT 'stored' CHECK (status IN
+                ('stored', 'fermenting', 'ready', 'spent', 'discarded')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (kg_remaining_scaled <= kg_received_scaled)
+        );
+        CREATE INDEX idx_marc_lots ON marc_lots(status, received_on);
+
+        CREATE TABLE distillation_runs (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            still_id INTEGER NOT NULL REFERENCES stills(id),
+            marc_lot_id INTEGER NOT NULL REFERENCES marc_lots(id),
+            status TEXT NOT NULL DEFAULT 'running' CHECK (status IN
+                ('running', 'completed', 'aborted')),
+            started_on TEXT NOT NULL,
+            completed_on TEXT,
+            charge_kg_scaled INTEGER NOT NULL
+                CHECK (charge_kg_scaled > 0),
+            heads_ml INTEGER CHECK (heads_ml >= 0),
+            hearts_ml INTEGER CHECK (hearts_ml > 0),
+            tails_ml INTEGER CHECK (tails_ml >= 0),
+            hearts_abv_scaled INTEGER
+                CHECK (hearts_abv_scaled BETWEEN 400 AND 850),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_distillation_runs
+            ON distillation_runs(still_id, status);
+        CREATE UNIQUE INDEX idx_one_running_run_per_still
+            ON distillation_runs(still_id) WHERE status = 'running';
+
+        CREATE TABLE spirit_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            run_id INTEGER NOT NULL UNIQUE
+                REFERENCES distillation_runs(id),
+            kind TEXT NOT NULL CHECK (kind IN ('grappa',
+                'marc_spirit', 'brandy', 'eau_de_vie')),
+            status TEXT NOT NULL DEFAULT 'resting' CHECK (status IN
+                ('resting', 'ageing', 'bottled', 'sold_bulk',
+                 'exhausted')),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml >= 0),
+            abv_scaled INTEGER NOT NULL CHECK (abv_scaled > 0),
+            vessel TEXT NOT NULL DEFAULT '',
+            created_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_spirit_lots ON spirit_lots(kind, status);
+
+        CREATE TABLE spirit_movements (
+            id INTEGER PRIMARY KEY,
+            spirit_lot_id INTEGER NOT NULL REFERENCES spirit_lots(id),
+            kind TEXT NOT NULL CHECK (kind IN ('dilution', 'sample',
+                'loss', 'bulk_sale', 'to_barrel', 'bottling')),
+            volume_delta_ml INTEGER NOT NULL,
+            abv_after_scaled INTEGER NOT NULL
+                CHECK (abv_after_scaled > 0),
+            moved_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_spirit_movements
+            ON spirit_movements(spirit_lot_id, moved_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

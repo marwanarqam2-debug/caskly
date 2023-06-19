@@ -422,6 +422,19 @@ the importing database keeps its own audit trail.
 
 `caskly trial add|treatment-add|plot-add|start|measure|cost|analysis|complete|abandon|show|list|report` runs the estate's small-plot experiments before a block is committed. A trial states its question, primary metric and minimum replicates; exactly one treatment is the control (enforced in the schema too), every treatment needs its replicate plots before the trial can start, and the design freezes once running. Measurements are per plot against a ranged metric catalogue -- Brix, yield per vine, pruning weight, clusters, disease incidence, berry weight -- stored scaled so means are exact. Costs ledger against the trial, completion requires the minimum measured replicates on the primary metric plus a written conclusion, abandoning requires a reason, and analysis reports per-treatment means, spread and delta against the control.
 
+### Carbon accounting and apiary
+
+`caskly carbon` keeps the estate footprint: entries name a factor
+from the scope 1/2/3 catalogue, an inventory year freezes when
+closed with its bottles produced (kg CO2e per bottle), offset
+credits retire once against a closed year and never below net
+zero, and reduction targets compare gross footprints so offsets
+cannot masquerade as cuts. `caskly apiary` keeps the hive book:
+inspections flag queenless hives and varroa counts over the
+3-per-100 threshold, treatments carry honey withholding that
+blocks harvest, and the report is the winter picture -- losses,
+overdue inspections and alerts.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

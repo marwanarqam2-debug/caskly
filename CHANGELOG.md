@@ -6,6 +6,13 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.56.0] - 2023-12-24
+
+### Added
+
+- Carbon accounting (schema v54): scope 1/2/3 factor catalogue, inventory years that freeze on close with kg-per-bottle intensity, offset credits retired once against a closed footprint and never below net zero, gross-based reduction targets
+- Apiary (schema v55): sites and hives, inspections with queenless detection, varroa threshold alerts cleared by treatment, treatment withholding blocking honey harvest, supers and queen events, winter-loss reporting
+
 ## [0.55.0] - 2023-12-24
 
 ### Added

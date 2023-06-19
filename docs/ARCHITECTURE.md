@@ -102,3 +102,4 @@ restaurant.py: dining tables, menu with plate cost, slot reservations, deposit g
 stays.py: guest rooms, seasonal rates, per-night frozen pricing, housekeeping gate, extension and ADR report (schema 52).
 trials.py: research trials, one-control design, replicate gates, scaled measurements, delta-vs-control analysis (schema 53).
 Quality round 0.55.0: common.py owns the shared helpers; logging never touches the JSON payload.
+Carbon v54 and apiary v55: factors and frozen inventories; varroa alerts and withholding.

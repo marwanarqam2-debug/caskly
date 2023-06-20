@@ -27,6 +27,7 @@ from caskly import (
     apiary,
     auctions,
     barrels,
+    biosecurity,
     blending,
     bottling,
     calibration,
@@ -255,6 +256,7 @@ def build_parser() -> argparse.ArgumentParser:
     carbon.register(sub)
     apiary.register(sub)
     distillery.register(sub)
+    biosecurity.register(sub)
     return parser
 
 

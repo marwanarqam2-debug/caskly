@@ -3876,6 +3876,169 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON spirit_movements(spirit_lot_id, moved_on);
         """,
     ),
+    (
+        57,
+        """
+        CREATE TABLE biosecurity_zones (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            risk_level TEXT NOT NULL DEFAULT 'low'
+                CHECK (risk_level IN ('low', 'medium', 'high')),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'quarantined')),
+            quarantined_since TEXT,
+            quarantine_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK ((status = 'quarantined')
+                   = (quarantined_since IS NOT NULL))
+        );
+
+        CREATE TABLE zone_blocks (
+            id INTEGER PRIMARY KEY,
+            zone_id INTEGER NOT NULL
+                REFERENCES biosecurity_zones(id),
+            block_id INTEGER NOT NULL UNIQUE REFERENCES blocks(id),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_zone_blocks ON zone_blocks(zone_id);
+
+        CREATE TABLE hygiene_stations (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            zone_id INTEGER NOT NULL
+                REFERENCES biosecurity_zones(id),
+            kind TEXT NOT NULL CHECK (kind IN ('footbath',
+                'washdown', 'steam', 'air_shower')),
+            service_interval_days INTEGER NOT NULL
+                CHECK (service_interval_days BETWEEN 1 AND 365),
+            last_serviced_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_hygiene_stations
+            ON hygiene_stations(zone_id);
+
+        CREATE TABLE station_services (
+            id INTEGER PRIMARY KEY,
+            station_id INTEGER NOT NULL
+                REFERENCES hygiene_stations(id),
+            serviced_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_station_services
+            ON station_services(station_id, serviced_on);
+
+        CREATE TABLE zone_entries (
+            id INTEGER PRIMARY KEY,
+            zone_id INTEGER NOT NULL
+                REFERENCES biosecurity_zones(id),
+            entrant_kind TEXT NOT NULL CHECK (entrant_kind IN
+                ('person', 'vehicle', 'machinery')),
+            name TEXT NOT NULL,
+            origin TEXT NOT NULL DEFAULT 'estate' CHECK (origin IN
+                ('estate', 'neighbour', 'contractor', 'unknown')),
+            hygiene_done INTEGER NOT NULL DEFAULT 0
+                CHECK (hygiene_done IN (0, 1)),
+            entered_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_zone_entries
+            ON zone_entries(zone_id, entered_on);
+
+        CREATE TABLE pest_inspections (
+            id INTEGER PRIMARY KEY,
+            zone_id INTEGER NOT NULL
+                REFERENCES biosecurity_zones(id),
+            block_id INTEGER REFERENCES blocks(id),
+            pest TEXT NOT NULL CHECK (pest IN ('phylloxera',
+                'mealybug', 'glassy_winged_sharpshooter', 'eutypa',
+                'leafroll_virus', 'red_blotch_virus',
+                'powdery_mildew', 'downy_mildew')),
+            method TEXT NOT NULL DEFAULT 'visual' CHECK (method IN
+                ('visual', 'root_dig', 'trap', 'lab_sample', 'dog')),
+            vines_checked INTEGER NOT NULL CHECK (vines_checked > 0),
+            positives INTEGER NOT NULL DEFAULT 0
+                CHECK (positives >= 0),
+            result TEXT NOT NULL DEFAULT 'clear' CHECK (result IN
+                ('clear', 'suspect', 'confirmed')),
+            inspected_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (positives <= vines_checked),
+            CHECK ((result = 'clear') = (positives = 0))
+        );
+        CREATE INDEX idx_pest_inspections
+            ON pest_inspections(zone_id, inspected_on);
+
+        CREATE TABLE plant_material (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            kind TEXT NOT NULL CHECK (kind IN ('cuttings',
+                'rootlings', 'potted_vines', 'seed')),
+            variety TEXT NOT NULL DEFAULT '',
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            source TEXT NOT NULL,
+            certificate_ref TEXT NOT NULL,
+            received_on TEXT NOT NULL,
+            quarantine_until TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'in_quarantine'
+                CHECK (status IN ('in_quarantine', 'released',
+                    'rejected', 'destroyed')),
+            released_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (quarantine_until >= received_on)
+        );
+        CREATE INDEX idx_plant_material
+            ON plant_material(status, quarantine_until);
+
+        CREATE TABLE material_inspections (
+            id INTEGER PRIMARY KEY,
+            material_id INTEGER NOT NULL
+                REFERENCES plant_material(id),
+            result TEXT NOT NULL CHECK (result IN
+                ('clear', 'suspect', 'confirmed')),
+            inspected_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_material_inspections
+            ON material_inspections(material_id, inspected_on);
+
+        CREATE TABLE biosecurity_incidents (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            zone_id INTEGER NOT NULL
+                REFERENCES biosecurity_zones(id),
+            pest TEXT NOT NULL CHECK (pest IN ('phylloxera',
+                'mealybug', 'glassy_winged_sharpshooter', 'eutypa',
+                'leafroll_virus', 'red_blotch_virus',
+                'powdery_mildew', 'downy_mildew')),
+            status TEXT NOT NULL DEFAULT 'reported' CHECK (status IN
+                ('reported', 'contained', 'monitoring',
+                 'eradicated')),
+            reported_on TEXT NOT NULL,
+            closed_on TEXT,
+            summary TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_biosecurity_incidents
+            ON biosecurity_incidents(zone_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

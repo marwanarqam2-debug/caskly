@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.57.0] - 2023-12-24
+
+### Added
+
+- Distillery (schema v56): stills with a maintenance/retired lifecycle, marc lots drawn down by run charges and spent at zero, aborted runs returning their charge, heads/hearts/tails cuts with a hearts-yield sanity cap, one spirit lot per run, proofing derived from alcohol conservation, sample/loss/bulk-sale draws, legal minimum bottling strength per spirit kind, and an excise report in litres of pure alcohol.
+
 ## [0.56.0] - 2023-12-24
 
 ### Added

@@ -435,6 +435,10 @@ inspections flag queenless hives and varroa counts over the
 blocks harvest, and the report is the winter picture -- losses,
 overdue inspections and alerts.
 
+### Distillery
+
+Pomace and lees are distilled rather than wasted. `distillery still-add` registers pot and column stills; `marc-add` records weighed lots; `run-start` charges a still out of one lot (never more than it holds, never while the still is in maintenance or already running) and `run-complete` records the heads, hearts and tails cuts with a yield sanity cap. Hearts become exactly one spirit lot (`spirit-create`); `spirit-dilute` proofs it down with the new strength derived from alcohol conservation, `spirit-draw` records samples, losses and bulk sales, and `spirit-bottle` enforces the legal minimum strength for the kind (grappa and marc spirit 37.5% ABV, brandy 36%). `distillery report` speaks excise: litres of pure alcohol on hand by kind, hearts yield per 100 kg, and lots below bottling strength.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

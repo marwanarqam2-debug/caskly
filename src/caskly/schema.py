@@ -4039,6 +4039,101 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON biosecurity_incidents(zone_id, status);
         """,
     ),
+    (
+        58,
+        """
+        CREATE TABLE smoke_events (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            source TEXT NOT NULL CHECK (source IN ('wildfire',
+                'hazard_reduction', 'neighbour_burn', 'other')),
+            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN
+                ('active', 'ended', 'assessed')),
+            started_on TEXT NOT NULL,
+            ended_on TEXT,
+            distance_km_scaled INTEGER
+                CHECK (distance_km_scaled >= 0),
+            wind_direction TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (ended_on IS NULL OR ended_on >= started_on)
+        );
+
+        CREATE TABLE smoke_readings (
+            id INTEGER PRIMARY KEY,
+            event_id INTEGER NOT NULL REFERENCES smoke_events(id),
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            reading_on TEXT NOT NULL,
+            pm25_scaled INTEGER NOT NULL
+                CHECK (pm25_scaled BETWEEN 0 AND 10000),
+            hours_scaled INTEGER NOT NULL
+                CHECK (hours_scaled BETWEEN 1 AND 240),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (event_id, block_id, reading_on)
+        );
+        CREATE INDEX idx_smoke_readings
+            ON smoke_readings(event_id, block_id);
+
+        CREATE TABLE smoke_samples (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            event_id INTEGER NOT NULL REFERENCES smoke_events(id),
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            stage TEXT NOT NULL DEFAULT 'pre_harvest'
+                CHECK (stage IN ('pre_veraison', 'veraison',
+                    'pre_harvest', 'harvest')),
+            sampled_on TEXT NOT NULL,
+            guaiacol_scaled INTEGER NOT NULL
+                CHECK (guaiacol_scaled >= 0),
+            methylguaiacol_scaled INTEGER NOT NULL
+                CHECK (methylguaiacol_scaled >= 0),
+            lab TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_smoke_samples
+            ON smoke_samples(event_id, block_id, sampled_on);
+
+        CREATE TABLE smoke_decisions (
+            id INTEGER PRIMARY KEY,
+            event_id INTEGER NOT NULL REFERENCES smoke_events(id),
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            sample_id INTEGER NOT NULL REFERENCES smoke_samples(id),
+            decision TEXT NOT NULL CHECK (decision IN
+                ('accept', 'monitor', 'divert', 'reject')),
+            risk_at_decision TEXT NOT NULL CHECK (risk_at_decision IN
+                ('low', 'moderate', 'high', 'severe')),
+            reason TEXT NOT NULL DEFAULT '',
+            decided_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_smoke_decisions
+            ON smoke_decisions(event_id, block_id, id);
+
+        CREATE TABLE smoke_mitigations (
+            id INTEGER PRIMARY KEY,
+            event_id INTEGER NOT NULL REFERENCES smoke_events(id),
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            action TEXT NOT NULL CHECK (action IN ('fruit_washing',
+                'carbon_fining', 'reverse_osmosis',
+                'blending_dilution', 'early_harvest', 'hand_sorting',
+                'other')),
+            cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (cost_cents >= 0),
+            done_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_smoke_mitigations
+            ON smoke_mitigations(event_id, block_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

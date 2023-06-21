@@ -70,6 +70,7 @@ from caskly import (
     sensory,
     shipping,
     shows,
+    smoke,
     soil,
     sparkling,
     stays,
@@ -257,6 +258,7 @@ def build_parser() -> argparse.ArgumentParser:
     apiary.register(sub)
     distillery.register(sub)
     biosecurity.register(sub)
+    smoke.register(sub)
     return parser
 
 

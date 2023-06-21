@@ -439,6 +439,10 @@ overdue inspections and alerts.
 
 Pomace and lees are distilled rather than wasted. `distillery still-add` registers pot and column stills; `marc-add` records weighed lots; `run-start` charges a still out of one lot (never more than it holds, never while the still is in maintenance or already running) and `run-complete` records the heads, hearts and tails cuts with a yield sanity cap. Hearts become exactly one spirit lot (`spirit-create`); `spirit-dilute` proofs it down with the new strength derived from alcohol conservation, `spirit-draw` records samples, losses and bulk sales, and `spirit-bottle` enforces the legal minimum strength for the kind (grappa and marc spirit 37.5% ABV, brandy 36%). `distillery report` speaks excise: litres of pure alcohol on hand by kind, hearts yield per 100 kg, and lots below bottling strength.
 
+### Biosecurity
+
+The estate is divided into risk zones (`biosecurity zone-add`, `zone-assign`); a block sits in exactly one. `entry-log` books every person, vehicle and machine entering a zone and enforces the gate: high-risk and quarantined zones refuse entry without hygiene, and off-estate machinery must show a washdown anywhere. Hygiene stations (`station-add`, `station-service`) go overdue on their service interval. Pest `inspect` records vines checked and positives with result arithmetic checked; a confirmed phylloxera finding quarantines the zone immediately, and `zone-lift` needs a clear inspection dated after the quarantine began. Incoming plant material (`material-add`) needs a phytosanitary certificate reference and serves its quarantine before `material-release`, which also demands a clear inspection. `biosecurity report` shows quarantined zones, overdue stations, hygiene compliance and open incidents.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.58.0] - 2023-12-24
+
+### Added
+
+- Biosecurity (schema v57): risk zones grouping blocks (one zone per block), quarantine entered with a reason and lifted only after a later clear inspection, hygiene stations with service intervals and overdue flags, a zone-entry log enforcing hygiene in high-risk/quarantined zones and washdown for off-estate machinery, pest inspections whose confirmed phylloxera finding quarantines the zone on the spot, plant-material consignments needing a phytosanitary certificate and serving quarantine before a clear-inspection release, and outbreak incidents with a reported/contained/monitoring/eradicated lifecycle.
+
 ## [0.57.0] - 2023-12-24
 
 ### Added

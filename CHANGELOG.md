@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.59.0] - 2023-12-24
+
+### Added
+
+- Smoke taint (schema v58): wildfire/hazard-reduction smoke events with a dated exposure window, daily per-block PM2.5 readings with a derived PM2.5-hours exposure index, guaiacol and 4-methylguaiacol lab samples with risk derived from estate thresholds, block decisions (accept/monitor/divert/reject) gated on evidence with written overrides for accepting high-risk fruit, event assessment blocked until every sampled block is decided, and costed mitigations (fruit washing, carbon fining, reverse osmosis, blending dilution, early harvest).
+
 ## [0.58.0] - 2023-12-24
 
 ### Added

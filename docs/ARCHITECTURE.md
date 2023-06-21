@@ -105,3 +105,4 @@ Quality round 0.55.0: common.py owns the shared helpers; logging never touches t
 Carbon v54 and apiary v55: factors and frozen inventories; varroa alerts and withholding.
 distillery.py: stills, marc charges, cuts, proofing by alcohol conservation, bottling minima, LPA report (schema 56).
 biosecurity.py: risk zones, hygiene gates, phylloxera auto-quarantine, plant-material quarantine (schema 57).
+smoke.py: exposure index, marker-derived risk, decision gates, costed mitigations (schema 58).

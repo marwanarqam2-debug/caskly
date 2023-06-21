@@ -443,6 +443,10 @@ Pomace and lees are distilled rather than wasted. `distillery still-add` registe
 
 The estate is divided into risk zones (`biosecurity zone-add`, `zone-assign`); a block sits in exactly one. `entry-log` books every person, vehicle and machine entering a zone and enforces the gate: high-risk and quarantined zones refuse entry without hygiene, and off-estate machinery must show a washdown anywhere. Hygiene stations (`station-add`, `station-service`) go overdue on their service interval. Pest `inspect` records vines checked and positives with result arithmetic checked; a confirmed phylloxera finding quarantines the zone immediately, and `zone-lift` needs a clear inspection dated after the quarantine began. Incoming plant material (`material-add`) needs a phytosanitary certificate reference and serves its quarantine before `material-release`, which also demands a clear inspection. `biosecurity report` shows quarantined zones, overdue stations, hygiene compliance and open incidents.
 
+### Smoke taint
+
+When smoke reaches the estate, `smoke event-add` opens the event and `reading-add` books daily PM2.5 and exposure hours per block inside the event window; the exposure index (PM2.5-hours) is derived. Grape `sample-add` records guaiacol and 4-methylguaiacol markers and derives risk from estate thresholds. `smoke decide` records the per-block call -- accept, monitor, divert or reject -- refusing decisions without a sample, acceptance of high-risk fruit without a written override, and divert/reject without a reason. `event-assess` stays blocked until every sampled block is decided, and `mitigation-add` costs the response (washing, carbon fining, reverse osmosis, blending, early picking) for the `smoke report`.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

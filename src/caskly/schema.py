@@ -4134,6 +4134,90 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON smoke_mitigations(event_id, block_id);
         """,
     ),
+    (
+        59,
+        """
+        CREATE TABLE solera_systems (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            style TEXT NOT NULL CHECK (style IN ('fino', 'manzanilla',
+                'amontillado', 'oloroso', 'palo_cortado',
+                'pedro_ximenez', 'moscatel', 'other')),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'resting', 'retired')),
+            founded_on TEXT NOT NULL,
+            target_age_years_x10 INTEGER NOT NULL
+                CHECK (target_age_years_x10 > 0),
+            max_draw_pct_x10 INTEGER NOT NULL
+                CHECK (max_draw_pct_x10 BETWEEN 1 AND 1000),
+            min_rest_days INTEGER NOT NULL DEFAULT 90
+                CHECK (min_rest_days >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE solera_scales (
+            id INTEGER PRIMARY KEY,
+            system_id INTEGER NOT NULL REFERENCES solera_systems(id),
+            level INTEGER NOT NULL CHECK (level BETWEEN 0 AND 12),
+            name TEXT NOT NULL,
+            butts INTEGER NOT NULL CHECK (butts >= 1),
+            capacity_ml INTEGER NOT NULL CHECK (capacity_ml > 0),
+            volume_ml INTEGER NOT NULL DEFAULT 0
+                CHECK (volume_ml >= 0 AND volume_ml <= capacity_ml),
+            weighted_ml_days INTEGER NOT NULL DEFAULT 0
+                CHECK (weighted_ml_days >= 0),
+            updated_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (system_id, level)
+        );
+        CREATE INDEX idx_solera_scales
+            ON solera_scales(system_id, level);
+
+        CREATE TABLE solera_movements (
+            id INTEGER PRIMARY KEY,
+            system_id INTEGER NOT NULL REFERENCES solera_systems(id),
+            kind TEXT NOT NULL CHECK (kind IN ('saca', 'rocio',
+                'sobretabla', 'merma')),
+            from_level INTEGER CHECK (from_level IS NULL
+                OR from_level BETWEEN 0 AND 12),
+            to_level INTEGER CHECK (to_level IS NULL
+                OR to_level BETWEEN 0 AND 12),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            avg_age_days_x10 INTEGER NOT NULL DEFAULT 0
+                CHECK (avg_age_days_x10 >= 0),
+            moved_on TEXT NOT NULL,
+            reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (from_level IS NOT NULL OR to_level IS NOT NULL)
+        );
+        CREATE INDEX idx_solera_movements
+            ON solera_movements(system_id, kind, moved_on);
+
+        CREATE TABLE solera_checks (
+            id INTEGER PRIMARY KEY,
+            system_id INTEGER NOT NULL REFERENCES solera_systems(id),
+            level INTEGER NOT NULL CHECK (level BETWEEN 0 AND 12),
+            checked_on TEXT NOT NULL,
+            alcohol_pct_x10 INTEGER NOT NULL
+                CHECK (alcohol_pct_x10 BETWEEN 0 AND 250),
+            va_x100 INTEGER NOT NULL CHECK (va_x100 >= 0),
+            flor_pct INTEGER CHECK (flor_pct IS NULL
+                OR flor_pct BETWEEN 0 AND 100),
+            flags TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_solera_checks
+            ON solera_checks(system_id, checked_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

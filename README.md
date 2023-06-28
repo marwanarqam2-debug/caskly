@@ -447,6 +447,10 @@ The estate is divided into risk zones (`biosecurity zone-add`, `zone-assign`); a
 
 When smoke reaches the estate, `smoke event-add` opens the event and `reading-add` books daily PM2.5 and exposure hours per block inside the event window; the exposure index (PM2.5-hours) is derived. Grape `sample-add` records guaiacol and 4-methylguaiacol markers and derives risk from estate thresholds. `smoke decide` records the per-block call -- accept, monitor, divert or reject -- refusing decisions without a sample, acceptance of high-risk fruit without a written override, and divert/reject without a reason. `event-assess` stays blocked until every sampled block is decided, and `mitigation-add` costs the response (washing, carbon fining, reverse osmosis, blending, early picking) for the `smoke report`.
 
+### Solera fractional blending
+
+A solera is never emptied: `solera saca` draws bottling wine from level 0 under a maximum-draw fraction and a minimum rest between draws (either gate needs a written reason to override), `rocio` replenishes each scale from exactly one level above, and `sobretabla` feeds new wine into the top criadera. Scales are contiguous, carry age-weighted volume, and age exactly between dated operations, so average age is derived from the mixing arithmetic rather than asserted. `merma` books evaporation and other losses, `check-add` records alcohol, volatile acidity and flor coverage with derived verdict flags, and `solera report` derives turnover, the steady-state average age the draw rate implies, and whether the solera scale still meets its target age.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.60.0] - 2023-12-24
+
+### Added
+
+- Solera fractional blending (schema v59): systems with contiguous scales (solera plus criaderas), age-weighted volume so average age is derived from mixing arithmetic and exact ageing between dated operations, sacas gated by maximum draw fraction and minimum rest with written overrides, rocios moving exactly one level down, sobretabla entering only at the top scale, merma loss booking, cellar checks (alcohol, volatile acidity, flor) with derived flags, and a report deriving turnover, steady-state average age and target-age compliance.
+
 ## [0.59.0] - 2023-12-24
 
 ### Added

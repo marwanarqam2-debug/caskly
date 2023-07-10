@@ -4218,6 +4218,64 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON solera_checks(system_id, checked_on);
         """,
     ),
+    (
+        60,
+        """
+        CREATE TABLE kegs (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            size_ml INTEGER NOT NULL CHECK (size_ml > 0),
+            material TEXT NOT NULL DEFAULT 'stainless'
+                CHECK (material IN ('stainless', 'pet')),
+            status TEXT NOT NULL DEFAULT 'dirty'
+                CHECK (status IN ('dirty', 'cleaned', 'filled',
+                    'at_customer', 'maintenance', 'lost', 'retired')),
+            deposit_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (deposit_cents >= 0),
+            acquired_on TEXT NOT NULL,
+            cycles INTEGER NOT NULL DEFAULT 0 CHECK (cycles >= 0),
+            clean_failures INTEGER NOT NULL DEFAULT 0
+                CHECK (clean_failures >= 0),
+            last_cleaned_on TEXT,
+            last_pressure_test_on TEXT,
+            current_customer_id INTEGER REFERENCES customers(id),
+            current_lot_id INTEGER REFERENCES wine_lots(id),
+            filled_on TEXT,
+            best_before_on TEXT,
+            dispatched_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (status != 'at_customer'
+                OR current_customer_id IS NOT NULL),
+            CHECK (status NOT IN ('filled', 'at_customer')
+                OR current_lot_id IS NOT NULL)
+        );
+        CREATE INDEX idx_kegs_status ON kegs(status, code);
+
+        CREATE TABLE keg_events (
+            id INTEGER PRIMARY KEY,
+            keg_id INTEGER NOT NULL REFERENCES kegs(id),
+            kind TEXT NOT NULL CHECK (kind IN ('registered', 'cleaned',
+                'clean_failed', 'pressure_test', 'filled', 'dispatched',
+                'returned', 'maintenance', 'repaired', 'lost', 'found',
+                'retired')),
+            customer_id INTEGER REFERENCES customers(id),
+            lot_id INTEGER REFERENCES wine_lots(id),
+            volume_ml INTEGER CHECK (volume_ml IS NULL OR volume_ml > 0),
+            deposit_delta_cents INTEGER NOT NULL DEFAULT 0,
+            damage_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (damage_cents >= 0),
+            days_out INTEGER CHECK (days_out IS NULL OR days_out >= 0),
+            condition TEXT NOT NULL DEFAULT '',
+            event_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_keg_events ON keg_events(keg_id, event_on, id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -54,6 +54,7 @@ from caskly import (
     harvest,
     insurance,
     invoicing,
+    kegs,
     leases,
     machinery,
     netting,
@@ -261,6 +262,7 @@ def build_parser() -> argparse.ArgumentParser:
     biosecurity.register(sub)
     smoke.register(sub)
     solera.register(sub)
+    kegs.register(sub)
     return parser
 
 

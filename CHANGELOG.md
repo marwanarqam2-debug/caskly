@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.61.0] - 2023-12-24
+
+### Added
+
+- Keg fleet for wine on tap (schema v60): keg register with a dirty/cleaned/filled/at_customer/maintenance/lost/retired state machine, cleaning gated on method temperature and an ATP swab pass (failures booked, keg stays dirty), annual pressure-test gate on filling, fills deducting volume from ageing/ready lots only, dispatch deposit charges and return refunds less damage fees, lost-keg deposit forfeit and found recovery, and a report deriving deposit liability, turnaround, clean failure rate, overdue kegs and pressure tests due.
+
 ## [0.60.0] - 2023-12-24
 
 ### Added

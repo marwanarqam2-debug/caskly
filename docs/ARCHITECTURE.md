@@ -107,3 +107,4 @@ distillery.py: stills, marc charges, cuts, proofing by alcohol conservation, bot
 biosecurity.py: risk zones, hygiene gates, phylloxera auto-quarantine, plant-material quarantine (schema 57).
 smoke.py: exposure index, marker-derived risk, decision gates, costed mitigations (schema 58).
 solera.py: contiguous scales, age-weighted mixing, saca draw/rest gates, rocio/sobretabla, merma, checks, turnover report (schema 59).
+kegs.py: keg state machine, ATP cleaning gate, pressure-test fill gate, deposit ledger, overdue report (schema 60).

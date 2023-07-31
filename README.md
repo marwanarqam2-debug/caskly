@@ -451,6 +451,10 @@ When smoke reaches the estate, `smoke event-add` opens the event and `reading-ad
 
 A solera is never emptied: `solera saca` draws bottling wine from level 0 under a maximum-draw fraction and a minimum rest between draws (either gate needs a written reason to override), `rocio` replenishes each scale from exactly one level above, and `sobretabla` feeds new wine into the top criadera. Scales are contiguous, carry age-weighted volume, and age exactly between dated operations, so average age is derived from the mixing arithmetic rather than asserted. `merma` books evaporation and other losses, `check-add` records alcohol, volatile acidity and flor coverage with derived verdict flags, and `solera report` derives turnover, the steady-state average age the draw rate implies, and whether the solera scale still meets its target age.
 
+### Keg fleet
+
+Wine on tap runs on a keg cycle, and `keg` enforces it as a state machine: a keg starts dirty, `keg clean` only marks it cleaned when the method reaches its minimum temperature and the ATP swab passes (a failed swab is booked and the keg stays dirty), and `keg fill` needs a current annual pressure test and an ageing or ready lot, deducting the fill volume from that lot. `keg dispatch` charges the deposit to an active customer; `keg return` refunds it less any damage fee and sends damaged kegs to maintenance rather than the wash queue. Lost kegs forfeit their deposit until found, repaired kegs re-enter through cleaning, and `keg report` derives deposit liability, average days out, clean failure rate, overdue kegs, filled kegs past best-before and pressure tests falling due.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

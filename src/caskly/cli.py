@@ -42,6 +42,7 @@ from caskly import (
     contracts,
     crews,
     crop,
+    customcrush,
     customers,
     distillery,
     effluent,
@@ -263,6 +264,7 @@ def build_parser() -> argparse.ArgumentParser:
     smoke.register(sub)
     solera.register(sub)
     kegs.register(sub)
+    customcrush.register(sub)
     return parser
 
 

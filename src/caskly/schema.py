@@ -4276,6 +4276,124 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_keg_events ON keg_events(keg_id, event_on, id);
         """,
     ),
+    (
+        61,
+        """
+        CREATE TABLE crush_clients (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            licence_no TEXT NOT NULL DEFAULT '',
+            contact TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL CHECK (status IN ('active', 'suspended')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE crush_contracts (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            client_id INTEGER NOT NULL REFERENCES crush_clients(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2100),
+            variety TEXT NOT NULL,
+            service TEXT NOT NULL CHECK (service IN ('crush_only',
+                'full_winemaking', 'storage', 'bottling')),
+            status TEXT NOT NULL CHECK (status IN ('draft', 'active',
+                'completed', 'cancelled')),
+            contracted_kg_grams INTEGER NOT NULL
+                CHECK (contracted_kg_grams > 0),
+            crush_rate_cents_per_tonne INTEGER NOT NULL
+                CHECK (crush_rate_cents_per_tonne >= 0),
+            tolerance_pct_x10 INTEGER NOT NULL
+                CHECK (tolerance_pct_x10 BETWEEN 0 AND 1000),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_crush_contracts
+            ON crush_contracts(client_id, vintage, status);
+
+        CREATE TABLE crush_intakes (
+            id INTEGER PRIMARY KEY,
+            contract_id INTEGER NOT NULL REFERENCES crush_contracts(id),
+            received_on TEXT NOT NULL,
+            source TEXT NOT NULL DEFAULT '',
+            kg_grams INTEGER NOT NULL CHECK (kg_grams > 0),
+            rejected_kg_grams INTEGER NOT NULL DEFAULT 0
+                CHECK (rejected_kg_grams >= 0
+                    AND rejected_kg_grams <= kg_grams),
+            brix_x10 INTEGER CHECK (brix_x10 IS NULL
+                OR brix_x10 BETWEEN 0 AND 400),
+            juice_ml INTEGER NOT NULL DEFAULT 0 CHECK (juice_ml >= 0),
+            lot_ref TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_crush_intakes
+            ON crush_intakes(contract_id, received_on);
+
+        CREATE TABLE crush_operations (
+            id INTEGER PRIMARY KEY,
+            contract_id INTEGER NOT NULL REFERENCES crush_contracts(id),
+            operation TEXT NOT NULL CHECK (operation IN ('pressing',
+                'racking', 'filtration', 'cold_stabilisation',
+                'bottling', 'storage_month', 'lab_analysis', 'other')),
+            quantity_x100 INTEGER NOT NULL CHECK (quantity_x100 > 0),
+            unit TEXT NOT NULL,
+            rate_cents INTEGER NOT NULL CHECK (rate_cents >= 0),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents >= 0),
+            done_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_crush_operations
+            ON crush_operations(contract_id, done_on);
+
+        CREATE TABLE crush_charges (
+            id INTEGER PRIMARY KEY,
+            contract_id INTEGER NOT NULL REFERENCES crush_contracts(id),
+            kind TEXT NOT NULL CHECK (kind IN ('crush', 'operation',
+                'storage', 'adjustment')),
+            description TEXT NOT NULL,
+            amount_cents INTEGER NOT NULL,
+            charged_on TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_crush_charges
+            ON crush_charges(contract_id, charged_on);
+
+        CREATE TABLE crush_payments (
+            id INTEGER PRIMARY KEY,
+            contract_id INTEGER NOT NULL REFERENCES crush_contracts(id),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            method TEXT NOT NULL DEFAULT 'transfer',
+            paid_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_crush_payments
+            ON crush_payments(contract_id, paid_on);
+
+        CREATE TABLE crush_releases (
+            id INTEGER PRIMARY KEY,
+            contract_id INTEGER NOT NULL REFERENCES crush_contracts(id),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            released_on TEXT NOT NULL,
+            destination TEXT NOT NULL DEFAULT '',
+            override_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_crush_releases
+            ON crush_releases(contract_id, released_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

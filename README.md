@@ -455,6 +455,10 @@ A solera is never emptied: `solera saca` draws bottling wine from level 0 under 
 
 Wine on tap runs on a keg cycle, and `keg` enforces it as a state machine: a keg starts dirty, `keg clean` only marks it cleaned when the method reaches its minimum temperature and the ATP swab passes (a failed swab is booked and the keg stays dirty), and `keg fill` needs a current annual pressure test and an ageing or ready lot, deducting the fill volume from that lot. `keg dispatch` charges the deposit to an active customer; `keg return` refunds it less any damage fee and sends damaged kegs to maintenance rather than the wash queue. Lost kegs forfeit their deposit until found, repaired kegs re-enter through cleaning, and `keg report` derives deposit liability, average days out, clean failure rate, overdue kegs, filled kegs past best-before and pressure tests falling due.
 
+### Custom crush
+
+Third-party clients bring fruit and the estate crushes, ferments and bottles it for a fee, without the wine ever becoming the estate's. Contracts carry contracted tonnes, a crush rate and a tolerance band; intakes book against an active contract only and cannot pass the tolerance ceiling, crush is billed on accepted tonnes after rejections, and finished wine is released only against a settled balance unless an override reason is recorded. The report derives yield in litres per tonne, fulfilment, outstanding balances and client wine still held.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

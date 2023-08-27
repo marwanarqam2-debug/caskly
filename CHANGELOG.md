@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.62.0] - 2023-12-24
+
+### Added
+
+- Custom-crush contract winemaking: clients, per-vintage contracts with tolerance ceilings, fruit intakes billed on accepted tonnes, billable operations, payments, and wine release gated on a settled balance (schema v61)
+
 ## [0.61.0] - 2023-12-24
 
 ### Added

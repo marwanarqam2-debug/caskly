@@ -4394,6 +4394,165 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON crush_releases(contract_id, released_on);
         """,
     ),
+    (
+        62,
+        """
+CREATE TABLE sanitation_chemicals (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('caustic', 'acid',
+                'sanitiser', 'detergent', 'other')),
+            reorder_below_ml INTEGER NOT NULL DEFAULT 0
+                CHECK (reorder_below_ml >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE sanitation_plans (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            equipment_type TEXT NOT NULL CHECK (equipment_type IN
+                ('tank', 'press', 'pump', 'hose', 'filler', 'crusher',
+                 'barrel_rack', 'cellar_area', 'other')),
+            area TEXT NOT NULL DEFAULT '',
+            frequency_days INTEGER NOT NULL
+                CHECK (frequency_days BETWEEN 1 AND 365),
+            atp_limit_rlu INTEGER NOT NULL DEFAULT 150
+                CHECK (atp_limit_rlu BETWEEN 1 AND 100000),
+            micro_limit_cfu INTEGER NOT NULL DEFAULT 10
+                CHECK (micro_limit_cfu BETWEEN 0 AND 100000),
+            requires_swab INTEGER NOT NULL DEFAULT 1
+                CHECK (requires_swab IN (0, 1)),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_sanitation_plans
+            ON sanitation_plans(equipment_type, status);
+
+        CREATE TABLE sanitation_plan_steps (
+            id INTEGER PRIMARY KEY,
+            plan_id INTEGER NOT NULL REFERENCES sanitation_plans(id),
+            step_no INTEGER NOT NULL CHECK (step_no > 0),
+            kind TEXT NOT NULL CHECK (kind IN ('pre_rinse',
+                'caustic_wash', 'acid_wash', 'sanitise', 'final_rinse',
+                'steam', 'other')),
+            chemical_id INTEGER REFERENCES sanitation_chemicals(id),
+            min_concentration_pct_x100 INTEGER NOT NULL DEFAULT 0
+                CHECK (min_concentration_pct_x100 BETWEEN 0 AND 10000),
+            min_contact_minutes INTEGER NOT NULL DEFAULT 0
+                CHECK (min_contact_minutes BETWEEN 0 AND 1440),
+            min_temperature_c_x10 INTEGER NOT NULL DEFAULT 0
+                CHECK (min_temperature_c_x10 BETWEEN -100 AND 1200),
+            planned_dose_ml INTEGER NOT NULL DEFAULT 0
+                CHECK (planned_dose_ml >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (plan_id, step_no),
+            CHECK (chemical_id IS NULL
+                OR min_concentration_pct_x100 > 0)
+        );
+        CREATE INDEX idx_sanitation_plan_steps
+            ON sanitation_plan_steps(plan_id, step_no);
+
+        CREATE TABLE sanitation_assets (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            equipment_type TEXT NOT NULL CHECK (equipment_type IN
+                ('tank', 'press', 'pump', 'hose', 'filler', 'crusher',
+                 'barrel_rack', 'cellar_area', 'other')),
+            area TEXT NOT NULL DEFAULT '',
+            plan_id INTEGER NOT NULL REFERENCES sanitation_plans(id),
+            commissioned_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_sanitation_assets
+            ON sanitation_assets(plan_id, equipment_type);
+
+        CREATE TABLE sanitation_chemical_receipts (
+            id INTEGER PRIMARY KEY,
+            chemical_id INTEGER NOT NULL
+                REFERENCES sanitation_chemicals(id),
+            batch TEXT NOT NULL COLLATE NOCASE,
+            quantity_ml INTEGER NOT NULL CHECK (quantity_ml > 0),
+            cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (cost_cents >= 0),
+            received_on TEXT NOT NULL,
+            expiry_on TEXT CHECK (expiry_on IS NULL
+                OR expiry_on >= received_on),
+            supplier TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (chemical_id, batch)
+        );
+        CREATE INDEX idx_sanitation_receipts
+            ON sanitation_chemical_receipts(chemical_id, received_on);
+
+        CREATE TABLE sanitation_cleans (
+            id INTEGER PRIMARY KEY,
+            asset_id INTEGER NOT NULL REFERENCES sanitation_assets(id),
+            plan_id INTEGER NOT NULL REFERENCES sanitation_plans(id),
+            performed_on TEXT NOT NULL,
+            operator TEXT NOT NULL,
+            status TEXT NOT NULL CHECK (status IN ('passed', 'failed')),
+            failure_reasons TEXT NOT NULL DEFAULT '',
+            chemical_id INTEGER NOT NULL
+                REFERENCES sanitation_chemicals(id),
+            chemical_batch TEXT NOT NULL COLLATE NOCASE,
+            chemical_used_ml INTEGER NOT NULL
+                CHECK (chemical_used_ml > 0),
+            chemical_cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (chemical_cost_cents >= 0),
+            measured_concentration_pct_x100 INTEGER NOT NULL
+                CHECK (measured_concentration_pct_x100
+                    BETWEEN 0 AND 10000),
+            measured_temperature_c_x10 INTEGER NOT NULL
+                CHECK (measured_temperature_c_x10
+                    BETWEEN -100 AND 1200),
+            contact_minutes INTEGER NOT NULL
+                CHECK (contact_minutes BETWEEN 0 AND 1440),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK ((status = 'passed' AND failure_reasons = '')
+                OR (status = 'failed' AND failure_reasons <> ''))
+        );
+        CREATE INDEX idx_sanitation_cleans_asset
+            ON sanitation_cleans(asset_id, performed_on, status);
+        CREATE INDEX idx_sanitation_cleans_chemical
+            ON sanitation_cleans(chemical_id, chemical_batch);
+
+        CREATE TABLE sanitation_swabs (
+            id INTEGER PRIMARY KEY,
+            clean_id INTEGER NOT NULL REFERENCES sanitation_cleans(id),
+            kind TEXT NOT NULL CHECK (kind IN ('atp', 'micro')),
+            reading INTEGER NOT NULL
+                CHECK (reading BETWEEN 0 AND 1000000),
+            limit_value INTEGER NOT NULL CHECK (limit_value >= 0),
+            result TEXT NOT NULL CHECK (result IN ('passed', 'failed')),
+            taken_on TEXT NOT NULL,
+            location TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (clean_id, kind),
+            CHECK ((result = 'passed' AND reading <= limit_value)
+                OR (result = 'failed' AND reading > limit_value))
+        );
+        CREATE INDEX idx_sanitation_swabs
+            ON sanitation_swabs(clean_id, result);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

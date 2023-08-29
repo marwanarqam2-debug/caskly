@@ -69,6 +69,7 @@ from caskly import (
     returns,
     safety,
     sales,
+    sanitation,
     sensory,
     shipping,
     shows,
@@ -265,6 +266,7 @@ def build_parser() -> argparse.ArgumentParser:
     solera.register(sub)
     kegs.register(sub)
     customcrush.register(sub)
+    sanitation.register(sub)
     return parser
 
 

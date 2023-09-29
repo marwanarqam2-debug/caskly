@@ -459,6 +459,10 @@ Wine on tap runs on a keg cycle, and `keg` enforces it as a state machine: a keg
 
 Third-party clients bring fruit and the estate crushes, ferments and bottles it for a fee, without the wine ever becoming the estate's. Contracts carry contracted tonnes, a crush rate and a tolerance band; intakes book against an active contract only and cannot pass the tolerance ceiling, crush is billed on accepted tonnes after rejections, and finished wine is released only against a settled balance unless an override reason is recorded. The report derives yield in litres per tonne, fulfilment, outstanding balances and client wine still held.
 
+### Cellar sanitation
+
+Cleaning-in-place runs on plans, not memory: each plan for an equipment type carries ordered steps with minimum concentration, contact minutes and temperature, plus a cleaning frequency. Assets bind to a plan and their due date derives from the last *passed* clean, so a failed attempt is recorded with its reasons and still consumes chemical without resetting the clock. ATP and micro swabs verify a passed clean against plan thresholds; a failed or pending swab, a later failed attempt, or an overdue date flags the asset not cleared for use until a re-clean passes both parameters and swab. Chemical stock is drawn per received batch, expired or insufficient batches are refused, and usage is costed pro-rata.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

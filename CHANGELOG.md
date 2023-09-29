@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.63.0] - 2023-12-25
+
+### Added
+
+- Cellar sanitation (schema v62): CIP plans with ordered steps (chemical, minimum concentration, contact minutes, temperature) and frequency per equipment type; assets bind to a plan and their due date derives from the last passed clean, so a failed attempt -- recorded with reasons, chemical still consumed -- never resets the clock.
+- ATP/micro swab verification against plan thresholds: a failed or pending swab, a later failed attempt, or an overdue date flags the asset not cleared for use until a re-clean passes parameters and swab.
+- Chemical stock drawn per received batch (expired or insufficient batches refused), costed pro-rata, with reorder reporting.
+
 ## [0.62.0] - 2023-12-24
 
 ### Added

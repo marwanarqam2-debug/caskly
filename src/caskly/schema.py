@@ -4553,6 +4553,219 @@ CREATE TABLE sanitation_chemicals (
             ON sanitation_swabs(clean_id, result);
         """,
     ),
+    (
+        63,
+        """
+CREATE TABLE fault_types (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            category TEXT NOT NULL CHECK (category IN
+                ('microbial', 'oxidative', 'reductive', 'chemical',
+                 'physical')),
+            markers TEXT NOT NULL DEFAULT '',
+            marker TEXT NOT NULL CHECK (marker IN
+                ('volatile_acidity', 'free_so2', 'total_so2',
+                 'dissolved_o2', 'h2s_score', 'ethyl_acetate',
+                 'brett_4ep', 'acetaldehyde', 'copper_residual',
+                 'turbidity')),
+            marker_unit TEXT NOT NULL,
+            direction TEXT NOT NULL DEFAULT 'above'
+                CHECK (direction IN ('above', 'below')),
+            suspect_threshold_x1000 INTEGER NOT NULL
+                CHECK (suspect_threshold_x1000 >= 0),
+            confirm_threshold_x1000 INTEGER NOT NULL
+                CHECK (confirm_threshold_x1000 >= 0),
+            resolve_threshold_x1000 INTEGER NOT NULL
+                CHECK (resolve_threshold_x1000 >= 0),
+            default_severity TEXT NOT NULL DEFAULT 'moderate'
+                CHECK (default_severity IN
+                    ('low', 'moderate', 'high', 'severe')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK ((direction = 'above'
+                    AND resolve_threshold_x1000
+                        <= suspect_threshold_x1000
+                    AND suspect_threshold_x1000
+                        < confirm_threshold_x1000)
+                OR (direction = 'below'
+                    AND confirm_threshold_x1000
+                        < suspect_threshold_x1000
+                    AND suspect_threshold_x1000
+                        <= resolve_threshold_x1000))
+        );
+        CREATE INDEX idx_fault_types_category
+            ON fault_types(category, code);
+
+        CREATE TABLE fault_cases (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            fault_type_id INTEGER NOT NULL
+                REFERENCES fault_types(id),
+            lot_ref TEXT NOT NULL COLLATE NOCASE,
+            vintage INTEGER NOT NULL
+                CHECK (vintage BETWEEN 1900 AND 2100),
+            variety TEXT NOT NULL,
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            status TEXT NOT NULL DEFAULT 'suspected'
+                CHECK (status IN ('suspected', 'confirmed',
+                    'resolved', 'downgraded', 'destroyed')),
+            severity TEXT NOT NULL DEFAULT 'moderate'
+                CHECK (severity IN
+                    ('low', 'moderate', 'high', 'severe')),
+            opened_on TEXT NOT NULL,
+            confirmed_on TEXT,
+            closed_on TEXT,
+            resolution TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (confirmed_on IS NULL
+                OR confirmed_on >= opened_on),
+            CHECK (closed_on IS NULL OR closed_on >= opened_on),
+            CHECK ((status IN ('suspected', 'confirmed')
+                    AND closed_on IS NULL)
+                OR (status IN ('resolved', 'downgraded', 'destroyed')
+                    AND closed_on IS NOT NULL
+                    AND resolution <> '')),
+            CHECK (status <> 'confirmed' OR confirmed_on IS NOT NULL)
+        );
+        CREATE INDEX idx_fault_cases_lot
+            ON fault_cases(lot_ref, status);
+        CREATE INDEX idx_fault_cases_open
+            ON fault_cases(status, severity, opened_on);
+        CREATE INDEX idx_fault_cases_type
+            ON fault_cases(fault_type_id, status);
+
+        CREATE TABLE fault_observations (
+            id INTEGER PRIMARY KEY,
+            case_id INTEGER NOT NULL REFERENCES fault_cases(id),
+            kind TEXT NOT NULL CHECK (kind IN ('lab', 'sensory')),
+            marker TEXT NOT NULL CHECK (marker IN
+                ('volatile_acidity', 'free_so2', 'total_so2',
+                 'dissolved_o2', 'h2s_score', 'ethyl_acetate',
+                 'brett_4ep', 'acetaldehyde', 'copper_residual',
+                 'turbidity')),
+            reading_x1000 INTEGER NOT NULL
+                CHECK (reading_x1000 >= 0),
+            level TEXT NOT NULL CHECK (level IN
+                ('clear', 'suspect', 'confirm', 'supporting')),
+            observer TEXT NOT NULL,
+            observed_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_fault_observations_case
+            ON fault_observations(case_id, observed_on, level);
+
+        CREATE TABLE fault_plans (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            case_id INTEGER NOT NULL REFERENCES fault_cases(id),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'completed', 'abandoned')),
+            created_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE UNIQUE INDEX idx_fault_plans_one_active
+            ON fault_plans(case_id) WHERE status = 'active';
+        CREATE INDEX idx_fault_plans_case
+            ON fault_plans(case_id, status);
+
+        CREATE TABLE fault_plan_steps (
+            id INTEGER PRIMARY KEY,
+            plan_id INTEGER NOT NULL REFERENCES fault_plans(id),
+            step_no INTEGER NOT NULL CHECK (step_no > 0),
+            treatment TEXT NOT NULL CHECK (treatment IN
+                ('copper_fining', 'so2_addition', 'racking_aeration',
+                 'filtration', 'sterile_filtration', 'bentonite_fining',
+                 'carbon_treatment', 'blending_away', 'downgrade',
+                 'destroy')),
+            required INTEGER NOT NULL DEFAULT 1
+                CHECK (required IN (0, 1)),
+            dose_mg_per_l_x100 INTEGER NOT NULL DEFAULT 0
+                CHECK (dose_mg_per_l_x100 >= 0),
+            planned_volume_ml INTEGER NOT NULL
+                CHECK (planned_volume_ml > 0),
+            planned_dose_grams_x1000 INTEGER NOT NULL DEFAULT 0
+                CHECK (planned_dose_grams_x1000 >= 0),
+            status TEXT NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending', 'done', 'skipped')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (plan_id, step_no),
+            CHECK (treatment NOT IN ('copper_fining', 'so2_addition',
+                    'bentonite_fining', 'carbon_treatment')
+                OR dose_mg_per_l_x100 > 0),
+            CHECK (treatment <> 'copper_fining'
+                OR dose_mg_per_l_x100 <= 50),
+            CHECK (treatment <> 'so2_addition'
+                OR dose_mg_per_l_x100 <= 5000)
+        );
+        CREATE INDEX idx_fault_plan_steps
+            ON fault_plan_steps(plan_id, step_no, status);
+
+        CREATE TABLE fault_treatments (
+            id INTEGER PRIMARY KEY,
+            case_id INTEGER NOT NULL REFERENCES fault_cases(id),
+            plan_step_id INTEGER NOT NULL UNIQUE
+                REFERENCES fault_plan_steps(id),
+            treatment TEXT NOT NULL CHECK (treatment IN
+                ('copper_fining', 'so2_addition', 'racking_aeration',
+                 'filtration', 'sterile_filtration', 'bentonite_fining',
+                 'carbon_treatment', 'blending_away', 'downgrade',
+                 'destroy')),
+            performed_on TEXT NOT NULL,
+            operator TEXT NOT NULL,
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            dose_mg_per_l_x100 INTEGER NOT NULL DEFAULT 0
+                CHECK (dose_mg_per_l_x100 >= 0),
+            dose_grams_x1000 INTEGER NOT NULL DEFAULT 0
+                CHECK (dose_grams_x1000 >= 0),
+            cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (cost_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (treatment <> 'copper_fining'
+                OR dose_mg_per_l_x100 <= 50),
+            CHECK (treatment <> 'so2_addition'
+                OR dose_mg_per_l_x100 <= 5000)
+        );
+        CREATE INDEX idx_fault_treatments_case
+            ON fault_treatments(case_id, performed_on);
+        CREATE INDEX idx_fault_treatments_kind
+            ON fault_treatments(treatment, performed_on);
+
+        CREATE TABLE fault_retests (
+            id INTEGER PRIMARY KEY,
+            case_id INTEGER NOT NULL REFERENCES fault_cases(id),
+            treatment_id INTEGER REFERENCES fault_treatments(id),
+            marker TEXT NOT NULL CHECK (marker IN
+                ('volatile_acidity', 'free_so2', 'total_so2',
+                 'dissolved_o2', 'h2s_score', 'ethyl_acetate',
+                 'brett_4ep', 'acetaldehyde', 'copper_residual',
+                 'turbidity')),
+            reading_x1000 INTEGER NOT NULL
+                CHECK (reading_x1000 >= 0),
+            result TEXT NOT NULL CHECK (result IN
+                ('resolved', 'still_over')),
+            severity_after TEXT NOT NULL CHECK (severity_after IN
+                ('low', 'moderate', 'high', 'severe')),
+            tested_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_fault_retests_case
+            ON fault_retests(case_id, tested_on, result);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

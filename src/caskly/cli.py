@@ -48,6 +48,7 @@ from caskly import (
     effluent,
     excise,
     export,
+    faults,
     fermentation,
     fieldwork,
     futures,
@@ -267,6 +268,7 @@ def build_parser() -> argparse.ArgumentParser:
     kegs.register(sub)
     customcrush.register(sub)
     sanitation.register(sub)
+    faults.register(sub)
     return parser
 
 

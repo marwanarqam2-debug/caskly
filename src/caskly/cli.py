@@ -62,6 +62,7 @@ from caskly import (
     netting,
     nursery,
     operations,
+    pomace,
     pricing,
     programme,
     protection,
@@ -269,6 +270,7 @@ def build_parser() -> argparse.ArgumentParser:
     customcrush.register(sub)
     sanitation.register(sub)
     faults.register(sub)
+    pomace.register(sub)
     return parser
 
 

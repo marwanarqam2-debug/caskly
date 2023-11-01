@@ -4766,6 +4766,211 @@ CREATE TABLE fault_types (
             ON fault_retests(case_id, tested_on, result);
         """,
     ),
+    (
+        64,
+        """
+        CREATE TABLE pomace_streams (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('marc', 'seeds',
+                'skins', 'lees', 'tartrate', 'stems', 'other')),
+            expected_yield_kg_per_tonne_x10 INTEGER NOT NULL DEFAULT 0
+                CHECK (expected_yield_kg_per_tonne_x10
+                    BETWEEN 0 AND 10000),
+            storage_limit_days INTEGER NOT NULL
+                CHECK (storage_limit_days BETWEEN 1 AND 3650),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_pomace_streams
+            ON pomace_streams(kind, status);
+
+        CREATE TABLE pomace_buyers (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            contact TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'inactive')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE pomace_batches (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            stream_id INTEGER NOT NULL
+                REFERENCES pomace_streams(id),
+            source_ref TEXT NOT NULL,
+            received_on TEXT NOT NULL,
+            quantity_g INTEGER NOT NULL CHECK (quantity_g > 0),
+            crush_tonnes_x1000 INTEGER NOT NULL DEFAULT 0
+                CHECK (crush_tonnes_x1000 >= 0),
+            moisture_pct_x100 INTEGER NOT NULL DEFAULT 0
+                CHECK (moisture_pct_x100 BETWEEN 0 AND 10000),
+            status TEXT NOT NULL DEFAULT 'received'
+                CHECK (status IN ('received', 'processing',
+                    'processed', 'sold', 'disposed')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_pomace_batches_stream
+            ON pomace_batches(stream_id, received_on, status);
+
+        CREATE TABLE pomace_contracts (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            buyer_id INTEGER NOT NULL REFERENCES pomace_buyers(id),
+            product TEXT NOT NULL CHECK (product IN ('seed_oil',
+                'compost', 'tartrate', 'spirit', 'animal_feed',
+                'grape_seed', 'dried_skins', 'soil_amendment',
+                'other')),
+            unit TEXT NOT NULL CHECK (unit IN ('kg', 'l')),
+            price_cents_per_unit INTEGER NOT NULL
+                CHECK (price_cents_per_unit > 0),
+            min_lot_units INTEGER NOT NULL DEFAULT 0
+                CHECK (min_lot_units >= 0),
+            starts_on TEXT NOT NULL,
+            ends_on TEXT CHECK (ends_on IS NULL
+                OR ends_on >= starts_on),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'ended')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK ((product IN ('seed_oil', 'spirit') AND unit = 'l')
+                OR (product NOT IN ('seed_oil', 'spirit')
+                    AND unit = 'kg'))
+        );
+        CREATE INDEX idx_pomace_contracts_buyer
+            ON pomace_contracts(buyer_id, product, status);
+
+        CREATE TABLE pomace_runs (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL REFERENCES pomace_batches(id),
+            product TEXT NOT NULL CHECK (product IN ('seed_oil',
+                'compost', 'tartrate', 'spirit', 'animal_feed',
+                'grape_seed', 'dried_skins', 'soil_amendment',
+                'other')),
+            unit TEXT NOT NULL CHECK (unit IN ('kg', 'l')),
+            processed_on TEXT NOT NULL,
+            operator TEXT NOT NULL,
+            method TEXT NOT NULL DEFAULT '',
+            input_g INTEGER NOT NULL CHECK (input_g > 0),
+            output_g INTEGER NOT NULL CHECK (output_g >= 0),
+            output_ml INTEGER NOT NULL DEFAULT 0
+                CHECK (output_ml >= 0),
+            loss_g INTEGER NOT NULL DEFAULT 0 CHECK (loss_g >= 0),
+            cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (cost_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (output_g + loss_g <= input_g),
+            CHECK ((unit = 'l' AND output_ml > 0)
+                OR (unit = 'kg' AND output_ml = 0
+                    AND output_g > 0)),
+            CHECK ((product IN ('seed_oil', 'spirit') AND unit = 'l')
+                OR (product NOT IN ('seed_oil', 'spirit')
+                    AND unit = 'kg'))
+        );
+        CREATE INDEX idx_pomace_runs_batch
+            ON pomace_runs(batch_id, processed_on);
+        CREATE INDEX idx_pomace_runs_product
+            ON pomace_runs(product, processed_on, id);
+
+        CREATE TABLE pomace_sales (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            buyer_id INTEGER NOT NULL REFERENCES pomace_buyers(id),
+            contract_id INTEGER REFERENCES pomace_contracts(id),
+            product TEXT NOT NULL CHECK (product IN ('seed_oil',
+                'compost', 'tartrate', 'spirit', 'animal_feed',
+                'grape_seed', 'dried_skins', 'soil_amendment',
+                'other')),
+            unit TEXT NOT NULL CHECK (unit IN ('kg', 'l')),
+            quantity_units INTEGER NOT NULL
+                CHECK (quantity_units > 0),
+            price_cents_per_unit INTEGER NOT NULL
+                CHECK (price_cents_per_unit > 0),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents >= 0),
+            sold_on TEXT NOT NULL,
+            due_on TEXT NOT NULL CHECK (due_on >= sold_on),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK ((product IN ('seed_oil', 'spirit') AND unit = 'l')
+                OR (product NOT IN ('seed_oil', 'spirit')
+                    AND unit = 'kg'))
+        );
+        CREATE INDEX idx_pomace_sales_buyer
+            ON pomace_sales(buyer_id, sold_on);
+        CREATE INDEX idx_pomace_sales_product
+            ON pomace_sales(product, sold_on);
+
+        CREATE TABLE pomace_sale_allocations (
+            id INTEGER PRIMARY KEY,
+            sale_id INTEGER NOT NULL REFERENCES pomace_sales(id),
+            run_id INTEGER NOT NULL REFERENCES pomace_runs(id),
+            quantity_units INTEGER NOT NULL
+                CHECK (quantity_units > 0),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (sale_id, run_id)
+        );
+        CREATE INDEX idx_pomace_allocations_run
+            ON pomace_sale_allocations(run_id);
+        CREATE INDEX idx_pomace_allocations_sale
+            ON pomace_sale_allocations(sale_id);
+
+        CREATE TABLE pomace_payments (
+            id INTEGER PRIMARY KEY,
+            sale_id INTEGER NOT NULL REFERENCES pomace_sales(id),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            paid_on TEXT NOT NULL,
+            method TEXT NOT NULL DEFAULT '',
+            reference TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_pomace_payments_sale
+            ON pomace_payments(sale_id, paid_on);
+
+        CREATE TABLE pomace_disposals (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER REFERENCES pomace_batches(id),
+            run_id INTEGER REFERENCES pomace_runs(id),
+            quantity_units INTEGER NOT NULL
+                CHECK (quantity_units > 0),
+            quantity_g INTEGER NOT NULL CHECK (quantity_g >= 0),
+            reason TEXT NOT NULL CHECK (reason IN ('spoiled',
+                'contaminated', 'unsellable', 'spilled',
+                'regulatory', 'other')),
+            method TEXT NOT NULL CHECK (method IN ('landfill',
+                'composted_on_site', 'incineration',
+                'anaerobic_digestion', 'land_spread', 'other')),
+            disposed_on TEXT NOT NULL,
+            cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (cost_cents >= 0),
+            compliance_note TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK ((batch_id IS NULL) <> (run_id IS NULL))
+        );
+        CREATE INDEX idx_pomace_disposals_batch
+            ON pomace_disposals(batch_id, disposed_on);
+        CREATE INDEX idx_pomace_disposals_run
+            ON pomace_disposals(run_id, disposed_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

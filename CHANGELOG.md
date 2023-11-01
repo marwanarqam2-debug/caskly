@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.64.0] - 2023-12-25
+
+### Added
+
+- Wine fault diagnosis and remediation (schema v63): a catalogue of faults with suspect/confirm/resolve thresholds on a primary marker; a case opens suspected and confirms only on one lab reading past the confirm threshold or two independent observers at suspect level or worse.
+- Ordered remediation plans against confirmed cases: dosed treatments compute grams from mg/L x volume, legal caps refuse outright (copper at most 0.50 mg/L, one SO2 addition at most 50 mg/L), required steps cannot be skipped, and downgrade/destroy close the case as such, never as resolved.
+- Re-test resolves only inside the resolve threshold, otherwise severity escalates; unresolved confirmed faults block bottling clearance (exit 1) while suspected cases warn only.
+
 ## [0.63.0] - 2023-12-25
 
 ### Added

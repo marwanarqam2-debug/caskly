@@ -110,3 +110,4 @@ solera.py: contiguous scales, age-weighted mixing, saca draw/rest gates, rocio/s
 kegs.py: keg state machine, ATP cleaning gate, pressure-test fill gate, deposit ledger, overdue report (schema 60).
 - v61 customcrush.py: crush clients/contracts/intakes/operations/charges/payments/releases; tolerance ceiling and settled-balance release gate.
 - v62 sanitation.py: CIP plans/steps, assets, cleans, swabs, chemical batches; passed-clean due dates and cleared-for-use gate.
+- v63 faults.py: fault catalogue/cases/observations/plans/steps; threshold confirmation, legal dose caps, bottling clearance gate.

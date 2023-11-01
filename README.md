@@ -463,6 +463,10 @@ Third-party clients bring fruit and the estate crushes, ferments and bottles it 
 
 Cleaning-in-place runs on plans, not memory: each plan for an equipment type carries ordered steps with minimum concentration, contact minutes and temperature, plus a cleaning frequency. Assets bind to a plan and their due date derives from the last *passed* clean, so a failed attempt is recorded with its reasons and still consumes chemical without resetting the clock. ATP and micro swabs verify a passed clean against plan thresholds; a failed or pending swab, a later failed attempt, or an overdue date flags the asset not cleared for use until a re-clean passes both parameters and swab. Chemical stock is drawn per received batch, expired or insufficient batches are refused, and usage is costed pro-rata.
 
+### Wine faults
+
+A fault case has to earn its status and then earn its way out. The catalogue names each fault, its category and the primary marker that decides it, with suspect, confirm and resolve thresholds. A case opens against a lot as suspected; confirmation needs one lab reading past the confirm threshold or two independent observers at suspect level or worse. Remediation is an ordered plan against a confirmed case: dosed treatments compute grams from mg/L and volume, legal caps refuse outright (copper at most 0.50 mg/L, one SO2 addition at most 50 mg/L), required steps cannot be skipped, and downgrade or destroy close the case as such, never as resolved. A re-test resolves only inside the resolve threshold; still over, severity escalates and the next treatment may run. Unresolved confirmed faults block bottling clearance while suspected cases only warn.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

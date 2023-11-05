@@ -51,6 +51,7 @@ from caskly import (
     faults,
     fermentation,
     fieldwork,
+    fortified,
     futures,
     giftcards,
     harvest,
@@ -271,6 +272,7 @@ def build_parser() -> argparse.ArgumentParser:
     sanitation.register(sub)
     faults.register(sub)
     pomace.register(sub)
+    fortified.register(sub)
     return parser
 
 

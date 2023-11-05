@@ -4971,6 +4971,301 @@ CREATE TABLE fault_types (
             ON pomace_disposals(run_id, disposed_on);
         """,
     ),
+    (
+        65,
+        """
+        CREATE TABLE fortified_styles (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            family TEXT NOT NULL CHECK (family IN ('port', 'sherry',
+                'muscat', 'madeira', 'other')),
+            alcohol_min_x100 INTEGER NOT NULL
+                CHECK (alcohol_min_x100 BETWEEN 100 AND 3000),
+            alcohol_max_x100 INTEGER NOT NULL
+                CHECK (alcohol_max_x100 BETWEEN 100 AND 3000),
+            sugar_min_x10 INTEGER NOT NULL
+                CHECK (sugar_min_x10 BETWEEN 0 AND 4000),
+            sugar_max_x10 INTEGER NOT NULL
+                CHECK (sugar_max_x10 BETWEEN 0 AND 4000),
+            min_age_months INTEGER NOT NULL
+                CHECK (min_age_months BETWEEN 0 AND 600),
+            ageing_vessel TEXT NOT NULL CHECK (ageing_vessel IN
+                ('barrel', 'bottle', 'both')),
+            flor_required INTEGER NOT NULL DEFAULT 0
+                CHECK (flor_required IN (0, 1)),
+            age_indication INTEGER NOT NULL DEFAULT 0
+                CHECK (age_indication IN (0, 1)),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (alcohol_max_x100 >= alcohol_min_x100),
+            CHECK (sugar_max_x10 >= sugar_min_x10)
+        );
+        CREATE INDEX idx_fortified_styles
+            ON fortified_styles(family, status);
+
+        CREATE TABLE fortified_spirit_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            supplier TEXT NOT NULL DEFAULT '',
+            strength_x100 INTEGER NOT NULL
+                CHECK (strength_x100 BETWEEN 1000 AND 10000),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            cost_cents_per_litre INTEGER NOT NULL DEFAULT 0
+                CHECK (cost_cents_per_litre >= 0),
+            received_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_fortified_spirit
+            ON fortified_spirit_lots(status, received_on);
+
+        CREATE TABLE fortified_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            style_id INTEGER NOT NULL
+                REFERENCES fortified_styles(id),
+            source_kind TEXT NOT NULL
+                CHECK (source_kind IN ('fortified', 'blend')),
+            base_ref TEXT NOT NULL DEFAULT '',
+            vintage_year INTEGER CHECK (vintage_year IS NULL
+                OR vintage_year BETWEEN 1900 AND 2100),
+            initial_volume_ml INTEGER NOT NULL
+                CHECK (initial_volume_ml > 0),
+            alcohol_x100 INTEGER NOT NULL
+                CHECK (alcohol_x100 BETWEEN 0 AND 10000),
+            sugar_x10 INTEGER NOT NULL
+                CHECK (sugar_x10 BETWEEN 0 AND 4000),
+            age_credit_days_x10 INTEGER NOT NULL DEFAULT 0
+                CHECK (age_credit_days_x10 >= 0),
+            created_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'ageing'
+                CHECK (status IN ('ageing', 'released',
+                    'blended', 'depleted')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_fortified_lots_style
+            ON fortified_lots(style_id, status, created_on);
+
+        CREATE TABLE fortified_runs (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL UNIQUE
+                REFERENCES fortified_lots(id),
+            style_id INTEGER NOT NULL
+                REFERENCES fortified_styles(id),
+            spirit_lot_id INTEGER NOT NULL
+                REFERENCES fortified_spirit_lots(id),
+            base_ref TEXT NOT NULL,
+            base_volume_ml INTEGER NOT NULL
+                CHECK (base_volume_ml > 0),
+            base_alcohol_x100 INTEGER NOT NULL
+                CHECK (base_alcohol_x100 BETWEEN 0 AND 3000),
+            sugar_at_fortification_x10 INTEGER NOT NULL
+                CHECK (sugar_at_fortification_x10
+                    BETWEEN 0 AND 4000),
+            target_alcohol_x100 INTEGER NOT NULL
+                CHECK (target_alcohol_x100 BETWEEN 100 AND 3000),
+            computed_spirit_ml INTEGER NOT NULL
+                CHECK (computed_spirit_ml > 0),
+            actual_spirit_ml INTEGER NOT NULL
+                CHECK (actual_spirit_ml > 0),
+            variance_ml INTEGER NOT NULL,
+            variance_flag INTEGER NOT NULL DEFAULT 0
+                CHECK (variance_flag IN (0, 1)),
+            result_volume_ml INTEGER NOT NULL
+                CHECK (result_volume_ml > 0),
+            result_alcohol_x100 INTEGER NOT NULL
+                CHECK (result_alcohol_x100 BETWEEN 0 AND 10000),
+            result_sugar_x10 INTEGER NOT NULL
+                CHECK (result_sugar_x10 BETWEEN 0 AND 4000),
+            spirit_cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (spirit_cost_cents >= 0),
+            override_reason TEXT NOT NULL DEFAULT '',
+            operator TEXT NOT NULL,
+            run_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (result_volume_ml
+                = base_volume_ml + actual_spirit_ml),
+            CHECK (variance_ml
+                = actual_spirit_ml - computed_spirit_ml)
+        );
+        CREATE INDEX idx_fortified_runs_spirit
+            ON fortified_runs(spirit_lot_id, run_on);
+        CREATE INDEX idx_fortified_runs_style
+            ON fortified_runs(style_id, run_on);
+
+        CREATE TABLE fortified_blends (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL UNIQUE
+                REFERENCES fortified_lots(id),
+            style_id INTEGER NOT NULL
+                REFERENCES fortified_styles(id),
+            total_volume_ml INTEGER NOT NULL
+                CHECK (total_volume_ml > 0),
+            weighted_alcohol_x100 INTEGER NOT NULL
+                CHECK (weighted_alcohol_x100 BETWEEN 0 AND 10000),
+            weighted_sugar_x10 INTEGER NOT NULL
+                CHECK (weighted_sugar_x10 BETWEEN 0 AND 4000),
+            average_age_days_x10 INTEGER NOT NULL
+                CHECK (average_age_days_x10 >= 0),
+            indication_years INTEGER CHECK (indication_years IS NULL
+                OR indication_years IN (10, 20, 30, 40)),
+            claimed_indication_years INTEGER
+                CHECK (claimed_indication_years IS NULL
+                    OR claimed_indication_years IN (10, 20, 30, 40)),
+            blended_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_fortified_blends_style
+            ON fortified_blends(style_id, blended_on);
+
+        CREATE TABLE fortified_blend_components (
+            id INTEGER PRIMARY KEY,
+            blend_id INTEGER NOT NULL
+                REFERENCES fortified_blends(id),
+            source_lot_id INTEGER NOT NULL
+                REFERENCES fortified_lots(id),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            age_days_x10 INTEGER NOT NULL
+                CHECK (age_days_x10 >= 0),
+            alcohol_x100 INTEGER NOT NULL
+                CHECK (alcohol_x100 BETWEEN 0 AND 10000),
+            sugar_x10 INTEGER NOT NULL
+                CHECK (sugar_x10 BETWEEN 0 AND 4000),
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (blend_id, source_lot_id)
+        );
+        CREATE INDEX idx_fortified_components_source
+            ON fortified_blend_components(source_lot_id);
+        CREATE INDEX idx_fortified_components_blend
+            ON fortified_blend_components(blend_id);
+
+        CREATE TABLE fortified_ageing (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES fortified_lots(id),
+            vessel_kind TEXT NOT NULL
+                CHECK (vessel_kind IN ('barrel', 'bottle')),
+            vessel_ref TEXT NOT NULL,
+            started_on TEXT NOT NULL,
+            ended_on TEXT CHECK (ended_on IS NULL
+                OR ended_on >= started_on),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'ended')),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_fortified_ageing_lot
+            ON fortified_ageing(lot_id, status, started_on);
+
+        CREATE TABLE fortified_gaugings (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES fortified_lots(id),
+            gauged_on TEXT NOT NULL,
+            previous_volume_ml INTEGER NOT NULL
+                CHECK (previous_volume_ml > 0),
+            measured_volume_ml INTEGER NOT NULL
+                CHECK (measured_volume_ml >= 0),
+            loss_ml INTEGER NOT NULL CHECK (loss_ml >= 0),
+            days_since_previous INTEGER NOT NULL
+                CHECK (days_since_previous > 0),
+            annual_evaporation_pct_x100 INTEGER NOT NULL
+                CHECK (annual_evaporation_pct_x100 >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (measured_volume_ml + loss_ml
+                = previous_volume_ml)
+        );
+        CREATE INDEX idx_fortified_gaugings_lot
+            ON fortified_gaugings(lot_id, gauged_on);
+
+        CREATE TABLE fortified_flor_checks (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES fortified_lots(id),
+            checked_on TEXT NOT NULL,
+            flor_status TEXT NOT NULL CHECK (flor_status IN
+                ('healthy', 'thin', 'broken', 'absent')),
+            coverage_pct_x100 INTEGER NOT NULL DEFAULT 0
+                CHECK (coverage_pct_x100 BETWEEN 0 AND 10000),
+            action TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_fortified_flor_lot
+            ON fortified_flor_checks(lot_id, checked_on);
+
+        CREATE TABLE fortified_feedings (
+            id INTEGER PRIMARY KEY,
+            source_lot_id INTEGER NOT NULL
+                REFERENCES fortified_lots(id),
+            dest_lot_id INTEGER NOT NULL
+                REFERENCES fortified_lots(id),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            fed_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (source_lot_id <> dest_lot_id)
+        );
+        CREATE INDEX idx_fortified_feedings_source
+            ON fortified_feedings(source_lot_id, fed_on);
+        CREATE INDEX idx_fortified_feedings_dest
+            ON fortified_feedings(dest_lot_id, fed_on);
+
+        CREATE TABLE fortified_lab_checks (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES fortified_lots(id),
+            checked_on TEXT NOT NULL,
+            alcohol_x100 INTEGER NOT NULL
+                CHECK (alcohol_x100 BETWEEN 0 AND 10000),
+            sugar_x10 INTEGER NOT NULL
+                CHECK (sugar_x10 BETWEEN 0 AND 4000),
+            volatile_acidity_x100 INTEGER NOT NULL DEFAULT 0
+                CHECK (volatile_acidity_x100 BETWEEN 0 AND 1000),
+            free_so2_mg_l INTEGER NOT NULL DEFAULT 0
+                CHECK (free_so2_mg_l BETWEEN 0 AND 500),
+            passed INTEGER NOT NULL CHECK (passed IN (0, 1)),
+            analyst TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_fortified_lab_lot
+            ON fortified_lab_checks(lot_id, checked_on);
+
+        CREATE TABLE fortified_releases (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES fortified_lots(id),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            destination TEXT NOT NULL CHECK (destination IN
+                ('bottling', 'bulk', 'sample', 'other')),
+            reference TEXT NOT NULL DEFAULT '',
+            indication_years INTEGER CHECK (indication_years IS NULL
+                OR indication_years IN (10, 20, 30, 40)),
+            released_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_fortified_releases_lot
+            ON fortified_releases(lot_id, released_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

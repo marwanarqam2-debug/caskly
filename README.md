@@ -471,6 +471,10 @@ A fault case has to earn its status and then earn its way out. The catalogue nam
 
 What leaves the press is stock, not waste, until the clock says otherwise. Byproduct streams carry an expected yield per tonne crushed and a storage limit; batches received against a crush reference track received against expected, and spoilage is derived from the limit, blocking processing once past it. Processing runs obey strict mass balance -- output plus loss never exceeds input, the residual is derived -- and produce seed oil, compost, tartrate, spirit or feed with yield percentages and costs, while batch status syncs from quantities. Sales draw processed stock FIFO, skipping spoiled perishable runs, under contract-enforced price, minimum lot and coverage dates, with a payment ledger that refuses overpayment and derives overdue. Disposal of raw or processed material is costed with its compliance note, and the report derives stock, spoilage risk, yield against expected and margin.
 
+### Fortified wine
+
+Port and sherry styles carry their rules with them: alcohol and sugar ranges, minimum ageing, allowed vessel, and whether flor must be kept alive. Spirit lots are drawn down by actual additions and insufficient stock is refused. A fortification run computes the addition by Pearson square, records the sugar at arrest, flags actual against planned beyond tolerance, and needs an override reason when the resulting sugar sits outside the style range. Ageing gaugings derive the angel's share, fino lots take flor checks and younger-wine feedings that re-weight volume, alcohol, sugar and average age, and blending claims a 10/20/30/40-year indication only when the volume-weighted average age earns it. Release is gated on minimum age, a recent passing lab check, alcohol and sugar in range and healthy flor; clearance lists the gates and release enforces them.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

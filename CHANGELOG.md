@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.66.0] - 2023-12-25
+
+### Added
+
+- Fortified wine production (schema v65): styles with alcohol/sugar ranges, minimum ageing and vessel rules; spirit lots drawn down by actual additions with insufficient stock refused.
+- Fortification runs compute the spirit addition by Pearson square, record sugar at arrest, flag actual-vs-planned variance beyond tolerance, and require an override reason when resulting sugar sits outside the style range.
+- Ageing with gauging-derived angel's share, flor checks and younger-wine feeding for fino styles, volume-weighted blending where a 10/20/30/40-year indication is claimable only when average age earns it, and release gates (minimum age, recent passing lab, alcohol/sugar in range, healthy flor) that clearance lists and release enforces.
+
 ## [0.65.0] - 2023-12-25
 
 ### Added

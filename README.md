@@ -467,6 +467,10 @@ Cleaning-in-place runs on plans, not memory: each plan for an equipment type car
 
 A fault case has to earn its status and then earn its way out. The catalogue names each fault, its category and the primary marker that decides it, with suspect, confirm and resolve thresholds. A case opens against a lot as suspected; confirmation needs one lab reading past the confirm threshold or two independent observers at suspect level or worse. Remediation is an ordered plan against a confirmed case: dosed treatments compute grams from mg/L and volume, legal caps refuse outright (copper at most 0.50 mg/L, one SO2 addition at most 50 mg/L), required steps cannot be skipped, and downgrade or destroy close the case as such, never as resolved. A re-test resolves only inside the resolve threshold; still over, severity escalates and the next treatment may run. Unresolved confirmed faults block bottling clearance while suspected cases only warn.
 
+### Pomace valorisation
+
+What leaves the press is stock, not waste, until the clock says otherwise. Byproduct streams carry an expected yield per tonne crushed and a storage limit; batches received against a crush reference track received against expected, and spoilage is derived from the limit, blocking processing once past it. Processing runs obey strict mass balance -- output plus loss never exceeds input, the residual is derived -- and produce seed oil, compost, tartrate, spirit or feed with yield percentages and costs, while batch status syncs from quantities. Sales draw processed stock FIFO, skipping spoiled perishable runs, under contract-enforced price, minimum lot and coverage dates, with a payment ledger that refuses overpayment and derives overdue. Disposal of raw or processed material is costed with its compliance note, and the report derives stock, spoilage risk, yield against expected and margin.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

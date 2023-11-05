@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.65.0] - 2023-12-25
+
+### Added
+
+- Pomace and winery byproduct valorisation (schema v64): streams (marc, seeds, skins, lees, tartrate, stems) with expected yield per tonne crushed and storage limits; batches received against a crush reference with received-vs-expected tracking and derived spoilage that blocks processing.
+- Processing runs under strict mass balance (output + loss <= input, residual derived) producing seed oil, compost, tartrate, spirit or feed with yield percentages and costs; batch status syncs from quantities through received/processing/processed/sold/disposed.
+- FIFO sales of processed stock that skip spoiled perishable runs, contract-enforced price/minimum lot/coverage, payment ledger with overpayment refused and derived overdue; costed disposal of raw or processed material and a margin/spoilage-risk report.
+
 ## [0.64.0] - 2023-12-25
 
 ### Added

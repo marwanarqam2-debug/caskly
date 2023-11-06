@@ -72,6 +72,7 @@ from caskly import (
     returns,
     safety,
     sales,
+    samples,
     sanitation,
     sensory,
     shipping,
@@ -273,6 +274,7 @@ def build_parser() -> argparse.ArgumentParser:
     faults.register(sub)
     pomace.register(sub)
     fortified.register(sub)
+    samples.register(sub)
     return parser
 
 

@@ -5266,6 +5266,74 @@ CREATE TABLE fault_types (
             ON fortified_releases(lot_id, released_on);
         """,
     ),
+    (
+        66,
+        """
+        CREATE TABLE sample_recipients (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            channel TEXT NOT NULL CHECK (channel IN
+                ('distributor', 'retail', 'press', 'influencer',
+                 'partner')),
+            contact TEXT NOT NULL DEFAULT '',
+            email TEXT NOT NULL DEFAULT '',
+            annual_cap_bottles INTEGER
+                CHECK (annual_cap_bottles IS NULL
+                       OR annual_cap_bottles BETWEEN 1 AND 10000),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'blocked')),
+            block_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_sample_recipients_channel
+            ON sample_recipients(channel, status);
+
+        CREATE TABLE sample_requests (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            recipient_id INTEGER NOT NULL
+                REFERENCES sample_recipients(id),
+            stock_id INTEGER NOT NULL REFERENCES finished_stock(id),
+            bottles INTEGER NOT NULL CHECK (bottles BETWEEN 1 AND 24),
+            purpose TEXT NOT NULL DEFAULT '',
+            repeat_reason TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'requested' CHECK (status IN
+                ('requested', 'approved', 'dispatched', 'declined',
+                 'cancelled')),
+            requested_on TEXT NOT NULL,
+            approved_on TEXT,
+            dispatched_on TEXT,
+            follow_up_due TEXT,
+            bottle_cost_cents INTEGER
+                CHECK (bottle_cost_cents IS NULL
+                       OR bottle_cost_cents >= 0),
+            shipping_cents INTEGER
+                CHECK (shipping_cents IS NULL OR shipping_cents >= 0),
+            cases_broken INTEGER NOT NULL DEFAULT 0
+                CHECK (cases_broken >= 0),
+            outcome TEXT NOT NULL DEFAULT 'pending' CHECK (outcome IN
+                ('pending', 'listed', 'ordered', 'reviewed',
+                 'rejected', 'no_response')),
+            outcome_on TEXT,
+            score INTEGER CHECK (score IS NULL
+                                 OR score BETWEEN 0 AND 100),
+            outcome_notes TEXT NOT NULL DEFAULT '',
+            close_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (status != 'dispatched' OR dispatched_on IS NOT NULL),
+            CHECK (outcome = 'pending' OR status = 'dispatched')
+        );
+        CREATE INDEX idx_sample_requests_recipient
+            ON sample_requests(recipient_id, status, requested_on);
+        CREATE INDEX idx_sample_requests_stock
+            ON sample_requests(stock_id, requested_on);
+        CREATE INDEX idx_sample_requests_follow_up
+            ON sample_requests(status, outcome, follow_up_due);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

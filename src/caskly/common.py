@@ -14,7 +14,7 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any
 
-from caskly.errors import NotFoundError
+from caskly.errors import InsufficientError, NotFoundError
 from caskly.store import Store
 from caskly.values import format_scaled, parse_date, parse_scaled
 
@@ -83,6 +83,40 @@ def sync_vessel_status(store: Store, vessel_id: int | None) -> None:
         store.conn.execute(
             "UPDATE vessels SET status = ? WHERE id = ?", (target, vessel_id)
         )
+
+
+def draw_bottles(store: Store, stock_id: int, bottles: int, purpose: str) -> int:
+    """Draw loose bottles from finished stock, breaking cases as needed.
+
+    Cases reserved for sales are never touched. Returns the number of
+    whole cases broken open. Must be called inside ``store.write`` so
+    the availability check and the draw are one atomic step; shows
+    shipping judging samples and the trade sample programme share
+    this exact rule instead of each keeping a copy.
+    """
+    stock = store.one("SELECT * FROM finished_stock WHERE id = ?", (stock_id,))
+    if stock is None:  # pragma: no cover - FK guarantees the line
+        raise NotFoundError("finished stock line is missing")
+    per_case = int(stock["bottles_per_case"])
+    loose = int(stock["loose_bottles"])
+    available_cases = int(stock["cases_on_hand"]) - int(stock["cases_reserved"])
+    available_bottles = loose + available_cases * per_case
+    if bottles > available_bottles:
+        raise InsufficientError(
+            f"stock {stock['code']} has {available_bottles} bottles"
+            f" available ({loose} loose, {available_cases} unreserved"
+            f" cases); {bottles} bottles are required for {purpose}"
+        )
+    from_loose = min(loose, bottles)
+    rest = bottles - from_loose
+    cases_broken = -(-rest // per_case) if rest else 0
+    new_loose = loose - from_loose + cases_broken * per_case - rest
+    store.conn.execute(
+        "UPDATE finished_stock SET loose_bottles = ?,"
+        " cases_on_hand = cases_on_hand - ? WHERE id = ?",
+        (new_loose, cases_broken, stock_id),
+    )
+    return cases_broken
 
 
 def on_date(args: argparse.Namespace) -> date:

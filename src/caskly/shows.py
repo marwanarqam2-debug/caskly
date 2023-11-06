@@ -32,9 +32,8 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import row_auditor
+from caskly.common import draw_bottles, row_auditor
 from caskly.errors import (
-    InsufficientError,
     NotFoundError,
     TransitionError,
     ValidationError,
@@ -420,30 +419,8 @@ def ship_entry(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         raise ValidationError("ship date must not be before the entry date")
     bottles = int(show["bottles_required"])
     with store.write(args.actor):
-        stock = store.one(
-            "SELECT * FROM finished_stock WHERE id = ?",
-            (int(entry["stock_id"]),),
-        )
-        if stock is None:  # pragma: no cover - FK guarantees the line
-            raise NotFoundError("entry stock line is missing")
-        per_case = int(stock["bottles_per_case"])
-        loose = int(stock["loose_bottles"])
-        available_cases = int(stock["cases_on_hand"]) - int(stock["cases_reserved"])
-        available_bottles = loose + available_cases * per_case
-        if bottles > available_bottles:
-            raise InsufficientError(
-                f"stock {stock['code']} has {available_bottles} bottles"
-                f" available ({loose} loose, {available_cases} unreserved"
-                f" cases); {bottles} sample bottles are required"
-            )
-        from_loose = min(loose, bottles)
-        rest = bottles - from_loose
-        cases_broken = -(-rest // per_case) if rest else 0
-        new_loose = loose - from_loose + cases_broken * per_case - rest
-        store.conn.execute(
-            "UPDATE finished_stock SET loose_bottles = ?,"
-            " cases_on_hand = cases_on_hand - ? WHERE id = ?",
-            (new_loose, cases_broken, int(stock["id"])),
+        cases_broken = draw_bottles(
+            store, int(entry["stock_id"]), bottles, "show samples"
         )
         store.conn.execute(
             "UPDATE show_entries SET status = 'shipped', shipped_on = ?,"

@@ -475,6 +475,10 @@ What leaves the press is stock, not waste, until the clock says otherwise. Bypro
 
 Port and sherry styles carry their rules with them: alcohol and sugar ranges, minimum ageing, allowed vessel, and whether flor must be kept alive. Spirit lots are drawn down by actual additions and insufficient stock is refused. A fortification run computes the addition by Pearson square, records the sugar at arrest, flags actual against planned beyond tolerance, and needs an override reason when the resulting sugar sits outside the style range. Ageing gaugings derive the angel's share, fino lots take flor checks and younger-wine feedings that re-weight volume, alcohol, sugar and average age, and blending claims a 10/20/30/40-year indication only when the volume-weighted average age earns it. Release is gated on minimum age, a recent passing lab check, alcohol and sugar in range and healthy flor; clearance lists the gates and release enforces them.
 
+### Trade and press samples
+
+`sample recipient` registers distributors, retailers, press, influencers and partners with an optional annual bottle cap; `sample request` runs each sample through requested/approved/dispatched with a 90-day same-wine duplicate guard, cap checks at approval and dispatch, stock drawn loose-first without touching sales-reserved cases, frozen bottle and shipping cost, a follow-up date, and a recorded outcome (listing, order, scored review, rejection or silence). `sample report` shows channel conversion, cost per conversion, overdue follow-ups and cap usage.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -6,6 +6,13 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.67.0] - 2023-12-25
+
+### Added
+
+- Trade and press sample programme (schema v66): recipients by channel with annual bottle caps re-checked at approval and dispatch, 90-day same-wine duplicate guard with recorded repeat reasons, dispatch drawing loose bottles before breaking cases and never touching sales-reserved cases, frozen bottle/shipping cost, follow-up dates and outcomes (listed/ordered/reviewed with press scores/rejected/no response), blocked recipients, and a channel conversion and cost-per-conversion report with overdue follow-ups
+- Shared draw_bottles helper in common.py now backs both show sample shipping and trade sample dispatch
+
 ## [0.66.0] - 2023-12-25
 
 ### Added

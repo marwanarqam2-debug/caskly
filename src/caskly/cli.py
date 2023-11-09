@@ -94,6 +94,7 @@ from caskly import (
     water,
     weather,
     weddings,
+    wildlife,
 )
 from caskly.errors import CasklyError
 from caskly.render import render
@@ -275,6 +276,7 @@ def build_parser() -> argparse.ArgumentParser:
     pomace.register(sub)
     fortified.register(sub)
     samples.register(sub)
+    wildlife.register(sub)
     return parser
 
 

@@ -5334,6 +5334,106 @@ CREATE TABLE fault_types (
             ON sample_requests(status, outcome, follow_up_due);
         """,
     ),
+    (
+        67,
+        """
+        CREATE TABLE wildlife_deterrents (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            kind TEXT NOT NULL CHECK (kind IN
+                ('gas_cannon', 'acoustic', 'kite', 'falconry',
+                 'electric_fence', 'mesh_fence', 'guard_dogs',
+                 'reflective_tape', 'scarecrow', 'other')),
+            name TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            installed_on TEXT NOT NULL,
+            service_interval_days INTEGER
+                CHECK (service_interval_days IS NULL
+                       OR service_interval_days BETWEEN 1 AND 3650),
+            last_serviced_on TEXT,
+            cost_cents INTEGER
+                CHECK (cost_cents IS NULL OR cost_cents >= 0),
+            retire_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE wildlife_deployments (
+            id INTEGER PRIMARY KEY,
+            deterrent_id INTEGER NOT NULL
+                REFERENCES wildlife_deterrents(id),
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            deployed_from TEXT NOT NULL,
+            deployed_to TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (deployed_to IS NULL
+                   OR deployed_to >= deployed_from)
+        );
+        CREATE INDEX idx_wildlife_deployments_deterrent
+            ON wildlife_deployments(deterrent_id, deployed_from);
+        CREATE INDEX idx_wildlife_deployments_block
+            ON wildlife_deployments(block_id, deployed_from);
+
+        CREATE TABLE wildlife_observations (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            observed_on TEXT NOT NULL,
+            species TEXT NOT NULL CHECK (species IN
+                ('starling', 'blackbird', 'pigeon', 'parrot', 'deer',
+                 'rabbit', 'hare', 'boar', 'possum', 'kangaroo',
+                 'badger', 'fox', 'other')),
+            animal_count INTEGER NOT NULL
+                CHECK (animal_count BETWEEN 0 AND 1000000),
+            clusters_sampled INTEGER NOT NULL
+                CHECK (clusters_sampled BETWEEN 1 AND 1000000),
+            clusters_damaged INTEGER NOT NULL
+                CHECK (clusters_damaged BETWEEN 0 AND 1000000),
+            expected_yield_g INTEGER
+                CHECK (expected_yield_g IS NULL
+                       OR expected_yield_g > 0),
+            grape_price_cents_per_kg INTEGER
+                CHECK (grape_price_cents_per_kg IS NULL
+                       OR grape_price_cents_per_kg >= 0),
+            observer TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (clusters_damaged <= clusters_sampled)
+        );
+        CREATE INDEX idx_wildlife_observations_block
+            ON wildlife_observations(block_id, observed_on);
+        CREATE INDEX idx_wildlife_observations_species
+            ON wildlife_observations(species, observed_on);
+
+        CREATE TABLE wildlife_actions (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            kind TEXT NOT NULL CHECK (kind IN
+                ('fence_repair', 'habitat_work', 'extra_patrol',
+                 'deterrent_move', 'trapping', 'shooting', 'other')),
+            species TEXT NOT NULL DEFAULT '',
+            done_on TEXT NOT NULL,
+            permit_ref TEXT NOT NULL DEFAULT '',
+            animals_removed INTEGER
+                CHECK (animals_removed IS NULL
+                       OR animals_removed BETWEEN 0 AND 1000000),
+            cost_cents INTEGER
+                CHECK (cost_cents IS NULL OR cost_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (kind NOT IN ('trapping', 'shooting')
+                   OR permit_ref != '')
+        );
+        CREATE INDEX idx_wildlife_actions_block
+            ON wildlife_actions(block_id, done_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

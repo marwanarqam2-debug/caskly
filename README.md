@@ -479,6 +479,10 @@ Port and sherry styles carry their rules with them: alcohol and sugar ranges, mi
 
 `sample recipient` registers distributors, retailers, press, influencers and partners with an optional annual bottle cap; `sample request` runs each sample through requested/approved/dispatched with a 90-day same-wine duplicate guard, cap checks at approval and dispatch, stock drawn loose-first without touching sales-reserved cases, frozen bottle and shipping cost, a follow-up date, and a recorded outcome (listing, order, scored review, rejection or silence). `sample report` shows channel conversion, cost per conversion, overdue follow-ups and cap usage.
 
+### Wildlife damage and deterrents
+
+`wildlife observe` records transect counts per block and species -- animals seen, clusters sampled and damaged -- deriving incidence, severity and estimated yield loss. `wildlife deterrent` registers gas cannons, acoustic units, fencing, falconry and other deterrents with service intervals; `wildlife deploy` places one unit on one block at a time, and observations know whether cover was in place. `wildlife action` records control work, refusing lethal kinds without a permit reference. `wildlife report` lists alerts, species totals, covered-vs-uncovered incidence, unprotected high-damage blocks and overdue service.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

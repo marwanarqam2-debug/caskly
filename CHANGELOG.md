@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.68.0] - 2023-12-25
+
+### Added
+
+- Vertebrate pest monitoring (schema v67): block transect observations by species with derived damage incidence and severity bands, estimated kilogram and money loss from expected yield and grape price, deterrent assets with service intervals and non-overlapping block deployments, observation cover detection, permit-gated lethal control actions, and a report with alerts, species totals, covered-vs-uncovered incidence, unprotected high-damage blocks and overdue deterrent service
+
 ## [0.67.0] - 2023-12-25
 
 ### Added

@@ -5434,6 +5434,94 @@ CREATE TABLE fault_types (
             ON wildlife_actions(block_id, done_on);
         """,
     ),
+    (
+        68,
+        """
+        CREATE TABLE trellis_systems (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            kind TEXT NOT NULL CHECK (kind IN
+                ('vsp', 'gdc', 'lyre', 'pergola', 'bush',
+                 'scott_henry', 'smart_dyson', 'other')),
+            rows_covered INTEGER NOT NULL CHECK (rows_covered > 0),
+            row_length_cm INTEGER NOT NULL CHECK (row_length_cm >= 100),
+            posts_total INTEGER NOT NULL CHECK (posts_total >= 0),
+            wires_per_row INTEGER NOT NULL
+                CHECK (wires_per_row BETWEEN 0 AND 50),
+            wire_material TEXT NOT NULL DEFAULT 'galvanised'
+                CHECK (wire_material IN
+                    ('stainless', 'galvanised', 'corten', 'plastic', 'other')),
+            installed_on TEXT NOT NULL,
+            expected_life_years INTEGER
+                CHECK (expected_life_years IS NULL
+                       OR expected_life_years BETWEEN 1 AND 100),
+            cost_cents INTEGER CHECK (cost_cents IS NULL OR cost_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            retire_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (kind != 'bush' OR wires_per_row = 0),
+            CHECK (kind = 'bush' OR wires_per_row > 0)
+        );
+        CREATE INDEX idx_trellis_systems_block
+            ON trellis_systems(block_id, status);
+
+        CREATE TABLE trellis_inspections (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            system_id INTEGER NOT NULL REFERENCES trellis_systems(id),
+            inspected_on TEXT NOT NULL,
+            posts_checked INTEGER NOT NULL CHECK (posts_checked >= 0),
+            posts_failed INTEGER NOT NULL CHECK (posts_failed >= 0),
+            wires_checked INTEGER NOT NULL CHECK (wires_checked >= 0),
+            wires_sagging INTEGER NOT NULL CHECK (wires_sagging >= 0),
+            anchors_checked INTEGER NOT NULL CHECK (anchors_checked >= 0),
+            anchors_failed INTEGER NOT NULL CHECK (anchors_failed >= 0),
+            inspector TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (posts_failed <= posts_checked),
+            CHECK (wires_sagging <= wires_checked),
+            CHECK (anchors_failed <= anchors_checked),
+            CHECK (posts_checked + wires_checked + anchors_checked > 0)
+        );
+        CREATE INDEX idx_trellis_inspections_system
+            ON trellis_inspections(system_id, inspected_on);
+
+        CREATE TABLE trellis_repairs (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            system_id INTEGER NOT NULL REFERENCES trellis_systems(id),
+            inspection_id INTEGER REFERENCES trellis_inspections(id),
+            kind TEXT NOT NULL CHECK (kind IN
+                ('post_replace', 'wire_replace', 'wire_tension',
+                 'anchor_reset', 'clip_replace', 'end_assembly', 'other')),
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            unit_cost_cents INTEGER NOT NULL CHECK (unit_cost_cents >= 0),
+            planned_on TEXT NOT NULL,
+            due_on TEXT,
+            done_on TEXT,
+            actual_cost_cents INTEGER
+                CHECK (actual_cost_cents IS NULL OR actual_cost_cents >= 0),
+            contractor TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'done', 'cancelled')),
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (due_on IS NULL OR due_on >= planned_on),
+            CHECK (status != 'done' OR done_on IS NOT NULL),
+            CHECK (status != 'cancelled' OR cancel_reason != '')
+        );
+        CREATE INDEX idx_trellis_repairs_system
+            ON trellis_repairs(system_id, status, due_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

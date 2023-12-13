@@ -46,6 +46,7 @@ from caskly import (
     customers,
     distillery,
     effluent,
+    erosion,
     excise,
     export,
     faults,
@@ -279,6 +280,7 @@ def build_parser() -> argparse.ArgumentParser:
     samples.register(sub)
     wildlife.register(sub)
     trellis.register(sub)
+    erosion.register(sub)
     return parser
 
 

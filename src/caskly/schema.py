@@ -5522,6 +5522,81 @@ CREATE TABLE fault_types (
             ON trellis_repairs(system_id, status, due_on);
         """,
     ),
+    (
+        69,
+        """
+        CREATE TABLE erosion_features (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            kind TEXT NOT NULL CHECK (kind IN
+                ('gully', 'rill', 'sheet_wash', 'bank_slip', 'track_wash',
+                 'blocked_drain', 'sediment', 'other')),
+            discovered_on TEXT NOT NULL,
+            length_cm INTEGER NOT NULL CHECK (length_cm > 0),
+            width_cm INTEGER CHECK (width_cm IS NULL OR width_cm > 0),
+            depth_cm INTEGER CHECK (depth_cm IS NULL OR depth_cm > 0),
+            area_centi_ha INTEGER NOT NULL CHECK (area_centi_ha > 0),
+            location TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'monitored', 'remediated', 'closed')),
+            close_override TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK ((width_cm IS NULL) = (depth_cm IS NULL))
+        );
+        CREATE INDEX idx_erosion_features_block
+            ON erosion_features(block_id, status);
+
+        CREATE TABLE erosion_assessments (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            feature_id INTEGER NOT NULL REFERENCES erosion_features(id),
+            assessed_on TEXT NOT NULL,
+            r_factor INTEGER NOT NULL CHECK (r_factor BETWEEN 1 AND 2000),
+            k_milli INTEGER NOT NULL CHECK (k_milli BETWEEN 1 AND 700),
+            ls_centi INTEGER NOT NULL CHECK (ls_centi BETWEEN 1 AND 5000),
+            c_centi INTEGER NOT NULL CHECK (c_centi BETWEEN 1 AND 100),
+            p_centi INTEGER NOT NULL CHECK (p_centi BETWEEN 1 AND 100),
+            assessor TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_erosion_assessments_feature
+            ON erosion_assessments(feature_id, assessed_on);
+
+        CREATE TABLE erosion_works (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            feature_id INTEGER NOT NULL REFERENCES erosion_features(id),
+            kind TEXT NOT NULL CHECK (kind IN
+                ('cover_crop', 'mulching', 'drain_cut', 'check_dam',
+                 'regrading', 'riprap', 'silt_fence', 'grassed_waterway',
+                 'other')),
+            planned_on TEXT NOT NULL,
+            due_on TEXT,
+            done_on TEXT,
+            budget_cents INTEGER
+                CHECK (budget_cents IS NULL OR budget_cents >= 0),
+            actual_cost_cents INTEGER
+                CHECK (actual_cost_cents IS NULL OR actual_cost_cents >= 0),
+            contractor TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'done', 'cancelled')),
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (due_on IS NULL OR due_on >= planned_on),
+            CHECK (status != 'done' OR done_on IS NOT NULL),
+            CHECK (status != 'cancelled' OR cancel_reason != '')
+        );
+        CREATE INDEX idx_erosion_works_feature
+            ON erosion_works(feature_id, status, due_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

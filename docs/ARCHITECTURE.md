@@ -115,3 +115,4 @@ kegs.py: keg state machine, ATP cleaning gate, pressure-test fill gate, deposit 
 - v65 fortified.py: styles/spirit/runs/ageing/flor/blends/releases; Pearson-square additions, average-age indications, release gates.
 - v66 samples.py: recipients/requests; annual caps, duplicate guard, shared draw_bottles, outcomes and conversion report.
 - v67 wildlife.py: transect observations, deterrent deployments/service, permit-gated actions, cover-effectiveness report.
+- v68 trellis: systems, condition inspections and evidence-cited repairs (`trellis.py`)

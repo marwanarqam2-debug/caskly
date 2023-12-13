@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.69.0] - 2023-12-25
+
+### Added
+
+- Trellis systems per block with derived wire length, posts per row, age and replacement-due dates (schema v68)
+- Condition inspections with derived failure rates and sound/fair/poor/critical grades
+- Planned repairs citing the inspection that found the work, with budgets, actuals and variance
+- Trellis report: condition mix, overdue replacements, stale inspections, outstanding failures and repair spend
+
 ## [0.68.0] - 2023-12-25
 
 ### Added

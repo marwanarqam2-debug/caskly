@@ -483,6 +483,10 @@ Port and sherry styles carry their rules with them: alcohol and sugar ranges, mi
 
 `wildlife observe` records transect counts per block and species -- animals seen, clusters sampled and damaged -- deriving incidence, severity and estimated yield loss. `wildlife deterrent` registers gas cannons, acoustic units, fencing, falconry and other deterrents with service intervals; `wildlife deploy` places one unit on one block at a time, and observations know whether cover was in place. `wildlife action` records control work, refusing lethal kinds without a permit reference. `wildlife report` lists alerts, species totals, covered-vs-uncovered incidence, unprotected high-damage blocks and overdue service.
 
+### Trellis infrastructure
+
+`trellis system add/list/show/retire` registers each trellis installation on a block (VSP, GDC, lyre, pergola, bush, Scott Henry, Smart-Dyson) with rows, row length, posts and wires per row; total wire kilometres, posts per row, age and replacement-due date are derived, never typed. `trellis inspect add/void/list` records posts/wires/anchors checked and failed and derives failure rates and a sound/fair/poor/critical condition. `trellis repair plan/done/cancel/list` plans costed work that may cite the inspection that found it (same system only, never a void one) and tracks budget against actual. `trellis report` lists poor/critical systems, overdue replacements, stale inspections, outstanding failures and planned versus spent repair money.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

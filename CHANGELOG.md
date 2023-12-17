@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.70.0] - 2023-12-25
+
+### Added
+
+- Erosion features per block with derived channel volume and status lifecycle (schema v69)
+- RUSLE assessments (A = R x K x LS x C x P) with published factor domains, risk bands and annual soil loss
+- Remediation works with budgets, due dates and actuals; closing a feature requires completed work plus a tolerable reassessment, or a recorded override
+- Erosion report: risk mix, estimated annual soil loss, unaddressed high-risk features, overdue works and spend
+
 ## [0.69.0] - 2023-12-25
 
 ### Added

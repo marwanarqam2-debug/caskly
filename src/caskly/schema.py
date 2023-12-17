@@ -5597,6 +5597,91 @@ CREATE TABLE fault_types (
             ON erosion_works(feature_id, status, due_on);
         """,
     ),
+    (
+        70,
+        """
+        CREATE TABLE covercrop_stands (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            species_mix TEXT NOT NULL,
+            purpose TEXT NOT NULL CHECK (purpose IN
+                ('erosion_control', 'nitrogen', 'weed_suppression',
+                 'soil_structure', 'pollinator', 'compaction_relief')),
+            area_centi_ha INTEGER NOT NULL CHECK (area_centi_ha > 0),
+            sown_on TEXT NOT NULL,
+            seed_rate_centi_kg_ha INTEGER NOT NULL
+                CHECK (seed_rate_centi_kg_ha BETWEEN 1 AND 50000),
+            seed_cost_cents INTEGER
+                CHECK (seed_cost_cents IS NULL OR seed_cost_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'sown'
+                CHECK (status IN ('sown', 'established', 'mown',
+                                  'terminated', 'failed')),
+            terminated_on TEXT,
+            termination_method TEXT NOT NULL DEFAULT '',
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (terminated_on IS NULL OR terminated_on >= sown_on),
+            CHECK (status != 'terminated' OR terminated_on IS NOT NULL)
+        );
+        CREATE INDEX idx_covercrop_stands_block
+            ON covercrop_stands(block_id, status);
+
+        CREATE TABLE covercrop_assessments (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            stand_id INTEGER NOT NULL REFERENCES covercrop_stands(id),
+            assessed_on TEXT NOT NULL,
+            ground_cover_pct INTEGER NOT NULL
+                CHECK (ground_cover_pct BETWEEN 0 AND 100),
+            biomass_centi_t_ha INTEGER NOT NULL
+                CHECK (biomass_centi_t_ha BETWEEN 0 AND 3000),
+            legume_pct INTEGER NOT NULL
+                CHECK (legume_pct BETWEEN 0 AND 100),
+            weed_pct INTEGER NOT NULL DEFAULT 0
+                CHECK (weed_pct BETWEEN 0 AND 100),
+            height_cm INTEGER
+                CHECK (height_cm IS NULL OR height_cm BETWEEN 0 AND 400),
+            assessor TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (legume_pct + weed_pct <= 100)
+        );
+        CREATE INDEX idx_covercrop_assessments_stand
+            ON covercrop_assessments(stand_id, assessed_on);
+
+        CREATE TABLE covercrop_operations (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            stand_id INTEGER NOT NULL REFERENCES covercrop_stands(id),
+            kind TEXT NOT NULL CHECK (kind IN
+                ('mow', 'roll_crimp', 'graze', 'incorporate',
+                 'spray_out', 'reseed', 'irrigate', 'other')),
+            planned_on TEXT NOT NULL,
+            due_on TEXT,
+            done_on TEXT,
+            budget_cents INTEGER
+                CHECK (budget_cents IS NULL OR budget_cents >= 0),
+            actual_cost_cents INTEGER
+                CHECK (actual_cost_cents IS NULL OR actual_cost_cents >= 0),
+            contractor TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'done', 'cancelled')),
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (due_on IS NULL OR due_on >= planned_on),
+            CHECK (status != 'done' OR done_on IS NOT NULL),
+            CHECK (status != 'cancelled' OR cancel_reason != '')
+        );
+        CREATE INDEX idx_covercrop_operations_stand
+            ON covercrop_operations(stand_id, status, due_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

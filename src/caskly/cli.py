@@ -40,6 +40,7 @@ from caskly import (
     compliance,
     compost,
     contracts,
+    covercrop,
     crews,
     crop,
     customcrush,
@@ -281,6 +282,7 @@ def build_parser() -> argparse.ArgumentParser:
     wildlife.register(sub)
     trellis.register(sub)
     erosion.register(sub)
+    covercrop.register(sub)
     return parser
 
 

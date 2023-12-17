@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.71.0] - 2023-12-25
+
+### Added
+
+- Inter-row cover crops (schema v70): stands per block by purpose with live-area ceiling against the block, derived seed totals and cost per hectare
+- Biomass assessments (ground cover, dry matter, legume and weed shares) deriving a nitrogen credit from legume biomass at 3.5% N, half available
+- Establishment gated on 50% ground cover; termination needs method plus a final assessment or recorded override; failed stands reseed through operations
+- Operations (mow, roll-crimp, graze, incorporate, spray-out, reseed) move the stand they are done to; report flags poor cover, weedy and unassessed stands, overdue operations and total nitrogen credit
+
 ## [0.70.0] - 2023-12-25
 
 ### Added

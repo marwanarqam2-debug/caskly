@@ -5682,6 +5682,47 @@ CREATE TABLE fault_types (
             ON covercrop_operations(stand_id, status, due_on);
         """,
     ),
+    (
+        71,
+        """
+        CREATE TABLE tissue_samples (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            planting_id INTEGER REFERENCES plantings(id),
+            tissue TEXT NOT NULL CHECK (tissue IN
+                ('petiole', 'leaf_blade')),
+            stage TEXT NOT NULL CHECK (stage IN
+                ('flowering', 'veraison', 'pre_harvest',
+                 'dormant_cane')),
+            sampled_on TEXT NOT NULL,
+            vines_sampled INTEGER NOT NULL CHECK (vines_sampled > 0),
+            units_taken INTEGER NOT NULL CHECK (units_taken > 0),
+            lab TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE INDEX idx_tissue_samples_block
+            ON tissue_samples(block_id, tissue, stage, sampled_on);
+
+        CREATE TABLE tissue_results (
+            id INTEGER PRIMARY KEY,
+            sample_id INTEGER NOT NULL REFERENCES tissue_samples(id),
+            nutrient TEXT NOT NULL CHECK (nutrient IN
+                ('N', 'P', 'K', 'Ca', 'Mg', 'S', 'Zn', 'Mn', 'Fe',
+                 'B', 'Cu', 'Na', 'Cl')),
+            value_milli INTEGER NOT NULL CHECK (value_milli >= 0),
+            created_at TEXT NOT NULL,
+            UNIQUE (sample_id, nutrient)
+        );
+        CREATE INDEX idx_tissue_results_sample
+            ON tissue_results(sample_id, nutrient);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

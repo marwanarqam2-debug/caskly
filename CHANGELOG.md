@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.72.0] - 2023-12-25
+
+### Added
+
+- Tissue analysis (schema v71): petiole and leaf-blade samples per block and growth stage, with sample-size adequacy judged (50 petioles / 30 blades)
+- One result per nutrient per sample in its own unit (percent macros, ppm micros), plausibility-capped so a ppm value typed as percent is refused
+- Deficient/marginal/adequate/high/excessive ratings from sufficiency bands keyed by tissue and stage, with a plain recommendation per short nutrient and trend against the previous comparable sample
+- Report: latest sample per block, every deficiency with its recommendation, inadequate and stale samples, unsampled blocks
+
 ## [0.71.0] - 2023-12-25
 
 ### Added

@@ -491,6 +491,10 @@ Port and sherry styles carry their rules with them: alcohol and sugar ranges, mi
 
 `erosion feature add/status/list/show` records gullies, rills, sheet wash, bank slips, track wash, blocked drains and sediment per block, with derived channel volume and an open/monitored/remediated/closed lifecycle. `erosion assess add/void/list` is a RUSLE estimate (A = R x K x LS x C x P) with factors range-checked to their published domains, giving tonnes per hectare per year, a tolerable/moderate/high/severe risk band and annual soil loss over the affected area. `erosion work plan/done/cancel/list` tracks cover crops, check dams, drain cutting, riprap and other remediation. Closing a feature requires a completed work and a tolerable latest assessment, or an explicit override reason kept on the record. `erosion report` lists unaddressed high-risk features, unassessed features, overdue works and spend.
 
+### Tissue analysis
+
+`tissue sample add/void/list/show` records petiole and leaf-blade collections per block (optionally per planting, which must sit on that block) at flowering, veraison, pre-harvest or dormant cane; a collection under fifty petioles or thirty blades is flagged inadequate rather than trusted. `tissue result add` records one lab result per nutrient in its own unit -- percent for N/P/K/Ca/Mg/S, ppm for the micros -- with plausibility caps, and a second result for the same nutrient conflicts instead of overwriting. Each result rates deficient, marginal, adequate, high or excessive against sufficiency bands keyed by tissue and stage (stages without published bands rate unrated, never borrowed), short nutrients carry a plain recommendation, and the sample view shows the trend against the previous sample of the same block, tissue and stage. `tissue report` takes the latest sample per block and lists deficiencies, inadequate and stale samples and unsampled blocks.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

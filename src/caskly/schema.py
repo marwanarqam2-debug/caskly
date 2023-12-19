@@ -5723,6 +5723,91 @@ CREATE TABLE fault_types (
             ON tissue_results(sample_id, nutrient);
         """,
     ),
+    (
+        72,
+        """
+        CREATE TABLE topwork_projects (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            planting_id INTEGER NOT NULL REFERENCES plantings(id),
+            to_variety_id INTEGER NOT NULL REFERENCES varieties(id),
+            method TEXT NOT NULL CHECK (method IN
+                ('chip_bud', 't_bud', 'cleft_graft', 'whip_tongue')),
+            vines_target INTEGER NOT NULL CHECK (vines_target > 0),
+            vines_grafted INTEGER NOT NULL DEFAULT 0
+                CHECK (vines_grafted >= 0),
+            grafted_on TEXT,
+            mature_yield_centi_kg_vine INTEGER
+                CHECK (mature_yield_centi_kg_vine IS NULL
+                       OR mature_yield_centi_kg_vine BETWEEN 1 AND 5000),
+            budget_cents INTEGER
+                CHECK (budget_cents IS NULL OR budget_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'grafted', 'retraining',
+                                  'producing', 'abandoned')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (vines_grafted <= vines_target),
+            CHECK (status NOT IN ('grafted', 'retraining', 'producing')
+                   OR grafted_on IS NOT NULL)
+        );
+        CREATE INDEX idx_topwork_projects_planting
+            ON topwork_projects(planting_id, status);
+
+        CREATE TABLE topwork_assessments (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            project_id INTEGER NOT NULL
+                REFERENCES topwork_projects(id),
+            assessed_on TEXT NOT NULL,
+            vines_checked INTEGER NOT NULL CHECK (vines_checked > 0),
+            takes INTEGER NOT NULL CHECK (takes >= 0),
+            weak INTEGER NOT NULL DEFAULT 0 CHECK (weak >= 0),
+            dead INTEGER NOT NULL DEFAULT 0 CHECK (dead >= 0),
+            assessor TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (takes + weak + dead <= vines_checked)
+        );
+        CREATE INDEX idx_topwork_assessments_project
+            ON topwork_assessments(project_id, assessed_on);
+
+        CREATE TABLE topwork_operations (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            project_id INTEGER NOT NULL
+                REFERENCES topwork_projects(id),
+            kind TEXT NOT NULL CHECK (kind IN
+                ('cutback', 'grafting', 'sucker_removal', 'training',
+                 're_graft', 'guard_removal', 'other')),
+            planned_on TEXT NOT NULL,
+            due_on TEXT,
+            done_on TEXT,
+            vines_done INTEGER
+                CHECK (vines_done IS NULL OR vines_done >= 0),
+            budget_cents INTEGER
+                CHECK (budget_cents IS NULL OR budget_cents >= 0),
+            actual_cost_cents INTEGER
+                CHECK (actual_cost_cents IS NULL
+                       OR actual_cost_cents >= 0),
+            contractor TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'done', 'cancelled')),
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (due_on IS NULL OR due_on >= planned_on),
+            CHECK (status != 'done' OR done_on IS NOT NULL),
+            CHECK (status != 'cancelled' OR cancel_reason != '')
+        );
+        CREATE INDEX idx_topwork_operations_project
+            ON topwork_operations(project_id, status, due_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

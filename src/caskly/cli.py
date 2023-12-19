@@ -89,6 +89,7 @@ from caskly import (
     tastings,
     till,
     tissue,
+    topwork,
     tours,
     training,
     transfer,
@@ -285,6 +286,7 @@ def build_parser() -> argparse.ArgumentParser:
     erosion.register(sub)
     covercrop.register(sub)
     tissue.register(sub)
+    topwork.register(sub)
     return parser
 
 

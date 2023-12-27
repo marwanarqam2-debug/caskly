@@ -95,6 +95,7 @@ from caskly import (
     transfer,
     trellis,
     trials,
+    trunk,
     vineyard,
     water,
     weather,
@@ -287,6 +288,7 @@ def build_parser() -> argparse.ArgumentParser:
     covercrop.register(sub)
     tissue.register(sub)
     topwork.register(sub)
+    trunk.register(sub)
     return parser
 
 

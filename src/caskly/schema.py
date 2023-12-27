@@ -5808,6 +5808,74 @@ CREATE TABLE fault_types (
             ON topwork_operations(project_id, status, due_on);
         """,
     ),
+    (
+        73,
+        """
+        CREATE TABLE trunk_surveys (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    planting_id INTEGER NOT NULL REFERENCES plantings(id),
+                    kind TEXT NOT NULL DEFAULT 'baseline'
+                        CHECK (kind IN ('baseline', 'follow_up')),
+                    disease TEXT NOT NULL DEFAULT 'unknown'
+                        CHECK (disease IN ('esca', 'eutypa', 'botryosphaeria',
+                                           'phomopsis', 'black_foot', 'mixed',
+                                           'unknown')),
+                    surveyed_on TEXT NOT NULL,
+                    vines_inspected INTEGER NOT NULL CHECK (vines_inspected > 0),
+                    mild INTEGER NOT NULL DEFAULT 0 CHECK (mild >= 0),
+                    severe INTEGER NOT NULL DEFAULT 0 CHECK (severe >= 0),
+                    dead INTEGER NOT NULL DEFAULT 0 CHECK (dead >= 0),
+                    recovered INTEGER NOT NULL DEFAULT 0 CHECK (recovered >= 0),
+                    surveyor TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'recorded'
+                        CHECK (status IN ('recorded', 'void')),
+                    void_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (mild + severe + dead + recovered <= vines_inspected),
+                    CHECK (kind != 'baseline' OR recovered = 0),
+                    CHECK (status != 'void' OR void_reason != '')
+                );
+                CREATE INDEX idx_trunk_surveys_planting
+                    ON trunk_surveys(planting_id, status, surveyed_on);
+
+                CREATE TABLE trunk_treatments (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    planting_id INTEGER NOT NULL REFERENCES plantings(id),
+                    survey_id INTEGER REFERENCES trunk_surveys(id),
+                    kind TEXT NOT NULL
+                        CHECK (kind IN ('curettage', 'trunk_renewal',
+                                        'sucker_retraining', 'vine_removal',
+                                        'wound_protection', 'biocontrol',
+                                        'other')),
+                    planned_on TEXT NOT NULL,
+                    due_on TEXT,
+                    done_on TEXT,
+                    vines_treated INTEGER
+                        CHECK (vines_treated IS NULL OR vines_treated >= 0),
+                    budget_cents INTEGER
+                        CHECK (budget_cents IS NULL OR budget_cents >= 0),
+                    actual_cost_cents INTEGER
+                        CHECK (actual_cost_cents IS NULL
+                               OR actual_cost_cents >= 0),
+                    contractor TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'planned'
+                        CHECK (status IN ('planned', 'done', 'cancelled')),
+                    cancel_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (due_on IS NULL OR due_on >= planned_on),
+                    CHECK (done_on IS NULL OR done_on >= planned_on),
+                    CHECK (status != 'done' OR done_on IS NOT NULL),
+                    CHECK (status != 'done' OR vines_treated IS NOT NULL),
+                    CHECK (status != 'cancelled' OR cancel_reason != '')
+                );
+                CREATE INDEX idx_trunk_treatments_planting
+                    ON trunk_treatments(planting_id, status, due_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

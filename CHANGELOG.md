@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.73.0] - 2023-12-25
+
+### Added
+
+- Top-working variety conversion (schema v72): projects convert a planting to a different variety by chip bud, T-bud, cleft or whip-and-tongue; live projects may not target more vines than the planting holds
+- Grafting operations stamp the project grafted and accumulate vines, capped at the target; sucker removal, training and re-grafting refuse to run before grafting
+- Take assessments (takes/weak/dead inside vines checked) derive take rate, projected established vines, re-graft shortfall and cost per established vine
+- Retraining gated on a 70% take rate and producing on the retraining season passing, overrides recorded; yield ramp 0/40/80/100% of mature per-vine yield; report lists re-graft projects, unassessed grafts and overdue operations
+
 ## [0.72.0] - 2023-12-25
 
 ### Added

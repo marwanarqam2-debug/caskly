@@ -119,3 +119,4 @@ kegs.py: keg state machine, ATP cleaning gate, pressure-test fill gate, deposit 
 - v69 erosion: features, RUSLE assessments and evidence-gated remediation (`erosion.py`)
 - v70 covercrop.py: stands, biomass assessments, operations; live-area ceiling, nitrogen credit, evidence-gated establishment and termination.
 - v71 tissue.py: samples and per-nutrient results; tissue/stage sufficiency bands, adequacy flag, trend and deficiency report.
+- v72 topwork.py: conversion projects, operations, take assessments; vine ceilings, take-rate gates and yield ramp.

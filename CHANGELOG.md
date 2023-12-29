@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.74.0] - 2023-12-25
+
+### Added
+
+- Trunk disease surveys and remedial surgery (schema v73): baseline and follow-up surveys per planting for esca, eutypa, botryosphaeria, phomopsis, black foot, mixed or unknown disease, with mild/severe/dead/recovered counts held inside the vines inspected
+- Incidence, mortality, 1/2/3-weighted severity index, risk rating banded on incidence and symptomatic vines projected across the whole planting; baselines cannot claim recovered vines and follow-ups require a completed treatment and cannot recover more than the previous survey found symptomatic
+- Curettage, trunk renewal, sucker retraining and vine removal capped at the latest survey's symptomatic count (refused with no survey), preventive wound protection and biocontrol up to the whole planting; planting summary with incidence trend and cost per recovered vine, report ranking plantings by risk with untreated symptomatic vines and overdue treatments
+
 ## [0.73.0] - 2023-12-25
 
 ### Added

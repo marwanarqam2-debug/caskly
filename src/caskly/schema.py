@@ -5876,6 +5876,64 @@ CREATE TABLE fault_types (
                     ON trunk_treatments(planting_id, status, due_on);
         """,
     ),
+    (
+        74,
+        """
+        -- Schema migration v74: berry maturity sampling (maturity.py).
+        -- Brix x10, pH x100, titratable acidity centi-g/L, berry weight
+        -- centi-g, matching the scaled-integer convention elsewhere.
+
+        CREATE TABLE maturity_targets (
+            id INTEGER PRIMARY KEY,
+            planting_id INTEGER NOT NULL REFERENCES plantings(id),
+            season_year INTEGER NOT NULL
+                CHECK (season_year BETWEEN 1900 AND 2100),
+            target_brix_x10 INTEGER NOT NULL
+                CHECK (target_brix_x10 BETWEEN 50 AND 350),
+            target_ph_x100 INTEGER
+                CHECK (target_ph_x100 IS NULL
+                       OR target_ph_x100 BETWEEN 250 AND 450),
+            window_start TEXT,
+            window_end TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (planting_id, season_year),
+            CHECK (window_start IS NULL OR window_end IS NULL
+                   OR window_end >= window_start)
+        );
+        CREATE INDEX idx_maturity_targets_planting
+            ON maturity_targets(planting_id, season_year);
+
+        CREATE TABLE maturity_samples (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            planting_id INTEGER NOT NULL REFERENCES plantings(id),
+            sampled_on TEXT NOT NULL,
+            berries_count INTEGER NOT NULL CHECK (berries_count > 0),
+            brix_x10 INTEGER NOT NULL
+                CHECK (brix_x10 BETWEEN 50 AND 350),
+            ph_x100 INTEGER
+                CHECK (ph_x100 IS NULL OR ph_x100 BETWEEN 250 AND 450),
+            ta_centi_g_l INTEGER
+                CHECK (ta_centi_g_l IS NULL
+                       OR ta_centi_g_l BETWEEN 100 AND 2500),
+            berry_weight_centi_g INTEGER
+                CHECK (berry_weight_centi_g IS NULL
+                       OR berry_weight_centi_g BETWEEN 20 AND 600),
+            sampler TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE INDEX idx_maturity_samples_planting
+            ON maturity_samples(planting_id, sampled_on);
+        CREATE INDEX idx_maturity_samples_status
+            ON maturity_samples(status, sampled_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -62,6 +62,7 @@ from caskly import (
     kegs,
     leases,
     machinery,
+    maturity,
     netting,
     nursery,
     operations,
@@ -289,6 +290,7 @@ def build_parser() -> argparse.ArgumentParser:
     tissue.register(sub)
     topwork.register(sub)
     trunk.register(sub)
+    maturity.register(sub)
     return parser
 
 

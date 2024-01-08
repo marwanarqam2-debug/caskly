@@ -87,6 +87,7 @@ from caskly import (
     stays,
     stock,
     supplies,
+    tartrate,
     tastings,
     till,
     tissue,
@@ -291,6 +292,7 @@ def build_parser() -> argparse.ArgumentParser:
     topwork.register(sub)
     trunk.register(sub)
     maturity.register(sub)
+    tartrate.register(sub)
     return parser
 
 

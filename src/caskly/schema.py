@@ -5934,6 +5934,99 @@ CREATE TABLE fault_types (
             ON maturity_samples(status, sampled_on);
         """,
     ),
+    (
+        75,
+        """
+        CREATE TABLE tartrate_tests (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    tested_on TEXT NOT NULL,
+                    method TEXT NOT NULL CHECK (method IN
+                        ('conductivity', 'cold_test', 'freeze_test')),
+                    conductivity_before_us INTEGER
+                        CHECK (conductivity_before_us IS NULL
+                               OR conductivity_before_us > 0),
+                    conductivity_after_us INTEGER
+                        CHECK (conductivity_after_us IS NULL
+                               OR conductivity_after_us > 0),
+                    test_temp_deci_c INTEGER
+                        CHECK (test_temp_deci_c IS NULL
+                               OR test_temp_deci_c BETWEEN -200 AND 100),
+                    duration_hours INTEGER
+                        CHECK (duration_hours IS NULL OR duration_hours > 0),
+                    crystals_observed INTEGER
+                        CHECK (crystals_observed IS NULL
+                               OR crystals_observed IN (0, 1)),
+                    verdict TEXT NOT NULL CHECK (verdict IN
+                        ('stable', 'unstable', 'borderline')),
+                    tester TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'recorded'
+                        CHECK (status IN ('recorded', 'void')),
+                    void_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (method != 'conductivity'
+                           OR (conductivity_before_us IS NOT NULL
+                               AND conductivity_after_us IS NOT NULL
+                               AND conductivity_after_us
+                                   <= conductivity_before_us
+                               AND crystals_observed IS NULL)),
+                    CHECK (method = 'conductivity'
+                           OR (conductivity_before_us IS NULL
+                               AND conductivity_after_us IS NULL
+                               AND crystals_observed IS NOT NULL
+                               AND test_temp_deci_c IS NOT NULL)),
+                    CHECK (method != 'cold_test'
+                           OR (test_temp_deci_c <= 0
+                               AND duration_hours IS NOT NULL
+                               AND duration_hours >= 24)),
+                    CHECK (method != 'freeze_test' OR test_temp_deci_c <= -40),
+                    CHECK (status != 'void' OR void_reason != '')
+                );
+                CREATE INDEX idx_tartrate_tests_lot
+                    ON tartrate_tests(lot_id, status, tested_on);
+
+                CREATE TABLE tartrate_treatments (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    test_id INTEGER REFERENCES tartrate_tests(id),
+                    kind TEXT NOT NULL CHECK (kind IN
+                        ('cold_stabilisation', 'contact_process', 'cmc',
+                         'metatartaric', 'mannoprotein', 'electrodialysis',
+                         'ion_exchange', 'other')),
+                    planned_on TEXT NOT NULL,
+                    due_on TEXT,
+                    done_on TEXT,
+                    temp_deci_c INTEGER
+                        CHECK (temp_deci_c IS NULL
+                               OR temp_deci_c BETWEEN -200 AND 100),
+                    dose_centi_g_l INTEGER
+                        CHECK (dose_centi_g_l IS NULL OR dose_centi_g_l >= 0),
+                    volume_ml INTEGER
+                        CHECK (volume_ml IS NULL OR volume_ml > 0),
+                    budget_cents INTEGER
+                        CHECK (budget_cents IS NULL OR budget_cents >= 0),
+                    actual_cost_cents INTEGER
+                        CHECK (actual_cost_cents IS NULL
+                               OR actual_cost_cents >= 0),
+                    contractor TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'planned'
+                        CHECK (status IN ('planned', 'done', 'cancelled')),
+                    cancel_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (due_on IS NULL OR due_on >= planned_on),
+                    CHECK (status != 'done' OR done_on IS NOT NULL),
+                    CHECK (status != 'cancelled' OR cancel_reason != '')
+                );
+                CREATE INDEX idx_tartrate_treatments_lot
+                    ON tartrate_treatments(lot_id, status, due_on);
+                CREATE INDEX idx_tartrate_treatments_test
+                    ON tartrate_treatments(test_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

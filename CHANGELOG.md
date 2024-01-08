@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.75.0] - 2023-12-25
+
+### Added
+
+- Berry maturity sampling: per-planting season ripeness targets (Brix defaulting to the variety's typical, `--replace` to move one) and berry samples with pH, acidity, berry weight, potential alcohol and sugar-acid ratio. (schema v74)
+- Sugar loading and acid decline rates over the last 21 days of adequately sized samples (undersized draws flagged and excluded) predict the harvest date against target, with below/approaching/at-target/overripe status bands.
+- Dehydration-suspected and stale-sample flags, plus a season report with status counts and approaching/at-target/overripe/stale lists.
+
 ## [0.74.0] - 2023-12-25
 
 ### Added

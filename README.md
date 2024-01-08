@@ -503,6 +503,29 @@ Port and sherry styles carry their rules with them: alcohol and sugar ranges, mi
 
 `trunk survey add/void/list` counts mild, severe, dead and (on a follow-up) recovered vines inside the vines inspected on one planting, for esca, eutypa, botryosphaeria, phomopsis, black foot, mixed or unknown disease, deriving incidence, mortality, a 1/2/3-weighted severity index, a risk rating banded on incidence (low under 2%, moderate under 5%, high under 10%, else severe) and symptomatic vines projected across the whole planting. A baseline cannot claim recovered vines; a follow-up requires a treatment completed before it and may not recover more vines than the previous survey found symptomatic. `trunk treat plan/done/cancel/list` carries curettage, trunk renewal, sucker retraining and vine removal -- remedial work capped at the latest survey's symptomatic count and refused with no survey at all -- plus wound protection, biocontrol and other preventive work up to the whole planting, with cost per treated vine. `trunk planting` summarises one planting: latest survey and risk, incidence trend against the previous survey, treatments by status, vines removed, spend and cost per recovered vine. `trunk report` ranks plantings by risk, counts projected symptomatic vines still untreated since the latest survey, and lists overdue treatments and spend.
 
+### Maturity sampling
+
+Berry maturity sampling turns the pick decision into numbers with a
+trail. `maturity target set --planting ID` sets one planting's
+ripeness goal for a season (Brix, defaulting to the variety's typical
+picking Brix, optional pH and picking window); moving a target that
+already stands needs `--replace`, so it is never shifted quietly
+under samples taken against it. `maturity sample add CODE --planting
+ID --berries N --brix B` records a berry draw with optional pH,
+titratable acidity and mean berry weight; a draw under 100 berries is
+flagged undersized and kept out of every rate. Samples derive
+potential alcohol (Brix x 0.55) and the sugar-acid ratio.
+`maturity show --planting ID` reports the latest sample, the sugar
+loading and acid decline rates over the last 21 days of adequately
+sized samples, the predicted date the target Brix is reached, the
+status band (below / approaching / at target / overripe), a
+dehydration flag when berries shrink while Brix jumps, and a stale
+flag when the latest sample is over a week old inside the picking
+window. `maturity report` rolls every sampled or targeted planting
+of the season into status counts with approaching, at-target,
+overripe and stale lists. Mistaken samples are voided with a reason,
+never deleted.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

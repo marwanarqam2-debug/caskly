@@ -121,3 +121,4 @@ kegs.py: keg state machine, ATP cleaning gate, pressure-test fill gate, deposit 
 - v71 tissue.py: samples and per-nutrient results; tissue/stage sufficiency bands, adequacy flag, trend and deficiency report.
 - v72 topwork.py: conversion projects, operations, take assessments; vine ceilings, take-rate gates and yield ramp.
 - v73 trunk.py: disease surveys, remedial treatments, planting summary and risk report; incidence/severity/risk derivations, remedial caps tied to surveyed symptomatic counts, follow-up recovery gating.
+- v74 maturity.py -- berry maturity samples, per-planting season ripeness targets, sugar/acid rates and harvest-date prediction

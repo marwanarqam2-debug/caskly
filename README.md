@@ -526,6 +526,32 @@ of the season into status counts with approaching, at-target,
 overripe and stale lists. Mistaken samples are voided with a reason,
 never deleted.
 
+### Tartrate stability
+
+`tartrate test add CODE --lot LOT --method conductivity --before-us 1250
+--after-us 1180` records a mini-contact test: the conductivity drop is
+computed, never typed in, and judged stable under 3%, borderline from 3%
+to 5%, unstable over 5%. Cold tests (`--method cold_test --temp-c -2
+--duration-hours 72 --crystals` / `--no-crystals`) must run at or below
+0 °C for at least 24 hours, freeze tests at −4 °C or colder; each method
+refuses the other methods' evidence fields, and a conductivity rise is
+refused as a misreading. Mistaken tests are voided with `--reason`
+(`tartrate test void`), which re-derives the lot's state from the
+previous recorded test. `tartrate treat plan CODE --lot LOT --kind KIND`
+plans stabilisation — cold stabilisation and contact process carry a
+holding temperature (−8 to 2 °C), CMC / metatartaric / mannoprotein a
+dose capped at 0.1 / 0.1 / 0.3 g/L, electrodialysis and ion exchange a
+treated volume no larger than the lot holds — optionally anchored to the
+`--test` that condemned the lot, which must belong to it. Completing a
+treatment (`tartrate treat done`, actual cost defaulting to budget) moves
+the lot to `treated_unverified` until a later recorded test proves it;
+cancelling needs a reason. Bottled and archived lots can be neither
+tested nor treated. `tartrate lot --lot LOT` shows the derived state,
+latest test, treatments, spend and cost per litre treated, and
+`tartrate report [--as-of DATE]` counts ageing/ready lots and volume by
+stability state, lists unstable, borderline, treated-unverified and
+untested lots, overdue planned treatments, and total spend.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

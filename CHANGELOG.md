@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.76.0] - 2023-12-25
+
+### Added
+
+- Tartrate stability: conductivity, cold and freeze tests with computed verdicts (3%/5% drop bands), void-with-reason and state re-derivation. (schema v75)
+- Stabilisation treatments (cold, contact, CMC, metatartaric, mannoprotein, electrodialysis, ion exchange) with dose caps, temperature and volume rules; completion leaves the lot treated-unverified until a later test.
+- `tartrate lot` and `tartrate report` views: stability by lot and across ageing/ready lots, overdue treatments, spend and cost per litre treated.
+
 ## [0.75.0] - 2023-12-25
 
 ### Added

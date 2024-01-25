@@ -6027,6 +6027,99 @@ CREATE TABLE fault_types (
                     ON tartrate_treatments(test_id);
         """,
     ),
+    (
+        76,
+        """
+        -- Schema migration v76: winter pruning programmes and vine balance.
+                CREATE TABLE pruning_programmes (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    planting_id INTEGER NOT NULL REFERENCES plantings(id),
+                    season_year INTEGER NOT NULL
+                        CHECK (season_year BETWEEN 1900 AND 2100),
+                    system TEXT NOT NULL CHECK (system IN
+                        ('spur', 'cane', 'minimal', 'mechanical', 'mixed')),
+                    target_buds_per_vine INTEGER NOT NULL
+                        CHECK (target_buds_per_vine BETWEEN 1 AND 200),
+                    target_vines INTEGER NOT NULL CHECK (target_vines > 0),
+                    budget_cents INTEGER
+                        CHECK (budget_cents IS NULL OR budget_cents >= 0),
+                    status TEXT NOT NULL DEFAULT 'planned'
+                        CHECK (status IN ('planned', 'in_progress',
+                                          'complete', 'abandoned')),
+                    status_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    UNIQUE (planting_id, season_year),
+                    CHECK (status != 'abandoned' OR status_reason != '')
+                );
+                CREATE INDEX idx_pruning_programmes_planting
+                    ON pruning_programmes(planting_id, season_year);
+                CREATE INDEX idx_pruning_programmes_status
+                    ON pruning_programmes(status, season_year);
+
+                CREATE TABLE pruning_passes (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    programme_id INTEGER NOT NULL
+                        REFERENCES pruning_programmes(id),
+                    kind TEXT NOT NULL CHECK (kind IN
+                        ('pre_prune', 'final_prune', 'cane_selection',
+                         'tying_down', 'wound_protection', 'sucker_removal',
+                         'other')),
+                    pass_on TEXT NOT NULL,
+                    vines_done INTEGER NOT NULL DEFAULT 0
+                        CHECK (vines_done >= 0),
+                    crew_size INTEGER
+                        CHECK (crew_size IS NULL OR crew_size > 0),
+                    hours_centi INTEGER
+                        CHECK (hours_centi IS NULL OR hours_centi > 0),
+                    actual_cost_cents INTEGER
+                        CHECK (actual_cost_cents IS NULL
+                               OR actual_cost_cents >= 0),
+                    contractor TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'recorded'
+                        CHECK (status IN ('recorded', 'void')),
+                    void_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (kind NOT IN ('pre_prune', 'final_prune')
+                           OR vines_done > 0),
+                    CHECK (status != 'void' OR void_reason != '')
+                );
+                CREATE INDEX idx_pruning_passes_programme
+                    ON pruning_passes(programme_id, kind, status, pass_on);
+
+                CREATE TABLE pruning_samples (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    programme_id INTEGER NOT NULL
+                        REFERENCES pruning_programmes(id),
+                    sampled_on TEXT NOT NULL,
+                    vines_sampled INTEGER NOT NULL CHECK (vines_sampled > 0),
+                    pruning_weight_centi_kg_vine INTEGER NOT NULL
+                        CHECK (pruning_weight_centi_kg_vine
+                               BETWEEN 10 AND 2000),
+                    buds_retained_x10 INTEGER NOT NULL
+                        CHECK (buds_retained_x10 BETWEEN 10 AND 2000),
+                    cane_count_x10 INTEGER
+                        CHECK (cane_count_x10 IS NULL
+                               OR cane_count_x10 BETWEEN 1 AND 1000),
+                    yield_centi_kg_vine INTEGER
+                        CHECK (yield_centi_kg_vine IS NULL
+                               OR yield_centi_kg_vine BETWEEN 1 AND 5000),
+                    sampler TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'recorded'
+                        CHECK (status IN ('recorded', 'void')),
+                    void_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (status != 'void' OR void_reason != '')
+                );
+                CREATE INDEX idx_pruning_samples_programme
+                    ON pruning_samples(programme_id, status, sampled_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

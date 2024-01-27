@@ -552,6 +552,10 @@ latest test, treatments, spend and cost per litre treated, and
 stability state, lists unstable, borderline, treated-unverified and
 untested lots, overdue planned treatments, and total spend.
 
+### Winter pruning
+
+`pruning programme add PR27-CAB --planting 1 --system cane --target-buds 24 --season 2027 --budget 9000` plans one planting's dormant-season prune: training system (spur, cane, minimal, mechanical, mixed), buds to retain per vine, target vines (the whole planting by default) and a budget; one programme per planting per season, and a removed planting cannot be pruned. `pruning pass add` records the work — pre-prune, final prune, cane selection, tying down, wound protection, sucker removal — inside the dormant window (1 September before the season to 31 May of the season year), with crew size, hours and actual cost giving vines per crew-hour and cost per vine; the first recorded pass moves the programme to in progress, final-prune vines accumulate against the target and may not pass it, tying down is refused on non-cane systems, and wound protection needs a recorded cutting pass first. `pruning sample add` weighs sample vines (pruning weight and buds retained per vine, cane count, previous harvest yield) and derives buds against target, buds per gram, the Ravaz index with its balance rating (under 4 over-vigorous, 4–10 balanced, over 10 over-cropped), a pruning-weight rating (under 0.30 kg weak, 0.30–0.80 kg balanced, over 0.80 kg vigorous) and an undersized flag under ten vines. A programme completes only when final-pruned vines reach the target (or with a recorded override), abandoning needs a reason, and passes and samples can be voided with a reason. `pruning report [--season 2027] [--as-of DATE]` totals completion, vines remaining and spend, counts the latest samples' balance ratings, and lists programmes behind — in progress under 50% final-pruned after 1 February of the season year.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

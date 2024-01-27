@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.77.0] - 2023-12-25
+
+### Added
+
+- Winter pruning programmes: one plan per planting per season with system, target buds/vines and budget, dormant-window passes that auto-start the programme, cap final-prune vines at the target, and refuse tying down on spur systems or wound protection before any cutting pass.
+- Vine-balance samples deriving buds-vs-target, buds per gram, Ravaz index and pruning-weight ratings with undersized-sample flags; completion is gated on final-pruned vines reaching the target unless an override reason is recorded.
+- `pruning report` for completion, vines remaining, spend per pruned vine, latest-sample balance ratings and programmes behind after 1 February.
+
 ## [0.76.0] - 2023-12-25
 
 ### Added

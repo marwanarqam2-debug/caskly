@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.78.0] - 2023-12-25
+
+### Added
+
+- Protein stability tests: heat tests judged by turbidity rise (under 2 NTU stable, 2–5 borderline, over 5 unstable; sample held at 70 C+ for an hour or more) and TCA precipitation tests, with computed verdicts and void-with-reason re-derivation. (schema v77)
+- Bentonite dose-ladder trials deriving the minimum effective dose as the recommendation; duplicate rungs refused, voiding re-derives the minimum.
+- Fining treatments under per-agent dose caps, refusing below-minimum bentonite or red-lot bentonite without a recorded override; completion derives total agent and flags stripping risk over 1 g/L, leaving the lot treated-unverified until a retest.
+- `protein lot` and `protein report` views: state, ladder and spend per lot; states, volumes, trialled-without-stable-dose lots, overdue finings and average bentonite dose across ageing/ready lots.
+
 ## [0.77.0] - 2023-12-25
 
 ### Added

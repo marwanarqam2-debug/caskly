@@ -6120,6 +6120,122 @@ CREATE TABLE fault_types (
                     ON pruning_samples(programme_id, status, sampled_on);
         """,
     ),
+    (
+        77,
+        """
+        -- Schema migration v77: protein stability and bentonite fining.
+                CREATE TABLE protein_tests (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    tested_on TEXT NOT NULL,
+                    method TEXT NOT NULL CHECK (method IN
+                        ('heat_test', 'tca_test')),
+                    turbidity_before_deci_ntu INTEGER
+                        CHECK (turbidity_before_deci_ntu IS NULL
+                               OR turbidity_before_deci_ntu
+                                   BETWEEN 0 AND 10000),
+                    turbidity_after_deci_ntu INTEGER
+                        CHECK (turbidity_after_deci_ntu IS NULL
+                               OR turbidity_after_deci_ntu
+                                   BETWEEN 0 AND 10000),
+                    heat_temp_deci_c INTEGER
+                        CHECK (heat_temp_deci_c IS NULL
+                               OR heat_temp_deci_c BETWEEN 700 AND 1000),
+                    duration_hours INTEGER
+                        CHECK (duration_hours IS NULL
+                               OR duration_hours BETWEEN 1 AND 48),
+                    precipitate_observed INTEGER
+                        CHECK (precipitate_observed IS NULL
+                               OR precipitate_observed IN (0, 1)),
+                    verdict TEXT NOT NULL CHECK (verdict IN
+                        ('stable', 'borderline', 'unstable')),
+                    tester TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'recorded'
+                        CHECK (status IN ('recorded', 'void')),
+                    void_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (method != 'heat_test'
+                           OR (turbidity_before_deci_ntu IS NOT NULL
+                               AND turbidity_after_deci_ntu IS NOT NULL
+                               AND turbidity_after_deci_ntu
+                                   >= turbidity_before_deci_ntu
+                               AND heat_temp_deci_c IS NOT NULL
+                               AND duration_hours IS NOT NULL
+                               AND precipitate_observed IS NULL)),
+                    CHECK (method != 'tca_test'
+                           OR (turbidity_before_deci_ntu IS NULL
+                               AND turbidity_after_deci_ntu IS NULL
+                               AND heat_temp_deci_c IS NULL
+                               AND duration_hours IS NULL
+                               AND precipitate_observed IS NOT NULL)),
+                    CHECK (status != 'void' OR void_reason != '')
+                );
+                CREATE INDEX idx_protein_tests_lot
+                    ON protein_tests(lot_id, status, tested_on);
+
+                CREATE TABLE bentonite_trials (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    test_id INTEGER REFERENCES protein_tests(id),
+                    trialled_on TEXT NOT NULL,
+                    dose_centi_g_l INTEGER NOT NULL
+                        CHECK (dose_centi_g_l BETWEEN 1 AND 200),
+                    turbidity_delta_deci_ntu INTEGER NOT NULL
+                        CHECK (turbidity_delta_deci_ntu
+                               BETWEEN 0 AND 10000),
+                    verdict TEXT NOT NULL CHECK (verdict IN
+                        ('stable', 'borderline', 'unstable')),
+                    tester TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'recorded'
+                        CHECK (status IN ('recorded', 'void')),
+                    void_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (status != 'void' OR void_reason != '')
+                );
+                CREATE INDEX idx_bentonite_trials_lot
+                    ON bentonite_trials(lot_id, status, dose_centi_g_l);
+                CREATE INDEX idx_bentonite_trials_test
+                    ON bentonite_trials(test_id);
+
+                CREATE TABLE protein_treatments (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    trial_id INTEGER REFERENCES bentonite_trials(id),
+                    kind TEXT NOT NULL CHECK (kind IN
+                        ('bentonite', 'bentonite_silica', 'casein',
+                         'gelatin', 'isinglass', 'pea_protein', 'other')),
+                    planned_on TEXT NOT NULL,
+                    due_on TEXT,
+                    done_on TEXT,
+                    dose_centi_g_l INTEGER NOT NULL
+                        CHECK (dose_centi_g_l BETWEEN 1 AND 200),
+                    budget_cents INTEGER
+                        CHECK (budget_cents IS NULL OR budget_cents >= 0),
+                    actual_cost_cents INTEGER
+                        CHECK (actual_cost_cents IS NULL
+                               OR actual_cost_cents >= 0),
+                    override_reason TEXT NOT NULL DEFAULT '',
+                    contractor TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'planned'
+                        CHECK (status IN ('planned', 'done', 'cancelled')),
+                    cancel_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (due_on IS NULL OR due_on >= planned_on),
+                    CHECK (status != 'done' OR done_on IS NOT NULL),
+                    CHECK (status != 'cancelled' OR cancel_reason != '')
+                );
+                CREATE INDEX idx_protein_treatments_lot
+                    ON protein_treatments(lot_id, status, due_on);
+                CREATE INDEX idx_protein_treatments_trial
+                    ON protein_treatments(trial_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

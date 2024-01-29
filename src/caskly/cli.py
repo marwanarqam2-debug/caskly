@@ -70,6 +70,7 @@ from caskly import (
     pricing,
     programme,
     protection,
+    protein,
     pruning,
     recall,
     restaurant,
@@ -295,6 +296,7 @@ def build_parser() -> argparse.ArgumentParser:
     maturity.register(sub)
     tartrate.register(sub)
     pruning.register(sub)
+    protein.register(sub)
     return parser
 
 

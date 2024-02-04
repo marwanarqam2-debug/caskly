@@ -22,10 +22,9 @@ import argparse
 import sqlite3
 from typing import Any
 
-from caskly.common import get_block, get_planting, litres, parse_litres
+from caskly.common import get_block, get_planting, litres, parse_litres, resolve_ref
 from caskly.errors import (
     ConflictError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -62,18 +61,16 @@ STATUSES = ("recorded", "void")
 
 
 def get_work(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT w.*, b.code AS block_code, b.area_m2 AS block_area_m2,"
-        " v.name AS variety_name FROM vineyard_work w"
-        " JOIN blocks b ON b.id = w.block_id"
-        " LEFT JOIN plantings p ON p.id = w.planting_id"
-        " LEFT JOIN varieties v ON v.id = p.variety_id"
-        " WHERE w.code = ? COLLATE NOCASE OR w.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT w.*, b.code AS block_code, b.area_m2 AS block_area_m2, v.name AS"
+        " variety_name FROM vineyard_work w JOIN blocks b ON b.id = w.block_id"
+        " LEFT JOIN plantings p ON p.id = w.planting_id LEFT JOIN varieties v ON"
+        " v.id = p.variety_id",
+        ref,
+        "field work record",
+        key="w.code",
     )
-    if row is None:
-        raise NotFoundError(f"no field work record {ref!r}")
-    return row
 
 
 def _worked_area_m2(store: Store, row: sqlite3.Row) -> int:

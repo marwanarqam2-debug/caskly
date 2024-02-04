@@ -24,11 +24,10 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import get_block, get_variety
+from caskly.common import get_block, get_variety, resolve_ref
 from caskly.errors import (
     ConflictError,
     InsufficientError,
-    NotFoundError,
     TransitionError,
     ValidationError,
 )
@@ -60,17 +59,15 @@ LOW_GRADE_OUT_PCT = 60.0
 
 
 def _get_batch(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT n.*, v.name AS variety_name, v.color AS variety_color,"
-        " b.code AS source_block_code FROM nursery_batches n"
-        " JOIN varieties v ON v.id = n.variety_id"
-        " LEFT JOIN blocks b ON b.id = n.source_block_id"
-        " WHERE n.code = ? COLLATE NOCASE OR n.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT n.*, v.name AS variety_name, v.color AS variety_color, b.code AS"
+        " source_block_code FROM nursery_batches n JOIN varieties v ON v.id ="
+        " n.variety_id LEFT JOIN blocks b ON b.id = n.source_block_id",
+        ref,
+        "nursery batch",
+        key="n.code",
     )
-    if row is None:
-        raise NotFoundError(f"no nursery batch {ref!r}")
-    return row
 
 
 def _dispatches(store: Store, batch_id: int) -> list[sqlite3.Row]:

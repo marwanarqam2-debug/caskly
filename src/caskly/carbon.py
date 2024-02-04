@@ -32,10 +32,9 @@ import argparse
 import sqlite3
 from typing import Any
 
-from caskly.common import entity_auditor, on_date
+from caskly.common import entity_auditor, on_date, resolve_ref
 from caskly.errors import (
     ConflictError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -98,23 +97,13 @@ def co2e_grams(factor: str, quantity_scaled: int) -> int:
 
 
 def get_year(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM carbon_years WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store, "SELECT * FROM carbon_years", ref, "carbon inventory year"
     )
-    if row is None:
-        raise NotFoundError(f"no carbon inventory year {ref!r}")
-    return row
 
 
 def get_credit(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM carbon_credits WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no carbon credit {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM carbon_credits", ref, "carbon credit")
 
 
 def _gross_grams(store: Store, year_id: int) -> int:

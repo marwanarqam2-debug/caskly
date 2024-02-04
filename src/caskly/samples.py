@@ -35,10 +35,9 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import draw_bottles, entity_auditor, on_date
+from caskly.common import draw_bottles, entity_auditor, on_date, resolve_ref
 from caskly.errors import (
     ConflictError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -72,13 +71,9 @@ _audit = entity_auditor("samples")
 
 
 def get_recipient(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM sample_recipients" " WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store, "SELECT * FROM sample_recipients", ref, "sample recipient"
     )
-    if row is None:
-        raise NotFoundError(f"no sample recipient {ref!r}")
-    return row
 
 
 def _request_sql() -> str:
@@ -94,13 +89,7 @@ def _request_sql() -> str:
 
 
 def get_request(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        _request_sql() + " WHERE r.code = ? COLLATE NOCASE OR r.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no sample request {ref!r}")
-    return row
+    return resolve_ref(store, _request_sql(), ref, "sample request", key="r.code")
 
 
 def _committed_bottles(

@@ -48,9 +48,8 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, get_planting, on_date
+from caskly.common import entity_auditor, get_planting, on_date, resolve_ref
 from caskly.errors import (
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -158,23 +157,11 @@ _TREATMENT_SELECT = (
 
 
 def get_survey(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        _SURVEY_SELECT + " WHERE s.code = ? COLLATE NOCASE OR s.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no trunk survey {ref!r}")
-    return row
+    return resolve_ref(store, _SURVEY_SELECT, ref, "trunk survey", key="s.code")
 
 
 def get_treatment(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        _TREATMENT_SELECT + " WHERE t.code = ? COLLATE NOCASE OR t.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no trunk treatment {ref!r}")
-    return row
+    return resolve_ref(store, _TREATMENT_SELECT, ref, "trunk treatment", key="t.code")
 
 
 def _recorded_surveys(store: Store, planting_id: int) -> list[sqlite3.Row]:

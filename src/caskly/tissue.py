@@ -38,9 +38,8 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, get_block, get_planting, on_date
+from caskly.common import entity_auditor, get_block, get_planting, on_date, resolve_ref
 from caskly.errors import (
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -176,15 +175,14 @@ def rating(tissue: str, stage: str, nutrient: str, value_milli: int) -> str:
 
 
 def get_sample(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT s.*, b.code AS block_code FROM tissue_samples s"
-        " JOIN blocks b ON b.id = s.block_id"
-        " WHERE s.code = ? COLLATE NOCASE OR s.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT s.*, b.code AS block_code FROM tissue_samples s JOIN blocks b ON"
+        " b.id = s.block_id",
+        ref,
+        "tissue sample",
+        key="s.code",
     )
-    if row is None:
-        raise NotFoundError(f"no tissue sample {ref!r}")
-    return row
 
 
 def _results(store: Store, sample_id: int) -> list[sqlite3.Row]:

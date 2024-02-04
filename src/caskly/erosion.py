@@ -38,7 +38,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, get_block, on_date
+from caskly.common import entity_auditor, get_block, on_date, resolve_ref
 from caskly.errors import (
     NotFoundError,
     TransitionError,
@@ -127,27 +127,25 @@ def _money(value: str | None, field: str) -> int | None:
 
 
 def get_feature(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT f.*, b.code AS block_code FROM erosion_features f"
-        " JOIN blocks b ON b.id = f.block_id"
-        " WHERE f.code = ? COLLATE NOCASE OR f.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT f.*, b.code AS block_code FROM erosion_features f JOIN blocks b"
+        " ON b.id = f.block_id",
+        ref,
+        "erosion feature",
+        key="f.code",
     )
-    if row is None:
-        raise NotFoundError(f"no erosion feature {ref!r}")
-    return row
 
 
 def get_work(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT w.*, f.code AS feature_code FROM erosion_works w"
-        " JOIN erosion_features f ON f.id = w.feature_id"
-        " WHERE w.code = ? COLLATE NOCASE OR w.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT w.*, f.code AS feature_code FROM erosion_works w JOIN"
+        " erosion_features f ON f.id = w.feature_id",
+        ref,
+        "erosion work",
+        key="w.code",
     )
-    if row is None:
-        raise NotFoundError(f"no erosion work {ref!r}")
-    return row
 
 
 def _latest_assessment(store: Store, feature_id: int) -> sqlite3.Row | None:

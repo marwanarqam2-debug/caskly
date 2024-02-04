@@ -39,10 +39,9 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, litres, on_date, parse_litres
+from caskly.common import entity_auditor, litres, on_date, parse_litres, resolve_ref
 from caskly.errors import (
     InsufficientError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -124,14 +123,8 @@ def _parse_sugar(value: str, field: str) -> int:
 
 
 def _by_code(store: Store, table: str, ref: str, label: str) -> sqlite3.Row:
-    row = store.one(
-        f"SELECT * FROM {table}"  # noqa: S608 - table is a literal below
-        " WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no {label} {ref!r}")
-    return row
+    # Table names are literals at the call sites below.
+    return resolve_ref(store, f"SELECT * FROM {table}", ref, label)  # noqa: S608
 
 
 def get_style(store: Store, ref: str) -> sqlite3.Row:
@@ -143,13 +136,7 @@ def get_spirit(store: Store, ref: str) -> sqlite3.Row:
 
 
 def get_lot(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        _LOT_SELECT + " WHERE l.code = ? COLLATE NOCASE OR l.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no fortified lot {ref!r}")
-    return row
+    return resolve_ref(store, _LOT_SELECT, ref, "fortified lot", key="l.code")
 
 
 def _insert(store: Store, table: str, **columns: Any) -> int:

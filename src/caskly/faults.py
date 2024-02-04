@@ -25,7 +25,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, litres, on_date, parse_litres
+from caskly.common import entity_auditor, litres, on_date, parse_litres, resolve_ref
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -154,39 +154,22 @@ def _reading(value: int) -> str:
     return format_scaled(value, 1000)
 
 
-def _get(store: Store, sql: str, ref: str, label: str) -> sqlite3.Row:
-    row = store.one(sql, (ref, int(ref) if ref.isdigit() else -1))
-    if row is None:
-        raise NotFoundError(f"no {label} {ref!r}")
-    return row
-
-
 def get_fault_type(store: Store, ref: str) -> sqlite3.Row:
-    return _get(
-        store,
-        "SELECT * FROM fault_types WHERE code = ? COLLATE NOCASE OR id = ?",
-        ref,
-        "fault type",
-    )
+    return resolve_ref(store, "SELECT * FROM fault_types", ref, "fault type")
 
 
 def get_case(store: Store, ref: str) -> sqlite3.Row:
-    return _get(
-        store,
-        _CASE_SELECT + " WHERE c.code = ? COLLATE NOCASE OR c.id = ?",
-        ref,
-        "fault case",
-    )
+    return resolve_ref(store, _CASE_SELECT, ref, "fault case", key="c.code")
 
 
 def get_plan(store: Store, ref: str) -> sqlite3.Row:
-    return _get(
+    return resolve_ref(
         store,
         "SELECT p.*, c.code AS case_code, c.lot_ref AS lot_ref"
-        " FROM fault_plans p JOIN fault_cases c ON c.id = p.case_id"
-        " WHERE p.code = ? COLLATE NOCASE OR p.id = ?",
+        " FROM fault_plans p JOIN fault_cases c ON c.id = p.case_id",
         ref,
         "remediation plan",
+        key="p.code",
     )
 
 

@@ -32,7 +32,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import on_date
+from caskly.common import on_date, resolve_ref
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -59,13 +59,9 @@ DEPOSIT_STATUSES = ("stored", "empty")
 
 
 def get_account(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM cellarage_accounts WHERE code = ? COLLATE NOCASE" " OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store, "SELECT * FROM cellarage_accounts", ref, "cellarage account"
     )
-    if row is None:
-        raise NotFoundError(f"no cellarage account {ref!r}")
-    return row
 
 
 def _months_between(start: date, end: date) -> int:

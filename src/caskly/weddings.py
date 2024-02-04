@@ -31,11 +31,10 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import ledger_sum, on_date
+from caskly.common import ledger_sum, on_date, resolve_ref
 from caskly.errors import (
     ConflictError,
     InsufficientError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -70,23 +69,11 @@ def refund_percent_for(days_notice: int) -> int:
 
 
 def get_space(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM venue_spaces WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no venue space {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM venue_spaces", ref, "venue space")
 
 
 def get_booking(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM venue_bookings WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no venue booking {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM venue_bookings", ref, "venue booking")
 
 
 def _extras_cents(store: Store, booking_id: int) -> int:

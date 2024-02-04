@@ -52,10 +52,9 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, get_planting, on_date
+from caskly.common import entity_auditor, get_planting, on_date, resolve_ref
 from caskly.errors import (
     ConflictError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -144,47 +143,38 @@ def _money(value: str | None, field: str) -> int | None:
 
 
 def get_programme(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT p.*, pl.block_id, pl.vine_count AS planting_vines,"
-        " pl.status AS planting_status, b.code AS block_code,"
-        " v.name AS variety_name"
-        " FROM pruning_programmes p"
-        " JOIN plantings pl ON pl.id = p.planting_id"
-        " JOIN blocks b ON b.id = pl.block_id"
-        " JOIN varieties v ON v.id = pl.variety_id"
-        " WHERE p.code = ? COLLATE NOCASE OR p.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT p.*, pl.block_id, pl.vine_count AS planting_vines, pl.status AS"
+        " planting_status, b.code AS block_code, v.name AS variety_name FROM"
+        " pruning_programmes p JOIN plantings pl ON pl.id = p.planting_id JOIN"
+        " blocks b ON b.id = pl.block_id JOIN varieties v ON v.id = pl.variety_id",
+        ref,
+        "pruning programme",
+        key="p.code",
     )
-    if row is None:
-        raise NotFoundError(f"no pruning programme {ref!r}")
-    return row
 
 
 def get_pass(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT pa.*, p.code AS programme_code"
-        " FROM pruning_passes pa"
-        " JOIN pruning_programmes p ON p.id = pa.programme_id"
-        " WHERE pa.code = ? COLLATE NOCASE OR pa.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT pa.*, p.code AS programme_code FROM pruning_passes pa JOIN"
+        " pruning_programmes p ON p.id = pa.programme_id",
+        ref,
+        "pruning pass",
+        key="pa.code",
     )
-    if row is None:
-        raise NotFoundError(f"no pruning pass {ref!r}")
-    return row
 
 
 def get_sample(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT s.*, p.code AS programme_code,"
-        " p.target_buds_per_vine"
-        " FROM pruning_samples s"
-        " JOIN pruning_programmes p ON p.id = s.programme_id"
-        " WHERE s.code = ? COLLATE NOCASE OR s.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT s.*, p.code AS programme_code, p.target_buds_per_vine FROM"
+        " pruning_samples s JOIN pruning_programmes p ON p.id = s.programme_id",
+        ref,
+        "pruning sample",
+        key="s.code",
     )
-    if row is None:
-        raise NotFoundError(f"no pruning sample {ref!r}")
-    return row
 
 
 def _final_prune_vines(store: Store, programme_id: int) -> int:

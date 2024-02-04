@@ -29,6 +29,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from caskly.bottling import get_run
+from caskly.common import resolve_ref
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -69,13 +70,7 @@ NEAR_EXPIRY_DAYS = 30
 
 
 def get_supply(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM supplies WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no supply {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM supplies", ref, "supply")
 
 
 def _get_lot(store: Store, supply_id: int, lot_code: str) -> sqlite3.Row:

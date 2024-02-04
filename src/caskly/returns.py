@@ -39,7 +39,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import row_auditor
+from caskly.common import resolve_ref, row_auditor
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -102,18 +102,16 @@ CREDIT_STATUSES = (
 
 def get_return(store: Store, ref: str) -> sqlite3.Row:
     """Resolve a return by code (case-insensitive) or numeric id."""
-    row = store.one(
+    return resolve_ref(
+        store,
         "SELECT r.*, o.code AS order_code, o.status AS order_status,"
-        " o.discount_pct_x100, c.code AS customer_code,"
-        " c.name AS customer_name FROM customer_returns r"
-        " JOIN orders o ON o.id = r.order_id"
-        " JOIN customers c ON c.id = o.customer_id"
-        " WHERE r.code = ? COLLATE NOCASE OR r.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+        " o.discount_pct_x100, c.code AS customer_code, c.name AS customer_name"
+        " FROM customer_returns r JOIN orders o ON o.id = r.order_id JOIN"
+        " customers c ON c.id = o.customer_id",
+        ref,
+        "customer return",
+        key="r.code",
     )
-    if row is None:
-        raise NotFoundError(f"no customer return {ref!r}")
-    return row
 
 
 def _lines(store: Store, return_id: int) -> list[sqlite3.Row]:

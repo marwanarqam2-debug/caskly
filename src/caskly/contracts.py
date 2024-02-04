@@ -26,7 +26,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import get_variety
+from caskly.common import get_variety, resolve_ref
 from caskly.errors import (
     ConflictError,
     NotFoundError,
@@ -56,27 +56,19 @@ DELIVERY_STATUSES = ("pending", "accepted", "rejected")
 
 
 def get_grower(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM growers WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no grower {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM growers", ref, "grower")
 
 
 def get_contract(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT c.*, g.code AS grower_code, g.name AS grower_name,"
-        " v.name AS variety_name FROM grape_contracts c"
-        " JOIN growers g ON g.id = c.grower_id"
-        " JOIN varieties v ON v.id = c.variety_id"
-        " WHERE c.code = ? COLLATE NOCASE OR c.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT c.*, g.code AS grower_code, g.name AS grower_name, v.name AS"
+        " variety_name FROM grape_contracts c JOIN growers g ON g.id ="
+        " c.grower_id JOIN varieties v ON v.id = c.variety_id",
+        ref,
+        "grape contract",
+        key="c.code",
     )
-    if row is None:
-        raise NotFoundError(f"no grape contract {ref!r}")
-    return row
 
 
 def _deliveries(store: Store, contract_id: int) -> list[sqlite3.Row]:

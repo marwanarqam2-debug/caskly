@@ -18,7 +18,7 @@ import sqlite3
 from typing import Any
 
 from caskly.cellar import LOT_STYLES, get_lot, get_vessel
-from caskly.common import litres, parse_litres
+from caskly.common import litres, parse_litres, resolve_ref
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -49,17 +49,16 @@ FULL_PERCENT_X100 = 10000
 
 def get_plan(store: Store, ref: str) -> sqlite3.Row:
     """Resolve a blend plan by code (case-insensitive) or numeric id."""
-    row = store.one(
-        "SELECT b.*, d.code AS destination_lot_code,"
-        " v.code AS destination_vessel_code FROM blend_plans b"
-        " LEFT JOIN wine_lots d ON d.id = b.destination_lot_id"
-        " LEFT JOIN vessels v ON v.id = b.destination_vessel_id"
-        " WHERE b.code = ? COLLATE NOCASE OR b.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT b.*, d.code AS destination_lot_code, v.code AS"
+        " destination_vessel_code FROM blend_plans b LEFT JOIN wine_lots d ON"
+        " d.id = b.destination_lot_id LEFT JOIN vessels v ON v.id ="
+        " b.destination_vessel_id",
+        ref,
+        "blend plan",
+        key="b.code",
     )
-    if row is None:
-        raise NotFoundError(f"no blend plan {ref!r}")
-    return row
 
 
 def components_of(store: Store, plan_id: int) -> list[sqlite3.Row]:

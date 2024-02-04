@@ -42,10 +42,9 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import entity_auditor, get_block, on_date
+from caskly.common import entity_auditor, get_block, on_date, resolve_ref
 from caskly.errors import (
     ConflictError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -124,13 +123,7 @@ def severity(incidence_pct: float) -> str:
 
 
 def get_deterrent(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM wildlife_deterrents" " WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no deterrent {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM wildlife_deterrents", ref, "deterrent")
 
 
 def _observation_sql() -> str:
@@ -141,13 +134,9 @@ def _observation_sql() -> str:
 
 
 def get_observation(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        _observation_sql() + " WHERE o.code = ? COLLATE NOCASE OR o.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store, _observation_sql(), ref, "wildlife observation", key="o.code"
     )
-    if row is None:
-        raise NotFoundError(f"no wildlife observation {ref!r}")
-    return row
 
 
 def _covering_deterrents(store: Store, block_id: int, on: date) -> list[dict[str, Any]]:

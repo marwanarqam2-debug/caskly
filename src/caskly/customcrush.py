@@ -34,10 +34,15 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, litres, on_date, parse_litres
+from caskly.common import (
+    entity_auditor,
+    litres,
+    on_date,
+    parse_litres,
+    resolve_ref,
+)
 from caskly.errors import (
     InsufficientError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -76,26 +81,19 @@ _audit = entity_auditor("custom_crush")
 
 
 def get_client(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM crush_clients WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no custom-crush client {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM crush_clients", ref, "custom-crush client")
 
 
 def get_contract(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT k.*, c.code AS client_code, c.name AS client_name,"
-        " c.status AS client_status FROM crush_contracts k"
-        " JOIN crush_clients c ON c.id = k.client_id"
-        " WHERE k.code = ? COLLATE NOCASE OR k.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT k.*, c.code AS client_code, c.name AS client_name, c.status AS"
+        " client_status FROM crush_contracts k JOIN crush_clients c ON c.id ="
+        " k.client_id",
+        ref,
+        "custom-crush contract",
+        key="k.code",
     )
-    if row is None:
-        raise NotFoundError(f"no custom-crush contract {ref!r}")
-    return row
 
 
 def _tonnes(kg_grams: int) -> str:

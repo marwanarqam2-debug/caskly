@@ -31,9 +31,8 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, get_block, on_date
+from caskly.common import entity_auditor, get_block, on_date, resolve_ref
 from caskly.errors import (
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -85,27 +84,19 @@ def risk_for(guaiacol_scaled: int, methyl_scaled: int) -> str:
 
 
 def get_event(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM smoke_events WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no smoke event {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM smoke_events", ref, "smoke event")
 
 
 def get_sample(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT s.*, e.code AS event_code, b.code AS block_code"
-        " FROM smoke_samples s"
-        " JOIN smoke_events e ON e.id = s.event_id"
-        " JOIN blocks b ON b.id = s.block_id"
-        " WHERE s.code = ? COLLATE NOCASE OR s.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT s.*, e.code AS event_code, b.code AS block_code FROM"
+        " smoke_samples s JOIN smoke_events e ON e.id = s.event_id JOIN blocks b"
+        " ON b.id = s.block_id",
+        ref,
+        "smoke sample",
+        key="s.code",
     )
-    if row is None:
-        raise NotFoundError(f"no smoke sample {ref!r}")
-    return row
 
 
 def _exposure_index(store: Store, event_id: int, block_id: int | None) -> int:

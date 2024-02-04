@@ -19,6 +19,7 @@ import argparse
 import sqlite3
 from typing import Any
 
+from caskly.common import resolve_ref
 from caskly.customers import get_customer
 from caskly.errors import (
     InsufficientError,
@@ -189,18 +190,16 @@ def set_membership_status(store: Store, args: argparse.Namespace) -> dict[str, A
 
 
 def get_shipment(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT s.*, c.code AS customer_code, m.tier AS tier,"
-        " m.discount_pct_x100 AS discount_pct_x100,"
-        " m.status AS membership_status FROM club_shipments s"
-        " JOIN club_memberships m ON m.id = s.membership_id"
-        " JOIN customers c ON c.id = m.customer_id"
-        " WHERE s.code = ? COLLATE NOCASE OR s.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT s.*, c.code AS customer_code, m.tier AS tier, m.discount_pct_x100"
+        " AS discount_pct_x100, m.status AS membership_status FROM club_shipments"
+        " s JOIN club_memberships m ON m.id = s.membership_id JOIN customers c ON"
+        " c.id = m.customer_id",
+        ref,
+        "club shipment",
+        key="s.code",
     )
-    if row is None:
-        raise NotFoundError(f"no club shipment {ref!r}")
-    return row
 
 
 def shipment_lines(store: Store, shipment_id: int) -> list[sqlite3.Row]:

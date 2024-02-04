@@ -32,7 +32,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import entity_auditor, get_block, on_date
+from caskly.common import entity_auditor, get_block, on_date, resolve_ref
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -72,15 +72,14 @@ def _add_months(day: date, months: int) -> date:
 
 
 def get_lease(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT l.*, b.code AS block_code FROM leases l"
-        " LEFT JOIN blocks b ON b.id = l.block_id"
-        " WHERE l.code = ? COLLATE NOCASE OR l.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT l.*, b.code AS block_code FROM leases l LEFT JOIN blocks b ON"
+        " b.id = l.block_id",
+        ref,
+        "lease",
+        key="l.code",
     )
-    if row is None:
-        raise NotFoundError(f"no lease {ref!r}")
-    return row
 
 
 _audit = entity_auditor("")

@@ -43,10 +43,15 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import entity_auditor, get_planting, get_variety, on_date
+from caskly.common import (
+    entity_auditor,
+    get_planting,
+    get_variety,
+    on_date,
+    resolve_ref,
+)
 from caskly.errors import (
     ConflictError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -165,18 +170,15 @@ def get_target(store: Store, planting_id: int, season_year: int) -> sqlite3.Row 
 
 
 def get_sample(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT s.*, b.code AS block_code, v.name AS variety_name"
-        " FROM maturity_samples s"
-        " JOIN plantings pl ON pl.id = s.planting_id"
-        " JOIN blocks b ON b.id = pl.block_id"
-        " JOIN varieties v ON v.id = pl.variety_id"
-        " WHERE s.code = ? COLLATE NOCASE OR s.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT s.*, b.code AS block_code, v.name AS variety_name FROM"
+        " maturity_samples s JOIN plantings pl ON pl.id = s.planting_id JOIN"
+        " blocks b ON b.id = pl.block_id JOIN varieties v ON v.id = pl.variety_id",
+        ref,
+        "maturity sample",
+        key="s.code",
     )
-    if row is None:
-        raise NotFoundError(f"no maturity sample {ref!r}")
-    return row
 
 
 def target_view(row: sqlite3.Row) -> dict[str, Any]:

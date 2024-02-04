@@ -38,7 +38,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, get_block, on_date
+from caskly.common import entity_auditor, get_block, on_date, resolve_ref
 from caskly.errors import (
     NotFoundError,
     TransitionError,
@@ -134,27 +134,25 @@ def _money(value: str | None, field: str) -> int | None:
 
 
 def get_stand(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT s.*, b.code AS block_code, b.area_m2 AS block_area_m2"
-        " FROM covercrop_stands s JOIN blocks b ON b.id = s.block_id"
-        " WHERE s.code = ? COLLATE NOCASE OR s.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT s.*, b.code AS block_code, b.area_m2 AS block_area_m2 FROM"
+        " covercrop_stands s JOIN blocks b ON b.id = s.block_id",
+        ref,
+        "cover crop stand",
+        key="s.code",
     )
-    if row is None:
-        raise NotFoundError(f"no cover crop stand {ref!r}")
-    return row
 
 
 def get_operation(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT o.*, s.code AS stand_code FROM covercrop_operations o"
-        " JOIN covercrop_stands s ON s.id = o.stand_id"
-        " WHERE o.code = ? COLLATE NOCASE OR o.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT o.*, s.code AS stand_code FROM covercrop_operations o JOIN"
+        " covercrop_stands s ON s.id = o.stand_id",
+        ref,
+        "cover crop operation",
+        key="o.code",
     )
-    if row is None:
-        raise NotFoundError(f"no cover crop operation {ref!r}")
-    return row
 
 
 def _latest_assessment(store: Store, stand_id: int) -> sqlite3.Row | None:

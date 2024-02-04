@@ -51,9 +51,8 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_lot
-from caskly.common import entity_auditor, litres, on_date
+from caskly.common import entity_auditor, litres, on_date, resolve_ref
 from caskly.errors import (
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -167,45 +166,39 @@ def _require_open_lot(lot: sqlite3.Row, action: str) -> None:
 
 
 def get_test(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT t.*, l.code AS lot_code, l.status AS lot_status,"
-        " l.volume_ml AS lot_volume_ml FROM protein_tests t"
-        " JOIN wine_lots l ON l.id = t.lot_id"
-        " WHERE t.code = ? COLLATE NOCASE OR t.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT t.*, l.code AS lot_code, l.status AS lot_status, l.volume_ml AS"
+        " lot_volume_ml FROM protein_tests t JOIN wine_lots l ON l.id = t.lot_id",
+        ref,
+        "protein test",
+        key="t.code",
     )
-    if row is None:
-        raise NotFoundError(f"no protein test {ref!r}")
-    return row
 
 
 def get_trial(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT tr.*, l.code AS lot_code, l.status AS lot_status,"
-        " t.code AS test_code FROM bentonite_trials tr"
-        " JOIN wine_lots l ON l.id = tr.lot_id"
-        " LEFT JOIN protein_tests t ON t.id = tr.test_id"
-        " WHERE tr.code = ? COLLATE NOCASE OR tr.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT tr.*, l.code AS lot_code, l.status AS lot_status, t.code AS"
+        " test_code FROM bentonite_trials tr JOIN wine_lots l ON l.id = tr.lot_id"
+        " LEFT JOIN protein_tests t ON t.id = tr.test_id",
+        ref,
+        "bentonite trial",
+        key="tr.code",
     )
-    if row is None:
-        raise NotFoundError(f"no bentonite trial {ref!r}")
-    return row
 
 
 def get_treatment(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT tr.*, l.code AS lot_code, l.status AS lot_status,"
-        " l.style AS lot_style, l.volume_ml AS lot_volume_ml,"
-        " t.code AS trial_code FROM protein_treatments tr"
-        " JOIN wine_lots l ON l.id = tr.lot_id"
-        " LEFT JOIN bentonite_trials t ON t.id = tr.trial_id"
-        " WHERE tr.code = ? COLLATE NOCASE OR tr.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT tr.*, l.code AS lot_code, l.status AS lot_status, l.style AS"
+        " lot_style, l.volume_ml AS lot_volume_ml, t.code AS trial_code FROM"
+        " protein_treatments tr JOIN wine_lots l ON l.id = tr.lot_id LEFT JOIN"
+        " bentonite_trials t ON t.id = tr.trial_id",
+        ref,
+        "protein treatment",
+        key="tr.code",
     )
-    if row is None:
-        raise NotFoundError(f"no protein treatment {ref!r}")
-    return row
 
 
 def _latest_test(store: Store, lot_id: int) -> sqlite3.Row | None:

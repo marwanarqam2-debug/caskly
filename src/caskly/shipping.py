@@ -30,7 +30,13 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import entity_auditor, litres, on_date, parse_litres
+from caskly.common import (
+    entity_auditor,
+    litres,
+    on_date,
+    parse_litres,
+    resolve_ref,
+)
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -86,25 +92,18 @@ def _zip(value: str) -> str:
 
 
 def get_permit(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM ship_permits WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no shipping permit {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM ship_permits", ref, "shipping permit")
 
 
 def get_shipment(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT s.*, p.code AS permit_code, p.state AS permit_state"
-        " FROM shipments s JOIN ship_permits p ON p.id = s.permit_id"
-        " WHERE s.code = ? COLLATE NOCASE OR s.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT s.*, p.code AS permit_code, p.state AS permit_state FROM"
+        " shipments s JOIN ship_permits p ON p.id = s.permit_id",
+        ref,
+        "shipment",
+        key="s.code",
     )
-    if row is None:
-        raise NotFoundError(f"no shipment {ref!r}")
-    return row
 
 
 _audit = entity_auditor("")

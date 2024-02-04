@@ -28,7 +28,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import get_block
+from caskly.common import get_block, resolve_ref
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -61,13 +61,7 @@ def _require_season(value: int) -> int:
 
 
 def _get_source(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM water_sources" " WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no water source {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM water_sources", ref, "water source")
 
 
 def _allocation(store: Store, source_id: int, season: int) -> sqlite3.Row | None:

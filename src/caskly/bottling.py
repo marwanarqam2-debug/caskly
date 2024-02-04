@@ -19,7 +19,7 @@ import sqlite3
 from typing import Any
 
 from caskly.cellar import get_lot
-from caskly.common import litres, parse_litres, sync_vessel_status
+from caskly.common import litres, parse_litres, resolve_ref, sync_vessel_status
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -53,17 +53,16 @@ DO_LIMIT_X100 = 100
 
 def get_run(store: Store, ref: str) -> sqlite3.Row:
     """Resolve a bottling run by code (case-insensitive) or numeric id."""
-    row = store.one(
-        "SELECT r.*, l.code AS lot_code, l.vintage AS lot_vintage,"
-        " l.style AS lot_style, l.volume_ml AS lot_volume_ml,"
-        " l.status AS lot_status, l.vessel_id AS lot_vessel_id"
-        " FROM bottling_runs r JOIN wine_lots l ON l.id = r.lot_id"
-        " WHERE r.code = ? COLLATE NOCASE OR r.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT r.*, l.code AS lot_code, l.vintage AS lot_vintage, l.style AS"
+        " lot_style, l.volume_ml AS lot_volume_ml, l.status AS lot_status,"
+        " l.vessel_id AS lot_vessel_id FROM bottling_runs r JOIN wine_lots l ON"
+        " l.id = r.lot_id",
+        ref,
+        "bottling run",
+        key="r.code",
     )
-    if row is None:
-        raise NotFoundError(f"no bottling run {ref!r}")
-    return row
 
 
 def _run_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:

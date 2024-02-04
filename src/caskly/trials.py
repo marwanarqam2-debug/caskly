@@ -33,7 +33,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import on_date
+from caskly.common import on_date, resolve_ref
 from caskly.errors import (
     ConflictError,
     NotFoundError,
@@ -71,13 +71,7 @@ SCALE = 100
 
 
 def get_trial(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM research_trials WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no research trial {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM research_trials", ref, "research trial")
 
 
 def get_treatment(store: Store, trial_id: int, ref: str) -> sqlite3.Row:

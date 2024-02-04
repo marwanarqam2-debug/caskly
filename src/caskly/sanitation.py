@@ -20,7 +20,7 @@ from collections.abc import Callable
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import entity_auditor, litres, on_date, parse_litres
+from caskly.common import entity_auditor, litres, on_date, parse_litres, resolve_ref
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -90,33 +90,17 @@ def _int_scalar(store: Store, sql: str, params: tuple[Any, ...] = ()) -> int:
 
 
 def get_plan(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM sanitation_plans" " WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no sanitation plan {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM sanitation_plans", ref, "sanitation plan")
 
 
 def get_asset(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        _ASSET_SELECT + " WHERE a.code = ? COLLATE NOCASE OR a.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no sanitation asset {ref!r}")
-    return row
+    return resolve_ref(store, _ASSET_SELECT, ref, "sanitation asset", key="a.code")
 
 
 def get_chemical(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM sanitation_chemicals" " WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store, "SELECT * FROM sanitation_chemicals", ref, "sanitation chemical"
     )
-    if row is None:
-        raise NotFoundError(f"no sanitation chemical {ref!r}")
-    return row
 
 
 def get_clean(store: Store, clean_id: int) -> sqlite3.Row:

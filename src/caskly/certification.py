@@ -28,7 +28,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import get_block
+from caskly.common import get_block, resolve_ref
 from caskly.errors import (
     ConflictError,
     NotFoundError,
@@ -72,15 +72,14 @@ EXPIRY_WARNING_DAYS = 90
 
 
 def _get_cert(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT c.*, b.code AS block_code FROM certifications c"
-        " LEFT JOIN blocks b ON b.id = c.block_id"
-        " WHERE c.code = ? COLLATE NOCASE OR c.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT c.*, b.code AS block_code FROM certifications c LEFT JOIN blocks"
+        " b ON b.id = c.block_id",
+        ref,
+        "certification",
+        key="c.code",
     )
-    if row is None:
-        raise NotFoundError(f"no certification {ref!r}")
-    return row
 
 
 def _get_audit(store: Store, audit_id: int) -> sqlite3.Row:

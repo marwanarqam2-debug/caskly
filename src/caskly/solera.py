@@ -41,7 +41,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import entity_auditor, litres, on_date, parse_litres
+from caskly.common import entity_auditor, litres, on_date, parse_litres, resolve_ref
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -86,13 +86,7 @@ _audit = entity_auditor("solera")
 
 
 def get_system(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM solera_systems WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no solera system {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM solera_systems", ref, "solera system")
 
 
 def scales_of(store: Store, system_id: int) -> list[sqlite3.Row]:

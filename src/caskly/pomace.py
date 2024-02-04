@@ -27,7 +27,7 @@ from collections.abc import Callable
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import entity_auditor, litres, on_date, parse_litres
+from caskly.common import entity_auditor, litres, on_date, parse_litres, resolve_ref
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -134,14 +134,8 @@ def _parse_units(value: str, field: str, unit: str) -> int:
 
 
 def _by_code(store: Store, table: str, ref: str, label: str) -> sqlite3.Row:
-    row = store.one(
-        f"SELECT * FROM {table}"  # noqa: S608 - table is a literal below
-        " WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no {label} {ref!r}")
-    return row
+    # Table names are literals at the call sites below.
+    return resolve_ref(store, f"SELECT * FROM {table}", ref, label)  # noqa: S608
 
 
 def get_stream(store: Store, ref: str) -> sqlite3.Row:
@@ -153,25 +147,18 @@ def get_buyer(store: Store, ref: str) -> sqlite3.Row:
 
 
 def get_contract(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT c.*, bu.code AS buyer_code FROM pomace_contracts c"  # noqa: S608
-        " JOIN pomace_buyers bu ON bu.id = c.buyer_id"
-        " WHERE c.code = ? COLLATE NOCASE OR c.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT c.*, bu.code AS buyer_code FROM pomace_contracts c JOIN"
+        " pomace_buyers bu ON bu.id = c.buyer_id",
+        ref,
+        "byproduct contract",
+        key="c.code",
     )
-    if row is None:
-        raise NotFoundError(f"no byproduct contract {ref!r}")
-    return row
 
 
 def get_batch(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        _BATCH_SELECT + " WHERE b.code = ? COLLATE NOCASE OR b.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no byproduct batch {ref!r}")
-    return row
+    return resolve_ref(store, _BATCH_SELECT, ref, "byproduct batch", key="b.code")
 
 
 def get_run(store: Store, run_id: int) -> sqlite3.Row:
@@ -182,13 +169,7 @@ def get_run(store: Store, run_id: int) -> sqlite3.Row:
 
 
 def get_sale(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        _SALE_SELECT + " WHERE sa.code = ? COLLATE NOCASE OR sa.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no byproduct sale {ref!r}")
-    return row
+    return resolve_ref(store, _SALE_SELECT, ref, "byproduct sale", key="sa.code")
 
 
 def _batch_quantities(store: Store, batch_id: int) -> dict[str, int]:

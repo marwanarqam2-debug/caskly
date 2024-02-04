@@ -32,7 +32,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import draw_bottles, row_auditor
+from caskly.common import draw_bottles, resolve_ref, row_auditor
 from caskly.errors import (
     NotFoundError,
     TransitionError,
@@ -76,13 +76,7 @@ def medal_for(score_x10: int, show: sqlite3.Row) -> str:
 
 def get_show(store: Store, ref: str) -> sqlite3.Row:
     """Resolve a show by code (case-insensitive) or numeric id."""
-    row = store.one(
-        "SELECT * FROM wine_shows WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no wine show {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM wine_shows", ref, "wine show")
 
 
 def _entries(store: Store, show_id: int) -> list[sqlite3.Row]:

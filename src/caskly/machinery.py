@@ -31,7 +31,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import on_date
+from caskly.common import on_date, resolve_ref
 from caskly.errors import (
     NotFoundError,
     TransitionError,
@@ -68,13 +68,7 @@ BREAKDOWN_KINDS = ("engine", "hydraulics", "electrical", "tyre", "pto", "other")
 
 
 def get_machine(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM machines WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no machine {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM machines", ref, "machine")
 
 
 def _open_breakdowns(store: Store, machine_id: int) -> int:

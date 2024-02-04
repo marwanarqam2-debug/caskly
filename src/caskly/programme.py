@@ -25,10 +25,9 @@ import sqlite3
 from datetime import timedelta
 from typing import Any
 
-from caskly.common import get_block
+from caskly.common import get_block, resolve_ref
 from caskly.errors import (
     ConflictError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -61,15 +60,14 @@ STATUSES = ("draft", "active", "cancelled")
 
 
 def get_programme(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT pr.*, b.code AS block_code FROM spray_programmes pr"
-        " JOIN blocks b ON b.id = pr.block_id"
-        " WHERE pr.code = ? COLLATE NOCASE OR pr.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT pr.*, b.code AS block_code FROM spray_programmes pr JOIN blocks b"
+        " ON b.id = pr.block_id",
+        ref,
+        "spray programme",
+        key="pr.code",
     )
-    if row is None:
-        raise NotFoundError(f"no spray programme {ref!r}")
-    return row
 
 
 def _steps(store: Store, programme_id: int) -> list[sqlite3.Row]:

@@ -18,7 +18,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import get_block
+from caskly.common import get_block, resolve_ref
 from caskly.errors import (
     NotFoundError,
     TransitionError,
@@ -57,13 +57,7 @@ TASK_STATUSES = ("open", "in_progress", "done", "cancelled")
 
 
 def get_equipment(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM equipment WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no equipment {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM equipment", ref, "equipment")
 
 
 def next_service_due(row: sqlite3.Row) -> str | None:

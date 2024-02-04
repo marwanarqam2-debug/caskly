@@ -39,10 +39,9 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import entity_auditor, get_block, on_date
+from caskly.common import entity_auditor, get_block, on_date, resolve_ref
 from caskly.errors import (
     ConflictError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -112,39 +111,36 @@ def _money(value: str | None, field: str) -> int | None:
 
 
 def get_system(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT t.*, b.code AS block_code FROM trellis_systems t"
-        " JOIN blocks b ON b.id = t.block_id"
-        " WHERE t.code = ? COLLATE NOCASE OR t.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT t.*, b.code AS block_code FROM trellis_systems t JOIN blocks b ON"
+        " b.id = t.block_id",
+        ref,
+        "trellis system",
+        key="t.code",
     )
-    if row is None:
-        raise NotFoundError(f"no trellis system {ref!r}")
-    return row
 
 
 def get_inspection(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT i.*, t.code AS system_code FROM trellis_inspections i"
-        " JOIN trellis_systems t ON t.id = i.system_id"
-        " WHERE i.code = ? COLLATE NOCASE OR i.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT i.*, t.code AS system_code FROM trellis_inspections i JOIN"
+        " trellis_systems t ON t.id = i.system_id",
+        ref,
+        "trellis inspection",
+        key="i.code",
     )
-    if row is None:
-        raise NotFoundError(f"no trellis inspection {ref!r}")
-    return row
 
 
 def get_repair(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT r.*, t.code AS system_code FROM trellis_repairs r"
-        " JOIN trellis_systems t ON t.id = r.system_id"
-        " WHERE r.code = ? COLLATE NOCASE OR r.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT r.*, t.code AS system_code FROM trellis_repairs r JOIN"
+        " trellis_systems t ON t.id = r.system_id",
+        ref,
+        "trellis repair",
+        key="r.code",
     )
-    if row is None:
-        raise NotFoundError(f"no trellis repair {ref!r}")
-    return row
 
 
 def _latest_inspection(store: Store, system_id: int) -> sqlite3.Row | None:

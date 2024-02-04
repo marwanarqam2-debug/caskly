@@ -40,7 +40,13 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, get_planting, get_variety, on_date
+from caskly.common import (
+    entity_auditor,
+    get_planting,
+    get_variety,
+    on_date,
+    resolve_ref,
+)
 from caskly.errors import (
     NotFoundError,
     TransitionError,
@@ -100,33 +106,28 @@ def _money(value: str | None, field: str) -> int | None:
 
 
 def get_project(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT p.*, pl.block_id, pl.vine_count AS planting_vines,"
-        " b.code AS block_code, fv.name AS from_variety,"
-        " tv.name AS to_variety"
-        " FROM topwork_projects p"
-        " JOIN plantings pl ON pl.id = p.planting_id"
-        " JOIN blocks b ON b.id = pl.block_id"
-        " JOIN varieties fv ON fv.id = pl.variety_id"
-        " JOIN varieties tv ON tv.id = p.to_variety_id"
-        " WHERE p.code = ? COLLATE NOCASE OR p.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT p.*, pl.block_id, pl.vine_count AS planting_vines, b.code AS"
+        " block_code, fv.name AS from_variety, tv.name AS to_variety FROM"
+        " topwork_projects p JOIN plantings pl ON pl.id = p.planting_id JOIN"
+        " blocks b ON b.id = pl.block_id JOIN varieties fv ON fv.id ="
+        " pl.variety_id JOIN varieties tv ON tv.id = p.to_variety_id",
+        ref,
+        "topwork project",
+        key="p.code",
     )
-    if row is None:
-        raise NotFoundError(f"no topwork project {ref!r}")
-    return row
 
 
 def get_operation(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT o.*, p.code AS project_code FROM topwork_operations o"
-        " JOIN topwork_projects p ON p.id = o.project_id"
-        " WHERE o.code = ? COLLATE NOCASE OR o.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT o.*, p.code AS project_code FROM topwork_operations o JOIN"
+        " topwork_projects p ON p.id = o.project_id",
+        ref,
+        "topwork operation",
+        key="o.code",
     )
-    if row is None:
-        raise NotFoundError(f"no topwork operation {ref!r}")
-    return row
 
 
 def _latest_assessment(store: Store, project_id: int) -> sqlite3.Row | None:

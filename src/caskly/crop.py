@@ -21,9 +21,8 @@ import argparse
 import sqlite3
 from typing import Any
 
-from caskly.common import get_block, get_planting
+from caskly.common import get_block, get_planting, resolve_ref
 from caskly.errors import (
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -156,17 +155,15 @@ def estimate_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
 
 
 def get_estimate(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT e.*, b.code AS block_code, v.name AS variety_name"
-        " FROM crop_estimates e JOIN blocks b ON b.id = e.block_id"
-        " LEFT JOIN plantings p ON p.id = e.planting_id"
-        " LEFT JOIN varieties v ON v.id = p.variety_id"
-        " WHERE e.code = ? COLLATE NOCASE OR e.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT e.*, b.code AS block_code, v.name AS variety_name FROM"
+        " crop_estimates e JOIN blocks b ON b.id = e.block_id LEFT JOIN plantings"
+        " p ON p.id = e.planting_id LEFT JOIN varieties v ON v.id = p.variety_id",
+        ref,
+        "crop estimate",
+        key="e.code",
     )
-    if row is None:
-        raise NotFoundError(f"no crop estimate {ref!r}")
-    return row
 
 
 def add_estimate(store: Store, args: argparse.Namespace) -> dict[str, Any]:

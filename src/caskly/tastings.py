@@ -17,6 +17,7 @@ import argparse
 import sqlite3
 from typing import Any
 
+from caskly.common import resolve_ref
 from caskly.customers import get_customer
 from caskly.errors import (
     InsufficientError,
@@ -46,13 +47,7 @@ SEAT_HOLDING = ("booked", "attended")
 
 
 def get_tasting(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM tastings WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no tasting {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM tastings", ref, "tasting")
 
 
 def seats_taken(store: Store, tasting_id: int) -> int:

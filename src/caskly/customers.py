@@ -12,8 +12,8 @@ import argparse
 import sqlite3
 from typing import Any
 
+from caskly.common import resolve_ref
 from caskly.errors import (
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -36,13 +36,7 @@ CUSTOMER_STATUSES = ("active", "suspended")
 
 def get_customer(store: Store, ref: str) -> sqlite3.Row:
     """Resolve a customer by code (case-insensitive) or numeric id."""
-    row = store.one(
-        "SELECT * FROM customers WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no customer {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM customers", ref, "customer")
 
 
 def customer_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:

@@ -32,7 +32,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import entity_row_auditor, get_block
+from caskly.common import entity_row_auditor, get_block, resolve_ref
 from caskly.errors import (
     NotFoundError,
     TransitionError,
@@ -106,13 +106,7 @@ def sds_due(chemical: sqlite3.Row) -> date:
 
 def get_chemical(store: Store, ref: str) -> sqlite3.Row:
     """Resolve a chemical by code (case-insensitive) or numeric id."""
-    row = store.one(
-        "SELECT * FROM chemicals WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no chemical {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM chemicals", ref, "chemical")
 
 
 def _incompatible_with(
@@ -330,17 +324,15 @@ def archive_chemical(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def get_incident(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT i.*, c.code AS chemical_code, b.code AS block_code"
-        " FROM safety_incidents i"
-        " LEFT JOIN chemicals c ON c.id = i.chemical_id"
-        " LEFT JOIN blocks b ON b.id = i.block_id"
-        " WHERE i.code = ? COLLATE NOCASE OR i.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT i.*, c.code AS chemical_code, b.code AS block_code FROM"
+        " safety_incidents i LEFT JOIN chemicals c ON c.id = i.chemical_id LEFT"
+        " JOIN blocks b ON b.id = i.block_id",
+        ref,
+        "safety incident",
+        key="i.code",
     )
-    if row is None:
-        raise NotFoundError(f"no safety incident {ref!r}")
-    return row
 
 
 def _actions(store: Store, incident_id: int) -> list[sqlite3.Row]:

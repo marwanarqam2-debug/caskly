@@ -33,11 +33,10 @@ from datetime import date, timedelta
 from typing import Any
 
 from caskly.cellar import get_lot
-from caskly.common import entity_auditor, litres, on_date, parse_litres
+from caskly.common import entity_auditor, litres, on_date, parse_litres, resolve_ref
 from caskly.customers import get_customer
 from caskly.errors import (
     InsufficientError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -78,17 +77,15 @@ _audit = entity_auditor("keg")
 
 
 def get_keg(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT k.*, c.code AS customer_code, l.code AS lot_code"
-        " FROM kegs k"
-        " LEFT JOIN customers c ON c.id = k.current_customer_id"
-        " LEFT JOIN wine_lots l ON l.id = k.current_lot_id"
-        " WHERE k.code = ? COLLATE NOCASE OR k.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT k.*, c.code AS customer_code, l.code AS lot_code FROM kegs k LEFT"
+        " JOIN customers c ON c.id = k.current_customer_id LEFT JOIN wine_lots l"
+        " ON l.id = k.current_lot_id",
+        ref,
+        "keg",
+        key="k.code",
     )
-    if row is None:
-        raise NotFoundError(f"no keg {ref!r}")
-    return row
 
 
 def _event(

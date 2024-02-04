@@ -25,7 +25,7 @@ import argparse
 import sqlite3
 from typing import Any
 
-from caskly.common import get_block
+from caskly.common import get_block, resolve_ref
 from caskly.errors import (
     ConflictError,
     NotFoundError,
@@ -54,13 +54,7 @@ MAX_SHIFT_MINUTES = 16 * 60
 
 
 def _get_crew(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM crews WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no crew {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM crews", ref, "crew")
 
 
 def _get_shift(store: Store, shift_id: int) -> sqlite3.Row:

@@ -35,10 +35,15 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, litres, on_date, parse_litres
+from caskly.common import (
+    entity_auditor,
+    litres,
+    on_date,
+    parse_litres,
+    resolve_ref,
+)
 from caskly.errors import (
     InsufficientError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -82,49 +87,34 @@ _audit = entity_auditor("distillery")
 
 
 def get_still(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM stills WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no still {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM stills", ref, "still")
 
 
 def get_marc(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM marc_lots WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no marc lot {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM marc_lots", ref, "marc lot")
 
 
 def get_run(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT r.*, s.code AS still_code, m.code AS marc_code"
-        " FROM distillation_runs r"
-        " JOIN stills s ON s.id = r.still_id"
-        " JOIN marc_lots m ON m.id = r.marc_lot_id"
-        " WHERE r.code = ? COLLATE NOCASE OR r.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT r.*, s.code AS still_code, m.code AS marc_code FROM"
+        " distillation_runs r JOIN stills s ON s.id = r.still_id JOIN marc_lots m"
+        " ON m.id = r.marc_lot_id",
+        ref,
+        "distillation run",
+        key="r.code",
     )
-    if row is None:
-        raise NotFoundError(f"no distillation run {ref!r}")
-    return row
 
 
 def get_spirit(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT sp.*, r.code AS run_code FROM spirit_lots sp"
-        " JOIN distillation_runs r ON r.id = sp.run_id"
-        " WHERE sp.code = ? COLLATE NOCASE OR sp.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT sp.*, r.code AS run_code FROM spirit_lots sp JOIN"
+        " distillation_runs r ON r.id = sp.run_id",
+        ref,
+        "spirit lot",
+        key="sp.code",
     )
-    if row is None:
-        raise NotFoundError(f"no spirit lot {ref!r}")
-    return row
 
 
 def _lpa_ml(volume_ml: int, abv_scaled: int) -> int:

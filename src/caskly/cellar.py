@@ -23,7 +23,13 @@ import argparse
 import sqlite3
 from typing import Any
 
-from caskly.common import get_variety, litres, parse_litres, sync_vessel_status
+from caskly.common import (
+    get_variety,
+    litres,
+    parse_litres,
+    resolve_ref,
+    sync_vessel_status,
+)
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -80,28 +86,20 @@ MAX_YIELD_ML_PER_KG = 900
 
 def get_vessel(store: Store, ref: str) -> sqlite3.Row:
     """Resolve a vessel by code (case-insensitive) or numeric id."""
-    row = store.one(
-        "SELECT * FROM vessels WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no vessel {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM vessels", ref, "vessel")
 
 
 def get_lot(store: Store, ref: str) -> sqlite3.Row:
     """Resolve a wine lot by code (case-insensitive) or numeric id."""
-    row = store.one(
+    return resolve_ref(
+        store,
         "SELECT l.*, v.code AS vessel_code, v.capacity_ml AS vessel_capacity_ml,"
-        " vr.name AS variety_name FROM wine_lots l"
-        " LEFT JOIN vessels v ON v.id = l.vessel_id"
-        " LEFT JOIN varieties vr ON vr.id = l.variety_id"
-        " WHERE l.code = ? COLLATE NOCASE OR l.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+        " vr.name AS variety_name FROM wine_lots l LEFT JOIN vessels v ON v.id ="
+        " l.vessel_id LEFT JOIN varieties vr ON vr.id = l.variety_id",
+        ref,
+        "wine lot",
+        key="l.code",
     )
-    if row is None:
-        raise NotFoundError(f"no wine lot {ref!r}")
-    return row
 
 
 def _occupant(store: Store, vessel_id: int) -> sqlite3.Row | None:

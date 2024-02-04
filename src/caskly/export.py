@@ -34,7 +34,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import row_auditor
+from caskly.common import resolve_ref, row_auditor
 from caskly.customers import get_customer
 from caskly.errors import (
     ConflictError,
@@ -92,16 +92,15 @@ STANDARD_DOCUMENTS = (
 
 def get_consignment(store: Store, ref: str) -> sqlite3.Row:
     """Resolve a consignment by code (case-insensitive) or numeric id."""
-    row = store.one(
-        "SELECT e.*, c.code AS customer_code, c.name AS customer_name,"
-        " c.kind AS customer_kind FROM export_consignments e"
-        " JOIN customers c ON c.id = e.customer_id"
-        " WHERE e.code = ? COLLATE NOCASE OR e.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT e.*, c.code AS customer_code, c.name AS customer_name, c.kind AS"
+        " customer_kind FROM export_consignments e JOIN customers c ON c.id ="
+        " e.customer_id",
+        ref,
+        "export consignment",
+        key="e.code",
     )
-    if row is None:
-        raise NotFoundError(f"no export consignment {ref!r}")
-    return row
 
 
 def _lines(store: Store, consignment_id: int) -> list[sqlite3.Row]:

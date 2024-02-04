@@ -19,26 +19,45 @@ from caskly.store import Store
 from caskly.values import format_scaled, parse_date, parse_scaled
 
 
-def get_block(store: Store, ref: str) -> sqlite3.Row:
-    """Resolve a block by code (case-insensitive) or numeric id."""
+def resolve_ref(
+    store: Store,
+    select: str,
+    ref: str,
+    label: str,
+    *,
+    key: str = "code",
+) -> sqlite3.Row:
+    """Resolve one row by its code (case-insensitive) or numeric id.
+
+    ``select`` is the caller's SELECT ... FROM ... [JOIN ...] with no
+    WHERE clause; ``key`` names the human-facing column, optionally
+    table-qualified (``"h.code"``), and the id half of the match is
+    qualified the same way. This is the one copy of the lookup every
+    domain module used to spell out -- the duplication the 0.77
+    grade flagged -- so the matching rule (exact code ignoring
+    case, else the numeric id, else a typed not-found naming the
+    entity) can only drift in one place.
+    """
+    if not _IDENTIFIER.match(key.replace(".", "_")) or key.count(".") > 1:
+        raise ValueError(f"unsafe lookup key {key!r}")
+    prefix = key.rsplit(".", 1)[0] + "." if "." in key else ""
     row = store.one(
-        "SELECT * FROM blocks WHERE code = ? COLLATE NOCASE OR id = ?",
+        f"{select} WHERE {key} = ? COLLATE NOCASE OR {prefix}id = ?",  # noqa: S608
         (ref, int(ref) if ref.isdigit() else -1),
     )
     if row is None:
-        raise NotFoundError(f"no block {ref!r}")
+        raise NotFoundError(f"no {label} {ref!r}")
     return row
+
+
+def get_block(store: Store, ref: str) -> sqlite3.Row:
+    """Resolve a block by code (case-insensitive) or numeric id."""
+    return resolve_ref(store, "SELECT * FROM blocks", ref, "block")
 
 
 def get_variety(store: Store, ref: str) -> sqlite3.Row:
     """Resolve a variety by name (case-insensitive) or numeric id."""
-    row = store.one(
-        "SELECT * FROM varieties WHERE name = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no variety {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM varieties", ref, "variety", key="name")
 
 
 def get_planting(store: Store, planting_id: int) -> sqlite3.Row:

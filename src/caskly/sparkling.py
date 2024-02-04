@@ -32,10 +32,9 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_lot
-from caskly.common import row_auditor
+from caskly.common import resolve_ref, row_auditor
 from caskly.errors import (
     InsufficientError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -107,17 +106,15 @@ def completed_months(start: date, end: date) -> int:
 
 def get_batch(store: Store, ref: str) -> sqlite3.Row:
     """Resolve a sparkling batch by code (case-insensitive) or id."""
-    row = store.one(
-        "SELECT b.*, l.code AS lot_code, l.name AS lot_name,"
-        " l.vintage AS lot_vintage, l.style AS lot_style,"
-        " l.status AS lot_status FROM sparkling_batches b"
-        " JOIN wine_lots l ON l.id = b.lot_id"
-        " WHERE b.code = ? COLLATE NOCASE OR b.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT b.*, l.code AS lot_code, l.name AS lot_name, l.vintage AS"
+        " lot_vintage, l.style AS lot_style, l.status AS lot_status FROM"
+        " sparkling_batches b JOIN wine_lots l ON l.id = b.lot_id",
+        ref,
+        "sparkling batch",
+        key="b.code",
     )
-    if row is None:
-        raise NotFoundError(f"no sparkling batch {ref!r}")
-    return row
 
 
 def _losses(store: Store, batch_id: int) -> list[sqlite3.Row]:

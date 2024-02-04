@@ -29,7 +29,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import get_block, on_date
+from caskly.common import get_block, on_date, resolve_ref
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -63,13 +63,7 @@ LONG_DEPLOYMENT_DAYS = 240
 
 
 def get_net(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM nets WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no net {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM nets", ref, "net")
 
 
 def _area_m2(net: sqlite3.Row) -> int:

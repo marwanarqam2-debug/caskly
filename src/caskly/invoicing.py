@@ -16,9 +16,9 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
+from caskly.common import resolve_ref
 from caskly.errors import (
     InsufficientError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -44,17 +44,15 @@ DEFAULT_TERMS_DAYS = 30
 
 def get_invoice(store: Store, ref: str) -> sqlite3.Row:
     """Resolve an invoice by code (case-insensitive) or numeric id."""
-    row = store.one(
-        "SELECT i.*, o.code AS order_code, o.status AS order_status,"
-        " c.code AS customer_code, c.name AS customer_name"
-        " FROM invoices i JOIN orders o ON o.id = i.order_id"
-        " JOIN customers c ON c.id = o.customer_id"
-        " WHERE i.code = ? COLLATE NOCASE OR i.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT i.*, o.code AS order_code, o.status AS order_status, c.code AS"
+        " customer_code, c.name AS customer_name FROM invoices i JOIN orders o ON"
+        " o.id = i.order_id JOIN customers c ON c.id = o.customer_id",
+        ref,
+        "invoice",
+        key="i.code",
     )
-    if row is None:
-        raise NotFoundError(f"no invoice {ref!r}")
-    return row
 
 
 def _paid_cents(store: Store, invoice_id: int) -> int:

@@ -34,10 +34,9 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import entity_auditor, on_date
+from caskly.common import entity_auditor, on_date, resolve_ref
 from caskly.errors import (
     ConflictError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -74,25 +73,18 @@ _audit = entity_auditor("apiary")
 
 
 def get_site(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM apiary_sites WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no apiary site {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM apiary_sites", ref, "apiary site")
 
 
 def get_hive(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT h.*, s.code AS site_code FROM hives h"
-        " JOIN apiary_sites s ON s.id = h.site_id"
-        " WHERE h.code = ? COLLATE NOCASE OR h.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT h.*, s.code AS site_code FROM hives h JOIN apiary_sites s ON s.id"
+        " = h.site_id",
+        ref,
+        "hive",
+        key="h.code",
     )
-    if row is None:
-        raise NotFoundError(f"no hive {ref!r}")
-    return row
 
 
 def _last_inspection(store: Store, hive_id: int) -> sqlite3.Row | None:

@@ -12,7 +12,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Any
 
-from caskly.errors import NotFoundError
+from caskly.common import resolve_ref
 from caskly.store import Store, row_dict
 from caskly.values import format_money, format_scaled
 
@@ -24,16 +24,14 @@ def pct_of(amount_cents: int, pct_x100: int) -> int:
 
 def get_order(store: Store, ref: str) -> sqlite3.Row:
     """Resolve an order by code (case-insensitive) or numeric id."""
-    row = store.one(
-        "SELECT o.*, c.code AS customer_code, c.name AS customer_name,"
-        " c.kind AS customer_kind FROM orders o"
-        " JOIN customers c ON c.id = o.customer_id"
-        " WHERE o.code = ? COLLATE NOCASE OR o.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT o.*, c.code AS customer_code, c.name AS customer_name, c.kind AS"
+        " customer_kind FROM orders o JOIN customers c ON c.id = o.customer_id",
+        ref,
+        "order",
+        key="o.code",
     )
-    if row is None:
-        raise NotFoundError(f"no order {ref!r}")
-    return row
 
 
 def order_lines(store: Store, order_id: int) -> list[sqlite3.Row]:

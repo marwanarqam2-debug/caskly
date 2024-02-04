@@ -30,7 +30,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import on_date
+from caskly.common import on_date, resolve_ref
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -62,13 +62,7 @@ PAYMENT_METHODS = ("cash", "card", "transfer")
 
 
 def get_auction(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM auctions WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no auction {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM auctions", ref, "auction")
 
 
 def _get_lot(store: Store, auction: sqlite3.Row, lot_number: int) -> sqlite3.Row:

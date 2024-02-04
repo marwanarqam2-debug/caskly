@@ -33,7 +33,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import row_auditor
+from caskly.common import resolve_ref, row_auditor
 from caskly.errors import (
     NotFoundError,
     TransitionError,
@@ -73,13 +73,7 @@ def _window_overlaps(
 
 
 def get_price_list(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM price_lists WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no price list {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM price_lists", ref, "price list")
 
 
 def _lines(store: Store, list_id: int) -> list[sqlite3.Row]:
@@ -360,15 +354,14 @@ def archive_price_list(store: Store, args: argparse.Namespace) -> dict[str, Any]
 
 
 def get_promotion(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT p.*, s.code AS stock_code FROM promotions p"
-        " LEFT JOIN finished_stock s ON s.id = p.stock_id"
-        " WHERE p.code = ? COLLATE NOCASE OR p.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT p.*, s.code AS stock_code FROM promotions p LEFT JOIN"
+        " finished_stock s ON s.id = p.stock_id",
+        ref,
+        "promotion",
+        key="p.code",
     )
-    if row is None:
-        raise NotFoundError(f"no promotion {ref!r}")
-    return row
 
 
 def _promo_view(row: sqlite3.Row) -> dict[str, Any]:

@@ -36,11 +36,10 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_lot
-from caskly.common import row_auditor
+from caskly.common import resolve_ref, row_auditor
 from caskly.errors import (
     ConflictError,
     InsufficientError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -86,13 +85,7 @@ def oak_impact(fill_count: int) -> str:
 
 def get_barrel(store: Store, ref: str) -> sqlite3.Row:
     """Resolve a barrel by code (case-insensitive) or numeric id."""
-    row = store.one(
-        "SELECT * FROM barrels WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no barrel {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM barrels", ref, "barrel")
 
 
 def _fills(store: Store, barrel_id: int) -> list[sqlite3.Row]:

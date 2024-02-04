@@ -23,10 +23,9 @@ import argparse
 import sqlite3
 from typing import Any
 
-from caskly.common import litres, parse_litres
+from caskly.common import litres, parse_litres, resolve_ref
 from caskly.errors import (
     ConflictError,
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -115,13 +114,9 @@ _CATEGORY_SQL: dict[str, str] = {
 
 
 def get_return(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM compliance_returns" " WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store, "SELECT * FROM compliance_returns", ref, "compliance return"
     )
-    if row is None:
-        raise NotFoundError(f"no compliance return {ref!r}")
-    return row
 
 
 def _lines(store: Store, return_id: int) -> list[sqlite3.Row]:

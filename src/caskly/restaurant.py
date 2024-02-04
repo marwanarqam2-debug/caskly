@@ -32,7 +32,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import ledger_sum, on_date, tiered_refund_percent
+from caskly.common import ledger_sum, on_date, resolve_ref, tiered_refund_percent
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -70,33 +70,15 @@ def cancel_refund_percent(days_notice: int) -> int:
 
 
 def get_table(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM dining_tables WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no dining table {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM dining_tables", ref, "dining table")
 
 
 def get_dish(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM menu_dishes WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no menu dish {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM menu_dishes", ref, "menu dish")
 
 
 def get_reservation(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM reservations WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no reservation {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM reservations", ref, "reservation")
 
 
 def _ledger(store: Store, row_id: int, kind: str) -> int:

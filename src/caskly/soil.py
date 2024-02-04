@@ -22,7 +22,7 @@ import argparse
 import sqlite3
 from typing import Any
 
-from caskly.common import get_block
+from caskly.common import get_block, resolve_ref
 from caskly.errors import (
     ConflictError,
     NotFoundError,
@@ -143,15 +143,14 @@ def soil_view(row: sqlite3.Row) -> dict[str, Any]:
 
 
 def get_soil(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT s.*, b.code AS block_code FROM soil_analyses s"
-        " JOIN blocks b ON b.id = s.block_id"
-        " WHERE s.code = ? COLLATE NOCASE OR s.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT s.*, b.code AS block_code FROM soil_analyses s JOIN blocks b ON"
+        " b.id = s.block_id",
+        ref,
+        "soil analysis",
+        key="s.code",
     )
-    if row is None:
-        raise NotFoundError(f"no soil analysis {ref!r}")
-    return row
 
 
 def _optional_ppm(value: int | None, field: str, maximum: int) -> int | None:

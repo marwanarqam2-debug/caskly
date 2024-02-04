@@ -34,7 +34,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import ledger_sum, on_date, tiered_refund_percent
+from caskly.common import ledger_sum, on_date, resolve_ref, tiered_refund_percent
 from caskly.errors import (
     ConflictError,
     InsufficientError,
@@ -71,23 +71,11 @@ def cancel_refund_percent(days_notice: int) -> int:
 
 
 def get_room(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM guest_rooms WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no guest room {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM guest_rooms", ref, "guest room")
 
 
 def get_stay(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM guest_stays WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no guest stay {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM guest_stays", ref, "guest stay")
 
 
 def nightly_rate(store: Store, room: sqlite3.Row, night: date) -> int:

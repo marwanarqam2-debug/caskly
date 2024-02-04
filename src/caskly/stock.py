@@ -14,25 +14,22 @@ import sqlite3
 from typing import Any
 
 from caskly.cellar import get_lot
-from caskly.common import litres
-from caskly.errors import NotFoundError
+from caskly.common import litres, resolve_ref
 from caskly.store import Store, row_dict
 
 
 def get_stock(store: Store, ref: str) -> sqlite3.Row:
     """Resolve finished stock by code (the run code) or numeric id."""
-    row = store.one(
-        "SELECT s.*, l.code AS lot_code, l.vintage AS lot_vintage,"
-        " l.style AS lot_style, r.code AS run_code,"
-        " r.completed_on AS run_completed_on FROM finished_stock s"
-        " JOIN wine_lots l ON l.id = s.lot_id"
-        " JOIN bottling_runs r ON r.id = s.run_id"
-        " WHERE s.code = ? COLLATE NOCASE OR s.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT s.*, l.code AS lot_code, l.vintage AS lot_vintage, l.style AS"
+        " lot_style, r.code AS run_code, r.completed_on AS run_completed_on FROM"
+        " finished_stock s JOIN wine_lots l ON l.id = s.lot_id JOIN bottling_runs"
+        " r ON r.id = s.run_id",
+        ref,
+        "finished stock",
+        key="s.code",
     )
-    if row is None:
-        raise NotFoundError(f"no finished stock {ref!r}")
-    return row
 
 
 def stock_view(row: sqlite3.Row) -> dict[str, Any]:

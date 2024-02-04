@@ -28,6 +28,7 @@ from collections import Counter
 from typing import Any
 
 from caskly.cellar import get_lot
+from caskly.common import resolve_ref
 from caskly.errors import (
     ConflictError,
     NotFoundError,
@@ -75,13 +76,7 @@ CALIBRATION_BAND = 5.0
 
 
 def _get_session(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM sensory_sessions WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
-    )
-    if row is None:
-        raise NotFoundError(f"no sensory session {ref!r}")
-    return row
+    return resolve_ref(store, "SELECT * FROM sensory_sessions", ref, "sensory session")
 
 
 def _samples(store: Store, session_id: int) -> list[sqlite3.Row]:

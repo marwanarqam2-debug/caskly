@@ -35,9 +35,8 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import entity_auditor, get_block, on_date
+from caskly.common import entity_auditor, get_block, on_date, resolve_ref
 from caskly.errors import (
-    NotFoundError,
     TransitionError,
     ValidationError,
     conflict_or_validation,
@@ -79,47 +78,37 @@ _audit = entity_auditor("biosecurity")
 
 
 def get_zone(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM biosecurity_zones" " WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store, "SELECT * FROM biosecurity_zones", ref, "biosecurity zone"
     )
-    if row is None:
-        raise NotFoundError(f"no biosecurity zone {ref!r}")
-    return row
 
 
 def get_station(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT s.*, z.code AS zone_code FROM hygiene_stations s"
-        " JOIN biosecurity_zones z ON z.id = s.zone_id"
-        " WHERE s.code = ? COLLATE NOCASE OR s.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT s.*, z.code AS zone_code FROM hygiene_stations s JOIN"
+        " biosecurity_zones z ON z.id = s.zone_id",
+        ref,
+        "hygiene station",
+        key="s.code",
     )
-    if row is None:
-        raise NotFoundError(f"no hygiene station {ref!r}")
-    return row
 
 
 def get_material(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT * FROM plant_material" " WHERE code = ? COLLATE NOCASE OR id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store, "SELECT * FROM plant_material", ref, "plant material consignment"
     )
-    if row is None:
-        raise NotFoundError(f"no plant material consignment {ref!r}")
-    return row
 
 
 def get_incident(store: Store, ref: str) -> sqlite3.Row:
-    row = store.one(
-        "SELECT i.*, z.code AS zone_code FROM biosecurity_incidents i"
-        " JOIN biosecurity_zones z ON z.id = i.zone_id"
-        " WHERE i.code = ? COLLATE NOCASE OR i.id = ?",
-        (ref, int(ref) if ref.isdigit() else -1),
+    return resolve_ref(
+        store,
+        "SELECT i.*, z.code AS zone_code FROM biosecurity_incidents i JOIN"
+        " biosecurity_zones z ON z.id = i.zone_id",
+        ref,
+        "biosecurity incident",
+        key="i.code",
     )
-    if row is None:
-        raise NotFoundError(f"no biosecurity incident {ref!r}")
-    return row
 
 
 def _zone_blocks(store: Store, zone_id: int) -> list[str]:

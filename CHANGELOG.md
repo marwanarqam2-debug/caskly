@@ -6,6 +6,19 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.79.0] - 2023-12-25
+
+### Added
+
+- Dissolved oxygen management: point readings per lot and context (tank, barrel, racking, transfer, bottling) judged protected/watch/elevated/excessive against the 1.00 mg/L bottling ceiling, with percent saturation from the sample temperature and void-with-reason re-derivation. (schema v78)
+- Oxygen pickup events for wine movements (racking, transfer, filtration, pumping, barrel topping, bottling), bracketed by before/after readings that must belong to the lot and actually bracket the date; pickup is derived and judged minimal/moderate/severe, and inert-gas protection must name its gas.
+- Oxygen treatments (sparging, blanketing, headspace flush, vacuum degas, membrane contact) with gas rules, per-kind duration caps and a protected-lot override gate; completion may cite a verifying reading, deriving reduction and target-met, and leaves the lot treated-unverified until a later reading.
+- `oxygen lot` and `oxygen report` views: state, trend, pickup totals and spend per lot; states, volumes, excessive/unmeasured lots, overdue treatments and average latest DO across ageing/ready lots.
+
+### Changed
+
+- Entity lookup by code-or-id is now one shared helper (`common.resolve_ref`) used by 103 call sites across the domain modules instead of a copy of the same query in each; behaviour is unchanged.
+
 ## [0.78.0] - 2023-12-25
 
 ### Added

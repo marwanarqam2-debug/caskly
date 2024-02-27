@@ -66,6 +66,7 @@ from caskly import (
     netting,
     nursery,
     operations,
+    oxygen,
     pomace,
     pricing,
     programme,
@@ -297,6 +298,7 @@ def build_parser() -> argparse.ArgumentParser:
     tartrate.register(sub)
     pruning.register(sub)
     protein.register(sub)
+    oxygen.register(sub)
     return parser
 
 

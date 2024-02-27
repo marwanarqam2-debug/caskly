@@ -6236,6 +6236,122 @@ CREATE TABLE fault_types (
                     ON protein_treatments(trial_id);
         """,
     ),
+    (
+        78,
+        """
+        -- Schema migration v78: dissolved oxygen management.
+                CREATE TABLE oxygen_readings (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    measured_on TEXT NOT NULL,
+                    context TEXT NOT NULL CHECK (context IN
+                        ('tank', 'barrel', 'racking', 'transfer',
+                         'bottling', 'other')),
+                    do_centi_mg_l INTEGER NOT NULL
+                        CHECK (do_centi_mg_l BETWEEN 0 AND 2000),
+                    temp_deci_c INTEGER
+                        CHECK (temp_deci_c IS NULL
+                               OR temp_deci_c BETWEEN -50 AND 400),
+                    verdict TEXT NOT NULL CHECK (verdict IN
+                        ('protected', 'watch', 'elevated', 'excessive')),
+                    instrument TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'recorded'
+                        CHECK (status IN ('recorded', 'void')),
+                    void_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (status != 'void' OR void_reason != '')
+                );
+                CREATE INDEX idx_oxygen_readings_lot
+                    ON oxygen_readings(lot_id, status, measured_on);
+
+                CREATE TABLE oxygen_events (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    occurred_on TEXT NOT NULL,
+                    operation TEXT NOT NULL CHECK (operation IN
+                        ('racking', 'transfer', 'filtration', 'pumping',
+                         'barrel_topping', 'bottling', 'other')),
+                    protected INTEGER NOT NULL DEFAULT 0
+                        CHECK (protected IN (0, 1)),
+                    gas TEXT CHECK (gas IS NULL OR gas IN
+                        ('nitrogen', 'argon', 'co2', 'mixed')),
+                    before_reading_id INTEGER
+                        REFERENCES oxygen_readings(id),
+                    after_reading_id INTEGER
+                        REFERENCES oxygen_readings(id),
+                    status TEXT NOT NULL DEFAULT 'recorded'
+                        CHECK (status IN ('recorded', 'void')),
+                    void_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK ((protected = 1 AND gas IS NOT NULL)
+                           OR (protected = 0 AND gas IS NULL)),
+                    CHECK (before_reading_id IS NULL
+                           OR after_reading_id IS NULL
+                           OR before_reading_id != after_reading_id),
+                    CHECK (status != 'void' OR void_reason != '')
+                );
+                CREATE INDEX idx_oxygen_events_lot
+                    ON oxygen_events(lot_id, status, occurred_on);
+                CREATE INDEX idx_oxygen_events_before
+                    ON oxygen_events(before_reading_id);
+                CREATE INDEX idx_oxygen_events_after
+                    ON oxygen_events(after_reading_id);
+
+                CREATE TABLE oxygen_treatments (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    reading_id INTEGER REFERENCES oxygen_readings(id),
+                    result_reading_id INTEGER
+                        REFERENCES oxygen_readings(id),
+                    kind TEXT NOT NULL CHECK (kind IN
+                        ('sparging', 'blanketing', 'headspace_flush',
+                         'vacuum_degas', 'membrane_contact')),
+                    gas TEXT CHECK (gas IS NULL OR gas IN
+                        ('nitrogen', 'argon', 'co2', 'mixed')),
+                    planned_on TEXT NOT NULL,
+                    due_on TEXT,
+                    done_on TEXT,
+                    duration_minutes INTEGER NOT NULL
+                        CHECK (duration_minutes BETWEEN 1 AND 1440),
+                    target_do_centi_mg_l INTEGER
+                        CHECK (target_do_centi_mg_l IS NULL
+                               OR target_do_centi_mg_l
+                                   BETWEEN 0 AND 2000),
+                    budget_cents INTEGER
+                        CHECK (budget_cents IS NULL OR budget_cents >= 0),
+                    actual_cost_cents INTEGER
+                        CHECK (actual_cost_cents IS NULL
+                               OR actual_cost_cents >= 0),
+                    override_reason TEXT NOT NULL DEFAULT '',
+                    contractor TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'planned'
+                        CHECK (status IN ('planned', 'done', 'cancelled')),
+                    cancel_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK ((kind IN ('sparging', 'blanketing',
+                                     'headspace_flush')
+                            AND gas IS NOT NULL)
+                           OR (kind IN ('vacuum_degas',
+                                        'membrane_contact')
+                               AND gas IS NULL)),
+                    CHECK (due_on IS NULL OR due_on >= planned_on),
+                    CHECK (status != 'done' OR done_on IS NOT NULL),
+                    CHECK (status != 'cancelled' OR cancel_reason != '')
+                );
+                CREATE INDEX idx_oxygen_treatments_lot
+                    ON oxygen_treatments(lot_id, status, due_on);
+                CREATE INDEX idx_oxygen_treatments_reading
+                    ON oxygen_treatments(reading_id);
+                CREATE INDEX idx_oxygen_treatments_result
+                    ON oxygen_treatments(result_reading_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

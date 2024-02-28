@@ -6352,6 +6352,110 @@ CREATE TABLE fault_types (
                     ON oxygen_treatments(result_reading_id);
         """,
     ),
+    (
+        79,
+        """
+        -- Schema migration v79: sulfur dioxide management.
+                CREATE TABLE sulfur_readings (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    measured_on TEXT NOT NULL,
+                    context TEXT NOT NULL CHECK (context IN
+                        ('tank', 'barrel', 'racking', 'transfer',
+                         'bottling', 'other')),
+                    method TEXT NOT NULL CHECK (method IN
+                        ('aeration_oxidation', 'ripper',
+                         'enzymatic', 'titration')),
+                    free_deci_mg_l INTEGER NOT NULL
+                        CHECK (free_deci_mg_l BETWEEN 0 AND 3000),
+                    total_deci_mg_l INTEGER NOT NULL
+                        CHECK (total_deci_mg_l BETWEEN 0 AND 5000),
+                    ph_centi INTEGER NOT NULL
+                        CHECK (ph_centi BETWEEN 250 AND 450),
+                    verdict TEXT NOT NULL CHECK (verdict IN
+                        ('unprotected', 'marginal', 'protected',
+                         'excessive')),
+                    instrument TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'recorded'
+                        CHECK (status IN ('recorded', 'void')),
+                    void_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (total_deci_mg_l >= free_deci_mg_l),
+                    CHECK (status != 'void' OR void_reason != '')
+                );
+                CREATE INDEX idx_sulfur_readings_lot
+                    ON sulfur_readings(lot_id, status, measured_on);
+
+                CREATE TABLE sulfur_additions (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    baseline_reading_id INTEGER
+                        REFERENCES sulfur_readings(id),
+                    result_reading_id INTEGER
+                        REFERENCES sulfur_readings(id),
+                    form TEXT NOT NULL CHECK (form IN
+                        ('potassium_metabisulfite',
+                         'sulfur_dioxide_gas', 'liquid_solution',
+                         'effervescent_tablet')),
+                    planned_on TEXT NOT NULL,
+                    due_on TEXT,
+                    done_on TEXT,
+                    target_increase_deci_mg_l INTEGER NOT NULL
+                        CHECK (target_increase_deci_mg_l
+                               BETWEEN 1 AND 1000),
+                    target_free_deci_mg_l INTEGER
+                        CHECK (target_free_deci_mg_l IS NULL
+                               OR target_free_deci_mg_l
+                                   BETWEEN 0 AND 3000),
+                    planned_product_centi INTEGER NOT NULL
+                        CHECK (planned_product_centi > 0),
+                    planned_so2_milli_g INTEGER NOT NULL
+                        CHECK (planned_so2_milli_g > 0),
+                    actual_product_centi INTEGER
+                        CHECK (actual_product_centi IS NULL
+                               OR actual_product_centi > 0),
+                    actual_so2_milli_g INTEGER
+                        CHECK (actual_so2_milli_g IS NULL
+                               OR actual_so2_milli_g > 0),
+                    budget_cents INTEGER
+                        CHECK (budget_cents IS NULL OR budget_cents >= 0),
+                    actual_cost_cents INTEGER
+                        CHECK (actual_cost_cents IS NULL
+                               OR actual_cost_cents >= 0),
+                    override_reason TEXT NOT NULL DEFAULT '',
+                    contractor TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'planned'
+                        CHECK (status IN ('planned', 'done', 'cancelled')),
+                    cancel_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (baseline_reading_id IS NULL
+                           OR result_reading_id IS NULL
+                           OR baseline_reading_id != result_reading_id),
+                    CHECK (form != 'effervescent_tablet'
+                           OR planned_product_centi % 200 = 0),
+                    CHECK (form != 'effervescent_tablet'
+                           OR actual_product_centi IS NULL
+                           OR actual_product_centi % 200 = 0),
+                    CHECK (due_on IS NULL OR due_on >= planned_on),
+                    CHECK (status != 'done' OR done_on IS NOT NULL),
+                    CHECK (status != 'done'
+                           OR actual_product_centi IS NOT NULL),
+                    CHECK (status != 'done'
+                           OR actual_so2_milli_g IS NOT NULL),
+                    CHECK (status != 'cancelled' OR cancel_reason != '')
+                );
+                CREATE INDEX idx_sulfur_additions_lot
+                    ON sulfur_additions(lot_id, status, due_on);
+                CREATE INDEX idx_sulfur_additions_baseline
+                    ON sulfur_additions(baseline_reading_id);
+                CREATE INDEX idx_sulfur_additions_result
+                    ON sulfur_additions(result_reading_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

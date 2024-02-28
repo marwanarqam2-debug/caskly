@@ -89,6 +89,7 @@ from caskly import (
     sparkling,
     stays,
     stock,
+    sulfur,
     supplies,
     tartrate,
     tastings,
@@ -299,6 +300,7 @@ def build_parser() -> argparse.ArgumentParser:
     pruning.register(sub)
     protein.register(sub)
     oxygen.register(sub)
+    sulfur.register(sub)
     return parser
 
 

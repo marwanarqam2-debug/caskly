@@ -126,3 +126,4 @@ kegs.py: keg state machine, ATP cleaning gate, pressure-test fill gate, deposit 
 `pruning.py` owns winter pruning programmes, passes and balance samples (Ravaz index, pruning-weight ratings, completion gating) against plantings.
 `protein.py` owns protein stability: heat/TCA tests, bentonite dose-ladder trials with minimum-effective-dose derivation, and fining treatments gated on that minimum.
 `oxygen.py` owns dissolved oxygen: readings with saturation derivation, pickup events bracketed by readings, and inert-gas/mechanical treatments with a derived per-lot state.
+`sulfur.py` owns sulfur dioxide: readings judged by derived molecular SO2 (pKa 1.81) with bound SO2 and style-ceiling headroom, and additions dosed by product strength (KMBS/gas/liquid/tablet) under excessive and total-ceiling override gates, with binding-loss derivation and a derived per-lot state.

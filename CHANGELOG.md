@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.80.0] - 2023-12-25
+
+### Added
+
+- Sulfur dioxide management: readings per lot, context and method (aeration-oxidation, Ripper, enzymatic, titration) judged unprotected/marginal/protected/excessive by derived molecular SO2 (`free / (1 + 10^(pH - 1.81))`), with bound SO2, free-for-protected and style total-ceiling headroom derived and void-with-reason re-derivation. (schema v79)
+- SO2 additions in four forms -- potassium metabisulfite (57.6%), gas (100%), liquid solution (10% w/v, ml), effervescent tablets (whole 2 g, rounded up) -- dosed from a target increase or target free SO2 and lot volume, gated by override on already-excessive lots and on projected total SO2 past the style ceiling (200 red/fortified, 250 white/rose/sparkling, 300 dessert).
+- Addition completion may cite the verifying reading, deriving actual free increase, binding loss and target-met, and leaves the lot treated-unverified until a later reading.
+- `sulfur lot` and `sulfur report` views: state, trend, SO2 added and spend per lot; states, volumes, unprotected/marginal/excessive/over-ceiling/unmeasured lots, overdue additions and average binding loss across ageing/ready lots.
+
 ## [0.79.0] - 2023-12-25
 
 ### Added

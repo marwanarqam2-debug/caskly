@@ -6456,6 +6456,130 @@ CREATE TABLE fault_types (
                     ON sulfur_additions(result_reading_id);
         """,
     ),
+    (
+        80,
+        """
+        -- Schema migration v80: wine acid management.
+                CREATE TABLE acidity_readings (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    measured_on TEXT NOT NULL,
+                    context TEXT NOT NULL CHECK (context IN
+                        ('must', 'fermenting', 'ageing', 'pre_blend',
+                         'pre_bottling', 'other')),
+                    method TEXT NOT NULL CHECK (method IN
+                        ('titration', 'ftir', 'enzymatic', 'hplc',
+                         'cash_still', 'other')),
+                    ta_centi_g_l INTEGER NOT NULL
+                        CHECK (ta_centi_g_l BETWEEN 1 AND 2000),
+                    ph_centi INTEGER NOT NULL
+                        CHECK (ph_centi BETWEEN 250 AND 450),
+                    malic_centi_g_l INTEGER
+                        CHECK (malic_centi_g_l IS NULL
+                               OR malic_centi_g_l BETWEEN 0 AND 1500),
+                    va_milli_g_l INTEGER
+                        CHECK (va_milli_g_l IS NULL
+                               OR va_milli_g_l BETWEEN 0 AND 3000),
+                    rs_deci_g_l INTEGER
+                        CHECK (rs_deci_g_l IS NULL
+                               OR rs_deci_g_l BETWEEN 0 AND 4000),
+                    assessment TEXT NOT NULL CHECK (assessment IN
+                        ('balanced', 'flat', 'sharp', 'conflicting')),
+                    instrument TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'recorded'
+                        CHECK (status IN ('recorded', 'void')),
+                    void_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (status != 'void' OR void_reason != '')
+                );
+                CREATE INDEX idx_acidity_readings_lot
+                    ON acidity_readings(lot_id, status, measured_on);
+
+                CREATE TABLE acidity_adjustments (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    baseline_reading_id INTEGER
+                        REFERENCES acidity_readings(id),
+                    result_reading_id INTEGER
+                        REFERENCES acidity_readings(id),
+                    agent TEXT NOT NULL CHECK (agent IN
+                        ('tartaric', 'malic', 'citric', 'lactic',
+                         'calcium_carbonate', 'potassium_bicarbonate',
+                         'potassium_tartrate')),
+                    direction TEXT NOT NULL CHECK (direction IN
+                        ('acidify', 'deacidify')),
+                    planned_on TEXT NOT NULL,
+                    due_on TEXT,
+                    approved_on TEXT,
+                    done_on TEXT,
+                    delta_centi_g_l INTEGER NOT NULL
+                        CHECK (delta_centi_g_l BETWEEN -250 AND 250
+                               AND delta_centi_g_l != 0),
+                    target_ta_centi_g_l INTEGER
+                        CHECK (target_ta_centi_g_l IS NULL
+                               OR target_ta_centi_g_l
+                                   BETWEEN 0 AND 2000),
+                    planned_product_centi_g INTEGER NOT NULL
+                        CHECK (planned_product_centi_g > 0),
+                    actual_product_centi_g INTEGER
+                        CHECK (actual_product_centi_g IS NULL
+                               OR actual_product_centi_g > 0),
+                    bench_trial_on TEXT,
+                    bench_trial_ta_centi_g_l INTEGER
+                        CHECK (bench_trial_ta_centi_g_l IS NULL
+                               OR bench_trial_ta_centi_g_l
+                                   BETWEEN 0 AND 2000),
+                    planned_by TEXT NOT NULL,
+                    approved_by TEXT NOT NULL DEFAULT '',
+                    approval_note TEXT NOT NULL DEFAULT '',
+                    budget_cents INTEGER
+                        CHECK (budget_cents IS NULL OR budget_cents >= 0),
+                    actual_cost_cents INTEGER
+                        CHECK (actual_cost_cents IS NULL
+                               OR actual_cost_cents >= 0),
+                    override_reason TEXT NOT NULL DEFAULT '',
+                    contractor TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'planned'
+                        CHECK (status IN ('planned', 'approved',
+                                          'done', 'cancelled')),
+                    cancel_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK ((direction = 'acidify' AND agent IN
+                            ('tartaric', 'malic', 'citric', 'lactic')
+                            AND delta_centi_g_l > 0)
+                           OR (direction = 'deacidify' AND agent IN
+                            ('calcium_carbonate',
+                             'potassium_bicarbonate',
+                             'potassium_tartrate')
+                            AND delta_centi_g_l < 0)),
+                    CHECK (baseline_reading_id IS NULL
+                           OR result_reading_id IS NULL
+                           OR baseline_reading_id != result_reading_id),
+                    CHECK ((bench_trial_on IS NULL)
+                           = (bench_trial_ta_centi_g_l IS NULL)),
+                    CHECK (due_on IS NULL OR due_on >= planned_on),
+                    CHECK (approved_on IS NULL
+                           OR approved_on >= planned_on),
+                    CHECK (status NOT IN ('approved', 'done')
+                           OR (approved_on IS NOT NULL
+                               AND approved_by != '')),
+                    CHECK (status != 'done' OR done_on IS NOT NULL),
+                    CHECK (status != 'done'
+                           OR actual_product_centi_g IS NOT NULL),
+                    CHECK (status != 'cancelled' OR cancel_reason != '')
+                );
+                CREATE INDEX idx_acidity_adjustments_lot
+                    ON acidity_adjustments(lot_id, status, due_on);
+                CREATE INDEX idx_acidity_adjustments_baseline
+                    ON acidity_adjustments(baseline_reading_id);
+                CREATE INDEX idx_acidity_adjustments_result
+                    ON acidity_adjustments(result_reading_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

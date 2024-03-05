@@ -23,6 +23,7 @@ from typing import Any
 
 from caskly import (
     __version__,
+    acidity,
     ageing,
     apiary,
     auctions,
@@ -301,6 +302,7 @@ def build_parser() -> argparse.ArgumentParser:
     protein.register(sub)
     oxygen.register(sub)
     sulfur.register(sub)
+    acidity.register(sub)
     return parser
 
 

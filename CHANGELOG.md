@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.83.0] - 2023-12-25
+
+### Added
+
+- Microbial stability management: lab tests per lot and organism (Brettanomyces, Acetobacter, Lactobacillus, Pediococcus, Oenococcus, Saccharomyces, Zygosaccharomyces) by PCR, culture plate, microscopy or ATP swab, with count/qualitative agreement rules and derived not_detected/low/established/spoilage_risk verdicts from per-organism count bands -- fermenting Saccharomyces capped at low as the workforce, any Zygosaccharomyces detection established. (schema v82)
+- Auditable verdict escalations: residual sugar with a refermentation yeast, combined Brett volatile phenols at the 400 ug/L sensory threshold flagging phenolic taint whatever the count says, and acetic acid alongside detected Acetobacter; bottled lots only in bottled_check context, archived lots refused, duplicate refusal and void-with-reason re-derivation.
+- Treatments in seven kinds with their own rules: sterile filtration pore-size lines (0.45 um yeast, 0.65 um bacteria), chitosan Brett focus and cap, DMDC hard-capped at 200 mg/L and ready lots only, lysozyme for lactic bacteria only, SO2 shock deriving molecular SO2 against the 0.5 mg/L protective floor, heat flash and UV working windows, blind-treatment override gate and second approver for spoilage-risk baselines.
+- Treatment completion may cite the verifying retest, deriving log10 count reduction (to the 1 cfu/mL detection floor) and cleared-or-not, leaving the organism treated-unverified until a retest; `microbial treatments`, `microbial lot` and `microbial report` views give kind rules, worst-organism lot state, and spoilage/established/treated-unverified/unmeasured lots with overdue treatments and spend.
+
 ## [0.82.0] - 2023-12-25
 
 ### Added

@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.81.0] - 2023-12-25
+
+### Added
+
+- Wine acid management: readings per lot, stage and method (titration, FTIR, enzymatic, HPLC, cash still) judged balanced/flat/sharp/conflicting from titratable acidity and pH together against style bands, with volatile-acidity verdicts against the legal ceiling (over-limit lots flagged blend-blocked), pH microbial-stability risk, malic-vs-TA sanity refusal, duplicate refusal and void-with-reason re-derivation. (schema v80)
+- Acid adjustments with seven agents (tartaric, malic, citric, lactic; calcium carbonate, potassium bicarbonate, potassium tartrate) dosed by equivalent-weight effectiveness from a stated delta or target TA and lot volume, under per-agent caps, a bench-trial gate over 1.00 g/L, and override gates for out-of-window projections, extreme pH and VA-blocked lots; large adjustments need approval by someone other than the planner.
+- Adjustment completion may cite the verifying re-reading, deriving achieved TA delta and a buffering variance flag, and leaves the lot adjusted-unverified until a later reading.
+- `acidity agents`, `acidity lot` and `acidity report` views: agent effectiveness and caps; state, trend and spend per lot; states, volumes, flat/sharp/conflicting/blend-blocked/unmeasured lots, overdue adjustments and average TA/pH/VA across cellar lots.
+
 ## [0.80.0] - 2023-12-25
 
 ### Added

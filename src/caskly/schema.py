@@ -6580,6 +6580,153 @@ CREATE TABLE fault_types (
                     ON acidity_adjustments(result_reading_id);
         """,
     ),
+    (
+        81,
+        """
+        -- Schema migration v81: phenolics and colour management.
+                CREATE TABLE phenolics_readings (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    measured_on TEXT NOT NULL,
+                    context TEXT NOT NULL CHECK (context IN
+                        ('crush', 'fermenting', 'pressing', 'ageing',
+                         'pre_blend', 'pre_bottling', 'other')),
+                    method TEXT NOT NULL CHECK (method IN
+                        ('spectrophotometry', 'hplc',
+                         'folin_ciocalteu', 'mcp_tannin', 'other')),
+                    a420_milli INTEGER NOT NULL
+                        CHECK (a420_milli BETWEEN 0 AND 3000),
+                    a520_milli INTEGER NOT NULL
+                        CHECK (a520_milli BETWEEN 0 AND 3000),
+                    a620_milli INTEGER NOT NULL
+                        CHECK (a620_milli BETWEEN 0 AND 3000),
+                    anthocyanins_mg_l INTEGER
+                        CHECK (anthocyanins_mg_l IS NULL
+                               OR anthocyanins_mg_l
+                                   BETWEEN 0 AND 2000),
+                    total_phenolics_mg_l INTEGER
+                        CHECK (total_phenolics_mg_l IS NULL
+                               OR total_phenolics_mg_l
+                                   BETWEEN 0 AND 6000),
+                    tannin_centi_g_l INTEGER
+                        CHECK (tannin_centi_g_l IS NULL
+                               OR tannin_centi_g_l
+                                   BETWEEN 0 AND 1000),
+                    polymeric_pigment_deci_pct INTEGER
+                        CHECK (polymeric_pigment_deci_pct IS NULL
+                               OR polymeric_pigment_deci_pct
+                                   BETWEEN 0 AND 1000),
+                    assessment TEXT NOT NULL CHECK (assessment IN
+                        ('pale', 'balanced', 'deep')),
+                    instrument TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'recorded'
+                        CHECK (status IN ('recorded', 'void')),
+                    void_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (a420_milli + a520_milli + a620_milli > 0),
+                    CHECK (status != 'void' OR void_reason != '')
+                );
+                CREATE INDEX idx_phenolics_readings_lot
+                    ON phenolics_readings(lot_id, status, measured_on);
+
+                CREATE TABLE phenolics_treatments (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    baseline_reading_id INTEGER
+                        REFERENCES phenolics_readings(id),
+                    result_reading_id INTEGER
+                        REFERENCES phenolics_readings(id),
+                    agent TEXT NOT NULL CHECK (agent IN
+                        ('pvpp', 'gelatin', 'egg_white', 'casein',
+                         'activated_carbon', 'isinglass',
+                         'oenological_tannin', 'gum_arabic')),
+                    purpose TEXT NOT NULL CHECK (purpose IN
+                        ('colour_reduction', 'browning_removal',
+                         'tannin_softening', 'tannin_addition',
+                         'colour_stabilisation', 'mouthfeel',
+                         'clarification')),
+                    direction TEXT NOT NULL CHECK (direction IN
+                        ('reduce', 'add', 'stabilise')),
+                    planned_on TEXT NOT NULL,
+                    due_on TEXT,
+                    approved_on TEXT,
+                    done_on TEXT,
+                    dose_centi_g_per_hl INTEGER NOT NULL
+                        CHECK (dose_centi_g_per_hl BETWEEN 1 AND 30000),
+                    planned_product_centi_g INTEGER NOT NULL
+                        CHECK (planned_product_centi_g > 0),
+                    actual_product_centi_g INTEGER
+                        CHECK (actual_product_centi_g IS NULL
+                               OR actual_product_centi_g > 0),
+                    bench_trial_on TEXT,
+                    bench_trial_intensity_milli INTEGER
+                        CHECK (bench_trial_intensity_milli IS NULL
+                               OR bench_trial_intensity_milli
+                                   BETWEEN 0 AND 9000),
+                    bench_trial_tannin_centi_g_l INTEGER
+                        CHECK (bench_trial_tannin_centi_g_l IS NULL
+                               OR bench_trial_tannin_centi_g_l
+                                   BETWEEN 0 AND 1000),
+                    allergen_declared INTEGER NOT NULL DEFAULT 0
+                        CHECK (allergen_declared IN (0, 1)),
+                    planned_by TEXT NOT NULL,
+                    approved_by TEXT NOT NULL DEFAULT '',
+                    approval_note TEXT NOT NULL DEFAULT '',
+                    budget_cents INTEGER
+                        CHECK (budget_cents IS NULL OR budget_cents >= 0),
+                    actual_cost_cents INTEGER
+                        CHECK (actual_cost_cents IS NULL
+                               OR actual_cost_cents >= 0),
+                    override_reason TEXT NOT NULL DEFAULT '',
+                    contractor TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'planned'
+                        CHECK (status IN ('planned', 'approved',
+                                          'done', 'cancelled')),
+                    cancel_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK ((direction = 'reduce' AND agent IN
+                            ('pvpp', 'gelatin', 'egg_white', 'casein',
+                             'activated_carbon', 'isinglass'))
+                           OR (direction = 'add'
+                               AND agent = 'oenological_tannin')
+                           OR (direction = 'stabilise'
+                               AND agent = 'gum_arabic')),
+                    CHECK (baseline_reading_id IS NULL
+                           OR result_reading_id IS NULL
+                           OR baseline_reading_id != result_reading_id),
+                    CHECK (bench_trial_on IS NOT NULL
+                           OR (bench_trial_intensity_milli IS NULL
+                               AND bench_trial_tannin_centi_g_l
+                                   IS NULL)),
+                    CHECK (bench_trial_on IS NULL
+                           OR bench_trial_intensity_milli IS NOT NULL
+                           OR bench_trial_tannin_centi_g_l
+                               IS NOT NULL),
+                    CHECK (agent NOT IN ('egg_white', 'casein')
+                           OR allergen_declared = 1),
+                    CHECK (due_on IS NULL OR due_on >= planned_on),
+                    CHECK (approved_on IS NULL
+                           OR approved_on >= planned_on),
+                    CHECK (status NOT IN ('approved', 'done')
+                           OR (approved_on IS NOT NULL
+                               AND approved_by != '')),
+                    CHECK (status != 'done' OR done_on IS NOT NULL),
+                    CHECK (status != 'done'
+                           OR actual_product_centi_g IS NOT NULL),
+                    CHECK (status != 'cancelled' OR cancel_reason != '')
+                );
+                CREATE INDEX idx_phenolics_treatments_lot
+                    ON phenolics_treatments(lot_id, status, due_on);
+                CREATE INDEX idx_phenolics_treatments_baseline
+                    ON phenolics_treatments(baseline_reading_id);
+                CREATE INDEX idx_phenolics_treatments_result
+                    ON phenolics_treatments(result_reading_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -68,6 +68,7 @@ from caskly import (
     nursery,
     operations,
     oxygen,
+    phenolics,
     pomace,
     pricing,
     programme,
@@ -303,6 +304,7 @@ def build_parser() -> argparse.ArgumentParser:
     oxygen.register(sub)
     sulfur.register(sub)
     acidity.register(sub)
+    phenolics.register(sub)
     return parser
 
 

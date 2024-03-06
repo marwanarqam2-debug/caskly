@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.82.0] - 2023-12-25
+
+### Added
+
+- Phenolics and colour management: readings per lot, stage and method (spectrophotometry, HPLC, Folin-Ciocalteu, MCP tannin) deriving colour intensity (A420+A520+A620), hue, component shares and a pale/balanced/deep assessment against style bands, with tannin soft/balanced/harsh verdicts for red and fortified wines, browning and oxidation-suspect flags, polymeric-pigment colour stability, internal-contradiction refusal (tannin past total phenolics, anthocyanins with no A520), duplicate refusal and void-with-reason re-derivation. (schema v81)
+- Fining treatments with eight agents (PVPP, casein, gelatin, egg white, isinglass, activated carbon, oenological tannin, gum arabic) each limited to the purposes it can serve, dosed in g/hL from lot volume under per-agent caps (override past cap, refusal past twice cap), with gates for carbon, tannin into white/sparkling, gelatin on red, stripping a pale lot or adding to a harsh one, allergen declaration for egg/casein, and a bench-trial plus second-approver gate on large doses.
+- Treatment completion may cite the verifying re-reading, deriving achieved colour-intensity and tannin deltas against the baseline with a wrong-way variance flag, and leaves the lot treated-unverified until a later reading.
+- `phenolics agents`, `phenolics lot` and `phenolics report` views: agent directions, purposes and caps; state, trend and spend per lot; states, volumes, pale/deep/browning/oxidation-suspect/unmeasured lots, overdue treatments and average intensity/hue/tannin across cellar lots.
+
 ## [0.81.0] - 2023-12-25
 
 ### Added

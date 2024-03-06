@@ -64,6 +64,7 @@ from caskly import (
     leases,
     machinery,
     maturity,
+    microbial,
     netting,
     nursery,
     operations,
@@ -305,6 +306,7 @@ def build_parser() -> argparse.ArgumentParser:
     sulfur.register(sub)
     acidity.register(sub)
     phenolics.register(sub)
+    microbial.register(sub)
     return parser
 
 

@@ -6727,6 +6727,221 @@ CREATE TABLE fault_types (
                     ON phenolics_treatments(result_reading_id);
         """,
     ),
+    (
+        82,
+        """
+        -- Schema migration v82: microbial stability management.
+                CREATE TABLE microbial_tests (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    organism TEXT NOT NULL CHECK (organism IN
+                        ('brettanomyces', 'acetobacter',
+                         'lactobacillus', 'pediococcus',
+                         'saccharomyces', 'zygosaccharomyces',
+                         'oenococcus', 'other')),
+                    measured_on TEXT NOT NULL,
+                    context TEXT NOT NULL CHECK (context IN
+                        ('fermenting', 'ageing', 'pre_blend',
+                         'pre_bottling', 'bottled_check', 'other')),
+                    method TEXT NOT NULL CHECK (method IN
+                        ('pcr', 'culture_plate', 'microscopy',
+                         'atp_swab', 'other')),
+                    cfu_per_ml INTEGER
+                        CHECK (cfu_per_ml IS NULL
+                               OR cfu_per_ml
+                                   BETWEEN 0 AND 1000000000),
+                    detected INTEGER NOT NULL
+                        CHECK (detected IN (0, 1)),
+                    ethylphenol_ug_l INTEGER
+                        CHECK (ethylphenol_ug_l IS NULL
+                               OR ethylphenol_ug_l
+                                   BETWEEN 0 AND 10000),
+                    ethylguaiacol_ug_l INTEGER
+                        CHECK (ethylguaiacol_ug_l IS NULL
+                               OR ethylguaiacol_ug_l
+                                   BETWEEN 0 AND 10000),
+                    acetic_milli_g_l INTEGER
+                        CHECK (acetic_milli_g_l IS NULL
+                               OR acetic_milli_g_l
+                                   BETWEEN 0 AND 3000),
+                    rs_deci_g_l INTEGER
+                        CHECK (rs_deci_g_l IS NULL
+                               OR rs_deci_g_l BETWEEN 0 AND 4000),
+                    verdict TEXT NOT NULL CHECK (verdict IN
+                        ('not_detected', 'low', 'established',
+                         'spoilage_risk')),
+                    lab TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'recorded'
+                        CHECK (status IN ('recorded', 'void')),
+                    void_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (cfu_per_ml IS NULL
+                           OR (cfu_per_ml = 0) = (detected = 0)),
+                    CHECK (method != 'atp_swab'
+                           OR cfu_per_ml IS NULL),
+                    CHECK (detected = 1
+                           OR verdict = 'not_detected'
+                           OR organism = 'brettanomyces'),
+                    CHECK (status != 'void' OR void_reason != '')
+                );
+                CREATE INDEX idx_microbial_tests_lot
+                    ON microbial_tests(lot_id, organism, status,
+                                       measured_on);
+
+                CREATE TABLE microbial_treatments (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+                    baseline_test_id INTEGER
+                        REFERENCES microbial_tests(id),
+                    result_test_id INTEGER
+                        REFERENCES microbial_tests(id),
+                    kind TEXT NOT NULL CHECK (kind IN
+                        ('sterile_filtration', 'chitosan', 'dmdc',
+                         'lysozyme', 'so2_shock', 'heat_flash',
+                         'uv_treatment')),
+                    organism TEXT NOT NULL CHECK (organism IN
+                        ('brettanomyces', 'acetobacter',
+                         'lactobacillus', 'pediococcus',
+                         'saccharomyces', 'zygosaccharomyces',
+                         'oenococcus', 'other')),
+                    planned_on TEXT NOT NULL,
+                    due_on TEXT,
+                    approved_on TEXT,
+                    done_on TEXT,
+                    pore_centi_um INTEGER
+                        CHECK (pore_centi_um IS NULL
+                               OR pore_centi_um BETWEEN 10 AND 100),
+                    dose_centi_g_hl INTEGER
+                        CHECK (dose_centi_g_hl IS NULL
+                               OR dose_centi_g_hl BETWEEN 1 AND 10000),
+                    dose_mg_l INTEGER
+                        CHECK (dose_mg_l IS NULL
+                               OR dose_mg_l BETWEEN 1 AND 200),
+                    target_free_so2_deci_mg_l INTEGER
+                        CHECK (target_free_so2_deci_mg_l IS NULL
+                               OR target_free_so2_deci_mg_l
+                                   BETWEEN 1 AND 2000),
+                    ph_centi INTEGER
+                        CHECK (ph_centi IS NULL
+                               OR ph_centi BETWEEN 250 AND 450),
+                    temp_deci_c INTEGER
+                        CHECK (temp_deci_c IS NULL
+                               OR temp_deci_c BETWEEN 400 AND 950),
+                    duration_seconds INTEGER
+                        CHECK (duration_seconds IS NULL
+                               OR duration_seconds
+                                   BETWEEN 1 AND 3600),
+                    uv_dose_deci_mj_cm2 INTEGER
+                        CHECK (uv_dose_deci_mj_cm2 IS NULL
+                               OR uv_dose_deci_mj_cm2
+                                   BETWEEN 1 AND 10000),
+                    planned_product_centi_g INTEGER
+                        CHECK (planned_product_centi_g IS NULL
+                               OR planned_product_centi_g > 0),
+                    actual_product_centi_g INTEGER
+                        CHECK (actual_product_centi_g IS NULL
+                               OR actual_product_centi_g > 0),
+                    planned_by TEXT NOT NULL,
+                    approved_by TEXT NOT NULL DEFAULT '',
+                    approval_note TEXT NOT NULL DEFAULT '',
+                    budget_cents INTEGER
+                        CHECK (budget_cents IS NULL OR budget_cents >= 0),
+                    actual_cost_cents INTEGER
+                        CHECK (actual_cost_cents IS NULL
+                               OR actual_cost_cents >= 0),
+                    override_reason TEXT NOT NULL DEFAULT '',
+                    contractor TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'planned'
+                        CHECK (status IN ('planned', 'approved',
+                                          'done', 'cancelled')),
+                    cancel_reason TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK ((kind = 'sterile_filtration'
+                            AND pore_centi_um IS NOT NULL
+                            AND dose_centi_g_hl IS NULL
+                            AND dose_mg_l IS NULL
+                            AND target_free_so2_deci_mg_l IS NULL
+                            AND ph_centi IS NULL
+                            AND temp_deci_c IS NULL
+                            AND duration_seconds IS NULL
+                            AND uv_dose_deci_mj_cm2 IS NULL)
+                           OR (kind IN ('chitosan', 'lysozyme')
+                               AND dose_centi_g_hl IS NOT NULL
+                               AND pore_centi_um IS NULL
+                               AND dose_mg_l IS NULL
+                               AND target_free_so2_deci_mg_l IS NULL
+                               AND ph_centi IS NULL
+                               AND temp_deci_c IS NULL
+                               AND duration_seconds IS NULL
+                               AND uv_dose_deci_mj_cm2 IS NULL)
+                           OR (kind = 'dmdc'
+                               AND dose_mg_l IS NOT NULL
+                               AND pore_centi_um IS NULL
+                               AND dose_centi_g_hl IS NULL
+                               AND target_free_so2_deci_mg_l IS NULL
+                               AND ph_centi IS NULL
+                               AND temp_deci_c IS NULL
+                               AND duration_seconds IS NULL
+                               AND uv_dose_deci_mj_cm2 IS NULL)
+                           OR (kind = 'so2_shock'
+                               AND target_free_so2_deci_mg_l
+                                   IS NOT NULL
+                               AND ph_centi IS NOT NULL
+                               AND pore_centi_um IS NULL
+                               AND dose_centi_g_hl IS NULL
+                               AND dose_mg_l IS NULL
+                               AND temp_deci_c IS NULL
+                               AND duration_seconds IS NULL
+                               AND uv_dose_deci_mj_cm2 IS NULL)
+                           OR (kind = 'heat_flash'
+                               AND temp_deci_c IS NOT NULL
+                               AND duration_seconds IS NOT NULL
+                               AND pore_centi_um IS NULL
+                               AND dose_centi_g_hl IS NULL
+                               AND dose_mg_l IS NULL
+                               AND target_free_so2_deci_mg_l IS NULL
+                               AND ph_centi IS NULL
+                               AND uv_dose_deci_mj_cm2 IS NULL)
+                           OR (kind = 'uv_treatment'
+                               AND uv_dose_deci_mj_cm2 IS NOT NULL
+                               AND pore_centi_um IS NULL
+                               AND dose_centi_g_hl IS NULL
+                               AND dose_mg_l IS NULL
+                               AND target_free_so2_deci_mg_l IS NULL
+                               AND ph_centi IS NULL
+                               AND temp_deci_c IS NULL
+                               AND duration_seconds IS NULL)),
+                    CHECK (kind != 'chitosan'
+                           OR dose_centi_g_hl <= 2000),
+                    CHECK (kind != 'lysozyme'
+                           OR organism IN ('lactobacillus',
+                                           'pediococcus',
+                                           'oenococcus')),
+                    CHECK (baseline_test_id IS NULL
+                           OR result_test_id IS NULL
+                           OR baseline_test_id != result_test_id),
+                    CHECK (due_on IS NULL OR due_on >= planned_on),
+                    CHECK (approved_on IS NULL
+                           OR approved_on >= planned_on),
+                    CHECK (status NOT IN ('approved', 'done')
+                           OR (approved_on IS NOT NULL
+                               AND approved_by != '')),
+                    CHECK (status != 'done' OR done_on IS NOT NULL),
+                    CHECK (status != 'cancelled' OR cancel_reason != '')
+                );
+                CREATE INDEX idx_microbial_treatments_lot
+                    ON microbial_treatments(lot_id, organism, status,
+                                            due_on);
+                CREATE INDEX idx_microbial_treatments_baseline
+                    ON microbial_treatments(baseline_test_id);
+                CREATE INDEX idx_microbial_treatments_result
+                    ON microbial_treatments(result_test_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

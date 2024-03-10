@@ -55,6 +55,7 @@ from caskly import (
     fermentation,
     fieldwork,
     fortified,
+    frost,
     futures,
     giftcards,
     harvest,
@@ -307,6 +308,7 @@ def build_parser() -> argparse.ArgumentParser:
     acidity.register(sub)
     phenolics.register(sub)
     microbial.register(sub)
+    frost.register(sub)
     return parser
 
 

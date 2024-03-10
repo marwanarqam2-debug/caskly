@@ -6942,6 +6942,168 @@ CREATE TABLE fault_types (
                     ON microbial_treatments(result_test_id);
         """,
     ),
+    (
+        83,
+        """
+        CREATE TABLE frost_assets (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            kind TEXT NOT NULL CHECK (kind IN (
+                'wind_machine', 'heater', 'sprinkler', 'candle',
+                'fogger', 'helicopter_service')),
+            coverage_centi_ha INTEGER NOT NULL
+                CHECK (coverage_centi_ha BETWEEN 1 AND 10000),
+            fuel_type TEXT NOT NULL DEFAULT ''
+                CHECK (fuel_type IN ('', 'diesel', 'propane',
+                                     'paraffin', 'petrol',
+                                     'electric')),
+            application_rate_centi_mm_h INTEGER
+                CHECK (application_rate_centi_mm_h IS NULL
+                       OR application_rate_centi_mm_h
+                           BETWEEN 50 AND 1000),
+            rated_lift_deci_c INTEGER NOT NULL
+                CHECK (rated_lift_deci_c BETWEEN 1 AND 60),
+            install_year INTEGER
+                CHECK (install_year IS NULL
+                       OR install_year BETWEEN 1950 AND 2100),
+            last_serviced_on TEXT,
+            service_interval_months INTEGER NOT NULL DEFAULT 12
+                CHECK (service_interval_months BETWEEN 1 AND 60),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            retired_on TEXT,
+            retire_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK ((kind = 'sprinkler'
+                    AND application_rate_centi_mm_h IS NOT NULL
+                    AND fuel_type = '')
+                   OR (kind = 'helicopter_service'
+                       AND application_rate_centi_mm_h IS NULL
+                       AND fuel_type = '')
+                   OR (kind IN ('wind_machine', 'heater',
+                                'candle', 'fogger')
+                       AND application_rate_centi_mm_h IS NULL
+                       AND fuel_type != '')),
+            CHECK (kind != 'candle' OR fuel_type = 'paraffin'),
+            CHECK (kind NOT IN ('heater')
+                   OR fuel_type IN ('diesel', 'propane')),
+            CHECK (kind != 'wind_machine'
+                   OR coverage_centi_ha >= 200),
+            CHECK (status != 'retired'
+                   OR (retired_on IS NOT NULL
+                       AND retire_reason != ''))
+        );
+        CREATE INDEX idx_frost_assets_block
+            ON frost_assets(block_id, status, kind);
+
+        CREATE TABLE frost_events (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            event_on TEXT NOT NULL,
+            stage TEXT NOT NULL CHECK (stage IN (
+                'dormant', 'budburst', 'shoot_growth',
+                'flowering', 'fruit_set', 'other')),
+            forecast_min_deci_c INTEGER NOT NULL
+                CHECK (forecast_min_deci_c BETWEEN -300 AND 200),
+            actual_min_deci_c INTEGER
+                CHECK (actual_min_deci_c IS NULL
+                       OR actual_min_deci_c BETWEEN -300 AND 200),
+            dew_point_deci_c INTEGER
+                CHECK (dew_point_deci_c IS NULL
+                       OR dew_point_deci_c BETWEEN -300 AND 200),
+            inversion_deci_c INTEGER
+                CHECK (inversion_deci_c IS NULL
+                       OR inversion_deci_c BETWEEN 0 AND 150),
+            minutes_below_zero INTEGER
+                CHECK (minutes_below_zero IS NULL
+                       OR minutes_below_zero BETWEEN 0 AND 1440),
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'closed', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (dew_point_deci_c IS NULL
+                   OR actual_min_deci_c IS NULL
+                   OR dew_point_deci_c <= actual_min_deci_c),
+            CHECK (status != 'closed'
+                   OR (actual_min_deci_c IS NOT NULL
+                       AND minutes_below_zero IS NOT NULL)),
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_frost_events_block_night
+            ON frost_events(block_id, event_on)
+            WHERE status != 'void';
+        CREATE INDEX idx_frost_events_date
+            ON frost_events(event_on, status);
+
+        CREATE TABLE frost_runs (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            asset_id INTEGER NOT NULL REFERENCES frost_assets(id),
+            event_id INTEGER NOT NULL REFERENCES frost_events(id),
+            started_minutes INTEGER NOT NULL
+                CHECK (started_minutes BETWEEN 720 AND 2159),
+            ended_minutes INTEGER NOT NULL
+                CHECK (ended_minutes BETWEEN 735 AND 2879),
+            fuel_deci_litres INTEGER
+                CHECK (fuel_deci_litres IS NULL
+                       OR fuel_deci_litres BETWEEN 1 AND 1000000),
+            water_deci_kl INTEGER
+                CHECK (water_deci_kl IS NULL
+                       OR water_deci_kl BETWEEN 1 AND 1000000),
+            measured_lift_deci_c INTEGER
+                CHECK (measured_lift_deci_c IS NULL
+                       OR measured_lift_deci_c BETWEEN -20 AND 80),
+            stop_temp_deci_c INTEGER
+                CHECK (stop_temp_deci_c IS NULL
+                       OR stop_temp_deci_c BETWEEN -300 AND 200),
+            cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (cost_cents >= 0),
+            override_reason TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (ended_minutes - started_minutes
+                   BETWEEN 15 AND 960),
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE INDEX idx_frost_runs_event
+            ON frost_runs(event_id, status);
+        CREATE INDEX idx_frost_runs_asset
+            ON frost_runs(asset_id, status);
+
+        CREATE TABLE frost_damage (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            event_id INTEGER NOT NULL REFERENCES frost_events(id),
+            assessed_on TEXT NOT NULL,
+            buds_sampled INTEGER NOT NULL
+                CHECK (buds_sampled BETWEEN 1 AND 1000000),
+            buds_damaged INTEGER NOT NULL
+                CHECK (buds_damaged BETWEEN 0 AND 1000000),
+            yield_loss_deci_pct INTEGER
+                CHECK (yield_loss_deci_pct IS NULL
+                       OR yield_loss_deci_pct BETWEEN 0 AND 1000),
+            status TEXT NOT NULL DEFAULT 'live'
+                CHECK (status IN ('live', 'superseded')),
+            superseded_by_id INTEGER REFERENCES frost_damage(id),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (buds_damaged <= buds_sampled),
+            CHECK (superseded_by_id IS NULL
+                   OR superseded_by_id != id)
+        );
+        CREATE UNIQUE INDEX idx_frost_damage_live
+            ON frost_damage(event_id) WHERE status = 'live';
+        CREATE INDEX idx_frost_damage_event
+            ON frost_damage(event_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

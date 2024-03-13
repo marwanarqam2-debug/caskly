@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.84.0] - 2023-12-25
+
+### Added
+
+- Frost protection management (`frostguard`, distinct from the weather module's frost alerts): protection assets -- wind machines, heaters, sprinklers, candles, foggers and helicopter service -- registered against a block with coverage area capped by the block, per-kind rules (wind machines need at least 2.00 ha to be worthwhile, sprinklers must state an application rate and other kinds refuse one, fuel whitelisted per kind, rated temperature-lift caps), service intervals deriving ok/due_soon/overdue status, servicing records and terminal retirement. (schema v83)
+- Frost events per block and night with forecast and actual minima, dew point, inversion strength, minutes below zero and growth stage; severity (none/mild/moderate/severe/critical) is derived against stage critical temperatures (budburst -2.2 C, shoot -1.7 C, flowering -1.1 C, fruit set -0.6 C), one live event per block-night, future events and inconsistent readings refused, closing requires the actuals, void refused once runs or damage exist.
+- Protection runs tie an asset to an event on the same block with clock times across midnight, overlap refusal per asset and retired assets refused; wind machines and helicopters require a recorded inversion of at least 0.5 C or an override, sprinkler application rate must meet the table for the night's minimum (2.0-4.5 mm/h) and stopping at or below 0 C needs an override, burning kinds record fuel, sprinkler water is derived from rate, duration and coverage, and measured lift derives effectiveness against the asset's rating.
+- Bud-damage assessments after an event derive damage percentage and band from buds sampled and damaged, estimated yield loss may not exceed damage, and a newer assessment supersedes the old with history kept; `frostguard report` totals severity counts, flags unprotected severe and critical events, cost and cost per protected hectare-event, fuel and water use, average effectiveness by asset kind, damage bands, protected-versus-unprotected average damage and service-overdue assets.
+
 ## [0.83.0] - 2023-12-25
 
 ### Added

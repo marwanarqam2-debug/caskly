@@ -7104,6 +7104,146 @@ CREATE TABLE fault_types (
             ON frost_damage(event_id, status);
         """,
     ),
+    (
+        84,
+        """
+        CREATE TABLE vigor_scans (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            scanned_on TEXT NOT NULL,
+            source TEXT NOT NULL CHECK (source IN (
+                'satellite', 'drone', 'proximal_sensor',
+                'manual_survey')),
+            index_kind TEXT NOT NULL CHECK (index_kind IN (
+                'ndvi', 'ndre', 'evi', 'lai')),
+            stage TEXT NOT NULL CHECK (stage IN (
+                'budburst', 'shoot_growth', 'flowering',
+                'fruit_set', 'veraison', 'pre_harvest',
+                'post_harvest')),
+            mean_index INTEGER NOT NULL,
+            min_index INTEGER NOT NULL,
+            max_index INTEGER NOT NULL,
+            cv_centi_pct INTEGER NOT NULL
+                CHECK (cv_centi_pct BETWEEN 0 AND 20000),
+            resolution_cm INTEGER NOT NULL
+                CHECK (resolution_cm BETWEEN 1 AND 5000),
+            cloud_cover_centi_pct INTEGER
+                CHECK (cloud_cover_centi_pct IS NULL
+                       OR cloud_cover_centi_pct
+                           BETWEEN 0 AND 10000),
+            override_reason TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'live'
+                CHECK (status IN ('live', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (min_index <= mean_index
+                   AND mean_index <= max_index),
+            CHECK ((index_kind = 'lai'
+                    AND min_index BETWEEN 0 AND 800
+                    AND max_index BETWEEN 0 AND 800)
+                   OR (index_kind != 'lai'
+                       AND min_index BETWEEN -1000 AND 1000
+                       AND max_index BETWEEN -1000 AND 1000)),
+            CHECK ((source IN ('satellite', 'drone')
+                    AND cloud_cover_centi_pct IS NOT NULL)
+                   OR (source IN ('proximal_sensor',
+                                   'manual_survey')
+                       AND cloud_cover_centi_pct IS NULL)),
+            CHECK (source != 'satellite'
+                   OR cloud_cover_centi_pct <= 3000
+                   OR override_reason != ''),
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_vigor_scans_block_date_index
+            ON vigor_scans(block_id, scanned_on, index_kind)
+            WHERE status = 'live';
+        CREATE INDEX idx_vigor_scans_block
+            ON vigor_scans(block_id, status, scanned_on);
+
+        CREATE TABLE vigor_zones (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            scan_id INTEGER NOT NULL REFERENCES vigor_scans(id),
+            zone_class TEXT NOT NULL CHECK (zone_class IN (
+                'low', 'medium', 'high')),
+            share_centi_pct INTEGER NOT NULL
+                CHECK (share_centi_pct BETWEEN 1 AND 10000),
+            mean_index INTEGER NOT NULL
+                CHECK (mean_index BETWEEN -1000 AND 1000),
+            yield_centi_t_ha INTEGER
+                CHECK (yield_centi_t_ha IS NULL
+                       OR yield_centi_t_ha BETWEEN 0 AND 4000),
+            status TEXT NOT NULL DEFAULT 'live'
+                CHECK (status IN ('live', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_vigor_zones_scan_class
+            ON vigor_zones(scan_id, zone_class)
+            WHERE status = 'live';
+        CREATE INDEX idx_vigor_zones_scan
+            ON vigor_zones(scan_id, status);
+
+        CREATE TABLE vigor_prescriptions (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            scan_id INTEGER NOT NULL REFERENCES vigor_scans(id),
+            input_kind TEXT NOT NULL CHECK (input_kind IN (
+                'nitrogen', 'potassium', 'irrigation', 'compost',
+                'cover_crop_seed', 'leaf_removal')),
+            rate_low INTEGER NOT NULL CHECK (rate_low >= 0),
+            rate_medium INTEGER NOT NULL CHECK (rate_medium >= 0),
+            rate_high INTEGER NOT NULL CHECK (rate_high >= 0),
+            planned_on TEXT NOT NULL,
+            planned_by TEXT NOT NULL,
+            planned_total_milli INTEGER NOT NULL
+                CHECK (planned_total_milli >= 0),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'approved',
+                                  'applied', 'cancelled')),
+            approved_by TEXT NOT NULL DEFAULT '',
+            approved_on TEXT,
+            applied_on TEXT,
+            actual_total_milli INTEGER
+                CHECK (actual_total_milli IS NULL
+                       OR actual_total_milli >= 0),
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (NOT (rate_low = rate_medium
+                        AND rate_medium = rate_high)),
+            CHECK ((input_kind = 'leaf_removal'
+                    AND rate_low <= rate_medium
+                    AND rate_medium <= rate_high)
+                   OR (input_kind != 'leaf_removal'
+                       AND rate_low >= rate_medium
+                       AND rate_medium >= rate_high)),
+            CHECK (rate_low <= CASE input_kind
+                       WHEN 'nitrogen' THEN 1500
+                       WHEN 'potassium' THEN 2000
+                       WHEN 'irrigation' THEN 1000
+                       WHEN 'compost' THEN 4000
+                       WHEN 'cover_crop_seed' THEN 1500
+                       ELSE 800 END),
+            CHECK (status NOT IN ('approved', 'applied')
+                   OR (approved_on IS NOT NULL
+                       AND approved_by != '')),
+            CHECK (status != 'applied'
+                   OR (applied_on IS NOT NULL
+                       AND actual_total_milli IS NOT NULL)),
+            CHECK (status != 'cancelled' OR cancel_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_vigor_prescriptions_live
+            ON vigor_prescriptions(scan_id, input_kind)
+            WHERE status IN ('planned', 'approved');
+        CREATE INDEX idx_vigor_prescriptions_scan
+            ON vigor_prescriptions(scan_id, status, planned_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

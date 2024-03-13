@@ -106,6 +106,7 @@ from caskly import (
     trellis,
     trials,
     trunk,
+    vigor,
     vineyard,
     water,
     weather,
@@ -309,6 +310,7 @@ def build_parser() -> argparse.ArgumentParser:
     phenolics.register(sub)
     microbial.register(sub)
     frost.register(sub)
+    vigor.register(sub)
     return parser
 
 

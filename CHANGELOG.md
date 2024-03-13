@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.85.0] - 2023-12-25
+
+### Added
+
+- Precision viticulture (`vigor`, the spatial book: where in a block the canopy is strong or weak, distinct from crop yield forecasts and from treatment trials): vigor scans per block, date and vegetation index -- NDVI, NDRE and EVI in milli-units, leaf area index in centi-units -- stating mean, minimum and maximum (min <= mean <= max enforced) plus coefficient of variation deriving a uniformity band (uniform under 10%, moderate under 20%, variable under 35%, highly variable beyond) and a vigor class (weak/moderate/strong/excessive) against per-index thresholds, because 0.45 is a strong NDRE and a weak NDVI. Satellite and drone scans state cloud cover, proximal sensors and manual surveys may not, a satellite scene over 30% cloud is refused without a recorded override, dormant scans are refused outright, one live scan per block, date and index, voiding frees the slot. (schema v84)
+- Management zones carve a scan into low, medium and high vigor ground: a zone's share of the block and mean index must sit inside the scan's own min..max and in the right order against its siblings, live shares may not exceed 100%, one live zone per class per scan, and a scan is fully zoned only at exactly 100% -- 97% zoned means 3% of the block gets no instruction. Zone area derives from block area times share; an optional estimated yield per hectare lets the harvest plan rank zones.
+- Variable-rate prescriptions turn a fully zoned scan (all three classes, shares summing to 100%) into per-zone rates for nitrogen, potassium, irrigation, compost, cover-crop seed or leaf-removal intensity, each with its own unit and cap. Direction is the agronomy: compensatory inputs feed weak ground more (rates non-increasing with vigor), leaf removal is taken hardest where the canopy is densest (non-decreasing), and equal rates everywhere are refused as a flat rate in disguise. The planned total derives from rate times zone area; past a per-kind threshold the approver must differ from the planner, applying records the actual total and derives variance flagged beyond 15%, one live prescription per scan and input kind, applied and cancelled terminal.
+- `vigor harvest-plan` ranks a scan's zones by mean index ascending as the suggested pick order -- low-vigor ground ripens first -- with zone area, estimated yield and expected tonnes; `vigor kinds` states index bands, input caps and direction rules; `vigor report` totals scans by source, index, uniformity and vigor class, fully zoned against partial, prescriptions by status and input kind with planned against applied quantities and variance flags, blocks never scanned, blocks whose latest scan is highly variable and still needs zoning, and the latest scan of every block.
+
 ## [0.84.0] - 2023-12-25
 
 ### Added

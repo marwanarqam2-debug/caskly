@@ -7244,6 +7244,162 @@ CREATE TABLE fault_types (
             ON vigor_prescriptions(scan_id, status, planned_on);
         """,
     ),
+    (
+        85,
+        """
+        CREATE TABLE canopy_assessments (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            assessed_on TEXT NOT NULL,
+            stage TEXT NOT NULL CHECK (stage IN (
+                'budburst', 'shoot_growth', 'flowering',
+                'fruit_set', 'veraison', 'pre_harvest',
+                'post_harvest')),
+            method TEXT NOT NULL CHECK (method IN (
+                'point_quadrat', 'ceptometer', 'visual',
+                'destructive')),
+            vines_sampled INTEGER NOT NULL
+                CHECK (vines_sampled BETWEEN 1 AND 100000),
+            shoots_per_vine_deci INTEGER NOT NULL
+                CHECK (shoots_per_vine_deci BETWEEN 1 AND 800),
+            leaf_layers_centi INTEGER NOT NULL
+                CHECK (leaf_layers_centi BETWEEN 0 AND 400),
+            interior_leaves_deci_pct INTEGER NOT NULL
+                CHECK (interior_leaves_deci_pct BETWEEN 0 AND 1000),
+            interior_clusters_deci_pct INTEGER NOT NULL
+                CHECK (interior_clusters_deci_pct
+                       BETWEEN 0 AND 1000),
+            fruit_exposure_deci_pct INTEGER NOT NULL
+                CHECK (fruit_exposure_deci_pct BETWEEN 0 AND 1000),
+            gaps_deci_pct INTEGER NOT NULL
+                CHECK (gaps_deci_pct BETWEEN 0 AND 1000),
+            canopy_height_cm INTEGER NOT NULL
+                CHECK (canopy_height_cm BETWEEN 10 AND 400),
+            canopy_width_cm INTEGER NOT NULL
+                CHECK (canopy_width_cm BETWEEN 10 AND 400),
+            clusters_per_shoot_deci INTEGER
+                CHECK (clusters_per_shoot_deci IS NULL
+                       OR clusters_per_shoot_deci BETWEEN 0 AND 80),
+            status TEXT NOT NULL DEFAULT 'live'
+                CHECK (status IN ('live', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (fruit_exposure_deci_pct
+                   + interior_clusters_deci_pct <= 1000),
+            CHECK (status != 'void' OR void_reason != ''),
+            CHECK ((method = 'point_quadrat' AND vines_sampled >= 10)
+                   OR (method = 'ceptometer' AND vines_sampled >= 5)
+                   OR (method = 'visual' AND vines_sampled >= 20)
+                   OR (method = 'destructive'
+                       AND vines_sampled >= 3))
+        );
+        CREATE UNIQUE INDEX idx_canopy_assessments_block_date
+            ON canopy_assessments(block_id, assessed_on)
+            WHERE status = 'live';
+        CREATE INDEX idx_canopy_assessments_block
+            ON canopy_assessments(block_id, status, assessed_on);
+
+        CREATE TABLE canopy_passes (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            kind TEXT NOT NULL CHECK (kind IN (
+                'shoot_thinning', 'leaf_removal', 'hedging',
+                'crop_thinning', 'shoot_positioning')),
+            planned_on TEXT NOT NULL,
+            planned_stage TEXT NOT NULL CHECK (planned_stage IN (
+                'dormant', 'budburst', 'shoot_growth', 'flowering',
+                'fruit_set', 'veraison', 'pre_harvest',
+                'post_harvest')),
+            method TEXT NOT NULL
+                CHECK (method IN ('hand', 'machine')),
+            side TEXT NOT NULL DEFAULT ''
+                CHECK (side IN ('', 'east', 'west', 'both')),
+            target_value INTEGER NOT NULL CHECK (target_value >= 0),
+            area_centi_ha INTEGER NOT NULL
+                CHECK (area_centi_ha BETWEEN 1 AND 100000),
+            crew_size INTEGER NOT NULL
+                CHECK (crew_size BETWEEN 1 AND 200),
+            est_hours_deci INTEGER NOT NULL
+                CHECK (est_hours_deci BETWEEN 1 AND 100000),
+            labour_rate_cents INTEGER NOT NULL
+                CHECK (labour_rate_cents > 0),
+            est_cost_cents INTEGER NOT NULL
+                CHECK (est_cost_cents >= 0),
+            basis_assessment_id INTEGER
+                REFERENCES canopy_assessments(id),
+            planned_by TEXT NOT NULL,
+            override_reason TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'approved',
+                                  'in_progress', 'completed',
+                                  'cancelled')),
+            approved_by TEXT NOT NULL DEFAULT '',
+            approved_on TEXT,
+            started_on TEXT,
+            actual_stage TEXT CHECK (actual_stage IS NULL
+                OR actual_stage IN (
+                    'dormant', 'budburst', 'shoot_growth',
+                    'flowering', 'fruit_set', 'veraison',
+                    'pre_harvest', 'post_harvest')),
+            completed_on TEXT,
+            actual_hours_deci INTEGER
+                CHECK (actual_hours_deci IS NULL
+                       OR actual_hours_deci BETWEEN 1 AND 100000),
+            actual_cost_cents INTEGER
+                CHECK (actual_cost_cents IS NULL
+                       OR actual_cost_cents >= 0),
+            post_assessment_id INTEGER
+                REFERENCES canopy_assessments(id),
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK ((kind = 'leaf_removal' AND side != '')
+                   OR (kind != 'leaf_removal' AND side = '')),
+            CHECK (kind NOT IN ('shoot_thinning', 'crop_thinning')
+                   OR method = 'hand'),
+            CHECK ((kind = 'shoot_thinning'
+                    AND planned_stage IN ('shoot_growth',
+                                          'flowering')
+                    AND target_value BETWEEN 10 AND 600)
+                   OR (kind = 'leaf_removal'
+                       AND planned_stage IN ('fruit_set',
+                                             'veraison')
+                       AND target_value BETWEEN 100 AND 1000)
+                   OR (kind = 'hedging'
+                       AND planned_stage IN ('fruit_set',
+                                             'veraison',
+                                             'pre_harvest')
+                       AND target_value BETWEEN 50 AND 300)
+                   OR (kind = 'crop_thinning'
+                       AND planned_stage IN ('fruit_set',
+                                             'veraison')
+                       AND target_value BETWEEN 5 AND 60)
+                   OR (kind = 'shoot_positioning'
+                       AND planned_stage IN ('shoot_growth',
+                                             'flowering',
+                                             'fruit_set')
+                       AND target_value BETWEEN 0 AND 500)),
+            CHECK (status = 'planned' OR status = 'cancelled'
+                   OR (approved_by != '' AND approved_on IS NOT NULL)),
+            CHECK (status NOT IN ('in_progress', 'completed')
+                   OR (started_on IS NOT NULL
+                       AND actual_stage IS NOT NULL)),
+            CHECK (status != 'completed'
+                   OR (completed_on IS NOT NULL
+                       AND actual_hours_deci IS NOT NULL
+                       AND actual_cost_cents IS NOT NULL)),
+            CHECK (status != 'cancelled' OR cancel_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_canopy_passes_live
+            ON canopy_passes(block_id, kind)
+            WHERE status IN ('planned', 'approved', 'in_progress');
+        CREATE INDEX idx_canopy_passes_block
+            ON canopy_passes(block_id, status, planned_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

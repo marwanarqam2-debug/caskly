@@ -32,6 +32,7 @@ from caskly import (
     blending,
     bottling,
     calibration,
+    canopy,
     carbon,
     cellar,
     cellarage,
@@ -311,6 +312,7 @@ def build_parser() -> argparse.ArgumentParser:
     microbial.register(sub)
     frost.register(sub)
     vigor.register(sub)
+    canopy.register(sub)
     return parser
 
 

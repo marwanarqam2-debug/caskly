@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.86.0] - 2023-12-25
+
+### Added
+
+- Canopy management (`canopy`, the measured canopy book, distinct from fieldwork's work log and vigor's spatial index maps): canopy assessments per block, date and growth stage -- shoots per vine, leaf layer number, interior leaves and clusters, fruit exposure, canopy height and width, gaps, clusters per shoot -- by point quadrat, ceptometer, visual estimate or destructive sampling, each method with a minimum vine sample, dormant assessments refused, exposed plus interior clusters capped at 100%. Density band (sparse/open/balanced/dense/overgrown), exposure band (shaded/partial/good/full), a 0-100 balance score with documented deductions, sunburn-risk flag past 85% exposure from veraison, and shoots per metre of row plus exposed canopy surface per hectare derived from the producing planting's spacing. One live assessment per block and date; voiding frees the slot but never from under a pass that leans on it. (schema v85)
+- Canopy passes -- shoot thinning, leaf removal, hedging, crop thinning, shoot positioning -- each with its own phenology window, target metric (shoots per vine, fruit exposure percent, canopy height, clusters per shoot, maximum gaps) and method rules (crop thinning and shoot thinning are hand work). Leaf removal states a side, and stripping the west side at veraison needs a recorded override against sunburn. A pass may lean on a basis assessment (same block, live, within 45 days) and then the target must improve on the assessed value; area is capped by the block, estimated cost derives from crew-hours times labour rate, and past $2,500 the approver must differ from the planner. One live pass per block and kind.
+- Pass state machine planned -> approved -> in_progress -> completed (cancellation from any live state): starting states the actual growth stage, which must sit inside the kind's window or carry an override; completing states actual hours, derives actual cost from the rate when not stated, and may link a post-pass assessment from the same block taken no earlier than the start, from which attainment derives met or missed against the target with the signed delta -- or honestly unverified when no post assessment exists.
+- `canopy block` shows one block's latest assessment, live passes and whether it needs attention; `canopy kinds` states bands, windows, targets and methods; `canopy report` totals assessments by density and exposure band with average balance score, sunburn-risk assessments, blocks dense, overgrown or shaded with no live pass, passes by kind and status with actual cost and cost per hectare, attainment met/missed/unverified, overdue planned passes and total labour hours.
+
 ## [0.85.0] - 2023-12-25
 
 ### Added

@@ -7400,6 +7400,248 @@ CREATE TABLE fault_types (
             ON canopy_passes(block_id, status, planned_on);
         """,
     ),
+    (
+        86,
+        """
+        CREATE TABLE yeast_strains (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            species TEXT NOT NULL CHECK (species IN (
+                'saccharomyces_cerevisiae',
+                'saccharomyces_bayanus',
+                'torulaspora_delbrueckii',
+                'metschnikowia_pulcherrima',
+                'lachancea_thermotolerans',
+                'schizosaccharomyces_pombe')),
+            form TEXT NOT NULL CHECK (form IN (
+                'active_dry', 'liquid', 'frozen', 'fresh')),
+            temp_min_deci_c INTEGER NOT NULL
+                CHECK (temp_min_deci_c BETWEEN -100 AND 500),
+            temp_max_deci_c INTEGER NOT NULL
+                CHECK (temp_max_deci_c BETWEEN -100 AND 500),
+            alcohol_tolerance_deci_pct INTEGER NOT NULL
+                CHECK (alcohol_tolerance_deci_pct
+                       BETWEEN 10 AND 200),
+            nitrogen_demand TEXT NOT NULL CHECK (nitrogen_demand IN (
+                'low', 'medium', 'high')),
+            so2_tolerance_mg_l INTEGER NOT NULL
+                CHECK (so2_tolerance_mg_l BETWEEN 0 AND 500),
+            killer_factor TEXT NOT NULL CHECK (killer_factor IN (
+                'killer', 'neutral', 'sensitive')),
+            dose_min_deci_g_hl INTEGER NOT NULL
+                CHECK (dose_min_deci_g_hl BETWEEN 10 AND 1000),
+            dose_max_deci_g_hl INTEGER NOT NULL
+                CHECK (dose_max_deci_g_hl BETWEEN 10 AND 1000),
+            flocculation TEXT NOT NULL CHECK (flocculation IN (
+                'low', 'medium', 'high')),
+            supplier TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            retire_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (temp_min_deci_c < temp_max_deci_c),
+            CHECK (dose_min_deci_g_hl <= dose_max_deci_g_hl),
+            CHECK ((species IN ('saccharomyces_cerevisiae',
+                                'saccharomyces_bayanus')
+                    AND alcohol_tolerance_deci_pct <= 180)
+                   OR (species = 'schizosaccharomyces_pombe'
+                       AND alcohol_tolerance_deci_pct <= 120)
+                   OR (species NOT IN ('saccharomyces_cerevisiae',
+                                       'saccharomyces_bayanus',
+                                       'schizosaccharomyces_pombe')
+                       AND alcohol_tolerance_deci_pct <= 100)),
+            CHECK (status != 'retired' OR retire_reason != '')
+        );
+        CREATE INDEX idx_yeast_strains_species
+            ON yeast_strains(species, status);
+
+        CREATE TABLE yeast_inoculations (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            strain_id INTEGER REFERENCES yeast_strains(id),
+            kind TEXT NOT NULL CHECK (kind IN (
+                'cultured', 'wild', 'pied_de_cuve')),
+            role TEXT NOT NULL CHECK (role IN (
+                'primary', 'sequential', 'restart')),
+            planned_on TEXT NOT NULL,
+            dose_deci_g_hl INTEGER
+                CHECK (dose_deci_g_hl IS NULL
+                       OR dose_deci_g_hl BETWEEN 1 AND 2000),
+            must_temp_deci_c INTEGER
+                CHECK (must_temp_deci_c IS NULL
+                       OR must_temp_deci_c BETWEEN -100 AND 500),
+            must_brix_deci INTEGER
+                CHECK (must_brix_deci IS NULL
+                       OR must_brix_deci BETWEEN 0 AND 400),
+            must_so2_mg_l INTEGER
+                CHECK (must_so2_mg_l IS NULL
+                       OR must_so2_mg_l BETWEEN 0 AND 500),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'rehydrated',
+                                  'inoculated', 'established',
+                                  'failed', 'cancelled')),
+            rehydration_water_deci_c INTEGER
+                CHECK (rehydration_water_deci_c IS NULL
+                       OR rehydration_water_deci_c
+                           BETWEEN 350 AND 420),
+            rehydration_minutes INTEGER
+                CHECK (rehydration_minutes IS NULL
+                       OR rehydration_minutes BETWEEN 10 AND 30),
+            protectant TEXT NOT NULL DEFAULT ''
+                CHECK (protectant IN ('', 'none', 'goferm',
+                                      'nutrient')),
+            acclimatisation_steps INTEGER
+                CHECK (acclimatisation_steps IS NULL
+                       OR acclimatisation_steps BETWEEN 0 AND 10),
+            rehydrated_on TEXT,
+            inoculated_on TEXT,
+            viability_deci_pct INTEGER
+                CHECK (viability_deci_pct IS NULL
+                       OR viability_deci_pct BETWEEN 0 AND 1000),
+            established_on TEXT,
+            established_brix_deci INTEGER
+                CHECK (established_brix_deci IS NULL
+                       OR established_brix_deci BETWEEN -20 AND 400),
+            fail_reason TEXT NOT NULL DEFAULT '',
+            override_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK ((kind = 'wild' AND strain_id IS NULL
+                    AND dose_deci_g_hl IS NULL AND role = 'primary')
+                   OR (kind != 'wild' AND strain_id IS NOT NULL
+                       AND dose_deci_g_hl IS NOT NULL)),
+            CHECK (status NOT IN ('inoculated', 'established')
+                   OR inoculated_on IS NOT NULL),
+            CHECK (status != 'established'
+                   OR established_on IS NOT NULL),
+            CHECK (status NOT IN ('failed', 'cancelled')
+                   OR fail_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_yeast_inoculations_live_role
+            ON yeast_inoculations(lot_id, role)
+            WHERE status IN ('planned', 'rehydrated',
+                             'inoculated', 'established');
+        CREATE INDEX idx_yeast_inoculations_lot
+            ON yeast_inoculations(lot_id, status, planned_on);
+
+        CREATE TABLE yeast_yan_assessments (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            assessed_on TEXT NOT NULL,
+            yan_mg_l INTEGER NOT NULL
+                CHECK (yan_mg_l BETWEEN 0 AND 1000),
+            brix_deci INTEGER NOT NULL
+                CHECK (brix_deci BETWEEN 50 AND 400),
+            demand_class TEXT NOT NULL CHECK (demand_class IN (
+                'low', 'medium', 'high')),
+            status TEXT NOT NULL DEFAULT 'live'
+                CHECK (status IN ('live', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_yeast_yan_lot_date
+            ON yeast_yan_assessments(lot_id, assessed_on)
+            WHERE status = 'live';
+        CREATE INDEX idx_yeast_yan_lot
+            ON yeast_yan_assessments(lot_id, status, assessed_on);
+
+        CREATE TABLE yeast_nutrient_additions (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            product TEXT NOT NULL CHECK (product IN (
+                'dap', 'ammonium_sulfate', 'fermaid_k',
+                'fermaid_o', 'complex_nutrient', 'yeast_hulls')),
+            dose_deci_g_hl INTEGER NOT NULL
+                CHECK (dose_deci_g_hl BETWEEN 1 AND 2000),
+            yan_contribution_deci_mg_l INTEGER NOT NULL
+                CHECK (yan_contribution_deci_mg_l >= 0),
+            timing TEXT NOT NULL CHECK (timing IN (
+                'at_inoculation', 'one_third_depletion',
+                'half_depletion', 'late')),
+            brix_at_addition_deci INTEGER
+                CHECK (brix_at_addition_deci IS NULL
+                       OR brix_at_addition_deci BETWEEN -20 AND 400),
+            added_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            override_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (status != 'void' OR void_reason != ''),
+            CHECK (timing != 'late'
+                   OR product NOT IN ('dap', 'ammonium_sulfate')
+                   OR override_reason != '')
+        );
+        CREATE INDEX idx_yeast_nutrients_lot
+            ON yeast_nutrient_additions(lot_id, status, added_on);
+
+        CREATE TABLE yeast_interventions (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            cause TEXT NOT NULL CHECK (cause IN (
+                'nitrogen_deficiency', 'temperature',
+                'alcohol_toxicity', 'volatile_acidity',
+                'so2_inhibition', 'fructose', 'unknown')),
+            diagnosed_on TEXT NOT NULL,
+            residual_sugar_deci_g_l INTEGER NOT NULL
+                CHECK (residual_sugar_deci_g_l BETWEEN 50 AND 4000),
+            current_alcohol_deci_pct INTEGER NOT NULL
+                CHECK (current_alcohol_deci_pct BETWEEN 0 AND 200),
+            current_brix_deci INTEGER
+                CHECK (current_brix_deci IS NULL
+                       OR current_brix_deci BETWEEN -20 AND 400),
+            va_centi_g_l INTEGER
+                CHECK (va_centi_g_l IS NULL
+                       OR va_centi_g_l BETWEEN 0 AND 500),
+            status TEXT NOT NULL DEFAULT 'diagnosed'
+                CHECK (status IN ('diagnosed', 'treating',
+                                  'restarted', 'resolved',
+                                  'abandoned')),
+            treatment_plan TEXT NOT NULL DEFAULT '',
+            detox_hulls_deci_g_hl INTEGER
+                CHECK (detox_hulls_deci_g_hl IS NULL
+                       OR detox_hulls_deci_g_hl BETWEEN 1 AND 1000),
+            treating_on TEXT,
+            restart_strain_id INTEGER REFERENCES yeast_strains(id),
+            pied_de_cuve_deci_pct INTEGER
+                CHECK (pied_de_cuve_deci_pct IS NULL
+                       OR pied_de_cuve_deci_pct BETWEEN 1 AND 1000),
+            restarted_on TEXT,
+            final_residual_deci_g_l INTEGER
+                CHECK (final_residual_deci_g_l IS NULL
+                       OR final_residual_deci_g_l BETWEEN 0 AND 4000),
+            resolved_on TEXT,
+            abandon_reason TEXT NOT NULL DEFAULT '',
+            override_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (status = 'diagnosed' OR status = 'abandoned'
+                   OR treatment_plan != ''),
+            CHECK (status NOT IN ('restarted', 'resolved')
+                   OR (restart_strain_id IS NOT NULL
+                       AND pied_de_cuve_deci_pct IS NOT NULL
+                       AND restarted_on IS NOT NULL)),
+            CHECK (status != 'resolved'
+                   OR (final_residual_deci_g_l IS NOT NULL
+                       AND resolved_on IS NOT NULL)),
+            CHECK (status != 'abandoned' OR abandon_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_yeast_interventions_live
+            ON yeast_interventions(lot_id)
+            WHERE status IN ('diagnosed', 'treating', 'restarted');
+        CREATE INDEX idx_yeast_interventions_lot
+            ON yeast_interventions(lot_id, status, diagnosed_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

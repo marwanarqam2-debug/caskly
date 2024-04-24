@@ -113,6 +113,7 @@ from caskly import (
     weather,
     weddings,
     wildlife,
+    yeast,
 )
 from caskly.errors import CasklyError
 from caskly.render import render
@@ -313,6 +314,7 @@ def build_parser() -> argparse.ArgumentParser:
     frost.register(sub)
     vigor.register(sub)
     canopy.register(sub)
+    yeast.register(sub)
     return parser
 
 

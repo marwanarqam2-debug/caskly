@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.87.0] - 2023-12-25
+
+### Added
+
+- Yeast and fermentation nutrition (`yeast`, the yeast book, distinct from the fermentation module's vital-sign readings and generic additions): a strain catalogue -- species, form, temperature range, alcohol tolerance, nitrogen demand class, SO2 tolerance, killer factor, dose range, flocculation -- enforcing biology (non-Saccharomyces species top out at 10% alcohol tolerance, ranges must be ranges), with retirement that blocks pitching. (schema v86)
+- Inoculations tie strain to lot by kind (cultured, wild, pied de cuve) and role (primary, sequential, restart): wild ferments state no strain or dose, cultured doses sit inside the strain's range or carry an override, total grams derive from lot volume, and the sequential co-ferment pattern is enforced (non-Saccharomyces primary first, Saccharomyces to finish). State machine planned -> rehydrated -> inoculated -> established with failed/cancelled exits; rehydration records its physics (water 35-42 C, 10-30 minutes, protectant required into a cold must) and only active dry yeast takes the step; pitching checks must temperature and SO2 against the strain's limits; establishment requires Brix actually falling.
+- YAN assessments measure must nitrogen against its sugar: required YAN derives from Brix and nitrogen demand class (roughly 11 mg/L per degree Brix for medium demand, scaled 0.8/1.0/1.25, capped 400) with deficient/marginal/adequate/excess verdict and deficit, demand defaulting from the lot's live inoculation strain. Nutrient additions derive YAN contribution from each product's nitrogen fraction (DAP about 2.1 mg/L per g/hL, organic products far less, yeast hulls none), cumulative inorganic salts are capped at the 96 g/hL legal limit, inorganic nitrogen pitched late or past two-thirds sugar depletion is refused without an override, and cumulative feeding past 150% of the assessed deficit flags overfeed.
+- Stuck-ferment interventions run diagnosed -> treating -> restarted -> resolved (abandonment recorded): a diagnosis needs real residual sugar, treating a toxic ferment requires a yeast-hull detox dose, restarting requires a Saccharomyces strain clearing current alcohol by two points and a pied de cuve of 5-10% of the lot, resolving requires residual sugar at or under 4 g/L or an override admitting the wine stays sweet. `yeast lot` shows one lot's inoculations, assessments, additions and feeding state; `yeast kinds` states species caps, YAN factors and protocols; `yeast report` totals strains, inoculations, fermenting lots with no inoculation record, YAN verdicts and deficit, additions by product, overfed lots, and interventions by cause and outcome with restart success rate.
+
 ## [0.86.0] - 2023-12-25
 
 ### Added

@@ -7642,6 +7642,164 @@ CREATE TABLE fault_types (
             ON yeast_interventions(lot_id, status, diagnosed_on);
         """,
     ),
+    (
+        87,
+        """
+        CREATE TABLE lees_programmes (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            vessel_id INTEGER REFERENCES vessels(id),
+            lees_kind TEXT NOT NULL CHECK (lees_kind IN ('fine', 'gross')),
+            style TEXT NOT NULL CHECK (style IN (
+                'sur_lie_white', 'barrel_fermented', 'sparkling_base',
+                'rose_on_lees', 'red_on_lees')),
+            stir_interval_days INTEGER NOT NULL
+                CHECK (stir_interval_days BETWEEN 1 AND 90),
+            min_months INTEGER NOT NULL CHECK (min_months BETWEEN 0 AND 60),
+            target_months INTEGER NOT NULL
+                CHECK (target_months BETWEEN 1 AND 60),
+            planned_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'active', 'paused',
+                                  'completed', 'abandoned')),
+            started_on TEXT,
+            initial_volume_ml INTEGER
+                CHECK (initial_volume_ml IS NULL OR initial_volume_ml > 0),
+            lees_volume_ml INTEGER
+                CHECK (lees_volume_ml IS NULL OR lees_volume_ml >= 0),
+            lees_depth_mm INTEGER
+                CHECK (lees_depth_mm IS NULL
+                       OR lees_depth_mm BETWEEN 0 AND 2000),
+            start_free_so2_mg_l INTEGER
+                CHECK (start_free_so2_mg_l IS NULL
+                       OR start_free_so2_mg_l BETWEEN 0 AND 500),
+            pause_reason TEXT NOT NULL DEFAULT '',
+            completed_on TEXT,
+            recovered_ml INTEGER
+                CHECK (recovered_ml IS NULL OR recovered_ml > 0),
+            lees_loss_ml INTEGER
+                CHECK (lees_loss_ml IS NULL OR lees_loss_ml >= 0),
+            abandoned_on TEXT,
+            abandon_reason TEXT NOT NULL DEFAULT '',
+            override_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (target_months >= min_months),
+            CHECK (lees_kind != 'gross' OR target_months <= 3
+                   OR override_reason != ''),
+            CHECK (status = 'planned' OR started_on IS NOT NULL
+                   OR status = 'abandoned'),
+            CHECK (status != 'completed'
+                   OR (completed_on IS NOT NULL
+                       AND recovered_ml IS NOT NULL
+                       AND lees_loss_ml IS NOT NULL)),
+            CHECK (status != 'abandoned' OR abandon_reason != ''),
+            CHECK (status != 'paused' OR pause_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_lees_programmes_live_lot
+            ON lees_programmes(lot_id)
+            WHERE status IN ('planned', 'active', 'paused');
+        CREATE INDEX idx_lees_programmes_lot
+            ON lees_programmes(lot_id, status, planned_on);
+
+        CREATE TABLE lees_stirrings (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            programme_id INTEGER NOT NULL
+                REFERENCES lees_programmes(id),
+            stirred_on TEXT NOT NULL,
+            method TEXT NOT NULL CHECK (method IN (
+                'batonnage_rod', 'barrel_roll', 'chain', 'pump_over',
+                'inert_gas')),
+            minutes INTEGER NOT NULL CHECK (minutes BETWEEN 1 AND 480),
+            turbidity_deci_ntu INTEGER
+                CHECK (turbidity_deci_ntu IS NULL
+                       OR turbidity_deci_ntu BETWEEN 0 AND 100000),
+            temp_deci_c INTEGER
+                CHECK (temp_deci_c IS NULL
+                       OR temp_deci_c BETWEEN -100 AND 500),
+            free_so2_mg_l INTEGER
+                CHECK (free_so2_mg_l IS NULL
+                       OR free_so2_mg_l BETWEEN 0 AND 500),
+            aroma TEXT NOT NULL CHECK (aroma IN (
+                'clean', 'fruity', 'yeasty', 'reductive', 'faulty')),
+            aroma_note TEXT NOT NULL DEFAULT '',
+            gap_days INTEGER NOT NULL CHECK (gap_days >= 0),
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (aroma NOT IN ('reductive', 'faulty')
+                   OR aroma_note != ''),
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE INDEX idx_lees_stirrings_programme
+            ON lees_stirrings(programme_id, status, stirred_on);
+
+        CREATE TABLE lees_assessments (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            programme_id INTEGER NOT NULL
+                REFERENCES lees_programmes(id),
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            assessed_on TEXT NOT NULL,
+            turbidity_deci_ntu INTEGER
+                CHECK (turbidity_deci_ntu IS NULL
+                       OR turbidity_deci_ntu BETWEEN 0 AND 100000),
+            free_so2_mg_l INTEGER NOT NULL
+                CHECK (free_so2_mg_l BETWEEN 0 AND 500),
+            temp_deci_c INTEGER
+                CHECK (temp_deci_c IS NULL
+                       OR temp_deci_c BETWEEN -100 AND 500),
+            dissolved_o2_deci_mg_l INTEGER
+                CHECK (dissolved_o2_deci_mg_l IS NULL
+                       OR dissolved_o2_deci_mg_l BETWEEN 0 AND 200),
+            reductive_score INTEGER NOT NULL
+                CHECK (reductive_score BETWEEN 0 AND 5),
+            status TEXT NOT NULL DEFAULT 'live'
+                CHECK (status IN ('live', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_lees_assessments_date
+            ON lees_assessments(programme_id, assessed_on)
+            WHERE status = 'live';
+        CREATE INDEX idx_lees_assessments_programme
+            ON lees_assessments(programme_id, status, assessed_on);
+
+        CREATE TABLE lees_rackings (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            programme_id INTEGER NOT NULL
+                REFERENCES lees_programmes(id),
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            racked_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('partial', 'final')),
+            volume_before_ml INTEGER NOT NULL
+                CHECK (volume_before_ml > 0),
+            recovered_ml INTEGER NOT NULL CHECK (recovered_ml > 0),
+            lees_loss_ml INTEGER NOT NULL CHECK (lees_loss_ml >= 0),
+            destination_vessel_id INTEGER REFERENCES vessels(id),
+            so2_added_mg_l INTEGER
+                CHECK (so2_added_mg_l IS NULL
+                       OR so2_added_mg_l BETWEEN 0 AND 500),
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            override_reason TEXT NOT NULL DEFAULT '',
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (recovered_ml + lees_loss_ml <= volume_before_ml),
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE INDEX idx_lees_rackings_programme
+            ON lees_rackings(programme_id, status, racked_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

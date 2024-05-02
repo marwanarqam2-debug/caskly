@@ -64,6 +64,7 @@ from caskly import (
     invoicing,
     kegs,
     leases,
+    lees,
     machinery,
     maturity,
     microbial,
@@ -315,6 +316,7 @@ def build_parser() -> argparse.ArgumentParser:
     vigor.register(sub)
     canopy.register(sub)
     yeast.register(sub)
+    lees.register(sub)
     return parser
 
 

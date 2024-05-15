@@ -1,3 +1,3 @@
 """Caskly: vineyard and winery operations from the command line."""
 
-__version__ = "0.87.0"
+__version__ = "0.88.0"

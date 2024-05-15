@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.88.0] - 2023-12-25
+
+### Added
+
+- Sur-lie ageing and batonnage (`lees`, distinct from ageing programmes and cellar transfers): lees programmes per lot -- fine or gross lees, five style targets each with its own stirring interval and minimum/target months, gross lees past three months and barrel styles in tanks refused, one live programme per lot. (schema v87)
+- Stirring (batonnage) events with method/vessel compatibility, duration windows, aroma notes required for reductive findings, schedule derivation with overdue days and late-gap flags; chemistry assessments deriving months on lees, autolysis stage and a reductive-risk verdict from neglect, SO2, temperature, lees kind and score.
+- Partial and final rackings with recovered/loss accounting against the lot, minimum-months and unaccounted-volume overrides, destination vessel capacity and occupancy checks, lot volume and vessel status following the move; `lees kinds` and `lees report` with overdue stirrings, reductive risk list, months distribution and total lees loss.
+
 ## [0.87.0] - 2023-12-25
 
 ### Added

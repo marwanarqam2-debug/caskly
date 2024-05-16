@@ -7800,6 +7800,185 @@ CREATE TABLE fault_types (
             ON lees_rackings(programme_id, status, racked_on);
         """,
     ),
+    (
+        88,
+        """
+        CREATE TABLE energy_assets (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN (
+                'solar', 'battery', 'generator', 'grid', 'wind',
+                'hydro')),
+            capacity_deci_kw INTEGER NOT NULL
+                CHECK (capacity_deci_kw > 0),
+            capacity_deci_kwh INTEGER
+                CHECK (capacity_deci_kwh IS NULL
+                       OR capacity_deci_kwh > 0),
+            max_charge_deci_kw INTEGER
+                CHECK (max_charge_deci_kw IS NULL
+                       OR max_charge_deci_kw > 0),
+            max_discharge_deci_kw INTEGER
+                CHECK (max_discharge_deci_kw IS NULL
+                       OR max_discharge_deci_kw > 0),
+            fuel TEXT NOT NULL DEFAULT ''
+                CHECK (fuel IN ('', 'diesel', 'petrol', 'gas',
+                                'biodiesel')),
+            installed_on TEXT,
+            location TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'maintenance', 'retired')),
+            retire_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK ((kind = 'battery'
+                    AND capacity_deci_kwh IS NOT NULL
+                    AND max_charge_deci_kw IS NOT NULL
+                    AND max_discharge_deci_kw IS NOT NULL
+                    AND fuel = '')
+                   OR (kind = 'generator'
+                       AND capacity_deci_kwh IS NULL AND fuel != '')
+                   OR (kind NOT IN ('battery', 'generator')
+                       AND capacity_deci_kwh IS NULL AND fuel = '')),
+            CHECK (status != 'retired' OR retire_reason != '')
+        );
+        CREATE INDEX idx_energy_assets_kind
+            ON energy_assets(kind, status);
+
+        CREATE TABLE energy_tariffs (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            effective_from TEXT NOT NULL,
+            base_rate_deci_cents INTEGER NOT NULL
+                CHECK (base_rate_deci_cents BETWEEN 0 AND 100000),
+            tier_threshold_deci_kwh INTEGER
+                CHECK (tier_threshold_deci_kwh IS NULL
+                       OR tier_threshold_deci_kwh > 0),
+            tier_rate_deci_cents INTEGER
+                CHECK (tier_rate_deci_cents IS NULL
+                       OR tier_rate_deci_cents BETWEEN 0 AND 100000),
+            export_rate_deci_cents INTEGER NOT NULL
+                CHECK (export_rate_deci_cents BETWEEN 0 AND 100000),
+            demand_rate_cents_per_kw INTEGER NOT NULL
+                CHECK (demand_rate_cents_per_kw BETWEEN 0 AND 1000000),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK ((tier_threshold_deci_kwh IS NULL)
+                   = (tier_rate_deci_cents IS NULL))
+        );
+
+        CREATE TABLE energy_readings (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            tariff_id INTEGER NOT NULL REFERENCES energy_tariffs(id),
+            period_start TEXT NOT NULL,
+            period_end TEXT NOT NULL,
+            generated_deci_kwh INTEGER NOT NULL
+                CHECK (generated_deci_kwh >= 0),
+            consumed_deci_kwh INTEGER NOT NULL
+                CHECK (consumed_deci_kwh >= 0),
+            exported_deci_kwh INTEGER NOT NULL
+                CHECK (exported_deci_kwh >= 0),
+            imported_deci_kwh INTEGER NOT NULL
+                CHECK (imported_deci_kwh >= 0),
+            battery_charged_deci_kwh INTEGER NOT NULL DEFAULT 0
+                CHECK (battery_charged_deci_kwh >= 0),
+            battery_discharged_deci_kwh INTEGER NOT NULL DEFAULT 0
+                CHECK (battery_discharged_deci_kwh >= 0),
+            peak_deci_kw INTEGER NOT NULL DEFAULT 0
+                CHECK (peak_deci_kw >= 0),
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            override_reason TEXT NOT NULL DEFAULT '',
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (period_end >= period_start),
+            CHECK (exported_deci_kwh
+                   <= generated_deci_kwh
+                      + battery_discharged_deci_kwh),
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE INDEX idx_energy_readings_period
+            ON energy_readings(status, period_start, period_end);
+
+        CREATE TABLE energy_loads (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            reading_id INTEGER NOT NULL
+                REFERENCES energy_readings(id),
+            category TEXT NOT NULL CHECK (category IN (
+                'refrigeration', 'fermentation_cooling',
+                'cellar_hvac', 'pumps', 'lighting', 'office',
+                'vineyard', 'other')),
+            kwh_deci INTEGER NOT NULL CHECK (kwh_deci > 0),
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_energy_loads_category
+            ON energy_loads(reading_id, category)
+            WHERE status = 'recorded';
+        CREATE INDEX idx_energy_loads_reading
+            ON energy_loads(reading_id, status);
+
+        CREATE TABLE energy_battery_cycles (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            asset_id INTEGER NOT NULL REFERENCES energy_assets(id),
+            cycled_on TEXT NOT NULL,
+            charged_deci_kwh INTEGER NOT NULL
+                CHECK (charged_deci_kwh > 0),
+            discharged_deci_kwh INTEGER NOT NULL
+                CHECK (discharged_deci_kwh >= 0),
+            soc_start_deci_pct INTEGER NOT NULL
+                CHECK (soc_start_deci_pct BETWEEN 0 AND 1000),
+            soc_end_deci_pct INTEGER NOT NULL
+                CHECK (soc_end_deci_pct BETWEEN 0 AND 1000),
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            override_reason TEXT NOT NULL DEFAULT '',
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (discharged_deci_kwh <= charged_deci_kwh),
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_energy_cycles_day
+            ON energy_battery_cycles(asset_id, cycled_on)
+            WHERE status = 'recorded';
+        CREATE INDEX idx_energy_cycles_asset
+            ON energy_battery_cycles(asset_id, status, cycled_on);
+
+        CREATE TABLE energy_generator_runs (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            asset_id INTEGER NOT NULL REFERENCES energy_assets(id),
+            ran_on TEXT NOT NULL,
+            reason TEXT NOT NULL CHECK (reason IN (
+                'outage', 'peak_shaving', 'test', 'harvest_load',
+                'other')),
+            hours_deci INTEGER NOT NULL
+                CHECK (hours_deci BETWEEN 1 AND 240),
+            fuel_deci_l INTEGER NOT NULL CHECK (fuel_deci_l >= 0),
+            generated_deci_kwh INTEGER NOT NULL
+                CHECK (generated_deci_kwh >= 0),
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (generated_deci_kwh = 0 OR fuel_deci_l > 0),
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE INDEX idx_energy_runs_asset
+            ON energy_generator_runs(asset_id, status, ran_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

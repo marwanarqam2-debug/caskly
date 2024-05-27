@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.89.0] - 2023-12-25
+
+### Added
+
+- Winery energy book (`energy`, distinct from carbon accounting and machinery maintenance): generation assets -- solar, battery, generator, grid, wind, hydro -- each stating only the capacities its kind has (battery storage and charge/discharge limits, generator fuel), with maintenance and retirement lifecycle. (schema v88)
+- Grid tariffs with base and tier rates in deci-cents per kWh, export rate and demand charge; period meter readings enforcing export <= generation + discharge and supply/demand balance within 10% or an override, no overlapping live periods, deriving self-sufficiency, self-consumption, tier-split import cost, export credit, demand charge, net cost and saving against all-grid.
+- Load allocations (refrigeration, fermentation cooling, cellar HVAC, pumps, lighting, office, vineyard) capped by the consumption they explain; battery cycles deriving round-trip efficiency (never over 100%) with state-of-charge movement checked against capacity and equivalent full cycles; generator runs deriving kWh per litre under the nameplate rating; `energy report` with load mix, refrigeration share, battery efficiency and generator fuel by reason.
+
 ## [0.88.0] - 2023-12-25
 
 ### Added

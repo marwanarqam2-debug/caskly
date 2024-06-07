@@ -7979,6 +7979,186 @@ CREATE TABLE fault_types (
             ON energy_generator_runs(asset_id, status, ran_on);
         """,
     ),
+    (
+        89,
+        """
+        CREATE TABLE distributors (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            territory TEXT NOT NULL,
+            country TEXT NOT NULL,
+            contact_email TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'suspended',
+                                  'terminated')),
+            suspend_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (status = 'active' OR suspend_reason != '')
+        );
+        CREATE INDEX idx_distributors_status
+            ON distributors(status, country);
+
+        CREATE TABLE distribution_agreements (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            distributor_id INTEGER NOT NULL
+                REFERENCES distributors(id),
+            territory TEXT NOT NULL,
+            exclusive INTEGER NOT NULL DEFAULT 0
+                CHECK (exclusive IN (0, 1)),
+            starts_on TEXT NOT NULL,
+            ends_on TEXT NOT NULL,
+            margin_deci_pct INTEGER NOT NULL
+                CHECK (margin_deci_pct BETWEEN 0 AND 1000),
+            discount_deci_pct INTEGER NOT NULL
+                CHECK (discount_deci_pct BETWEEN 0 AND 1000),
+            min_annual_cases INTEGER NOT NULL DEFAULT 0
+                CHECK (min_annual_cases >= 0),
+            rebate_tier1_cases INTEGER
+                CHECK (rebate_tier1_cases IS NULL
+                       OR rebate_tier1_cases > 0),
+            rebate_tier1_deci_pct INTEGER
+                CHECK (rebate_tier1_deci_pct IS NULL
+                       OR rebate_tier1_deci_pct BETWEEN 0 AND 1000),
+            rebate_tier2_cases INTEGER
+                CHECK (rebate_tier2_cases IS NULL
+                       OR rebate_tier2_cases > 0),
+            rebate_tier2_deci_pct INTEGER
+                CHECK (rebate_tier2_deci_pct IS NULL
+                       OR rebate_tier2_deci_pct BETWEEN 0 AND 1000),
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'active', 'suspended',
+                                  'expired', 'terminated')),
+            suspend_reason TEXT NOT NULL DEFAULT '',
+            end_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (ends_on > starts_on),
+            CHECK (margin_deci_pct + discount_deci_pct <= 600),
+            CHECK (exclusive = 0 OR min_annual_cases > 0),
+            CHECK ((rebate_tier1_cases IS NULL)
+                   = (rebate_tier1_deci_pct IS NULL)),
+            CHECK ((rebate_tier2_cases IS NULL)
+                   = (rebate_tier2_deci_pct IS NULL)),
+            CHECK (rebate_tier2_cases IS NULL
+                   OR (rebate_tier1_cases IS NOT NULL
+                       AND rebate_tier2_cases > rebate_tier1_cases
+                       AND rebate_tier2_deci_pct
+                           > rebate_tier1_deci_pct)),
+            CHECK (status != 'suspended' OR suspend_reason != ''),
+            CHECK (status NOT IN ('expired', 'terminated')
+                   OR end_reason != '')
+        );
+        CREATE INDEX idx_distribution_agreements_distributor
+            ON distribution_agreements(distributor_id, status,
+                                       starts_on);
+        CREATE INDEX idx_distribution_agreements_territory
+            ON distribution_agreements(territory, status);
+
+        CREATE TABLE distribution_shipments (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            agreement_id INTEGER NOT NULL
+                REFERENCES distribution_agreements(id),
+            stock_id INTEGER NOT NULL REFERENCES finished_stock(id),
+            cases INTEGER NOT NULL CHECK (cases > 0),
+            planned_on TEXT NOT NULL,
+            list_price_per_case_cents INTEGER NOT NULL
+                CHECK (list_price_per_case_cents > 0),
+            gross_value_cents INTEGER NOT NULL
+                CHECK (gross_value_cents >= 0),
+            discount_cents INTEGER NOT NULL
+                CHECK (discount_cents >= 0),
+            net_value_cents INTEGER NOT NULL
+                CHECK (net_value_cents >= 0),
+            margin_value_cents INTEGER NOT NULL
+                CHECK (margin_value_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'shipped', 'delivered',
+                                  'cancelled')),
+            shipped_on TEXT,
+            delivered_on TEXT,
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (gross_value_cents
+                   = cases * list_price_per_case_cents),
+            CHECK (net_value_cents
+                   = gross_value_cents - discount_cents),
+            CHECK (status NOT IN ('shipped', 'delivered')
+                   OR shipped_on IS NOT NULL),
+            CHECK (status != 'delivered'
+                   OR delivered_on IS NOT NULL),
+            CHECK (status != 'cancelled' OR cancel_reason != '')
+        );
+        CREATE INDEX idx_distribution_shipments_agreement
+            ON distribution_shipments(agreement_id, status,
+                                      planned_on);
+        CREATE INDEX idx_distribution_shipments_stock
+            ON distribution_shipments(stock_id, status);
+
+        CREATE TABLE distribution_depletions (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            agreement_id INTEGER NOT NULL
+                REFERENCES distribution_agreements(id),
+            stock_id INTEGER REFERENCES finished_stock(id),
+            period_start TEXT NOT NULL,
+            period_end TEXT NOT NULL,
+            cases_depleted INTEGER NOT NULL
+                CHECK (cases_depleted >= 0),
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (period_end >= period_start),
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_distribution_depletions_period
+            ON distribution_depletions(
+                agreement_id, period_start, period_end,
+                COALESCE(stock_id, -1))
+            WHERE status = 'recorded';
+        CREATE INDEX idx_distribution_depletions_agreement
+            ON distribution_depletions(agreement_id, status,
+                                        period_start);
+
+        CREATE TABLE distribution_rebates (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            agreement_id INTEGER NOT NULL
+                REFERENCES distribution_agreements(id),
+            year INTEGER NOT NULL CHECK (year BETWEEN 1900 AND 2100),
+            tier INTEGER NOT NULL CHECK (tier IN (1, 2)),
+            delivered_cases INTEGER NOT NULL
+                CHECK (delivered_cases > 0),
+            basis_cents INTEGER NOT NULL CHECK (basis_cents >= 0),
+            rebate_deci_pct INTEGER NOT NULL
+                CHECK (rebate_deci_pct BETWEEN 0 AND 1000),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'earned'
+                CHECK (status IN ('earned', 'approved', 'paid',
+                                  'void')),
+            payment_reference TEXT NOT NULL DEFAULT '',
+            paid_on TEXT,
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (status != 'paid'
+                   OR (payment_reference != ''
+                       AND paid_on IS NOT NULL)),
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_distribution_rebates_year
+            ON distribution_rebates(agreement_id, year)
+            WHERE status IN ('earned', 'approved', 'paid');
+        CREATE INDEX idx_distribution_rebates_agreement
+            ON distribution_rebates(agreement_id, status, year);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

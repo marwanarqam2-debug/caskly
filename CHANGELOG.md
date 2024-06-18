@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.90.0] - 2023-12-25
+
+### Added
+
+- Wholesale distribution (`distribution`, distinct from customer sales orders and parcel shipping): distributors with home territory and lifecycle; agreements stating territory, exclusivity, term, margin, discount, minimum annual cases and two ascending rebate tiers, margin plus discount capped at sixty percent and exclusivity without a minimum refused. (schema v89)
+- Exclusivity enforced at activation against overlapping active agreements in the same territory (case/whitespace folded); lifecycle draft -> active -> suspended with expired/terminated exits releasing planned shipment reservations.
+- Shipments drawing finished stock exactly as sales do -- planning reserves cases, shipping draws them down, cancelling releases -- priced from list price less agreement discount in integer cents inside the agreement term; depletion reports capped by delivered cases deriving sell-through and stock at distributor; rebates earned once per agreement-year at the delivered-case tier, approved then paid with a reference; `distribution report` with expiring agreements, shipped vs depleted vs at-distributor, minimum attainment and rebate liability.
+
 ## [0.89.0] - 2023-12-25
 
 ### Added

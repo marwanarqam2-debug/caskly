@@ -8159,6 +8159,150 @@ CREATE TABLE fault_types (
             ON distribution_rebates(agreement_id, status, year);
         """,
     ),
+    (
+        90,
+        """
+        CREATE TABLE filter_media (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN (
+                'pad_sheet', 'lenticular', 'membrane_cartridge',
+                'crossflow_membrane', 'diatomaceous_earth',
+                'perlite', 'cellulose')),
+            pore_centi_micron INTEGER
+                CHECK (pore_centi_micron IS NULL
+                       OR pore_centi_micron BETWEEN 10 AND 1000),
+            area_centi_m2 INTEGER
+                CHECK (area_centi_m2 IS NULL OR area_centi_m2 > 0),
+            max_dp_centi_bar INTEGER NOT NULL
+                CHECK (max_dp_centi_bar BETWEEN 1 AND 1000),
+            material TEXT NOT NULL DEFAULT '',
+            supplier TEXT NOT NULL DEFAULT '',
+            unit_cost_cents INTEGER
+                CHECK (unit_cost_cents IS NULL OR unit_cost_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            retire_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK ((kind IN ('diatomaceous_earth', 'perlite',
+                              'cellulose')
+                    AND pore_centi_micron IS NULL
+                    AND area_centi_m2 IS NULL)
+                   OR (kind IN ('pad_sheet', 'lenticular',
+                                'membrane_cartridge',
+                                'crossflow_membrane')
+                       AND pore_centi_micron IS NOT NULL
+                       AND area_centi_m2 IS NOT NULL)),
+            CHECK (kind != 'membrane_cartridge'
+                   OR pore_centi_micron <= 120),
+            CHECK (status != 'retired' OR retire_reason != '')
+        );
+        CREATE INDEX idx_filter_media_kind
+            ON filter_media(kind, status);
+
+        CREATE TABLE filterability_tests (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            tested_on TEXT NOT NULL,
+            pore_centi_micron INTEGER NOT NULL
+                CHECK (pore_centi_micron BETWEEN 10 AND 1000),
+            sample_ml INTEGER NOT NULL CHECK (sample_ml > 0),
+            first_half_sec INTEGER NOT NULL
+                CHECK (first_half_sec > 0),
+            second_half_sec INTEGER NOT NULL
+                CHECK (second_half_sec >= first_half_sec),
+            ntu_centi INTEGER
+                CHECK (ntu_centi IS NULL
+                       OR ntu_centi BETWEEN 0 AND 100000),
+            tester TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE INDEX idx_filterability_tests_lot
+            ON filterability_tests(lot_id, status, tested_on);
+
+        CREATE TABLE filtration_runs (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            media_id INTEGER NOT NULL REFERENCES filter_media(id),
+            purpose TEXT NOT NULL CHECK (purpose IN (
+                'clarification', 'polish', 'sterile_bottling',
+                'microbial_stabilisation', 'lees_recovery',
+                'juice_clarification')),
+            planned_on TEXT NOT NULL,
+            started_on TEXT,
+            completed_on TEXT,
+            target_volume_ml INTEGER
+                CHECK (target_volume_ml IS NULL
+                       OR target_volume_ml > 0),
+            volume_ml INTEGER
+                CHECK (volume_ml IS NULL OR volume_ml >= 0),
+            duration_min INTEGER
+                CHECK (duration_min IS NULL OR duration_min > 0),
+            pre_ntu_centi INTEGER
+                CHECK (pre_ntu_centi IS NULL
+                       OR pre_ntu_centi BETWEEN 0 AND 100000),
+            post_ntu_centi INTEGER
+                CHECK (post_ntu_centi IS NULL
+                       OR post_ntu_centi BETWEEN 0 AND 100000),
+            start_dp_centi_bar INTEGER
+                CHECK (start_dp_centi_bar IS NULL
+                       OR start_dp_centi_bar BETWEEN 0 AND 1000),
+            end_dp_centi_bar INTEGER
+                CHECK (end_dp_centi_bar IS NULL
+                       OR end_dp_centi_bar BETWEEN 0 AND 1000),
+            loss_ml INTEGER
+                CHECK (loss_ml IS NULL OR loss_ml >= 0),
+            integrity_kind TEXT
+                CHECK (integrity_kind IS NULL OR integrity_kind IN (
+                    'bubble_point', 'water_flow', 'diffusive_flow',
+                    'none')),
+            integrity_result TEXT
+                CHECK (integrity_result IS NULL
+                       OR integrity_result IN ('pass', 'fail')),
+            actual_cost_cents INTEGER
+                CHECK (actual_cost_cents IS NULL
+                       OR actual_cost_cents >= 0),
+            override_reason TEXT NOT NULL DEFAULT '',
+            abort_reason TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'running', 'completed',
+                                  'aborted', 'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (status NOT IN ('running', 'completed', 'aborted')
+                   OR started_on IS NOT NULL),
+            CHECK (status NOT IN ('completed', 'aborted')
+                   OR completed_on IS NOT NULL),
+            CHECK (status != 'completed'
+                   OR (volume_ml > 0 AND duration_min IS NOT NULL
+                       AND post_ntu_centi IS NOT NULL
+                       AND end_dp_centi_bar IS NOT NULL)),
+            CHECK (status NOT IN ('aborted', 'cancelled')
+                   OR abort_reason != ''),
+            CHECK ((integrity_kind IS NULL
+                    OR integrity_kind = 'none')
+                   = (integrity_result IS NULL)),
+            CHECK (loss_ml IS NULL OR volume_ml IS NULL
+                   OR loss_ml <= volume_ml)
+        );
+        CREATE UNIQUE INDEX idx_filtration_runs_live_lot
+            ON filtration_runs(lot_id)
+            WHERE status IN ('planned', 'running');
+        CREATE INDEX idx_filtration_runs_lot
+            ON filtration_runs(lot_id, status, planned_on);
+        CREATE INDEX idx_filtration_runs_media
+            ON filtration_runs(media_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

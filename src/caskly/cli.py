@@ -57,6 +57,7 @@ from caskly import (
     faults,
     fermentation,
     fieldwork,
+    filtration,
     fortified,
     frost,
     futures,
@@ -321,6 +322,7 @@ def build_parser() -> argparse.ArgumentParser:
     lees.register(sub)
     energy.register(sub)
     distribution.register(sub)
+    filtration.register(sub)
     return parser
 
 

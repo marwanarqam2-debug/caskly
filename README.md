@@ -608,6 +608,15 @@ untested lots, overdue planned treatments, and total spend.
 
 `distribution distributor add DIST1 --name 'North Coast Wines' --territory 'North Coast' --country US` catalogues the counterparty. `distribution agreement add AGR1 --distributor DIST1 --exclusive --starts-on 2026-01-01 --ends-on 2026-12-31 --margin-pct 30 --discount-pct 15 --min-annual-cases 50 --rebate-tier1-cases 40 --rebate-tier1-pct 2 --rebate-tier2-cases 80 --rebate-tier2-pct 4` drafts the contract: margin plus discount past sixty percent, exclusivity without a minimum, and rebate tiers that do not ascend are all refused. `distribution agreement activate AGR1` enforces exclusivity against overlapping active agreements in the same territory, however the territory is cased or spaced. `distribution shipment plan SH1 --agreement AGR1 --stock BOT1 --cases 50 --planned-on 2026-02-01 --list-price-per-case 240.00` reserves finished cases exactly as a sales order does and prices the shipment net of the agreement discount; shipping draws the cases down, cancelling releases them, and a suspended agreement takes no shipments. `distribution depletion add DEP1 --agreement AGR1 --period-start 2026-02-01 --period-end 2026-02-28 --cases-depleted 30` reports sell-through, capped by cases actually delivered, so stock sitting at the distributor is stated plainly. `distribution rebate earn REB1 --agreement AGR1 --year 2026` earns the year's tier rebate once only, then approve and pay with a reference. `distribution report` totals shipped against depleted against at-distributor, minimum attainment, expiring agreements and rebate liability.
 
+### Clarification and filtration
+
+`caskly filtration` catalogues filter media by kind, records
+filterability tests whose plugging ratio derives a verdict and a
+recommended prefiltration step, and runs filtration with turbidity,
+differential pressure, flux and clarity derived from the evidence.
+Sterile completion requires a passed integrity test, and the
+recorded loss leaves the lot so cellar volume always agrees.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

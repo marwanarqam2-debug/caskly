@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.91.0] - 2023-12-25
+
+### Added
+
+- Filter media catalogue by kind with pore-size honesty: depth media may not invent a pore size, sheet and membrane media must state theirs, and only sterile-grade (<=0.45 micron) membrane or lenticular media may be planned for sterile bottling or microbial stabilisation
+- Filterability tests derive plugging ratio, verdict and recommended prefiltration; a severe wine sent straight at a sterile membrane needs a recorded override
+- Filtration runs planned -> running -> completed with turbidity, differential pressure, flux, throughput, clarity band and cost per litre derived; sterile completion requires a passed integrity test and the recorded loss really leaves the lot
+- Derived per-lot filtration state: latest clarity, sterile status postdating later handling, or never_filtered; one live run per lot (schema v90)
+
 ## [0.90.0] - 2023-12-25
 
 ### Added

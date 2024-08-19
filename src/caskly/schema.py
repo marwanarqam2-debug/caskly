@@ -8303,6 +8303,164 @@ CREATE TABLE fault_types (
             ON filtration_runs(media_id, status);
         """,
     ),
+    (
+        91,
+        """
+        CREATE TABLE irrigation_zones (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            name TEXT NOT NULL,
+            method TEXT NOT NULL CHECK (method IN (
+                'drip', 'subsurface_drip', 'micro_sprinkler',
+                'sprinkler', 'furrow')),
+            emitter_flow_centi_lph INTEGER
+                CHECK (emitter_flow_centi_lph IS NULL
+                       OR emitter_flow_centi_lph BETWEEN 10 AND 10000),
+            emitters_per_vine_x10 INTEGER
+                CHECK (emitters_per_vine_x10 IS NULL
+                       OR emitters_per_vine_x10 BETWEEN 1 AND 100),
+            application_rate_centi_mm_h INTEGER
+                CHECK (application_rate_centi_mm_h IS NULL
+                       OR application_rate_centi_mm_h
+                          BETWEEN 10 AND 10000),
+            wetted_fraction_pct INTEGER NOT NULL
+                CHECK (wetted_fraction_pct BETWEEN 10 AND 100),
+            efficiency_pct INTEGER NOT NULL
+                CHECK (efficiency_pct BETWEEN 40 AND 100),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'suspended', 'retired')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK ((method IN ('drip', 'subsurface_drip',
+                               'micro_sprinkler')
+                    AND emitter_flow_centi_lph IS NOT NULL
+                    AND emitters_per_vine_x10 IS NOT NULL
+                    AND application_rate_centi_mm_h IS NULL)
+                   OR (method IN ('sprinkler', 'furrow')
+                       AND emitter_flow_centi_lph IS NULL
+                       AND emitters_per_vine_x10 IS NULL
+                       AND application_rate_centi_mm_h IS NOT NULL)),
+            CHECK ((method IN ('drip', 'subsurface_drip')
+                    AND wetted_fraction_pct BETWEEN 10 AND 70)
+                   OR (method = 'micro_sprinkler'
+                       AND wetted_fraction_pct BETWEEN 30 AND 95)
+                   OR (method = 'sprinkler'
+                       AND wetted_fraction_pct BETWEEN 80 AND 100)
+                   OR (method = 'furrow'
+                       AND wetted_fraction_pct BETWEEN 40 AND 100)),
+            CHECK (status = 'active' OR status_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_irrigation_zones_active_method
+            ON irrigation_zones(block_id, method)
+            WHERE status = 'active';
+        CREATE INDEX idx_irrigation_zones_block
+            ON irrigation_zones(block_id, status, method);
+
+        CREATE TABLE water_status_readings (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            read_on TEXT NOT NULL,
+            method TEXT NOT NULL CHECK (method IN (
+                'capacitance_probe', 'tensiometer',
+                'pressure_chamber', 'neutron_probe', 'visual')),
+            depth_cm INTEGER
+                CHECK (depth_cm IS NULL
+                       OR depth_cm BETWEEN 10 AND 200),
+            value_centi INTEGER NOT NULL,
+            tester TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded', 'void')),
+            void_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK ((method IN ('capacitance_probe', 'tensiometer',
+                               'neutron_probe')
+                    AND depth_cm IS NOT NULL)
+                   OR (method IN ('pressure_chamber', 'visual')
+                       AND depth_cm IS NULL)),
+            CHECK ((method IN ('capacitance_probe', 'neutron_probe')
+                    AND value_centi BETWEEN 0 AND 6000)
+                   OR (method = 'tensiometer'
+                       AND value_centi BETWEEN 0 AND 20000)
+                   OR (method = 'pressure_chamber'
+                       AND value_centi BETWEEN -300 AND 0)
+                   OR (method = 'visual'
+                       AND value_centi BETWEEN 100 AND 500
+                       AND value_centi % 100 = 0)),
+            CHECK (status != 'void' OR void_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_water_status_readings_unique
+            ON water_status_readings(
+                block_id, method, read_on, COALESCE(depth_cm, -1))
+            WHERE status = 'recorded';
+        CREATE INDEX idx_water_status_readings_block
+            ON water_status_readings(block_id, status, read_on);
+
+        CREATE TABLE irrigation_events (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            zone_id INTEGER NOT NULL REFERENCES irrigation_zones(id),
+            source_id INTEGER REFERENCES water_sources(id),
+            purpose TEXT NOT NULL CHECK (purpose IN (
+                'establishment', 'deficit_regulated',
+                'full_replacement', 'frost_protection',
+                'fertigation', 'leaching')),
+            product TEXT NOT NULL DEFAULT '',
+            planned_on TEXT NOT NULL,
+            started_on TEXT,
+            completed_on TEXT,
+            planned_depth_centi_mm INTEGER NOT NULL
+                CHECK (planned_depth_centi_mm BETWEEN 50 AND 15000),
+            planned_duration_centi_h INTEGER NOT NULL
+                CHECK (planned_duration_centi_h BETWEEN 10 AND 7200),
+            planned_volume_l INTEGER NOT NULL
+                CHECK (planned_volume_l > 0),
+            rate_centi_mm_h INTEGER NOT NULL
+                CHECK (rate_centi_mm_h > 0),
+            actual_duration_centi_h INTEGER
+                CHECK (actual_duration_centi_h IS NULL
+                       OR actual_duration_centi_h
+                          BETWEEN 1 AND 16800),
+            metered_volume_l INTEGER
+                CHECK (metered_volume_l IS NULL
+                       OR metered_volume_l > 0),
+            actual_cost_cents INTEGER
+                CHECK (actual_cost_cents IS NULL
+                       OR actual_cost_cents >= 0),
+            override_reason TEXT NOT NULL DEFAULT '',
+            abort_reason TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'running', 'completed',
+                                  'aborted', 'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK ((purpose = 'fertigation' AND product != '')
+                   OR (purpose != 'fertigation' AND product = '')),
+            CHECK (started_on IS NULL OR started_on >= planned_on),
+            CHECK (completed_on IS NULL OR started_on IS NULL
+                   OR completed_on >= started_on),
+            CHECK (status NOT IN ('running', 'completed', 'aborted')
+                   OR started_on IS NOT NULL),
+            CHECK (status NOT IN ('completed', 'aborted')
+                   OR completed_on IS NOT NULL),
+            CHECK (status != 'completed'
+                   OR (actual_duration_centi_h IS NOT NULL
+                       AND metered_volume_l IS NOT NULL)),
+            CHECK (status NOT IN ('aborted', 'cancelled')
+                   OR abort_reason != '')
+        );
+        CREATE UNIQUE INDEX idx_irrigation_events_live_zone
+            ON irrigation_events(zone_id)
+            WHERE status IN ('planned', 'running');
+        CREATE INDEX idx_irrigation_events_zone
+            ON irrigation_events(zone_id, status, planned_on);
+        CREATE INDEX idx_irrigation_events_source
+            ON irrigation_events(source_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

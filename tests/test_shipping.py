@@ -16,9 +16,9 @@ def seed(cli: Cli) -> None:
         "--permit-no",
         "CA-12345",
         "--issued",
-        "2026-01-01",
+        "2023-01-01",
         "--expires",
-        "2026-12-31",
+        "2023-12-31",
         "--recipient-cap-l",
         "27",
         "--state-cap-l",
@@ -47,7 +47,7 @@ def ship(cli: Cli, code: str, cases: int, **extra: str) -> dict:
         "240",
         "--age-verified",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     ]
     for key, value in extra.items():
         argv += [f"--{key.replace('_', '-')}", value]
@@ -56,7 +56,7 @@ def ship(cli: Cli, code: str, cases: int, **extra: str) -> dict:
 
 def test_permit_rules_and_overlap(cli: Cli) -> None:
     seed(cli)
-    permit = cli.ok("shipping", "permits", "--on", "2026-06-01")["permits"][0]
+    permit = cli.ok("shipping", "permits", "--on", "2023-06-01")["permits"][0]
     assert permit["status"] == "active"
     assert permit["recipient_cap_l"] == "27"
     assert permit["tax_percent"] == "7.25"
@@ -72,9 +72,9 @@ def test_permit_rules_and_overlap(cli: Cli) -> None:
         "--permit-no",
         "CA-999",
         "--issued",
-        "2026-06-01",
+        "2023-06-01",
         "--expires",
-        "2027-05-31",
+        "2024-05-31",
     )
     assert "already covers" in err["message"]
     # A different channel may overlap.
@@ -89,9 +89,9 @@ def test_permit_rules_and_overlap(cli: Cli) -> None:
         "--permit-no",
         "CA-777",
         "--issued",
-        "2026-01-01",
+        "2023-01-01",
         "--expires",
-        "2026-12-31",
+        "2023-12-31",
     )
     # Bad state, inverted dates and a state cap below recipient cap fail.
     cli.fails(
@@ -104,9 +104,9 @@ def test_permit_rules_and_overlap(cli: Cli) -> None:
         "--permit-no",
         "X",
         "--issued",
-        "2026-01-01",
+        "2023-01-01",
         "--expires",
-        "2026-12-31",
+        "2023-12-31",
     )
     cli.fails(
         2,
@@ -118,9 +118,9 @@ def test_permit_rules_and_overlap(cli: Cli) -> None:
         "--permit-no",
         "X",
         "--issued",
-        "2026-12-31",
+        "2023-12-31",
         "--expires",
-        "2026-01-01",
+        "2023-01-01",
     )
     cli.fails(
         2,
@@ -132,9 +132,9 @@ def test_permit_rules_and_overlap(cli: Cli) -> None:
         "--permit-no",
         "X",
         "--issued",
-        "2026-01-01",
+        "2023-01-01",
         "--expires",
-        "2026-12-31",
+        "2023-12-31",
         "--recipient-cap-l",
         "50",
         "--state-cap-l",
@@ -149,7 +149,7 @@ def test_permit_rules_and_overlap(cli: Cli) -> None:
         "--channel",
         "dtc",
         "--on",
-        "2027-02-01",
+        "2024-02-01",
     )["permits"][0]
     assert expired["status"] == "expired"
 
@@ -178,7 +178,7 @@ def test_shipment_caps_tax_and_dry_areas(cli: Cli) -> None:
         "1",
         "--age-verified",
         "--on",
-        "2026-06-02",
+        "2023-06-02",
     )
     assert "per-recipient cap" in err["message"]
     # Check answers without recording, and names the headroom.
@@ -195,7 +195,7 @@ def test_shipment_caps_tax_and_dry_areas(cli: Cli) -> None:
         "9",
         "--age-verified",
         "--on",
-        "2026-06-02",
+        "2023-06-02",
     )
     assert check["eligible"] is False
     assert check["recipient_headroom_l"] == "0"
@@ -212,7 +212,7 @@ def test_shipment_caps_tax_and_dry_areas(cli: Cli) -> None:
         "--volume-l",
         "9",
         "--on",
-        "2026-06-02",
+        "2023-06-02",
     )
     assert check["eligible"] is False
     assert any("age verification" in r for r in check["reasons"])
@@ -242,7 +242,7 @@ def test_shipment_caps_tax_and_dry_areas(cli: Cli) -> None:
         "1",
         "--age-verified",
         "--on",
-        "2026-06-02",
+        "2023-06-02",
     )
     assert "dry area" in err["message"]
     cli.ok("shipping", "dry-remove", "--state", "CA", "--zip-prefix", "902")
@@ -266,7 +266,7 @@ def test_shipment_caps_tax_and_dry_areas(cli: Cli) -> None:
         "3",
         "--age-verified",
         "--on",
-        "2026-06-03",
+        "2023-06-03",
     )
     assert "state cap" in err["message"]
     # Wrong state for the permit is unusable input.
@@ -287,7 +287,7 @@ def test_shipment_caps_tax_and_dry_areas(cli: Cli) -> None:
         "1",
         "--age-verified",
         "--on",
-        "2026-06-03",
+        "2023-06-03",
     )
 
 
@@ -302,11 +302,11 @@ def test_dispatch_rechecks_permit_and_lifecycle(cli: Cli) -> None:
         "--reason",
         "audit hold",
         "--on",
-        "2026-06-02",
+        "2023-06-02",
     )
-    err = cli.fails(1, "shipping", "ship-dispatch", "SHIP-1", "--on", "2026-06-03")
+    err = cli.fails(1, "shipping", "ship-dispatch", "SHIP-1", "--on", "2023-06-03")
     assert "suspended" in err["message"]
-    cli.ok("shipping", "permit-reinstate", "CA-DTC", "--on", "2026-06-04")
+    cli.ok("shipping", "permit-reinstate", "CA-DTC", "--on", "2023-06-04")
     dispatched = cli.ok(
         "shipping",
         "ship-dispatch",
@@ -316,19 +316,19 @@ def test_dispatch_rechecks_permit_and_lifecycle(cli: Cli) -> None:
         "--tracking",
         "TRK-1",
         "--on",
-        "2026-06-05",
+        "2023-06-05",
     )["shipment"]
     assert dispatched["status"] == "shipped"
     assert dispatched["tracking"] == "TRK-1"
     # Delivery cannot predate dispatch.
-    cli.fails(2, "shipping", "ship-deliver", "SHIP-1", "--on", "2026-06-04")
-    delivered = cli.ok("shipping", "ship-deliver", "SHIP-1", "--on", "2026-06-07")[
+    cli.fails(2, "shipping", "ship-deliver", "SHIP-1", "--on", "2023-06-04")
+    delivered = cli.ok("shipping", "ship-deliver", "SHIP-1", "--on", "2023-06-07")[
         "shipment"
     ]
     assert delivered["status"] == "delivered"
     # A refused shipment frees the recipient's cap headroom.
     ship(cli, "SHIP-2", 2)  # 9 + 18 = 27 l, at cap
-    cli.ok("shipping", "ship-dispatch", "SHIP-2", "--on", "2026-06-08")
+    cli.ok("shipping", "ship-dispatch", "SHIP-2", "--on", "2023-06-08")
     refused = cli.ok(
         "shipping",
         "ship-refuse",
@@ -336,14 +336,14 @@ def test_dispatch_rechecks_permit_and_lifecycle(cli: Cli) -> None:
         "--reason",
         "no adult signature",
         "--on",
-        "2026-06-09",
+        "2023-06-09",
     )["shipment"]
     assert refused["status"] == "refused"
-    ship(cli, "SHIP-3", 2, on="2026-06-10")
+    ship(cli, "SHIP-3", 2, on="2023-06-10")
     # Cancel only works while planned; return needs a reason.
-    cli.ok("shipping", "ship-cancel", "SHIP-3", "--on", "2026-06-11")
-    cli.fails(1, "shipping", "ship-cancel", "SHIP-1", "--on", "2026-06-11")
-    cli.fails(2, "shipping", "ship-return", "SHIP-1", "--on", "2026-06-12")
+    cli.ok("shipping", "ship-cancel", "SHIP-3", "--on", "2023-06-11")
+    cli.fails(1, "shipping", "ship-cancel", "SHIP-1", "--on", "2023-06-11")
+    cli.fails(2, "shipping", "ship-return", "SHIP-1", "--on", "2023-06-12")
     returned = cli.ok(
         "shipping",
         "ship-return",
@@ -351,7 +351,7 @@ def test_dispatch_rechecks_permit_and_lifecycle(cli: Cli) -> None:
         "--reason",
         "damaged in transit",
         "--on",
-        "2026-06-12",
+        "2023-06-12",
     )["shipment"]
     assert returned["status"] == "returned"
 
@@ -359,15 +359,15 @@ def test_dispatch_rechecks_permit_and_lifecycle(cli: Cli) -> None:
 def test_renew_revoke_and_report(cli: Cli) -> None:
     seed(cli)
     ship(cli, "SHIP-1", 2)
-    cli.ok("shipping", "ship-dispatch", "SHIP-1", "--on", "2026-06-02")
-    cli.ok("shipping", "ship-deliver", "SHIP-1", "--on", "2026-06-04")
-    report = cli.ok("shipping", "report", "--year", "2026", "--on", "2026-11-15")
+    cli.ok("shipping", "ship-dispatch", "SHIP-1", "--on", "2023-06-02")
+    cli.ok("shipping", "ship-deliver", "SHIP-1", "--on", "2023-06-04")
+    report = cli.ok("shipping", "report", "--year", "2023", "--on", "2023-11-15")
     assert report["totals"]["volume_l"] == "18"
     assert report["totals"]["tax_due"] == "$17.40"
     entry = report["by_permit"][0]
     assert entry["state_cap_used_percent"] == 20.0
     assert entry["recipients"] == 1
-    # Expiring within sixty days of 2026-11-15.
+    # Expiring within sixty days of 2023-11-15.
     assert report["permits_expiring_within_60_days"][0]["permit"] == "CA-DTC"
     # Renewal must extend; then the permit leaves the expiring list.
     cli.fails(
@@ -376,27 +376,27 @@ def test_renew_revoke_and_report(cli: Cli) -> None:
         "permit-renew",
         "CA-DTC",
         "--expires",
-        "2026-12-31",
+        "2023-12-31",
         "--on",
-        "2026-11-15",
+        "2023-11-15",
     )
     renewed = cli.ok(
         "shipping",
         "permit-renew",
         "CA-DTC",
         "--expires",
-        "2027-12-31",
+        "2024-12-31",
         "--fee",
         "550",
         "--on",
-        "2026-11-15",
+        "2023-11-15",
     )["permit"]
-    assert renewed["expires_on"] == "2027-12-31"
+    assert renewed["expires_on"] == "2024-12-31"
     assert renewed["fee"] == "$550.00"
-    report = cli.ok("shipping", "report", "--year", "2026", "--on", "2026-11-15")
+    report = cli.ok("shipping", "report", "--year", "2023", "--on", "2023-11-15")
     assert report["permits_expiring_within_60_days"] == []
     # Revocation is terminal and needs a reason.
-    cli.fails(2, "shipping", "permit-revoke", "CA-DTC", "--on", "2026-11-16")
+    cli.fails(2, "shipping", "permit-revoke", "CA-DTC", "--on", "2023-11-16")
     cli.ok(
         "shipping",
         "permit-revoke",
@@ -404,7 +404,7 @@ def test_renew_revoke_and_report(cli: Cli) -> None:
         "--reason",
         "licence surrendered",
         "--on",
-        "2026-11-16",
+        "2023-11-16",
     )
     cli.fails(
         1,
@@ -412,9 +412,9 @@ def test_renew_revoke_and_report(cli: Cli) -> None:
         "permit-renew",
         "CA-DTC",
         "--expires",
-        "2028-12-31",
+        "2024-12-31",
         "--on",
-        "2026-11-17",
+        "2023-11-17",
     )
     err = cli.fails(
         1,
@@ -431,10 +431,10 @@ def test_renew_revoke_and_report(cli: Cli) -> None:
         "1",
         "--age-verified",
         "--on",
-        "2026-11-17",
+        "2023-11-17",
     )
     assert "revoked" in err["message"]
-    listed = cli.ok("shipping", "shipments", "--state", "CA", "--year", "2026")
+    listed = cli.ok("shipping", "shipments", "--state", "CA", "--year", "2023")
     assert listed["count"] == 1
     shown = cli.ok("shipping", "ship-show", "SHIP-1")["shipment"]
     assert shown["permit"] == "CA-DTC"

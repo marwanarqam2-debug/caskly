@@ -34,7 +34,7 @@ def add_project(cli: Cli, code: str = "TW1", **extra: str) -> dict:
     return cli.ok(*argv)["project"]
 
 
-def graft(cli: Cli, vines: str = "1000", on: str = "2026-02-01") -> dict:
+def graft(cli: Cli, vines: str = "1000", on: str = "2023-02-01") -> dict:
     cli.ok(
         "topwork",
         "op",
@@ -47,7 +47,7 @@ def graft(cli: Cli, vines: str = "1000", on: str = "2026-02-01") -> dict:
         "--budget",
         "6000",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )
     return cli.ok(
         "topwork",
@@ -80,7 +80,7 @@ def assess(cli: Cli, code: str = "TA1", **extra: str) -> dict:
         "--dead",
         "20",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     ]
     for flag, value in extra.items():
         argv += [f"--{flag.replace('_', '-')}", value]
@@ -185,9 +185,9 @@ def test_grafting_moves_project_and_caps_vines(cli: Cli) -> None:
         "--kind",
         "grafting",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )
-    cli.fails(2, "topwork", "op", "done", "TO1", "--on", "2026-02-01")
+    cli.fails(2, "topwork", "op", "done", "TO1", "--on", "2023-02-01")
     cli.fails(
         1,
         "topwork",
@@ -197,7 +197,7 @@ def test_grafting_moves_project_and_caps_vines(cli: Cli) -> None:
         "--vines-done",
         "1200",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     done = cli.ok(
         "topwork",
@@ -209,12 +209,12 @@ def test_grafting_moves_project_and_caps_vines(cli: Cli) -> None:
         "--actual-cost",
         "5500",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )["operation"]
     assert done["cost_per_vine"] == "$5.50"
     shown = cli.ok("topwork", "project", "show", "TW1")["project"]
     assert shown["status"] == "grafted"
-    assert shown["grafted_on"] == "2026-02-01"
+    assert shown["grafted_on"] == "2023-02-01"
     assert shown["grafted_share_pct"] == 100.0
     assert shown["spend"] == "$5,500.00"
     assert shown["budget_remaining"] == "$2,500.00"
@@ -260,7 +260,7 @@ def test_poor_take_blocks_retraining_and_lists_regraft(cli: Cli) -> None:
     view = assess(cli, vines_checked="100", takes="55", weak="15", dead="30")
     assert view["take_rate_pct"] == 55.0
     cli.fails(1, "topwork", "project", "status", "TW1", "--status", "retraining")
-    report = cli.ok("topwork", "report", "--as-of", "2026-06-01")
+    report = cli.ok("topwork", "report", "--as-of", "2023-06-01")
     assert report["weighted_take_rate_pct"] == 55.0
     assert [p["code"] for p in report["regraft_needed"]] == ["TW1"]
     assert report["projected_established_vines"] == 550
@@ -279,7 +279,7 @@ def test_poor_take_blocks_retraining_and_lists_regraft(cli: Cli) -> None:
     assert shown["status_reason"] == "re-graft crew booked for spring"
     # Voiding the count removes the projection.
     cli.ok("topwork", "assess", "void", "TA1", "--reason", "wrong rows")
-    report = cli.ok("topwork", "report", "--as-of", "2026-06-01")
+    report = cli.ok("topwork", "report", "--as-of", "2023-06-01")
     assert report["weighted_take_rate_pct"] is None
     assert [p["code"] for p in report["unassessed_grafted"]] == ["TW1"]
 
@@ -287,7 +287,7 @@ def test_poor_take_blocks_retraining_and_lists_regraft(cli: Cli) -> None:
 def test_producing_needs_the_retraining_season(cli: Cli) -> None:
     seed(cli)
     add_project(cli)
-    graft(cli, on="2026-02-01")
+    graft(cli, on="2023-02-01")
     assess(cli)
     cli.ok("topwork", "project", "status", "TW1", "--status", "retraining")
     # Three months after grafting is not a producing vine.
@@ -300,7 +300,7 @@ def test_producing_needs_the_retraining_season(cli: Cli) -> None:
         "--status",
         "producing",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     )
     shown = cli.ok(
         "topwork",
@@ -310,7 +310,7 @@ def test_producing_needs_the_retraining_season(cli: Cli) -> None:
         "--status",
         "producing",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )["project"]
     assert shown["status"] == "producing"
     # Producing is terminal for operations.

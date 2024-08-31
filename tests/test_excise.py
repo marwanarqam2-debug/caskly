@@ -20,7 +20,7 @@ def seed(cli: Cli) -> None:
         "--guarantee",
         "5000",
         "--opened",
-        "2026-01-01",
+        "2023-01-01",
     )
     cli.ok(
         "excise",
@@ -35,7 +35,7 @@ def seed(cli: Cli) -> None:
         "--guarantee",
         "1000",
         "--opened",
-        "2026-01-01",
+        "2023-01-01",
     )
 
 
@@ -49,7 +49,7 @@ def receipt(cli: Cli, code: str, volume: str = "4000") -> None:
         "--to",
         "BOND-A",
         "--wine",
-        "Cabernet 2025",
+        "Cabernet 2023",
         "--volume-l",
         volume,
         "--abv",
@@ -57,7 +57,7 @@ def receipt(cli: Cli, code: str, volume: str = "4000") -> None:
         "--duty-rate-cents",
         "300",
     )
-    cli.ok("excise", "receive", code, "--on", "2026-02-01")
+    cli.ok("excise", "receive", code, "--on", "2023-02-01")
 
 
 def test_warehouse_add_list_show_and_duplicates(cli: Cli) -> None:
@@ -221,10 +221,10 @@ def test_movement_shape_validation(cli: Cli) -> None:
         "--from",
         "BOND-A",
         "--reference",
-        "EXP-2026-41",
+        "EXP-2023-41",
         *tail,
     )
-    assert ok["movement"]["reference"] == "EXP-2026-41"
+    assert ok["movement"]["reference"] == "EXP-2023-41"
     cli.fails(1, *base, "M8", "--kind", "receipt", "--to", "BOND-A", *tail)
 
 
@@ -242,7 +242,7 @@ def test_transfer_shortage_allowance_and_duty(cli: Cli) -> None:
         "--to",
         "BOND-B",
         "--wine",
-        "Cabernet 2025",
+        "Cabernet 2023",
         "--volume-l",
         "1000",
         "--abv",
@@ -250,7 +250,7 @@ def test_transfer_shortage_allowance_and_duty(cli: Cli) -> None:
         "--duty-rate-cents",
         "300",
     )
-    dispatched = cli.ok("excise", "dispatch", "TRF-1", "--on", "2026-03-01")
+    dispatched = cli.ok("excise", "dispatch", "TRF-1", "--on", "2023-03-01")
     assert dispatched["movement"]["status"] == "dispatched"
     source = cli.ok("excise", "warehouse-show", "BOND-A")["warehouse"]
     assert source["balance_l"] == "3000"
@@ -266,7 +266,7 @@ def test_transfer_shortage_allowance_and_duty(cli: Cli) -> None:
         "--received-l",
         "980",
         "--on",
-        "2026-03-03",
+        "2023-03-03",
     )["movement"]
     assert received["shortage_l"] == "20"
     assert received["duty_cents"] == 608
@@ -284,7 +284,7 @@ def test_transfer_shortage_allowance_and_duty(cli: Cli) -> None:
         "--to",
         "BOND-B",
         "--wine",
-        "Cabernet 2025",
+        "Cabernet 2023",
         "--volume-l",
         "100",
         "--abv",
@@ -309,7 +309,7 @@ def test_domestic_removal_duty_and_payment(cli: Cli) -> None:
         "--from",
         "BOND-A",
         "--wine",
-        "Cabernet 2025",
+        "Cabernet 2023",
         "--volume-l",
         "500",
         "--abv",
@@ -349,7 +349,7 @@ def test_export_and_destruction_are_duty_free(cli: Cli) -> None:
             "--from",
             "BOND-A",
             "--wine",
-            "Cabernet 2025",
+            "Cabernet 2023",
             "--volume-l",
             "200",
             "--abv",
@@ -380,7 +380,7 @@ def test_guarantee_caps_exposure(cli: Cli) -> None:
         "--guarantee",
         "100",
         "--opened",
-        "2026-01-01",
+        "2023-01-01",
     )
     cli.ok(
         "excise",

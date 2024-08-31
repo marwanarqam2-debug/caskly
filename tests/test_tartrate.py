@@ -34,13 +34,13 @@ def seed(cli: Cli) -> None:
             ["lot", "add", "L26-CHA"],
             {
                 "name": "North Chardonnay",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": "white",
                 "variety": "Chardonnay",
                 "status": "ageing",
                 "volume_l": "2000",
                 "vessel": "T1",
-                "started_on": "2026-09-20",
+                "started_on": "2023-09-20",
             },
         )
     )
@@ -54,7 +54,7 @@ def add_lot(
             ["lot", "add", code],
             {
                 "name": f"Lot {code}",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": "white",
                 "status": status,
                 "volume_l": volume,
@@ -70,7 +70,7 @@ def make_test_argv(code: str, **flags: str | None) -> list[str]:
 
 
 def cond(
-    cli: Cli, code: str, after: str, lot: str = "L26-CHA", on: str = "2026-11-01"
+    cli: Cli, code: str, after: str, lot: str = "L26-CHA", on: str = "2023-11-01"
 ) -> dict[str, Any]:
     return cli.ok(
         *make_test_argv(
@@ -80,7 +80,7 @@ def cond(
 
 
 def treat_argv(code: str, **flags: str | None) -> list[str]:
-    merged: dict[str, str | None] = {"lot": "L26-CHA", "on": "2026-11-02"}
+    merged: dict[str, str | None] = {"lot": "L26-CHA", "on": "2023-11-02"}
     merged.update(flags)
     return argv(["tartrate", "treat", "plan", code], merged)
 
@@ -96,11 +96,11 @@ def lot_view(cli: Cli, lot: str = "L26-CHA") -> dict[str, Any]:
 def test_conductivity_drop_bands(cli: Cli) -> None:
     seed(cli)
     cases = [
-        ("TT1", "971", 2.9, "stable", "2026-11-01"),
-        ("TT2", "970", 3.0, "borderline", "2026-11-02"),
-        ("TT3", "950", 5.0, "borderline", "2026-11-03"),
-        ("TT4", "949", 5.1, "unstable", "2026-11-04"),
-        ("TT5", "1000", 0.0, "stable", "2026-11-05"),
+        ("TT1", "971", 2.9, "stable", "2023-11-01"),
+        ("TT2", "970", 3.0, "borderline", "2023-11-02"),
+        ("TT3", "950", 5.0, "borderline", "2023-11-03"),
+        ("TT4", "949", 5.1, "unstable", "2023-11-04"),
+        ("TT5", "1000", 0.0, "stable", "2023-11-05"),
     ]
     for code, after, drop, verdict, on in cases:
         result = cond(cli, code, after, on=on)
@@ -146,7 +146,7 @@ def test_cold_and_freeze_tests(cli: Cli) -> None:
             temp_c="-2",
             duration_hours="72",
             crystals=None,
-            on="2026-11-01",
+            on="2023-11-01",
         )
     )
     assert cold["test"]["verdict"] == "unstable"
@@ -159,7 +159,7 @@ def test_cold_and_freeze_tests(cli: Cli) -> None:
             method="freeze_test",
             temp_c="-6.5",
             no_crystals=None,
-            on="2026-11-03",
+            on="2023-11-03",
         )
     )
     assert freeze["test"]["verdict"] == "stable"
@@ -201,7 +201,7 @@ def test_cold_and_freeze_tests(cli: Cli) -> None:
             temp_c="0",
             duration_hours="24",
             no_crystals=None,
-            on="2026-11-04",
+            on="2023-11-04",
         )
     )
     assert edge["test"]["verdict"] == "stable"
@@ -226,8 +226,8 @@ def test_closed_lots_refuse_tests_and_treatments(cli: Cli) -> None:
 
 def test_void_rederives_stability(cli: Cli) -> None:
     seed(cli)
-    cond(cli, "TT1", "980", on="2026-11-01")  # stable
-    cond(cli, "TT2", "900", on="2026-11-05")  # unstable
+    cond(cli, "TT1", "980", on="2023-11-01")  # stable
+    cond(cli, "TT2", "900", on="2023-11-05")  # unstable
     assert lot_view(cli)["stability"] == "unstable"
     cli.fails(2, "tartrate", "test", "void", "TT2", "--reason", "")
     voided = cli.ok("tartrate", "test", "void", "TT2", "--reason", "sample swapped")
@@ -259,7 +259,7 @@ def test_treatment_kind_validation(cli: Cli) -> None:
         test="TT1",
         temp_c="-4",
         budget="600",
-        due="2026-11-20",
+        due="2023-11-20",
     )
     assert cold["temp_c"] == "-4"
     assert cold["test_code"] == "TT1"
@@ -296,7 +296,7 @@ def test_treatment_kind_validation(cli: Cli) -> None:
     cli.fails(
         2,
         *treat_argv(
-            "TXD", kind="cmc", dose_g_l="0.05", on="2026-11-10", due="2026-11-09"
+            "TXD", kind="cmc", dose_g_l="0.05", on="2023-11-10", due="2023-11-09"
         ),
     )
     err = cli.fails(1, *treat_argv("tr1", kind="cmc", dose_g_l="0.05"))
@@ -320,7 +320,7 @@ def test_treatment_test_anchor_rules(cli: Cli) -> None:
 
 def test_treatment_lifecycle_and_unverified_state(cli: Cli) -> None:
     seed(cli)
-    cond(cli, "TT1", "900", on="2026-11-01")  # unstable
+    cond(cli, "TT1", "900", on="2023-11-01")  # unstable
     plan(
         cli,
         "TR1",
@@ -328,11 +328,11 @@ def test_treatment_lifecycle_and_unverified_state(cli: Cli) -> None:
         test="TT1",
         temp_c="-4",
         budget="600",
-        on="2026-11-02",
+        on="2023-11-02",
     )
     assert lot_view(cli)["stability"] == "unstable"  # planned: no change
-    cli.fails(2, "tartrate", "treat", "done", "TR1", "--on", "2026-11-01")
-    done = cli.ok("tartrate", "treat", "done", "TR1", "--on", "2026-11-09")
+    cli.fails(2, "tartrate", "treat", "done", "TR1", "--on", "2023-11-01")
+    done = cli.ok("tartrate", "treat", "done", "TR1", "--on", "2023-11-09")
     assert done["treatment"]["status"] == "done"
     assert done["treatment"]["actual_cost"] == "$600.00"  # defaults to budget
     assert done["treatment"]["variance"] == "$0.00"
@@ -342,7 +342,7 @@ def test_treatment_lifecycle_and_unverified_state(cli: Cli) -> None:
     assert err["error"] == "illegal_transition"
     err = cli.fails(1, "tartrate", "treat", "cancel", "TR1", "--reason", "too late")
     assert err["error"] == "illegal_transition"
-    verified = cond(cli, "TT2", "985", on="2026-11-12")
+    verified = cond(cli, "TT2", "985", on="2023-11-12")
     assert verified["stability"] == "stable"  # later test verifies
     voided = cli.ok("tartrate", "test", "void", "TT2", "--reason", "wrong lot sampled")
     assert voided["stability"] == "treated_unverified"
@@ -372,15 +372,15 @@ def test_treatment_lifecycle_and_unverified_state(cli: Cli) -> None:
 
 def test_lot_spend_and_cost_per_litre(cli: Cli) -> None:
     seed(cli)
-    cond(cli, "TT1", "900", on="2026-11-01")
-    plan(cli, "TR1", "electrodialysis", volume_l="1000", budget="500", on="2026-11-02")
+    cond(cli, "TT1", "900", on="2023-11-01")
+    plan(cli, "TR1", "electrodialysis", volume_l="1000", budget="500", on="2023-11-02")
     done = cli.ok(
-        "tartrate", "treat", "done", "TR1", "--actual-cost", "450", "--on", "2026-11-05"
+        "tartrate", "treat", "done", "TR1", "--actual-cost", "450", "--on", "2023-11-05"
     )["treatment"]
     assert done["variance"] == "-$50.00"
     assert done["cost_per_litre"] == "$0.45"
-    plan(cli, "TR2", "cold_stabilisation", temp_c="-4", budget="600", on="2026-11-06")
-    cli.ok("tartrate", "treat", "done", "TR2", "--on", "2026-11-13")
+    plan(cli, "TR2", "cold_stabilisation", temp_c="-4", budget="600", on="2023-11-06")
+    cli.ok("tartrate", "treat", "done", "TR2", "--on", "2023-11-13")
     plan(cli, "TR3", "cmc", dose_g_l="0.05", budget="120")
     lot = lot_view(cli)
     assert lot["lot"]["volume_l"] == "2000"
@@ -404,10 +404,10 @@ def test_report_across_ageing_and_ready_lots(cli: Cli) -> None:
     add_lot(cli, "L-BORDER", volume="800")
     add_lot(cli, "L-UNTESTED", status="ageing", volume="600")
     add_lot(cli, "L-MUST", status="must", volume="900")
-    cond(cli, "TT1", "900", on="2026-11-01")  # CHA unstable
-    cond(cli, "TT2", "990", lot="L-STABLE", on="2026-11-01")
-    cond(cli, "TT3", "960", lot="L-BORDER", on="2026-11-01")
-    cond(cli, "TT4", "900", lot="L-TREATED", on="2026-11-01")
+    cond(cli, "TT1", "900", on="2023-11-01")  # CHA unstable
+    cond(cli, "TT2", "990", lot="L-STABLE", on="2023-11-01")
+    cond(cli, "TT3", "960", lot="L-BORDER", on="2023-11-01")
+    cond(cli, "TT4", "900", lot="L-TREATED", on="2023-11-01")
     plan(
         cli,
         "TR1",
@@ -415,10 +415,10 @@ def test_report_across_ageing_and_ready_lots(cli: Cli) -> None:
         dose_g_l="0.05",
         budget="80",
         lot="L-TREATED",
-        on="2026-11-02",
+        on="2023-11-02",
     )
     cli.ok(
-        "tartrate", "treat", "done", "TR1", "--actual-cost", "75", "--on", "2026-11-04"
+        "tartrate", "treat", "done", "TR1", "--actual-cost", "75", "--on", "2023-11-04"
     )
     plan(
         cli,
@@ -426,11 +426,11 @@ def test_report_across_ageing_and_ready_lots(cli: Cli) -> None:
         "cold_stabilisation",
         temp_c="-4",
         budget="600",
-        due="2026-12-01",
-        on="2026-11-20",
+        due="2023-12-01",
+        on="2023-11-20",
     )
-    report = cli.ok("tartrate", "report", "--as-of", "2026-12-10")
-    assert report["as_of"] == "2026-12-10"
+    report = cli.ok("tartrate", "report", "--as-of", "2023-12-10")
+    assert report["as_of"] == "2023-12-10"
     assert report["lots_considered"] == 5  # the must lot is excluded
     assert report["lots_by_stability"] == {
         "stable": 1,
@@ -451,5 +451,5 @@ def test_report_across_ageing_and_ready_lots(cli: Cli) -> None:
     assert report["tests_recorded"] == 4
     assert report["spend"] == "$75.00"
     assert report["planned_budget"] == "$600.00"
-    early = cli.ok("tartrate", "report", "--as-of", "2026-11-25")
+    early = cli.ok("tartrate", "report", "--as-of", "2023-11-25")
     assert early["overdue_treatments"] == []  # before the due date

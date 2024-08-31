@@ -32,7 +32,7 @@ def draft(
         "--so2-mg-l": "85",
         "--elements": "ingredients,nutrition,qr",
         "--qr-url": "https://estate.example/wines/cabernet-2021",
-        "--on": "2026-01-05",
+        "--on": "2023-01-05",
     }
     args.update({("--" + k.replace("_", "-")): v for k, v in over.items()})
     argv = ["labels", "add", code]
@@ -44,8 +44,8 @@ def draft(
 
 def approved(cli: Cli, code: str = "LBL-EU-1", **over: str) -> dict[str, Any]:
     draft(cli, code, **over)
-    cli.ok("labels", "submit", code, "--on", "2026-01-06")
-    return cli.ok("labels", "approve", code, "--on", "2026-01-20")
+    cli.ok("labels", "submit", code, "--on", "2023-01-06")
+    return cli.ok("labels", "approve", code, "--on", "2023-01-20")
 
 
 def test_tolerance_bands_are_pure_arithmetic() -> None:
@@ -75,7 +75,7 @@ def test_draft_may_be_incomplete_but_submission_may_not(cli: Cli) -> None:
         "--qr-url",
         "https://estate.example/wines/cabernet-2021",
     )
-    submitted = cli.ok("labels", "submit", "LBL-EU-1", "--on", "2026-01-06")
+    submitted = cli.ok("labels", "submit", "LBL-EU-1", "--on", "2023-01-06")
     assert submitted["design"]["status"] == "in_review"
     assert submitted["design"]["submission_problems"] == []
 
@@ -119,7 +119,7 @@ def test_sulfite_declaration_follows_the_so2_threshold(cli: Cli) -> None:
 
 def test_rejection_keeps_the_objection_and_allows_a_fix(cli: Cli) -> None:
     draft(cli)
-    cli.ok("labels", "submit", "LBL-EU-1", "--on", "2026-01-06")
+    cli.ok("labels", "submit", "LBL-EU-1", "--on", "2023-01-06")
     rejected = cli.ok(
         "labels",
         "reject",
@@ -127,14 +127,14 @@ def test_rejection_keeps_the_objection_and_allows_a_fix(cli: Cli) -> None:
         "--reason",
         "nutrition panel rounds energy the wrong way",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )["design"]
     assert rejected["status"] == "rejected"
     assert "nutrition panel" in rejected["decision_reason"]
     err = cli.fails(1, "labels", "approve", "LBL-EU-1")
     assert "only an in-review" in err["message"]
     cli.ok("labels", "amend", "LBL-EU-1", "--declared-abv", "13.5")
-    cli.ok("labels", "submit", "LBL-EU-1", "--on", "2026-01-16")
+    cli.ok("labels", "submit", "LBL-EU-1", "--on", "2023-01-16")
     assert cli.ok("labels", "approve", "LBL-EU-1")["design"]["status"] == "approved"
 
 
@@ -148,8 +148,8 @@ def test_revision_supersedes_only_on_approval(cli: Cli) -> None:
     assert revision["version_no"] == 2
     shown = cli.ok("labels", "show", "LBL-EU-1")["design"]
     assert shown["status"] == "approved"  # still the lawful label
-    cli.ok("labels", "submit", "LBL-EU-1B", "--on", "2026-02-01")
-    cli.ok("labels", "approve", "LBL-EU-1B", "--on", "2026-02-10")
+    cli.ok("labels", "submit", "LBL-EU-1B", "--on", "2023-02-01")
+    cli.ok("labels", "approve", "LBL-EU-1B", "--on", "2023-02-10")
     assert cli.ok("labels", "show", "LBL-EU-1")["design"]["status"] == "superseded"
     assert cli.ok("labels", "show", "LBL-EU-1B")["design"]["status"] == "approved"
 
@@ -182,7 +182,7 @@ def test_prints_and_draws_keep_exact_stock(cli: Cli) -> None:
         "--unit-cost",
         "0.12",
         "--on",
-        "2026-01-25",
+        "2023-01-25",
     )["design"]
     assert printed["labels_on_hand"] == 10000
     assert printed["stock_value"] == "$1,200.00"
@@ -292,8 +292,8 @@ def test_report_counts_markets_stock_and_stale_reviews(cli: Cli) -> None:
         "4000",
     )
     draft(cli, "LBL-US-1", market="us", elements="warning", qr_url="")
-    cli.ok("labels", "submit", "LBL-US-1", "--on", "2026-01-06")
-    report = cli.ok("labels", "report", "--as-of", "2026-03-01")
+    cli.ok("labels", "submit", "LBL-US-1", "--on", "2023-01-06")
+    report = cli.ok("labels", "report", "--as-of", "2023-03-01")
     assert report["designs"] == 2
     assert report["approved"] == 1
     assert report["in_review"] == 1

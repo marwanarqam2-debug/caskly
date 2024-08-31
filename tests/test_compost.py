@@ -16,7 +16,7 @@ def seed(cli: Cli) -> None:
         "--location",
         "compost pad",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
     )
 
 
@@ -31,7 +31,7 @@ def build_pile(cli: Cli) -> None:
         "--kg",
         "4000",
         "--on",
-        "2026-04-02",
+        "2023-04-02",
     )
     cli.ok(
         "compost",
@@ -42,22 +42,22 @@ def build_pile(cli: Cli) -> None:
         "--kg",
         "1000",
         "--on",
-        "2026-04-03",
+        "2023-04-03",
     )
 
 
 def run_hot_phase(cli: Cli) -> None:
-    cli.ok("compost", "activate", "PILE-1", "--on", "2026-04-05")
+    cli.ok("compost", "activate", "PILE-1", "--on", "2023-04-05")
     for day, temp in [
-        ("2026-04-07", "48"),
-        ("2026-04-10", "58"),
-        ("2026-04-14", "62"),
-        ("2026-04-18", "60"),
-        ("2026-04-22", "57"),
-        ("2026-04-26", "56"),
-        ("2026-04-30", "55"),
-        ("2026-05-04", "55"),
-        ("2026-05-08", "50"),
+        ("2023-04-07", "48"),
+        ("2023-04-10", "58"),
+        ("2023-04-14", "62"),
+        ("2023-04-18", "60"),
+        ("2023-04-22", "57"),
+        ("2023-04-26", "56"),
+        ("2023-04-30", "55"),
+        ("2023-05-04", "55"),
+        ("2023-05-08", "50"),
     ]:
         cli.ok(
             "compost",
@@ -74,7 +74,7 @@ def run_hot_phase(cli: Cli) -> None:
 def mature_pile(cli: Cli) -> dict:
     build_pile(cli)
     run_hot_phase(cli)
-    cli.ok("compost", "cure", "PILE-1", "--on", "2026-05-10")
+    cli.ok("compost", "cure", "PILE-1", "--on", "2023-05-10")
     cli.ok(
         "compost",
         "log",
@@ -82,7 +82,7 @@ def mature_pile(cli: Cli) -> dict:
         "--temperature-c",
         "35",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )
     return cli.ok(
         "compost",
@@ -91,7 +91,7 @@ def mature_pile(cli: Cli) -> dict:
         "--finished-kg",
         "3000",
         "--on",
-        "2026-06-05",
+        "2023-06-05",
     )["batch"]
 
 
@@ -107,9 +107,9 @@ def test_activation_recipe_rules(cli: Cli) -> None:
         "--kg",
         "300",
         "--on",
-        "2026-04-02",
+        "2023-04-02",
     )
-    err = cli.fails(1, "compost", "activate", "PILE-1", "--on", "2026-04-03")
+    err = cli.fails(1, "compost", "activate", "PILE-1", "--on", "2023-04-03")
     assert "hold heat" in err["message"]
     cli.ok(
         "compost",
@@ -120,9 +120,9 @@ def test_activation_recipe_rules(cli: Cli) -> None:
         "--kg",
         "700",
         "--on",
-        "2026-04-03",
+        "2023-04-03",
     )
-    err = cli.fails(1, "compost", "activate", "PILE-1", "--on", "2026-04-04")
+    err = cli.fails(1, "compost", "activate", "PILE-1", "--on", "2023-04-04")
     assert "single-material" in err["message"]
     # Pure cardboard blows the C:N ceiling.
     cli.ok(
@@ -134,7 +134,7 @@ def test_activation_recipe_rules(cli: Cli) -> None:
         "--location",
         "pad",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
     )
     cli.ok(
         "compost",
@@ -145,7 +145,7 @@ def test_activation_recipe_rules(cli: Cli) -> None:
         "--kg",
         "600",
         "--on",
-        "2026-04-02",
+        "2023-04-02",
     )
     cli.ok(
         "compost",
@@ -156,9 +156,9 @@ def test_activation_recipe_rules(cli: Cli) -> None:
         "--kg",
         "600",
         "--on",
-        "2026-04-02",
+        "2023-04-02",
     )
-    err = cli.fails(1, "compost", "activate", "PILE-2", "--on", "2026-04-03")
+    err = cli.fails(1, "compost", "activate", "PILE-2", "--on", "2023-04-03")
     assert "C:N" in err["message"]
     shown = cli.ok("compost", "batch-show", "PILE-2")["batch"]
     assert shown["cn_ratio"] == "215"
@@ -180,14 +180,14 @@ def test_hot_phase_cure_and_maturity_gates(cli: Cli) -> None:
         "--temperature-c",
         "50",
         "--on",
-        "2026-04-04",
+        "2023-04-04",
     )
     assert "active and curing" in err["message"]
-    cli.ok("compost", "activate", "PILE-1", "--on", "2026-04-05")
+    cli.ok("compost", "activate", "PILE-1", "--on", "2023-04-05")
     # Curing too early is refused.
-    err = cli.fails(1, "compost", "cure", "PILE-1", "--on", "2026-04-10")
+    err = cli.fails(1, "compost", "cure", "PILE-1", "--on", "2023-04-10")
     assert "hot phase needs" in err["message"]
-    for day, temp in [("2026-04-07", "58"), ("2026-04-14", "60"), ("2026-04-21", "56")]:
+    for day, temp in [("2023-04-07", "58"), ("2023-04-14", "60"), ("2023-04-21", "56")]:
         cli.ok(
             "compost",
             "log",
@@ -197,7 +197,7 @@ def test_hot_phase_cure_and_maturity_gates(cli: Cli) -> None:
             "--on",
             day,
         )
-    cli.ok("compost", "cure", "PILE-1", "--on", "2026-04-25")
+    cli.ok("compost", "cure", "PILE-1", "--on", "2023-04-25")
     # Too young, then too few hot days.
     err = cli.fails(
         1,
@@ -207,7 +207,7 @@ def test_hot_phase_cure_and_maturity_gates(cli: Cli) -> None:
         "--finished-kg",
         "3000",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     )
     assert "days old" in err["message"]
     err = cli.fails(
@@ -218,7 +218,7 @@ def test_hot_phase_cure_and_maturity_gates(cli: Cli) -> None:
         "--finished-kg",
         "3000",
         "--on",
-        "2026-06-05",
+        "2023-06-05",
     )
     assert "hot days" in err["message"]
 
@@ -226,7 +226,7 @@ def test_hot_phase_cure_and_maturity_gates(cli: Cli) -> None:
 def test_overheat_warning_and_full_lifecycle(cli: Cli) -> None:
     seed(cli)
     build_pile(cli)
-    cli.ok("compost", "activate", "PILE-1", "--on", "2026-04-05")
+    cli.ok("compost", "activate", "PILE-1", "--on", "2023-04-05")
     logged = cli.ok(
         "compost",
         "log",
@@ -234,7 +234,7 @@ def test_overheat_warning_and_full_lifecycle(cli: Cli) -> None:
         "--temperature-c",
         "78",
         "--on",
-        "2026-04-07",
+        "2023-04-07",
     )
     assert logged["overheating"] is True
     assert any("combustion" in w for w in logged["batch"]["warnings"])
@@ -259,7 +259,7 @@ def test_mature_apply_and_close(cli: Cli) -> None:
         "--kg",
         "3001",
         "--on",
-        "2026-06-10",
+        "2023-06-10",
     )
     assert err["error"] == "insufficient_quantity"
     applied = cli.ok(
@@ -271,7 +271,7 @@ def test_mature_apply_and_close(cli: Cli) -> None:
         "--kg",
         "2500",
         "--on",
-        "2026-06-10",
+        "2023-06-10",
     )
     # NORTH is 2.5 ha, so 2500 kg is 1000 kg/ha.
     assert applied["application"]["rate_kg_per_ha"] == 1000.0
@@ -285,7 +285,7 @@ def test_mature_apply_and_close(cli: Cli) -> None:
         "--kg",
         "500",
         "--on",
-        "2026-06-12",
+        "2023-06-12",
     )
     assert done["batch"]["status"] == "closed"
     err = cli.fails(
@@ -298,7 +298,7 @@ def test_mature_apply_and_close(cli: Cli) -> None:
         "--kg",
         "1",
         "--on",
-        "2026-06-13",
+        "2023-06-13",
     )
     assert "only mature" in err["message"]
     listing = cli.ok("compost", "applications", "--block", "NORTH")
@@ -369,7 +369,7 @@ def test_waste_rules_and_diversion(cli: Cli) -> None:
         "--cost",
         "40",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     )
     cli.ok(
         "compost",
@@ -383,7 +383,7 @@ def test_waste_rules_and_diversion(cli: Cli) -> None:
         "--cost",
         "90",
         "--on",
-        "2026-05-02",
+        "2023-05-02",
     )
     cli.ok(
         "compost",
@@ -401,7 +401,7 @@ def test_waste_rules_and_diversion(cli: Cli) -> None:
         "--cost",
         "300",
         "--on",
-        "2026-05-03",
+        "2023-05-03",
     )
     report = cli.ok("compost", "report")
     assert report["waste_kg"] == 1050

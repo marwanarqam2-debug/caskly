@@ -35,13 +35,13 @@ def seed(cli: Cli) -> None:
             ["lot", "add", "L26-CAB"],
             {
                 "name": "North Cabernet",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": "red",
                 "variety": "Cabernet Sauvignon",
                 "status": "ageing",
                 "volume_l": "2000",
                 "vessel": "T1",
-                "started_on": "2026-09-20",
+                "started_on": "2023-09-20",
             },
         )
     )
@@ -59,7 +59,7 @@ def add_lot(
             ["lot", "add", code],
             {
                 "name": f"Lot {code}",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": style,
                 "status": status,
                 "volume_l": volume,
@@ -76,7 +76,7 @@ def reading_argv(code: str, **flags: str | None) -> list[str]:
         "a420": "1.2",
         "a520": "2.4",
         "a620": "0.6",
-        "on": "2026-11-01",
+        "on": "2023-11-01",
     }
     merged.update(flags)
     return argv(["phenolics", "reading", "add", code], merged)
@@ -92,7 +92,7 @@ def treatment_argv(code: str, **flags: str | None) -> list[str]:
         "agent": "pvpp",
         "purpose": "browning_removal",
         "dose_g_per_hl": "20",
-        "on": "2026-11-06",
+        "on": "2023-11-06",
     }
     merged.update(flags)
     return argv(["phenolics", "treatment", "plan", code], merged)
@@ -136,14 +136,14 @@ def test_assessment_bands_and_boundaries_red(cli: Cli) -> None:
     result = read(cli, "PR1", a420="0.9", a520="1.8", a620="0.3")
     assert result["reading"]["assessment"] == "balanced"
     # Intensity 2.999 is pale, 7.001 is deep for a red.
-    pale = read(cli, "PR2", a420="0.899", a520="1.8", a620="0.3", on="2026-11-02")
+    pale = read(cli, "PR2", a420="0.899", a520="1.8", a620="0.3", on="2023-11-02")
     assert pale["reading"]["colour_intensity"] == "2.999"
     assert pale["reading"]["assessment"] == "pale"
     assert pale["state"] == "pale"
-    deep = read(cli, "PR3", a420="2.0", a520="3.0", a620="2.001", on="2026-11-03")
+    deep = read(cli, "PR3", a420="2.0", a520="3.0", a620="2.001", on="2023-11-03")
     assert deep["reading"]["colour_intensity"] == "7.001"
     assert deep["reading"]["assessment"] == "deep"
-    edge = read(cli, "PR4", a420="2.0", a520="3.0", a620="2.0", on="2026-11-04")
+    edge = read(cli, "PR4", a420="2.0", a520="3.0", a620="2.0", on="2023-11-04")
     assert edge["reading"]["assessment"] == "balanced"
 
 
@@ -151,7 +151,7 @@ def test_intensity_delta_to_band_is_signed(cli: Cli) -> None:
     seed(cli)
     pale = read(cli, "PR1", a420="0.6", a520="1.2", a620="0.2")["reading"]
     assert pale["intensity_delta_to_band"] == "1"
-    deep = read(cli, "PR2", a420="2.4", a520="3.0", a620="2.1", on="2026-11-02")[
+    deep = read(cli, "PR2", a420="2.4", a520="3.0", a620="2.1", on="2023-11-02")[
         "reading"
     ]
     assert deep["colour_intensity"] == "7.5"
@@ -205,7 +205,7 @@ def test_tannin_verdict_bands(cli: Cli) -> None:
         ("PR4", "3.51", "harsh"),
     ]
     for index, (code, tannin, verdict) in enumerate(cases):
-        reading = read(cli, code, tannin_g_l=tannin, on=f"2026-11-{index + 1:02d}")[
+        reading = read(cli, code, tannin_g_l=tannin, on=f"2023-11-{index + 1:02d}")[
             "reading"
         ]
         assert reading["tannin_verdict"] == verdict
@@ -221,7 +221,7 @@ def test_tannin_verdict_bands(cli: Cli) -> None:
     )["reading"]
     assert white["tannin_verdict"] == "not_applicable"
     assert white["tannin_band_g_l"] is None
-    none = read(cli, "PR6", on="2026-11-06")["reading"]
+    none = read(cli, "PR6", on="2023-11-06")["reading"]
     assert none["tannin_verdict"] is None
 
 
@@ -248,17 +248,17 @@ def test_browning_and_oxidation_flags(cli: Cli) -> None:
         a520="1.5",
         a620="0.4",
         anthocyanins_mg_l="300",
-        on="2026-11-02",
+        on="2023-11-02",
     )["reading"]
     assert reading["browning"] is True
     assert reading["oxidation_suspect"] is False
     # Without anthocyanins the oxidation call cannot be made.
-    reading = read(cli, "PR3", a420="1.8", a520="1.5", a620="0.4", on="2026-11-03")[
+    reading = read(cli, "PR3", a420="1.8", a520="1.5", a620="0.4", on="2023-11-03")[
         "reading"
     ]
     assert reading["oxidation_suspect"] is False
     # Hue exactly at the ceiling is not browning yet.
-    reading = read(cli, "PR4", a420="1.7", a520="2.0", a620="0.5", on="2026-11-04")[
+    reading = read(cli, "PR4", a420="1.7", a520="2.0", a620="0.5", on="2023-11-04")[
         "reading"
     ]
     assert reading["hue"] == "0.85"
@@ -277,7 +277,7 @@ def test_polymeric_colour_stability(cli: Cli) -> None:
             cli,
             code,
             polymeric_pigment_pct=pct,
-            on=f"2026-11-{index + 1:02d}",
+            on=f"2023-11-{index + 1:02d}",
         )["reading"]
         assert reading["colour_stability"] == stability
 
@@ -311,7 +311,7 @@ def test_reading_internal_contradictions(cli: Cli) -> None:
     # Serious anthocyanins cannot sit with no A520.
     err = cli.fails(
         2,
-        *reading_argv("PR2", a520="0.005", anthocyanins_mg_l="450", on="2026-11-02"),
+        *reading_argv("PR2", a520="0.005", anthocyanins_mg_l="450", on="2023-11-02"),
     )
     assert "520" in err["message"]
     err = cli.fails(
@@ -320,7 +320,7 @@ def test_reading_internal_contradictions(cli: Cli) -> None:
             "PR2",
             anthocyanins_mg_l="0",
             polymeric_pigment_pct="20",
-            on="2026-11-02",
+            on="2023-11-02",
         ),
     )
     assert "polymeric" in err["message"]
@@ -345,7 +345,7 @@ def test_duplicate_code_conflicts(cli: Cli) -> None:
 def test_void_reading_rederives_state(cli: Cli) -> None:
     seed(cli)
     read(cli, "PR1", a420="0.6", a520="1.2", a620="0.2")
-    read(cli, "PR2", on="2026-11-02")
+    read(cli, "PR2", on="2023-11-02")
     result = cli.ok("phenolics", "reading", "void", "PR2", "--reason", "sample swapped")
     assert result["reading"]["status"] == "void"
     assert result["state"] == "pale"
@@ -368,7 +368,7 @@ def test_void_twice_is_transition_error(cli: Cli) -> None:
 def test_reading_list_filters(cli: Cli) -> None:
     seed(cli)
     read(cli, "PR1", a420="0.6", a520="1.2", a620="0.2")
-    read(cli, "PR2", on="2026-11-02", method="hplc", context="pre_blend")
+    read(cli, "PR2", on="2023-11-02", method="hplc", context="pre_blend")
     pale = cli.ok("phenolics", "reading", "list", "--assessment", "pale")["readings"]
     assert [item["code"] for item in pale] == ["PR1"]
     hplc = cli.ok("phenolics", "reading", "list", "--method", "hplc")["readings"]
@@ -474,7 +474,7 @@ def test_over_cap_needs_override_and_absolute_cap_refuses(cli: Cli) -> None:
         *treatment_argv(
             "PT1",
             dose_g_per_hl="90",
-            bench_trial_on="2026-11-05",
+            bench_trial_on="2023-11-05",
             bench_trial_intensity="3.5",
         ),
     )
@@ -483,7 +483,7 @@ def test_over_cap_needs_override_and_absolute_cap_refuses(cli: Cli) -> None:
         cli,
         "PT1",
         dose_g_per_hl="90",
-        bench_trial_on="2026-11-05",
+        bench_trial_on="2023-11-05",
         bench_trial_intensity="3.5",
         override_reason="severe browning, split dose rejected",
     )
@@ -494,7 +494,7 @@ def test_over_cap_needs_override_and_absolute_cap_refuses(cli: Cli) -> None:
         *treatment_argv(
             "PT2",
             dose_g_per_hl="160.01",
-            bench_trial_on="2026-11-05",
+            bench_trial_on="2023-11-05",
             bench_trial_intensity="3.5",
             override_reason="desperate",
         ),
@@ -561,7 +561,7 @@ def test_tannin_addition_white_needs_override(cli: Cli) -> None:
         override_reason="skin-contact white, structure wanted",
     )
     # On the red it is ordinary work.
-    read(cli, "PR2", tannin_g_l="1.2", on="2026-11-02")
+    read(cli, "PR2", tannin_g_l="1.2", on="2023-11-02")
     treatment = plan(
         cli,
         "PT2",
@@ -592,7 +592,7 @@ def test_gelatin_on_red_needs_bench_or_override(cli: Cli) -> None:
         agent="gelatin",
         purpose="tannin_softening",
         dose_g_per_hl="10",
-        bench_trial_on="2026-11-05",
+        bench_trial_on="2023-11-05",
         bench_trial_intensity="3.9",
     )
     assert treatment["bench_trial_required"] is True
@@ -639,7 +639,7 @@ def test_large_dose_needs_bench_trial(cli: Cli) -> None:
         cli,
         "PT1",
         dose_g_per_hl="50",
-        bench_trial_on="2026-11-05",
+        bench_trial_on="2023-11-05",
         bench_trial_intensity="3.8",
     )
     assert treatment["large_dose"] is True
@@ -658,7 +658,7 @@ def test_bench_trial_must_move_the_right_way(cli: Cli) -> None:
         *treatment_argv(
             "PT1",
             dose_g_per_hl="50",
-            bench_trial_on="2026-11-05",
+            bench_trial_on="2023-11-05",
             bench_trial_intensity="4.3",
         ),
     )
@@ -671,7 +671,7 @@ def test_bench_trial_must_move_the_right_way(cli: Cli) -> None:
             agent="oenological_tannin",
             purpose="tannin_addition",
             dose_g_per_hl="30",
-            bench_trial_on="2026-11-05",
+            bench_trial_on="2023-11-05",
             bench_trial_tannin_g_l="1.1",
         ),
     )
@@ -682,7 +682,7 @@ def test_bench_trial_must_move_the_right_way(cli: Cli) -> None:
         agent="oenological_tannin",
         purpose="tannin_addition",
         dose_g_per_hl="30",
-        bench_trial_on="2026-11-05",
+        bench_trial_on="2023-11-05",
         bench_trial_tannin_g_l="1.8",
     )
 
@@ -692,7 +692,7 @@ def test_bench_trial_pairing_and_date(cli: Cli) -> None:
     read(cli, "PR1")
     cli.fails(
         2,
-        *treatment_argv("PT1", dose_g_per_hl="50", bench_trial_on="2026-11-05"),
+        *treatment_argv("PT1", dose_g_per_hl="50", bench_trial_on="2023-11-05"),
     )
     cli.fails(
         2,
@@ -703,7 +703,7 @@ def test_bench_trial_pairing_and_date(cli: Cli) -> None:
         *treatment_argv(
             "PT1",
             dose_g_per_hl="50",
-            bench_trial_on="2026-11-07",
+            bench_trial_on="2023-11-07",
             bench_trial_intensity="3.8",
         ),
     )
@@ -716,7 +716,7 @@ def test_large_dose_needs_baseline(cli: Cli) -> None:
         *treatment_argv(
             "PT1",
             dose_g_per_hl="50",
-            bench_trial_on="2026-11-05",
+            bench_trial_on="2023-11-05",
             bench_trial_intensity="3.8",
         ),
     )
@@ -744,7 +744,7 @@ def test_empty_lot_and_due_and_zero_dose(cli: Cli) -> None:
     err = cli.fails(2, *treatment_argv("PT1", lot="L26-EMPTY"))
     assert "holds no wine" in err["message"]
     read(cli, "PR1")
-    cli.fails(2, *treatment_argv("PT1", due="2026-11-01"))
+    cli.fails(2, *treatment_argv("PT1", due="2023-11-01"))
     cli.fails(2, *treatment_argv("PT1", dose_g_per_hl="0"))
 
 
@@ -752,7 +752,7 @@ def test_approve_then_done_happy_path(cli: Cli) -> None:
     seed(cli)
     read(cli, "PR1", tannin_g_l="2.5")
     plan(cli, "PT1", budget="40")
-    approved = cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2026-11-06")[
+    approved = cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2023-11-06")[
         "treatment"
     ]
     assert approved["status"] == "approved"
@@ -764,7 +764,7 @@ def test_approve_then_done_happy_path(cli: Cli) -> None:
         a520="2.2",
         a620="0.4",
         tannin_g_l="2.3",
-        on="2026-11-12",
+        on="2023-11-12",
     )
     result = cli.ok(
         "phenolics",
@@ -776,7 +776,7 @@ def test_approve_then_done_happy_path(cli: Cli) -> None:
         "--actual-cost",
         "38.50",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )
     treatment = result["treatment"]
     assert treatment["status"] == "done"
@@ -796,11 +796,11 @@ def test_done_before_approve_and_approve_twice_refused(cli: Cli) -> None:
     plan(cli, "PT1")
     err = cli.fails(1, "phenolics", "treatment", "done", "PT1")
     assert "not approved" in err["message"]
-    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2026-11-06")
-    err = cli.fails(1, "phenolics", "treatment", "approve", "PT1", "--on", "2026-11-07")
+    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2023-11-06")
+    err = cli.fails(1, "phenolics", "treatment", "approve", "PT1", "--on", "2023-11-07")
     assert err["error"] == "illegal_transition"
     plan(cli, "PT2")
-    cli.fails(2, "phenolics", "treatment", "approve", "PT2", "--on", "2026-11-01")
+    cli.fails(2, "phenolics", "treatment", "approve", "PT2", "--on", "2023-11-01")
 
 
 def test_large_dose_needs_second_approver(cli: Cli) -> None:
@@ -810,10 +810,10 @@ def test_large_dose_needs_second_approver(cli: Cli) -> None:
         cli,
         "PT1",
         dose_g_per_hl="50",
-        bench_trial_on="2026-11-05",
+        bench_trial_on="2023-11-05",
         bench_trial_intensity="3.8",
     )
-    err = cli.fails(1, "phenolics", "treatment", "approve", "PT1", "--on", "2026-11-06")
+    err = cli.fails(1, "phenolics", "treatment", "approve", "PT1", "--on", "2023-11-06")
     assert "someone other" in err["message"]
     approved = cli.ok(
         "phenolics",
@@ -821,7 +821,7 @@ def test_large_dose_needs_second_approver(cli: Cli) -> None:
         "approve",
         "PT1",
         "--on",
-        "2026-11-06",
+        "2023-11-06",
         actor="winemaker",
     )["treatment"]
     assert approved["approved_by"] == "winemaker"
@@ -836,7 +836,7 @@ def test_cancel_from_planned_and_approved(cli: Cli) -> None:
     )["treatment"]
     assert cancelled["status"] == "cancelled"
     plan(cli, "PT2")
-    cli.ok("phenolics", "treatment", "approve", "PT2", "--on", "2026-11-06")
+    cli.ok("phenolics", "treatment", "approve", "PT2", "--on", "2023-11-06")
     cancelled = cli.ok(
         "phenolics", "treatment", "cancel", "PT2", "--reason", "tank moved"
     )["treatment"]
@@ -848,11 +848,11 @@ def test_cancel_from_planned_and_approved(cli: Cli) -> None:
 def test_result_reading_rules(cli: Cli) -> None:
     seed(cli)
     add_lot(cli, "L26-OTH", style="red")
-    read(cli, "PR1", on="2026-11-01")
-    read(cli, "PR0", a420="1.1", on="2026-10-20")
-    read(cli, "PRX", lot="L26-OTH", on="2026-11-10")
+    read(cli, "PR1", on="2023-11-01")
+    read(cli, "PR0", a420="1.1", on="2023-10-20")
+    read(cli, "PRX", lot="L26-OTH", on="2023-11-10")
     plan(cli, "PT1", reading="PR1")
-    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2026-11-06")
+    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2023-11-06")
     for result in ("PR1", "PR0", "PRX"):
         cli.fails(
             2,
@@ -863,7 +863,7 @@ def test_result_reading_rules(cli: Cli) -> None:
             "--result-reading",
             result,
             "--on",
-            "2026-11-12",
+            "2023-11-12",
         )
 
 
@@ -871,12 +871,12 @@ def test_done_without_result_is_unverified(cli: Cli) -> None:
     seed(cli)
     read(cli, "PR1")
     plan(cli, "PT1")
-    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2026-11-06")
-    result = cli.ok("phenolics", "treatment", "done", "PT1", "--on", "2026-11-08")
+    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2023-11-06")
+    result = cli.ok("phenolics", "treatment", "done", "PT1", "--on", "2023-11-08")
     assert result["state"] == "treated_unverified"
     assert result["treatment"]["colour_intensity_delta"] is None
     assert result["treatment"]["variance_flag"] is None
-    settled = read(cli, "PR2", a420="1.0", a520="2.2", a620="0.4", on="2026-11-15")
+    settled = read(cli, "PR2", a420="1.0", a520="2.2", a620="0.4", on="2023-11-15")
     assert settled["state"] == "balanced"
 
 
@@ -884,8 +884,8 @@ def test_variance_flag_wrong_way_and_barely_moved(cli: Cli) -> None:
     seed(cli)
     read(cli, "PR1")
     plan(cli, "PT1")
-    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2026-11-06")
-    read(cli, "PR2", a420="1.25", a520="2.5", a620="0.65", on="2026-11-12")
+    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2023-11-06")
+    read(cli, "PR2", a420="1.25", a520="2.5", a620="0.65", on="2023-11-12")
     treatment = cli.ok(
         "phenolics",
         "treatment",
@@ -894,14 +894,14 @@ def test_variance_flag_wrong_way_and_barely_moved(cli: Cli) -> None:
         "--result-reading",
         "PR2",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )["treatment"]
     assert treatment["direction_met"] is False
     assert treatment["variance_flag"] is True
     # Fell by a whisper (4.2 -> 4.15) is flagged too.
-    plan(cli, "PT2", on="2026-11-13", reading="PR1")
-    cli.ok("phenolics", "treatment", "approve", "PT2", "--on", "2026-11-13")
-    read(cli, "PR3", a420="1.18", a520="2.38", a620="0.59", on="2026-11-18")
+    plan(cli, "PT2", on="2023-11-13", reading="PR1")
+    cli.ok("phenolics", "treatment", "approve", "PT2", "--on", "2023-11-13")
+    read(cli, "PR3", a420="1.18", a520="2.38", a620="0.59", on="2023-11-18")
     treatment = cli.ok(
         "phenolics",
         "treatment",
@@ -910,7 +910,7 @@ def test_variance_flag_wrong_way_and_barely_moved(cli: Cli) -> None:
         "--result-reading",
         "PR3",
         "--on",
-        "2026-11-18",
+        "2023-11-18",
     )["treatment"]
     assert treatment["direction_met"] is True
     assert treatment["variance_flag"] is True
@@ -926,8 +926,8 @@ def test_tannin_addition_verified_by_tannin_delta(cli: Cli) -> None:
         purpose="tannin_addition",
         dose_g_per_hl="15",
     )
-    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2026-11-06")
-    read(cli, "PR2", tannin_g_l="1.7", on="2026-11-12")
+    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2023-11-06")
+    read(cli, "PR2", tannin_g_l="1.7", on="2023-11-12")
     treatment = cli.ok(
         "phenolics",
         "treatment",
@@ -936,7 +936,7 @@ def test_tannin_addition_verified_by_tannin_delta(cli: Cli) -> None:
         "--result-reading",
         "PR2",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )["treatment"]
     assert treatment["tannin_delta_g_l"] == "0.5"
     assert treatment["direction_met"] is True
@@ -947,7 +947,7 @@ def test_actual_product_and_cost_defaults(cli: Cli) -> None:
     seed(cli)
     read(cli, "PR1")
     plan(cli, "PT1", budget="40")
-    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2026-11-06")
+    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2023-11-06")
     treatment = cli.ok(
         "phenolics",
         "treatment",
@@ -956,7 +956,7 @@ def test_actual_product_and_cost_defaults(cli: Cli) -> None:
         "--actual-product-g",
         "390",
         "--on",
-        "2026-11-08",
+        "2023-11-08",
     )["treatment"]
     assert treatment["actual_product_g"] == "390"
     assert treatment["actual_cost"] == "$40.00"
@@ -994,8 +994,8 @@ def test_lot_view_aggregates(cli: Cli) -> None:
     seed(cli)
     read(cli, "PR1", tannin_g_l="2.5")
     plan(cli, "PT1", budget="40")
-    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2026-11-06")
-    read(cli, "PR2", a420="1.0", a520="2.2", a620="0.4", on="2026-11-12")
+    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2023-11-06")
+    read(cli, "PR2", a420="1.0", a520="2.2", a620="0.4", on="2023-11-12")
     cli.ok(
         "phenolics",
         "treatment",
@@ -1006,9 +1006,9 @@ def test_lot_view_aggregates(cli: Cli) -> None:
         "--actual-cost",
         "50",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )
-    plan(cli, "PT2", budget="10", on="2026-11-13")
+    plan(cli, "PT2", budget="10", on="2023-11-13")
     view = cli.ok("phenolics", "lot", "--lot", "L26-CAB")
     assert view["state"] == "balanced"
     assert view["trend_colour_intensity"] == "-0.6"
@@ -1046,9 +1046,9 @@ def test_report_rollup(cli: Cli) -> None:
         tannin_g_l="4.0",
     )
     add_lot(cli, "L26-NEW", style="red")
-    plan(cli, "PT1", budget="40", due="2026-11-10")
-    plan(cli, "PT2", dose_g_per_hl="10", due="2026-11-20")
-    report = cli.ok("phenolics", "report", "--as-of", "2026-11-15")
+    plan(cli, "PT1", budget="40", due="2023-11-10")
+    plan(cli, "PT2", dose_g_per_hl="10", due="2023-11-20")
+    report = cli.ok("phenolics", "report", "--as-of", "2023-11-15")
     assert report["lots_considered"] == 3
     assert report["lots_by_state"]["pale"] == 1
     assert report["lots_by_state"]["balanced"] == 1
@@ -1074,8 +1074,8 @@ def test_report_history_and_variance(cli: Cli) -> None:
     seed(cli)
     read(cli, "PR1")
     plan(cli, "PT1", budget="40")
-    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2026-11-06")
-    read(cli, "PR2", a420="1.25", a520="2.5", a620="0.65", on="2026-11-12")
+    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2023-11-06")
+    read(cli, "PR2", a420="1.25", a520="2.5", a620="0.65", on="2023-11-12")
     cli.ok(
         "phenolics",
         "treatment",
@@ -1086,9 +1086,9 @@ def test_report_history_and_variance(cli: Cli) -> None:
         "--actual-cost",
         "45",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )
-    report = cli.ok("phenolics", "report", "--as-of", "2026-11-15")
+    report = cli.ok("phenolics", "report", "--as-of", "2023-11-15")
     assert report["treatments_done"] == 1
     history = report["treatment_history"]
     assert history[0]["code"] == "PT1"
@@ -1108,7 +1108,7 @@ def test_audit_trail(cli: Cli) -> None:
     seed(cli)
     read(cli, "PR1")
     plan(cli, "PT1")
-    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2026-11-06")
+    cli.ok("phenolics", "treatment", "approve", "PT1", "--on", "2023-11-06")
     audit = cli.ok("audit", "--entity", "phenolics_treatments")["audit"]
     actions = [entry["action"] for entry in audit]
     assert actions == [

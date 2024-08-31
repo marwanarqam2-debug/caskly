@@ -20,7 +20,7 @@ def seed(cli: Cli) -> None:
         "--grace-days",
         "30",
         "--opened",
-        "2026-01-01",
+        "2023-01-01",
     )
 
 
@@ -40,7 +40,7 @@ def test_deposit_cap_and_monthly_billing(cli: Cli) -> None:
         "--declared-value",
         "601",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )
     account = cli.ok(
         "cellarage",
@@ -55,21 +55,21 @@ def test_deposit_cap_and_monthly_billing(cli: Cli) -> None:
         "--declared-value",
         "500",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )["account"]
     assert account["cases_on_hand"] == 10
     assert account["insured_value_stored"] == "$5,000.00"
-    # Three whole months to 2026-04-15: 3 x 10 x $2.50.
-    account = cli.ok("cellarage", "bill", "SMITH", "--on", "2026-04-15")["account"]
+    # Three whole months to 2023-04-15: 3 x 10 x $2.50.
+    account = cli.ok("cellarage", "bill", "SMITH", "--on", "2023-04-15")["account"]
     assert account["billed_now"] == "$75.00"
     assert account["balance_owed"] == "$75.00"
     # Billing again the same month charges nothing.
-    cli.fails(1, "cellarage", "bill", "SMITH", "--on", "2026-04-20")
+    cli.fails(1, "cellarage", "bill", "SMITH", "--on", "2023-04-20")
     account = cli.ok(
-        "cellarage", "pay", "SMITH", "--amount", "75", "--on", "2026-04-21"
+        "cellarage", "pay", "SMITH", "--amount", "75", "--on", "2023-04-21"
     )["account"]
     assert account["balance_owed"] == "$0.00"
-    cli.fails(1, "cellarage", "pay", "SMITH", "--amount", "1", "--on", "2026-04-22")
+    cli.fails(1, "cellarage", "pay", "SMITH", "--amount", "1", "--on", "2023-04-22")
 
 
 def test_arrears_blocks_withdrawal(cli: Cli) -> None:
@@ -87,10 +87,10 @@ def test_arrears_blocks_withdrawal(cli: Cli) -> None:
         "--declared-value",
         "300",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )["account"]
     deposit_id = str(account["deposit_id"])
-    cli.ok("cellarage", "bill", "SMITH", "--on", "2026-03-01")  # 2 x 4 x 2.50
+    cli.ok("cellarage", "bill", "SMITH", "--on", "2023-03-01")  # 2 x 4 x 2.50
     cli.fails(
         1,
         "cellarage",
@@ -101,7 +101,7 @@ def test_arrears_blocks_withdrawal(cli: Cli) -> None:
         "--cases",
         "5",
         "--on",
-        "2026-03-10",
+        "2023-03-10",
     )
     # Past the 30-day grace period the cellar door closes.
     cli.fails(
@@ -114,7 +114,7 @@ def test_arrears_blocks_withdrawal(cli: Cli) -> None:
         "--cases",
         "1",
         "--on",
-        "2026-04-15",
+        "2023-04-15",
     )
     account = cli.ok(
         "cellarage",
@@ -127,11 +127,11 @@ def test_arrears_blocks_withdrawal(cli: Cli) -> None:
         "--override-reason",
         "owner travelling",
         "--on",
-        "2026-04-15",
+        "2023-04-15",
     )["account"]
     assert account["cases_on_hand"] == 3
     assert account["in_arrears"] is True
-    arrears = cli.ok("cellarage", "list", "--arrears", "--on", "2026-04-15")
+    arrears = cli.ok("cellarage", "list", "--arrears", "--on", "2023-04-15")
     assert arrears["count"] == 1
 
 
@@ -150,10 +150,10 @@ def test_close_requires_empty_and_settled(cli: Cli) -> None:
         "--declared-value",
         "300",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )["account"]
     deposit_id = str(account["deposit_id"])
-    cli.fails(1, "cellarage", "close", "SMITH", "--on", "2026-01-10")
+    cli.fails(1, "cellarage", "close", "SMITH", "--on", "2023-01-10")
     cli.ok(
         "cellarage",
         "withdraw",
@@ -163,9 +163,9 @@ def test_close_requires_empty_and_settled(cli: Cli) -> None:
         "--cases",
         "2",
         "--on",
-        "2026-01-20",
+        "2023-01-20",
     )
-    account = cli.ok("cellarage", "close", "SMITH", "--on", "2026-01-21")["account"]
+    account = cli.ok("cellarage", "close", "SMITH", "--on", "2023-01-21")["account"]
     assert account["status"] == "closed"
     cli.fails(
         1,
@@ -179,9 +179,9 @@ def test_close_requires_empty_and_settled(cli: Cli) -> None:
         "--cases",
         "1",
         "--on",
-        "2026-01-22",
+        "2023-01-22",
     )
-    shown = cli.ok("cellarage", "show", "SMITH", "--on", "2026-02-01")
+    shown = cli.ok("cellarage", "show", "SMITH", "--on", "2023-02-01")
     assert shown["deposits"][0]["status"] == "empty"
 
 
@@ -200,9 +200,9 @@ def test_report_and_validation(cli: Cli) -> None:
         "--declared-value",
         "450",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
-    report = cli.ok("cellarage", "report", "--on", "2026-06-01")
+    report = cli.ok("cellarage", "report", "--on", "2023-06-01")
     assert report["cases_stored"] == 6
     assert report["monthly_fee_run_rate"] == "$15.00"
     assert report["oldest_wine_stored"]["vintage"] == 1998

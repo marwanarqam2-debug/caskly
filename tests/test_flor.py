@@ -57,7 +57,7 @@ def test_happy_path_fino(cli: Cli) -> None:
         "--volume-l",
         "495",
         "--on",
-        "2025-05-01",
+        "2023-05-01",
     )
     topped = cli.ok(
         "flor",
@@ -66,7 +66,7 @@ def test_happy_path_fino(cli: Cli) -> None:
         "--volume-l",
         "10",
         "--on",
-        "2025-05-02",
+        "2023-05-02",
     )["lot"]
     assert topped["topped_volume_l"] == "10"
     cli.ok(
@@ -86,7 +86,7 @@ def test_happy_path_fino(cli: Cli) -> None:
         "--volume-l",
         "490",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
     finished = cli.ok(
         "flor",
@@ -101,7 +101,7 @@ def test_happy_path_fino(cli: Cli) -> None:
         "--final-volume-l",
         "488",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )["lot"]
     assert finished["status"] == "finished"
     assert finished["months_under_flor"] == 25
@@ -219,7 +219,7 @@ def test_veil_at_risk_and_acetic(cli: Cli) -> None:
         "--volume-l",
         "498",
         "--on",
-        "2025-02-01",
+        "2023-02-01",
     )
     read = cli.ok(
         "flor",
@@ -234,13 +234,13 @@ def test_veil_at_risk_and_acetic(cli: Cli) -> None:
         "--volume-l",
         "496",
         "--on",
-        "2025-03-01",
+        "2023-03-01",
     )["lot"]
     assert read["veil_broken_streak"] == 2
     assert read["veil_at_risk"] is True
     assert read["acetic_readings"] == 2
     assert read["hot_readings"] == 1
-    report = cli.ok("flor", "report", "--as-of", "2025-03-02")
+    report = cli.ok("flor", "report", "--as-of", "2023-03-02")
     assert len(report["veil_at_risk"]) == 1
 
 
@@ -270,7 +270,7 @@ def test_vin_jaune_never_topped(cli: Cli) -> None:
         "--volume-l",
         "470",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )
     cli.fails(
         2,
@@ -286,7 +286,7 @@ def test_vin_jaune_never_topped(cli: Cli) -> None:
         "--final-volume-l",
         "468",
         "--on",
-        "2026-03-15",
+        "2023-03-15",
     )
     finished = cli.ok(
         "flor",
@@ -301,7 +301,7 @@ def test_vin_jaune_never_topped(cli: Cli) -> None:
         "--final-volume-l",
         "468",
         "--on",
-        "2026-04-15",
+        "2023-04-15",
     )["lot"]
     assert finished["months_under_flor"] == 75
     assert finished["status"] == "finished"
@@ -318,7 +318,7 @@ def test_topping_keeps_headspace(cli: Cli) -> None:
         "--volume-l",
         "500",
         "--on",
-        "2025-01-01",
+        "2023-01-01",
     )
     # Topping to brim-full drowns the veil.
     cli.fails(
@@ -329,7 +329,7 @@ def test_topping_keeps_headspace(cli: Cli) -> None:
         "--volume-l",
         "80",
         "--on",
-        "2025-01-02",
+        "2023-01-02",
     )
     cli.fails(
         2,
@@ -339,7 +339,7 @@ def test_topping_keeps_headspace(cli: Cli) -> None:
         "--volume-l",
         "200",
         "--on",
-        "2025-01-02",
+        "2023-01-02",
     )
 
 
@@ -356,7 +356,7 @@ def test_manzanilla_humidity_floor(cli: Cli) -> None:
         "--volume-l",
         "480",
         "--on",
-        "2026-10-01",
+        "2023-10-01",
     )
     # A dry inland cellar makes fino, whatever the label hoped.
     cli.fails(
@@ -373,7 +373,7 @@ def test_manzanilla_humidity_floor(cli: Cli) -> None:
         "--final-volume-l",
         "478",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )
     finished = cli.ok(
         "flor",
@@ -390,7 +390,7 @@ def test_manzanilla_humidity_floor(cli: Cli) -> None:
         "--override",
         "declassified to fino",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )["lot"]
     assert finished["status"] == "finished"
 
@@ -406,9 +406,9 @@ def test_finish_chemistry(cli: Cli) -> None:
         "--volume-l",
         "475",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
-    base = ["flor", "finish", "FL1", "--on", "2026-12-01"]
+    base = ["flor", "finish", "FL1", "--on", "2023-12-01"]
     # Acetaldehyde outside the band.
     cli.fails(
         2,
@@ -463,7 +463,7 @@ def test_finish_chemistry(cli: Cli) -> None:
         "--final-volume-l",
         "490",
         "--on",
-        "2025-06-01",
+        "2023-06-01",
     )
 
 
@@ -474,7 +474,7 @@ def test_list_kinds_discard(cli: Cli) -> None:
     assert "never" in kinds["styles"]["vin_jaune"]["topping"]
     listed = cli.ok("flor", "list", "--style", "fino")
     assert len(listed["lots"]) == 1
-    cli.fails(2, "flor", "read", "FL1", "--on", "2025-01-01")
+    cli.fails(2, "flor", "read", "FL1", "--on", "2023-01-01")
     discarded = cli.ok("flor", "discard", "FL1", "--reason", "veil collapsed, acetic")[
         "lot"
     ]

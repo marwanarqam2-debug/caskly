@@ -40,7 +40,7 @@ def start(cli: Cli, code: str = "BR1", expect: int = 0, **over: str) -> dict[str
         "--vessel T1 --style pilsner --batch-volume-l 800"
         " --base-malt-kg 150 --specialty-malt-kg 10 --adjunct-kg 0"
         " --wheat-pct 0 --strike-water-l 480 --mash-temp-c 66"
-        " --mash-minutes 60 --mash-ph 5.4 --on 2026-01-05"
+        " --mash-minutes 60 --mash-ph 5.4 --on 2023-01-05"
     )
     return call(cli, ["beer", "start", code], base, expect, over)
 
@@ -48,7 +48,7 @@ def start(cli: Cli, code: str = "BR1", expect: int = 0, **over: str) -> dict[str
 def hop(cli: Cli, code: str = "BR1", expect: int = 0, **over: str) -> dict[str, Any]:
     base = (
         "--variety Saaz --grams 1800 --alpha-acid-pct 5"
-        " --boil-minutes 60 --on 2026-01-05"
+        " --boil-minutes 60 --on 2023-01-05"
     )
     return call(cli, ["beer", "hop", code], base, expect, over)
 
@@ -57,7 +57,7 @@ def boil(cli: Cli, code: str = "BR1", expect: int = 0, **over: str) -> dict[str,
     base = (
         "--conversion-pct 98 --boil-minutes 90 --pre-boil-volume-l 880"
         " --post-boil-volume-l 800 --efficiency-pct 75"
-        " --original-gravity 1.050 --on 2026-01-05"
+        " --original-gravity 1.050 --on 2023-01-05"
     )
     return call(cli, ["beer", "boil", code], base, expect, over)
 
@@ -65,13 +65,13 @@ def boil(cli: Cli, code: str = "BR1", expect: int = 0, **over: str) -> dict[str,
 def pitch(cli: Cli, code: str = "BR1", expect: int = 0, **over: str) -> dict[str, Any]:
     base = (
         "--yeast W-34/70 --yeast-type lager --cells-billion 15000"
-        " --temperature-c 10 --on 2026-01-05"
+        " --temperature-c 10 --on 2023-01-05"
     )
     return call(cli, ["beer", "pitch", code], base, expect, over)
 
 
 def read(cli: Cli, code: str = "BR1", expect: int = 0, **over: str) -> dict[str, Any]:
-    base = "--gravity 1.030 --temperature-c 11 --on 2026-01-12"
+    base = "--gravity 1.030 --temperature-c 11 --on 2023-01-12"
     return call(cli, ["beer", "read", code], base, expect, over)
 
 
@@ -80,7 +80,7 @@ def condition(
 ) -> dict[str, Any]:
     base = (
         "--method force --package keg --target-co2-volumes 2.5"
-        " --temperature-c 4 --pressure-kpa 83 --on 2026-01-26"
+        " --temperature-c 4 --pressure-kpa 83 --on 2023-01-26"
     )
     return call(cli, ["beer", "condition", code], base, expect, over)
 
@@ -88,7 +88,7 @@ def condition(
 def finish(cli: Cli, code: str = "BR1", expect: int = 0, **over: str) -> dict[str, Any]:
     base = (
         "--final-gravity 1.012 --final-volume-l 760 --clarity bright"
-        " --label-abv-pct 5.0 --final-ph 4.4 --on 2026-02-02"
+        " --label-abv-pct 5.0 --final-ph 4.4 --on 2023-02-02"
     )
     return call(cli, ["beer", "finish", code], base, expect, over)
 
@@ -105,10 +105,10 @@ def brew_pilsner(cli: Cli, code: str = "BR1") -> None:
 def ferment_pilsner(cli: Cli, code: str = "BR1") -> None:
     """Readings and the diacetyl rest, ending stable at 1.012."""
     read(cli, code)
-    read(cli, code, gravity="1.014", on="2026-01-19")
-    cli.ok("beer", "rest", code, "--temperature-c", "17", "--on", "2026-01-20")
-    read(cli, code, gravity="1.013", temperature_c="12", on="2026-01-21")
-    read(cli, code, gravity="1.012", temperature_c="10", on="2026-01-23")
+    read(cli, code, gravity="1.014", on="2023-01-19")
+    cli.ok("beer", "rest", code, "--temperature-c", "17", "--on", "2023-01-20")
+    read(cli, code, gravity="1.013", temperature_c="12", on="2023-01-21")
+    read(cli, code, gravity="1.012", temperature_c="10", on="2023-01-23")
 
 
 def test_happy_path_pilsner(cli: Cli) -> None:
@@ -219,16 +219,16 @@ def test_readings_rest_and_dry_hop(cli: Cli) -> None:
     brew_pilsner(cli)
     # Gravity only falls, and one reading per day.
     read(cli, expect=2, gravity="1.060")
-    early = read(cli, gravity="1.040", on="2026-01-08")["lot"]
+    early = read(cli, gravity="1.040", on="2023-01-08")["lot"]
     assert early["attenuation_pct"] == 20
     # Too early for a diacetyl rest, and a rest is warm.
-    cli.fails(2, "beer", "rest", "BR1", "--temperature-c", "17", "--on", "2026-01-09")
-    read(cli, gravity="1.020", temperature_c="16", on="2026-01-12")
-    read(cli, expect=1, gravity="1.019", on="2026-01-12")
-    read(cli, expect=2, gravity="1.025", on="2026-01-13")
-    cli.fails(2, "beer", "rest", "BR1", "--temperature-c", "10", "--on", "2026-01-14")
+    cli.fails(2, "beer", "rest", "BR1", "--temperature-c", "17", "--on", "2023-01-09")
+    read(cli, gravity="1.020", temperature_c="16", on="2023-01-12")
+    read(cli, expect=1, gravity="1.019", on="2023-01-12")
+    read(cli, expect=2, gravity="1.025", on="2023-01-13")
+    cli.fails(2, "beer", "rest", "BR1", "--temperature-c", "10", "--on", "2023-01-14")
     rested = cli.ok(
-        "beer", "rest", "BR1", "--temperature-c", "17", "--on", "2026-01-14"
+        "beer", "rest", "BR1", "--temperature-c", "17", "--on", "2023-01-14"
     )["lot"]
     assert rested["diacetyl_rest_done"] is True
     assert rested["hot_readings"] == 1  # the 16 C reading
@@ -243,7 +243,7 @@ def test_readings_rest_and_dry_hop(cli: Cli) -> None:
         "--grams",
         "13000",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )
     dried = cli.ok(
         "beer",
@@ -254,7 +254,7 @@ def test_readings_rest_and_dry_hop(cli: Cli) -> None:
         "--grams",
         "800",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )["lot"]
     assert dried["dry_hop_g_l"] == "1"
 
@@ -264,13 +264,13 @@ def test_condition_gates(cli: Cli) -> None:
     read(cli)
     # One reading proves nothing about stability.
     condition(cli, expect=2)
-    read(cli, gravity="1.014", on="2026-01-19")
+    read(cli, gravity="1.014", on="2023-01-19")
     # Still dropping, then stable but no diacetyl rest yet.
     condition(cli, expect=2)
-    read(cli, gravity="1.013", on="2026-01-21")
-    read(cli, gravity="1.012", on="2026-01-23")
+    read(cli, gravity="1.013", on="2023-01-21")
+    read(cli, gravity="1.012", on="2023-01-23")
     condition(cli, expect=2)
-    cli.ok("beer", "rest", "BR1", "--temperature-c", "17", "--on", "2026-01-24")
+    cli.ok("beer", "rest", "BR1", "--temperature-c", "17", "--on", "2023-01-24")
     # Carbonation arithmetic is not waivable: 60 kPa at 4 C is
     # 2.18 volumes, not the 2.5 target.
     condition(cli, expect=2, pressure_kpa="60", override="close enough")
@@ -303,9 +303,9 @@ def brew_pale(cli: Cli, code: str = "BR2") -> None:
         specialty_malt_kg="8",
         strike_water_l="264",
         mash_temp_c="67",
-        on="2026-02-02",
+        on="2023-02-02",
     )
-    hop(cli, code, variety="Cascade", grams="900", alpha_acid_pct="6", on="2026-02-02")
+    hop(cli, code, variety="Cascade", grams="900", alpha_acid_pct="6", on="2023-02-02")
     hop(
         cli,
         code,
@@ -313,7 +313,7 @@ def brew_pale(cli: Cli, code: str = "BR2") -> None:
         grams="500",
         alpha_acid_pct="5",
         boil_minutes="15",
-        on="2026-02-02",
+        on="2023-02-02",
     )
     boil(
         cli,
@@ -323,7 +323,7 @@ def brew_pale(cli: Cli, code: str = "BR2") -> None:
         pre_boil_volume_l="440",
         post_boil_volume_l="400",
         original_gravity="1.052",
-        on="2026-02-02",
+        on="2023-02-02",
     )
     pitch(
         cli,
@@ -332,14 +332,14 @@ def brew_pale(cli: Cli, code: str = "BR2") -> None:
         yeast_type="ale",
         cells_billion="3900",
         temperature_c="19",
-        on="2026-02-02",
+        on="2023-02-02",
     )
 
 
 def test_pale_priming_and_hop_creep(cli: Cli) -> None:
     brew_pale(cli)
     # 28.3 + 6.8 IBU from the two Cascade additions.
-    read(cli, "BR2", gravity="1.020", temperature_c="20", on="2026-02-06")
+    read(cli, "BR2", gravity="1.020", temperature_c="20", on="2023-02-06")
     cli.ok(
         "beer",
         "dry-hop",
@@ -349,10 +349,10 @@ def test_pale_priming_and_hop_creep(cli: Cli) -> None:
         "--grams",
         "800",
         "--on",
-        "2026-02-07",
+        "2023-02-07",
     )
-    read(cli, "BR2", gravity="1.013", temperature_c="20", on="2026-02-09")
-    lot = read(cli, "BR2", gravity="1.012", temperature_c="20", on="2026-02-11")["lot"]
+    read(cli, "BR2", gravity="1.013", temperature_c="20", on="2023-02-09")
+    lot = read(cli, "BR2", gravity="1.012", temperature_c="20", on="2023-02-11")["lot"]
     assert lot["predicted_ibu"] == "35.1"
     assert lot["dry_hop_g_l"] == "2"
     # Priming sums: at 20 C the beer holds 0.90 volumes, so
@@ -364,7 +364,7 @@ def test_pale_priming_and_hop_creep(cli: Cli) -> None:
         target_co2_volumes="2.4",
         temperature_c="20",
         pressure_kpa="",
-        on="2026-02-12",
+        on="2023-02-12",
     )
     condition(
         cli,
@@ -381,10 +381,10 @@ def test_pale_priming_and_hop_creep(cli: Cli) -> None:
         clarity="hazy",
         label_abv_pct="5.3",
         final_ph="",
-        on="2026-02-23",
+        on="2023-02-23",
     )
     # Bottles need their ten days of conditioning.
-    finish(cli, "BR2", expect=2, **{**pale_finish, "on": "2026-02-15"})
+    finish(cli, "BR2", expect=2, **{**pale_finish, "on": "2023-02-15"})
     # A late dry hop restarts fermentation; finishing waits for
     # a reading at least two days after it.
     cli.ok(
@@ -396,10 +396,10 @@ def test_pale_priming_and_hop_creep(cli: Cli) -> None:
         "--grams",
         "400",
         "--on",
-        "2026-02-20",
+        "2023-02-20",
     )
     finish(cli, "BR2", expect=2, **pale_finish)
-    read(cli, "BR2", gravity="1.012", temperature_c="20", on="2026-02-22")
+    read(cli, "BR2", gravity="1.012", temperature_c="20", on="2023-02-22")
     done = finish(cli, "BR2", **pale_finish)["lot"]
     assert done["status"] == "finished"
     assert done["derived_abv_pct"] == "5.25"
@@ -443,7 +443,7 @@ def test_discard_list_kinds_report(cli: Cli) -> None:
         wheat_pct="55",
         strike_water_l="330",
         mash_temp_c="65",
-        on="2026-02-03",
+        on="2023-02-03",
     )["lot"]
     assert wheat["fermentability"] == "high"
     assert wheat["expected_attenuation_pct"] == [75, 87]
@@ -457,11 +457,11 @@ def test_discard_list_kinds_report(cli: Cli) -> None:
         specialty_malt_kg="5",
         strike_water_l="225",
         mash_temp_c="66",
-        on="2026-02-04",
+        on="2023-02-04",
     )
     discarded = cli.ok("beer", "discard", "BR4", "--reason", "acetic takeover")["lot"]
     assert discarded["status"] == "discarded"
-    listed = cli.ok("beer", "list", "--style", "pilsner", "--as-of", "2026-02-10")[
+    listed = cli.ok("beer", "list", "--style", "pilsner", "--as-of", "2023-02-10")[
         "lots"
     ]
     assert [lot["code"] for lot in listed] == ["BR1"]
@@ -471,7 +471,7 @@ def test_discard_list_kinds_report(cli: Cli) -> None:
     assert kinds["yeasts"]["lager"]["minimum_ferment_days"] == 14
     assert kinds["packages"]["bottle"]["co2_cap_volumes"] == "3"
     assert kinds["utilisation_pct_by_boil_minutes"]["60"] == 21
-    report = cli.ok("beer", "report", "--as-of", "2026-02-10")
+    report = cli.ok("beer", "report", "--as-of", "2023-02-10")
     assert report["lots"] == 3
     assert report["finished"] == 1
     assert report["finished_by_style"]["pilsner"] == 1

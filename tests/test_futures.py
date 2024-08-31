@@ -15,7 +15,7 @@ def seeded(cli: Cli) -> None:
         "--name",
         "Estate Reserve",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ageing",
         "--volume-l",
@@ -37,11 +37,11 @@ def campaign(cli: Cli, cases: str = "100") -> dict:
         "--cases",
         cases,
         "--opens",
-        "2027-01-01",
+        "2024-01-01",
         "--closes",
-        "2027-03-31",
+        "2024-03-31",
         "--delivery-from",
-        "2028-06-01",
+        "2024-06-01",
     )["campaign"]
 
 
@@ -65,9 +65,9 @@ def test_campaign_capacity_and_window_rules(cli: Cli) -> None:
         "--cases",
         "1001",
         "--closes",
-        "2027-03-31",
+        "2024-03-31",
         "--delivery-from",
-        "2028-06-01",
+        "2024-06-01",
     )
     assert "1000" in err["message"]
     cli.fails(
@@ -82,11 +82,11 @@ def test_campaign_capacity_and_window_rules(cli: Cli) -> None:
         "--cases",
         "10",
         "--opens",
-        "2027-04-01",
+        "2024-04-01",
         "--closes",
-        "2027-03-31",
+        "2024-03-31",
         "--delivery-from",
-        "2028-06-01",
+        "2024-06-01",
     )
     cli.fails(
         2,
@@ -100,14 +100,14 @@ def test_campaign_capacity_and_window_rules(cli: Cli) -> None:
         "--cases",
         "10",
         "--closes",
-        "2027-03-31",
+        "2024-03-31",
         "--delivery-from",
-        "2027-03-31",
+        "2024-03-31",
     )
     view = campaign(cli)
     assert view["status"] == "draft"
     assert view["cases_available"] == 100
-    assert view["vintage"] == 2026
+    assert view["vintage"] == 2023
     err = cli.fails(
         1,
         "futures",
@@ -120,9 +120,9 @@ def test_campaign_capacity_and_window_rules(cli: Cli) -> None:
         "--cases",
         "10",
         "--closes",
-        "2027-03-31",
+        "2024-03-31",
         "--delivery-from",
-        "2028-06-01",
+        "2024-06-01",
     )
     assert "already exists" in err["message"]
     # Offers need an open campaign.
@@ -138,7 +138,7 @@ def test_campaign_capacity_and_window_rules(cli: Cli) -> None:
         "--cases",
         "10",
         "--on",
-        "2027-01-15",
+        "2024-01-15",
     )
     cli.ok("futures", "open", "EP26C")
     cli.fails(1, "futures", "open", "EP26C")
@@ -158,7 +158,7 @@ def test_offer_pool_and_partial_accept(cli: Cli) -> None:
         "--cases",
         "40",
         "--on",
-        "2027-01-15",
+        "2024-01-15",
     )
     # Only 10 cases remain in the pool.
     err = cli.fails(
@@ -173,7 +173,7 @@ def test_offer_pool_and_partial_accept(cli: Cli) -> None:
         "--cases",
         "11",
         "--on",
-        "2027-01-16",
+        "2024-01-16",
     )
     assert "10 cases" in err["message"]
     # One live allocation per customer.
@@ -189,7 +189,7 @@ def test_offer_pool_and_partial_accept(cli: Cli) -> None:
         "--cases",
         "5",
         "--on",
-        "2027-01-16",
+        "2024-01-16",
     )
     # Outside the window refuses.
     cli.fails(
@@ -204,7 +204,7 @@ def test_offer_pool_and_partial_accept(cli: Cli) -> None:
         "--cases",
         "10",
         "--on",
-        "2027-04-01",
+        "2024-04-01",
     )
     cli.ok(
         "futures",
@@ -217,10 +217,10 @@ def test_offer_pool_and_partial_accept(cli: Cli) -> None:
         "--cases",
         "10",
         "--on",
-        "2027-01-16",
+        "2024-01-16",
     )
     # Accepting fewer than offered releases the rest.
-    alloc = cli.ok("futures", "accept", "A1", "--cases", "25", "--on", "2027-02-01")[
+    alloc = cli.ok("futures", "accept", "A1", "--cases", "25", "--on", "2024-02-01")[
         "allocation"
     ]
     assert alloc["status"] == "accepted"
@@ -230,10 +230,10 @@ def test_offer_pool_and_partial_accept(cli: Cli) -> None:
     assert view["cases_available"] == 15
     assert view["sell_through_percent"] == 50.0
     # Declining frees the whole offer.
-    cli.ok("futures", "decline", "A2", "--on", "2027-02-02")
+    cli.ok("futures", "decline", "A2", "--on", "2024-02-02")
     view = cli.ok("futures", "show", "EP26C")["campaign"]
     assert view["cases_available"] == 25
-    cli.fails(1, "futures", "accept", "A2", "--on", "2027-02-03")
+    cli.fails(1, "futures", "accept", "A2", "--on", "2024-02-03")
     cli.fails(
         2,
         "futures",
@@ -246,7 +246,7 @@ def test_offer_pool_and_partial_accept(cli: Cli) -> None:
         "--cases",
         "1",
         "--on",
-        "2027-02-03",
+        "2024-02-03",
     )
 
 
@@ -264,10 +264,10 @@ def test_accept_caps_and_late_accept(cli: Cli) -> None:
         "--cases",
         "10",
         "--on",
-        "2027-01-15",
+        "2024-01-15",
     )
-    cli.fails(2, "futures", "accept", "A1", "--cases", "11", "--on", "2027-02-01")
-    err = cli.fails(1, "futures", "accept", "A1", "--on", "2027-04-01")
+    cli.fails(2, "futures", "accept", "A1", "--cases", "11", "--on", "2024-02-01")
+    err = cli.fails(1, "futures", "accept", "A1", "--on", "2024-04-01")
     assert "closed for offers" in err["message"]
     # Closing expires the unanswered offer.
     view = cli.ok("futures", "close", "EP26C")["campaign"]
@@ -290,10 +290,10 @@ def test_payments_capped_and_cancel_refunds(cli: Cli) -> None:
         "--cases",
         "10",
         "--on",
-        "2027-01-15",
+        "2024-01-15",
     )
-    cli.fails(1, "futures", "pay", "A1", "--amount", "100", "--on", "2027-01-20")
-    cli.ok("futures", "accept", "A1", "--on", "2027-01-20")
+    cli.fails(1, "futures", "pay", "A1", "--amount", "100", "--on", "2024-01-20")
+    cli.ok("futures", "accept", "A1", "--on", "2024-01-20")
     alloc = cli.ok(
         "futures",
         "pay",
@@ -301,14 +301,14 @@ def test_payments_capped_and_cancel_refunds(cli: Cli) -> None:
         "--amount",
         "1000",
         "--on",
-        "2027-02-01",
+        "2024-02-01",
         "--ref",
         "TT-1",
     )["allocation"]
     assert alloc["paid_cents"] == 100000
     assert alloc["balance_cents"] == 200000
     err = cli.fails(
-        2, "futures", "pay", "A1", "--amount", "2000.01", "--on", "2027-02-02"
+        2, "futures", "pay", "A1", "--amount", "2000.01", "--on", "2024-02-02"
     )
     assert "exceeds" in err["message"]
     # Cancelling refunds everything paid, in the ledger.
@@ -319,7 +319,7 @@ def test_payments_capped_and_cancel_refunds(cli: Cli) -> None:
         "--reason",
         "buyer withdrew",
         "--on",
-        "2027-02-10",
+        "2024-02-10",
     )["allocation"]
     assert alloc["status"] == "cancelled"
     assert alloc["paid_cents"] == 0
@@ -342,10 +342,10 @@ def test_cancel_campaign_refunds_accepted(cli: Cli) -> None:
         "--cases",
         "10",
         "--on",
-        "2027-01-15",
+        "2024-01-15",
     )
-    cli.ok("futures", "accept", "A1", "--on", "2027-01-20")
-    cli.ok("futures", "pay", "A1", "--amount", "3000", "--on", "2027-01-21")
+    cli.ok("futures", "accept", "A1", "--on", "2024-01-20")
+    cli.ok("futures", "pay", "A1", "--amount", "3000", "--on", "2024-01-21")
     cli.ok(
         "futures",
         "offer",
@@ -357,7 +357,7 @@ def test_cancel_campaign_refunds_accepted(cli: Cli) -> None:
         "--cases",
         "5",
         "--on",
-        "2027-01-22",
+        "2024-01-22",
     )
     view = cli.ok("futures", "cancel-campaign", "EP26C", "--reason", "crop failure")[
         "campaign"
@@ -383,9 +383,9 @@ def test_fulfilment_draws_stock_of_same_lot(cli: Cli) -> None:
         "--cases",
         "10",
         "--on",
-        "2027-01-15",
+        "2024-01-15",
     )
-    cli.ok("futures", "accept", "A1", "--on", "2027-01-20")
+    cli.ok("futures", "accept", "A1", "--on", "2024-01-20")
     cli.ok("futures", "close", "EP26C")
     # Bottle 20 cases from the lot.
     cli.ok("lot", "status", "EP26", "ready")
@@ -405,21 +405,21 @@ def test_fulfilment_draws_stock_of_same_lot(cli: Cli) -> None:
     cli.ok("bottling", "complete", "BOTEP", "--actual-bottles", "240")
     # Too early, and unpaid: both refuse.
     err = cli.fails(
-        1, "futures", "fulfil", "A1", "--stock", "BOTEP", "--on", "2028-05-01"
+        1, "futures", "fulfil", "A1", "--stock", "BOTEP", "--on", "2024-05-01"
     )
     assert "delivery" in err["message"]
     err = cli.fails(
-        1, "futures", "fulfil", "A1", "--stock", "BOTEP", "--on", "2028-06-01"
+        1, "futures", "fulfil", "A1", "--stock", "BOTEP", "--on", "2024-06-01"
     )
     assert "owes" in err["message"]
-    cli.ok("futures", "pay", "A1", "--amount", "3000", "--on", "2028-05-15")
-    alloc = cli.ok("futures", "fulfil", "A1", "--stock", "BOTEP", "--on", "2028-06-01")[
+    cli.ok("futures", "pay", "A1", "--amount", "3000", "--on", "2024-05-15")
+    alloc = cli.ok("futures", "fulfil", "A1", "--stock", "BOTEP", "--on", "2024-06-01")[
         "allocation"
     ]
     assert alloc["status"] == "fulfilled"
     stock = cli.ok("stock", "show", "BOTEP")
     assert stock["stock"]["cases_on_hand"] == 10
-    cli.fails(1, "futures", "fulfil", "A1", "--stock", "BOTEP", "--on", "2028-06-02")
+    cli.fails(1, "futures", "fulfil", "A1", "--stock", "BOTEP", "--on", "2024-06-02")
 
 
 def test_report_and_lists(cli: Cli) -> None:
@@ -436,10 +436,10 @@ def test_report_and_lists(cli: Cli) -> None:
         "--cases",
         "10",
         "--on",
-        "2027-01-15",
+        "2024-01-15",
     )
-    cli.ok("futures", "accept", "A1", "--on", "2027-01-20")
-    cli.ok("futures", "pay", "A1", "--amount", "1200", "--on", "2027-01-21")
+    cli.ok("futures", "accept", "A1", "--on", "2024-01-20")
+    cli.ok("futures", "pay", "A1", "--amount", "1200", "--on", "2024-01-21")
     report = cli.ok("futures", "report")
     assert report["campaign_count"] == 1
     assert report["cases_accepted"] == 10

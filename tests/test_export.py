@@ -28,7 +28,7 @@ def stocked(cli: Cli, cases: int = 100) -> None:
         "--name",
         "Estate Red",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ready",
         "--volume-l",
@@ -61,7 +61,7 @@ def second_stock(cli: Cli, cases: int = 50) -> None:
         "--name",
         "Estate White",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ready",
         "--volume-l",
@@ -150,7 +150,7 @@ def issue(cli: Cli, code: str, kind: str) -> dict:
         "--reference",
         f"REF-{kind}",
         "--on",
-        "2026-12-20",
+        "2023-12-20",
     )["consignment"]
 
 
@@ -302,7 +302,7 @@ def test_ready_gated_by_documents_then_dispatch_and_arrive(cli: Cli) -> None:
     assert issued["documents_issued"] == 4
     docs = {doc["kind"]: doc for doc in issued["documents"]}
     assert docs["bill_of_lading"]["reference"] == "REF-bill_of_lading"
-    assert docs["bill_of_lading"]["issued_on"] == "2026-12-20"
+    assert docs["bill_of_lading"]["issued_on"] == "2023-12-20"
     # Issuing the same document twice is a conflict.
     err = cli.fails(1, "consignment", "document", "EXP1", "--kind", "bill_of_lading")
     assert err["error"] == "conflict"
@@ -327,11 +327,11 @@ def test_ready_gated_by_documents_then_dispatch_and_arrive(cli: Cli) -> None:
     err = cli.fails(1, "consignment", "unline", "EXP1", "--stock", "BOT1")
     assert err["error"] == "illegal_transition"
 
-    dispatched = cli.ok("consignment", "dispatch", "EXP1", "--on", "2026-12-21")[
+    dispatched = cli.ok("consignment", "dispatch", "EXP1", "--on", "2023-12-21")[
         "consignment"
     ]
     assert dispatched["status"] == "dispatched"
-    assert dispatched["dispatched_on"] == "2026-12-21"
+    assert dispatched["dispatched_on"] == "2023-12-21"
     stock = cli.ok("stock", "show", "BOT1")["stock"]
     assert stock["cases_on_hand"] == 60  # 100 - 40 shipped
     assert stock["cases_reserved"] == 0
@@ -343,13 +343,13 @@ def test_ready_gated_by_documents_then_dispatch_and_arrive(cli: Cli) -> None:
     err = cli.fails(1, "consignment", "cancel", "EXP1", "--reason", "too late")
     assert err["error"] == "illegal_transition"
     # Arrival cannot precede dispatch.
-    err = cli.fails(2, "consignment", "arrive", "EXP1", "--on", "2026-12-20")
+    err = cli.fails(2, "consignment", "arrive", "EXP1", "--on", "2023-12-20")
     assert err["error"] == "validation_error"
-    arrived = cli.ok("consignment", "arrive", "EXP1", "--on", "2027-01-15")[
+    arrived = cli.ok("consignment", "arrive", "EXP1", "--on", "2024-01-15")[
         "consignment"
     ]
     assert arrived["status"] == "arrived"
-    assert arrived["arrived_on"] == "2027-01-15"
+    assert arrived["arrived_on"] == "2024-01-15"
     err = cli.fails(1, "consignment", "arrive", "EXP1")
     assert err["error"] == "illegal_transition"
 
@@ -460,7 +460,7 @@ def test_report_by_market_and_status(cli: Cli) -> None:
     line(cli)
     issue_standard(cli)
     cli.ok("consignment", "ready", "EXP1")
-    cli.ok("consignment", "dispatch", "EXP1", "--on", "2026-12-21")
+    cli.ok("consignment", "dispatch", "EXP1", "--on", "2023-12-21")
     consignment(cli, code="EXP2", market="Germany", freight=None)
     line(cli, code="EXP2", cases="10", price="180")
     consignment(cli, code="EXP3", market="Japan", freight=None)

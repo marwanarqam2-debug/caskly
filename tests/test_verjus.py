@@ -23,14 +23,14 @@ def flags(**over: str) -> dict[str, str]:
         "--block": "NORTH",
         "--variety": "Chardonnay",
         "--vessel": "T1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--colour": "white",
         "--fruit-mass-kg": "1000",
         "--pressed-volume-l": "550",
         "--harvest-brix": "11",
         "--acidity-g-l": "24",
         "--ph": "2.9",
-        "--on": "2026-08-10",
+        "--on": "2023-08-10",
     }
     base.update(over)
     return base
@@ -57,7 +57,7 @@ def finish_flags(**over: str) -> dict[str, str]:
         "--brix": "11",
         "--va-g-l": "0.1",
         "--final-volume-l": "520",
-        "--on": "2026-09-01",
+        "--on": "2023-09-01",
     }
     base.update(over)
     return base
@@ -81,7 +81,7 @@ def pasteurise(cli: Cli, code: str = "VJ1", **over: str) -> dict[str, Any]:
     base = {
         "--temperature-c": "78",
         "--hold-minutes": "10",
-        "--on": "2026-08-26",
+        "--on": "2023-08-26",
     }
     base.update(over)
     argv = ["verjus", "pasteurise", code]
@@ -108,11 +108,11 @@ def test_happy_path_white(cli: Cli) -> None:
         "--volume-l",
         "545",
         "--on",
-        "2026-08-20",
+        "2023-08-20",
     )
     lot = pasteurise(cli)["lot"]
     assert lot["pasteurised"] is True
-    assert lot["pasteurised_on"] == "2026-08-26"
+    assert lot["pasteurised_on"] == "2023-08-26"
     lot = finish(cli)["lot"]
     assert lot["status"] == "finished"
     assert lot["days_settling"] == 22
@@ -177,7 +177,7 @@ def test_pasteurisation_rules(cli: Cli) -> None:
         "--hold-minutes",
         "10",
         "--on",
-        "2026-08-15",
+        "2023-08-15",
     )
     # Too cool to stabilise, too hot for freshness, hold too short.
     cli.fails(
@@ -190,7 +190,7 @@ def test_pasteurisation_rules(cli: Cli) -> None:
         "--hold-minutes",
         "10",
         "--on",
-        "2026-08-26",
+        "2023-08-26",
     )
     cli.fails(
         2,
@@ -202,7 +202,7 @@ def test_pasteurisation_rules(cli: Cli) -> None:
         "--hold-minutes",
         "10",
         "--on",
-        "2026-08-26",
+        "2023-08-26",
     )
     cli.fails(
         2,
@@ -214,7 +214,7 @@ def test_pasteurisation_rules(cli: Cli) -> None:
         "--hold-minutes",
         "1",
         "--on",
-        "2026-08-26",
+        "2023-08-26",
     )
     pasteurise(cli)
     # A second pass dulls what the first saved.
@@ -228,14 +228,14 @@ def test_pasteurisation_rules(cli: Cli) -> None:
         "--hold-minutes",
         "10",
         "--on",
-        "2026-08-28",
+        "2023-08-28",
     )
 
 
 def test_finish_gates(cli: Cli) -> None:
     start(cli)
     # Calendar first, then the missing pasteurisation.
-    finish_fails(cli, **{"--on": "2026-08-18"})
+    finish_fails(cli, **{"--on": "2023-08-18"})
     finish_fails(cli)
     pasteurise(cli)
     # Faded acid, risen pH, sweet juice, fermented juice, volume.
@@ -245,7 +245,7 @@ def test_finish_gates(cli: Cli) -> None:
     finish_fails(cli, **{"--va-g-l": "0.8"})
     finish_fails(cli, **{"--final-volume-l": "600"})
     # Past the settling ceiling.
-    finish_fails(cli, **{"--on": "2026-12-01"})
+    finish_fails(cli, **{"--on": "2023-12-01"})
     lot = finish(
         cli,
         **{
@@ -255,7 +255,7 @@ def test_finish_gates(cli: Cli) -> None:
     )["lot"]
     assert lot["status"] == "finished"
     cli.fails(1, "verjus", "discard", "VJ1", "--reason", "too late")
-    cli.fails(1, "verjus", "read", "VJ1", "--ph", "3", "--on", "2026-09-05")
+    cli.fails(1, "verjus", "read", "VJ1", "--ph", "3", "--on", "2023-09-05")
     cli.fails(
         1,
         "verjus",
@@ -266,16 +266,16 @@ def test_finish_gates(cli: Cli) -> None:
         "--hold-minutes",
         "10",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
 
 
 def test_reading_flags_and_duplicates(cli: Cli) -> None:
     start(cli)
-    cli.fails(2, "verjus", "read", "VJ1", "--on", "2026-08-12")
-    cli.fails(2, "verjus", "read", "VJ1", "--ph", "2.9", "--on", "2026-08-09")
-    cli.ok("verjus", "read", "VJ1", "--acidity-g-l", "23", "--on", "2026-08-12")
-    cli.fails(1, "verjus", "read", "VJ1", "--acidity-g-l", "22.5", "--on", "2026-08-12")
+    cli.fails(2, "verjus", "read", "VJ1", "--on", "2023-08-12")
+    cli.fails(2, "verjus", "read", "VJ1", "--ph", "2.9", "--on", "2023-08-09")
+    cli.ok("verjus", "read", "VJ1", "--acidity-g-l", "23", "--on", "2023-08-12")
+    cli.fails(1, "verjus", "read", "VJ1", "--acidity-g-l", "22.5", "--on", "2023-08-12")
     lot = cli.ok(
         "verjus",
         "read",
@@ -287,7 +287,7 @@ def test_reading_flags_and_duplicates(cli: Cli) -> None:
         "--temperature-c",
         "27",
         "--on",
-        "2026-08-20",
+        "2023-08-20",
     )["lot"]
     assert lot["acid_fading_readings"] == 1
     assert lot["ph_rising_readings"] == 1
@@ -309,7 +309,7 @@ def test_list_report_and_discard(cli: Cli) -> None:
     assert [lot["code"] for lot in lots] == ["VJ2"]
     lots = cli.ok("verjus", "list", "--colour", "white")["lots"]
     assert [lot["code"] for lot in lots] == ["VJ1"]
-    report = cli.ok("verjus", "report", "--as-of", "2026-09-01")
+    report = cli.ok("verjus", "report", "--as-of", "2023-09-01")
     assert report["lots"] == 2
     assert report["finished"] == 1
     assert report["finished_by_colour"]["white"] == 1

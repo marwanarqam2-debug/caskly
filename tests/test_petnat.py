@@ -21,14 +21,14 @@ def start(cli: Cli, code: str = "PN1", **over: str) -> dict[str, Any]:
         "--block": "NORTH",
         "--variety": "Chardonnay",
         "--vessel": "T1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--style": "classic",
         "--target-pressure-bar": "2.5",
         "--bottle-ml": "750",
         "--bottle-rating-bar": "6",
         "--closure": "crown",
         "--starting-brix": "20",
-        "--on": "2026-09-10",
+        "--on": "2023-09-10",
     }
     flags.update(over)
     argv = ["petnat", "start", code]
@@ -43,7 +43,7 @@ def bottle(cli: Cli, code: str = "PN1", **over: str) -> dict[str, Any]:
         "--abv-pct": "10.5",
         "--volume-l": "750",
         "--bottles": "990",
-        "--on": "2026-09-18",
+        "--on": "2023-09-18",
     }
     flags.update(over)
     argv = ["petnat", "bottle", code]
@@ -65,7 +65,7 @@ def test_happy_path(cli: Cli) -> None:
         "--brix",
         "8",
         "--on",
-        "2026-09-15",
+        "2023-09-15",
     )
     read = cli.ok(
         "petnat",
@@ -76,7 +76,7 @@ def test_happy_path(cli: Cli) -> None:
         "--brix",
         "3",
         "--on",
-        "2026-09-17",
+        "2023-09-17",
     )["lot"]
     assert read["latest_brix"] == "3"
     assert read["hot_readings"] == 1
@@ -95,7 +95,7 @@ def test_happy_path(cli: Cli) -> None:
         "--temperature-c",
         "15",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )["lot"]
     assert checked["peak_pressure_bar"] == "2.4"
     assert checked["leak_suspected"] is False
@@ -111,7 +111,7 @@ def test_happy_path(cli: Cli) -> None:
         "2.4",
         "--sediment",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )["lot"]
     assert finished["status"] == "finished"
     assert finished["sediment_declared"] is True
@@ -132,7 +132,7 @@ def test_start_rules(cli: Cli) -> None:
         "--vessel",
         "T1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "gentle",
         "--target-pressure-bar",
@@ -159,7 +159,7 @@ def test_start_rules(cli: Cli) -> None:
         "--vessel",
         "T1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "classic",
         "--target-pressure-bar",
@@ -186,7 +186,7 @@ def test_start_rules(cli: Cli) -> None:
         "--vessel",
         "T1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "classic",
         "--target-pressure-bar",
@@ -219,7 +219,7 @@ def test_bottling_sugar_is_pressure(cli: Cli) -> None:
         "--bottles",
         "990",
         "--on",
-        "2026-09-18",
+        "2023-09-18",
     )
     # Ordnance sugar, refused whatever the glass claims.
     cli.fails(
@@ -236,7 +236,7 @@ def test_bottling_sugar_is_pressure(cli: Cli) -> None:
         "--bottles",
         "990",
         "--on",
-        "2026-09-18",
+        "2023-09-18",
     )
     # Predicted pressure past the rating: no override exists.
     start(cli, "PN2", **{"--bottle-rating-bar": "3"})
@@ -256,7 +256,7 @@ def test_bottling_sugar_is_pressure(cli: Cli) -> None:
         "--override",
         "brave",
         "--on",
-        "2026-09-18",
+        "2023-09-18",
     )
     # Outside the style band needs an override.
     cli.fails(
@@ -273,7 +273,7 @@ def test_bottling_sugar_is_pressure(cli: Cli) -> None:
         "--bottles",
         "990",
         "--on",
-        "2026-09-18",
+        "2023-09-18",
     )
     gentle = bottle(
         cli,
@@ -304,7 +304,7 @@ def test_bottling_volume_reconciles(cli: Cli) -> None:
         "--bottles",
         "990",
         "--on",
-        "2026-09-18",
+        "2023-09-18",
     )
     # Filling loss past 3% needs an override.
     cli.fails(
@@ -321,7 +321,7 @@ def test_bottling_volume_reconciles(cli: Cli) -> None:
         "--bottles",
         "990",
         "--on",
-        "2026-09-18",
+        "2023-09-18",
     )
 
 
@@ -335,7 +335,7 @@ def test_pressure_checks_and_leaks(cli: Cli) -> None:
         "--pressure-bar",
         "2.5",
         "--on",
-        "2026-10-01",
+        "2023-10-01",
     )
     leaked = cli.ok(
         "petnat",
@@ -344,7 +344,7 @@ def test_pressure_checks_and_leaks(cli: Cli) -> None:
         "--pressure-bar",
         "1.8",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )["lot"]
     assert leaked["leak_suspected"] is True
     # Past the rating is an incident, refused as a data point.
@@ -356,9 +356,9 @@ def test_pressure_checks_and_leaks(cli: Cli) -> None:
         "--pressure-bar",
         "6.5",
         "--on",
-        "2026-11-02",
+        "2023-11-02",
     )
-    report = cli.ok("petnat", "report", "--as-of", "2026-11-02")
+    report = cli.ok("petnat", "report", "--as-of", "2023-11-02")
     assert report["bottled"] == 1
     assert len(report["leak_suspected"]) == 1
     assert report["bottles_in_cellar"] == 990
@@ -380,7 +380,7 @@ def test_disgorge_and_dosage(cli: Cli) -> None:
         "--dosage-g-l",
         "6",
         "--on",
-        "2027-01-15",
+        "2024-01-15",
     )
     # Gushing loss needs an override; bottles cannot multiply.
     cli.fails(
@@ -393,7 +393,7 @@ def test_disgorge_and_dosage(cli: Cli) -> None:
         "--bottles-after",
         "900",
         "--on",
-        "2027-01-15",
+        "2024-01-15",
     )
     cli.fails(
         2,
@@ -405,7 +405,7 @@ def test_disgorge_and_dosage(cli: Cli) -> None:
         "--bottles-after",
         "1000",
         "--on",
-        "2027-01-15",
+        "2024-01-15",
     )
     disgorged = cli.ok(
         "petnat",
@@ -416,7 +416,7 @@ def test_disgorge_and_dosage(cli: Cli) -> None:
         "--bottles-after",
         "980",
         "--on",
-        "2027-01-15",
+        "2024-01-15",
     )["lot"]
     assert disgorged["status"] == "disgorged"
     # Disgorged wine needs no sediment declaration.
@@ -431,7 +431,7 @@ def test_disgorge_and_dosage(cli: Cli) -> None:
         "--pressure-bar",
         "2.4",
         "--on",
-        "2027-02-01",
+        "2024-02-01",
     )["lot"]
     assert finished["status"] == "finished"
 
@@ -452,7 +452,7 @@ def test_finish_arithmetic(cli: Cli) -> None:
         "--pressure-bar",
         "2.4",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
     # Alcohol that the sugar cannot explain.
     cli.fails(
@@ -468,7 +468,7 @@ def test_finish_arithmetic(cli: Cli) -> None:
         "2.4",
         "--sediment",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
     # Stalled sweet.
     cli.fails(
@@ -484,7 +484,7 @@ def test_finish_arithmetic(cli: Cli) -> None:
         "2.4",
         "--sediment",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
     # Pressure outside the declared style.
     cli.fails(
@@ -500,7 +500,7 @@ def test_finish_arithmetic(cli: Cli) -> None:
         "1.2",
         "--sediment",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
 
 
@@ -513,7 +513,7 @@ def test_readings_list_kinds_discard(cli: Cli) -> None:
         "--brix",
         "10",
         "--on",
-        "2026-09-12",
+        "2023-09-12",
     )
     # Brix may not climb.
     cli.fails(
@@ -524,9 +524,9 @@ def test_readings_list_kinds_discard(cli: Cli) -> None:
         "--brix",
         "12",
         "--on",
-        "2026-09-13",
+        "2023-09-13",
     )
-    cli.fails(2, "petnat", "read", "PN1", "--on", "2026-09-13")
+    cli.fails(2, "petnat", "read", "PN1", "--on", "2023-09-13")
     kinds = cli.ok("petnat", "kinds")
     assert kinds["sugar_per_bar_g_l"] == "4"
     assert kinds["styles"]["classic"]["bottling_sugar_g_l"] == ["8", "14"]

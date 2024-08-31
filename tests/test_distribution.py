@@ -28,7 +28,7 @@ def seed_stock(cli: Cli) -> None:
         "--name",
         "Estate Red",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ready",
         "--volume-l",
@@ -55,9 +55,9 @@ def seed_stock(cli: Cli) -> None:
         "--cost",
         "2400.00",
         "--planned-on",
-        "2026-01-20",
+        "2023-01-20",
     )
-    cli.ok("bottling", "start", "BOT1", "--on", "2026-01-20")
+    cli.ok("bottling", "start", "BOT1", "--on", "2023-01-20")
     cli.ok(
         "bottling",
         "qc",
@@ -78,7 +78,7 @@ def seed_stock(cli: Cli) -> None:
         "--loss-l",
         "10",
         "--on",
-        "2026-01-20",
+        "2023-01-20",
     )
 
 
@@ -110,8 +110,8 @@ def seed(cli: Cli) -> None:
 def agreement(cli: Cli, code: str = "AGR1", **flags: str | None) -> dict[str, Any]:
     merged: dict[str, str | None] = {
         "distributor": "DIST1",
-        "starts_on": "2026-01-01",
-        "ends_on": "2026-12-31",
+        "starts_on": "2023-01-01",
+        "ends_on": "2023-12-31",
         "margin_pct": "30",
         "discount_pct": "15",
         "min_annual_cases": "50",
@@ -134,8 +134,8 @@ def agreement_fails(
 ) -> dict[str, Any]:
     merged: dict[str, str | None] = {
         "distributor": "DIST1",
-        "starts_on": "2026-01-01",
-        "ends_on": "2026-12-31",
+        "starts_on": "2023-01-01",
+        "ends_on": "2023-12-31",
         "margin_pct": "30",
         "discount_pct": "15",
         "min_annual_cases": "50",
@@ -161,7 +161,7 @@ def shipment(cli: Cli, code: str = "SH1", **flags: str | None) -> dict[str, Any]
         "agreement": "AGR1",
         "stock": "BOT1",
         "cases": "50",
-        "planned_on": "2026-02-01",
+        "planned_on": "2023-02-01",
         "list_price_per_case": "240.00",
     }
     merged.update(flags)
@@ -205,7 +205,7 @@ def test_distributor_and_agreement_guards(cli: Cli) -> None:
         rebate_tier2_cases="80",
         rebate_tier2_pct="2",
     )
-    agreement_fails(cli, starts_on="2026-12-31", ends_on="2026-01-01")
+    agreement_fails(cli, starts_on="2023-12-31", ends_on="2023-01-01")
     view = agreement(cli, exclusive="yes")
     assert view["status"] == "draft"
     assert view["exclusive"] is True
@@ -240,8 +240,8 @@ def test_exclusivity_conflict_at_activation(cli: Cli) -> None:
         "AGR3",
         distributor="DIST2",
         territory="North Coast",
-        starts_on="2027-01-01",
-        ends_on="2027-12-31",
+        starts_on="2024-01-01",
+        ends_on="2024-12-31",
     )
     activated = cli.ok("distribution", "agreement", "activate", "AGR3")["agreement"]
     assert activated["status"] == "active"
@@ -278,7 +278,7 @@ def test_shipment_reserves_draws_and_prices(cli: Cli) -> None:
                 "agreement": "AGR1",
                 "stock": "BOT1",
                 "cases": "10",
-                "planned_on": "2026-02-01",
+                "planned_on": "2023-02-01",
                 "list_price_per_case": "240.00",
             },
         ),
@@ -303,7 +303,7 @@ def test_shipment_reserves_draws_and_prices(cli: Cli) -> None:
                 "agreement": "AGR1",
                 "stock": "BOT1",
                 "cases": "49",
-                "planned_on": "2026-02-02",
+                "planned_on": "2023-02-02",
                 "list_price_per_case": "240.00",
             },
         ),
@@ -318,13 +318,13 @@ def test_shipment_reserves_draws_and_prices(cli: Cli) -> None:
                 "agreement": "AGR1",
                 "stock": "BOT1",
                 "cases": "10",
-                "planned_on": "2027-02-01",
+                "planned_on": "2024-02-01",
                 "list_price_per_case": "240.00",
             },
         ),
     )
     # Cancel releases the reservation.
-    second = shipment(cli, "SH2", cases="20", planned_on="2026-02-03")
+    second = shipment(cli, "SH2", cases="20", planned_on="2023-02-03")
     assert second["status"] == "planned"
     cancelled = cli.ok(
         "distribution",
@@ -337,8 +337,8 @@ def test_shipment_reserves_draws_and_prices(cli: Cli) -> None:
     assert cancelled["status"] == "cancelled"
     stock = cli.ok("stock", "show", "BOT1")["stock"]
     assert stock["cases_reserved"] == 50
-    cli.fails(1, "distribution", "shipment", "ship", "SH2", "--on", "2026-02-04")
-    deliver(cli, "SH1", "2026-02-05", "2026-02-09")
+    cli.fails(1, "distribution", "shipment", "ship", "SH2", "--on", "2023-02-04")
+    deliver(cli, "SH1", "2023-02-05", "2023-02-09")
     stock = cli.ok("stock", "show", "BOT1")["stock"]
     assert stock["cases_on_hand"] == 48
     assert stock["cases_reserved"] == 0
@@ -359,14 +359,14 @@ def test_depletions_and_sell_through(cli: Cli) -> None:
     seed(cli)
     active_agreement(cli)
     shipment(cli)
-    deliver(cli, "SH1", "2026-02-05", "2026-02-09")
+    deliver(cli, "SH1", "2023-02-05", "2023-02-09")
     view = cli.ok(
         *argv(
             ["distribution", "depletion", "add", "DEP1"],
             {
                 "agreement": "AGR1",
-                "period_start": "2026-02-01",
-                "period_end": "2026-02-28",
+                "period_start": "2023-02-01",
+                "period_end": "2023-02-28",
                 "cases_depleted": "30",
                 "stock": "BOT1",
             },
@@ -381,8 +381,8 @@ def test_depletions_and_sell_through(cli: Cli) -> None:
             ["distribution", "depletion", "add", "DEPX"],
             {
                 "agreement": "AGR1",
-                "period_start": "2026-03-01",
-                "period_end": "2026-03-31",
+                "period_start": "2023-03-01",
+                "period_end": "2023-03-31",
                 "cases_depleted": "25",
             },
         ),
@@ -393,8 +393,8 @@ def test_depletions_and_sell_through(cli: Cli) -> None:
             ["distribution", "depletion", "add", "DEP2"],
             {
                 "agreement": "AGR1",
-                "period_start": "2026-02-01",
-                "period_end": "2026-02-28",
+                "period_start": "2023-02-01",
+                "period_end": "2023-02-28",
                 "cases_depleted": "5",
                 "stock": "BOT1",
             },
@@ -406,7 +406,7 @@ def test_depletions_and_sell_through(cli: Cli) -> None:
         "show",
         "AGR1",
         "--as-of",
-        "2026-06-01",
+        "2023-06-01",
     )
     assert shown["agreement"]["sell_through_pct"] == 60.0
     assert shown["agreement"]["cases_this_year"] == 50
@@ -430,7 +430,7 @@ def test_rebate_tiers_once_only_and_payment(cli: Cli) -> None:
     seed(cli)
     active_agreement(cli)
     shipment(cli)
-    deliver(cli, "SH1", "2026-02-05", "2026-02-09")
+    deliver(cli, "SH1", "2023-02-05", "2023-02-09")
     # 50 delivered cases earns tier 1 (2% of $10200 = $204).
     rebate = cli.ok(
         "distribution",
@@ -440,7 +440,7 @@ def test_rebate_tiers_once_only_and_payment(cli: Cli) -> None:
         "--agreement",
         "AGR1",
         "--year",
-        "2026",
+        "2023",
     )["rebate"]
     assert rebate["tier"] == 1
     assert rebate["amount_cents"] == 20400
@@ -455,7 +455,7 @@ def test_rebate_tiers_once_only_and_payment(cli: Cli) -> None:
         "--agreement",
         "AGR1",
         "--year",
-        "2026",
+        "2023",
     )
     # Pay before approval refused; approve then pay.
     cli.fails(
@@ -467,7 +467,7 @@ def test_rebate_tiers_once_only_and_payment(cli: Cli) -> None:
         "--payment-reference",
         "ACH-1",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )
     approved = cli.ok("distribution", "rebate", "approve", "REB1")["rebate"]
     assert approved["status"] == "approved"
@@ -480,7 +480,7 @@ def test_rebate_tiers_once_only_and_payment(cli: Cli) -> None:
         "--payment-reference",
         "ACH-1",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )["rebate"]
     assert paid["status"] == "paid"
     assert paid["payment_reference"] == "ACH-1"
@@ -491,7 +491,7 @@ def test_rebate_tiers_once_only_and_payment(cli: Cli) -> None:
         "--agreement",
         "AGR1",
         "--year",
-        "2026",
+        "2023",
     )
     assert listed["liability_cents"] == 0
     # A year with no deliveries earns nothing.
@@ -504,7 +504,7 @@ def test_rebate_tiers_once_only_and_payment(cli: Cli) -> None:
         "--agreement",
         "AGR1",
         "--year",
-        "2025",
+        "2023",
     )
     assert err["error"] == "illegal_transition"
 
@@ -513,14 +513,14 @@ def test_suspension_expiry_and_report(cli: Cli) -> None:
     seed(cli)
     active_agreement(cli, exclusive="yes")
     shipment(cli, cases="40")
-    deliver(cli, "SH1", "2026-02-05", "2026-02-09")
+    deliver(cli, "SH1", "2023-02-05", "2023-02-09")
     cli.ok(
         *argv(
             ["distribution", "depletion", "add", "DEP1"],
             {
                 "agreement": "AGR1",
-                "period_start": "2026-02-01",
-                "period_end": "2026-02-28",
+                "period_start": "2023-02-01",
+                "period_end": "2023-02-28",
                 "cases_depleted": "25",
             },
         )
@@ -533,11 +533,11 @@ def test_suspension_expiry_and_report(cli: Cli) -> None:
         "--agreement",
         "AGR1",
         "--year",
-        "2026",
+        "2023",
     )["rebate"]
     assert rebate["tier"] == 1
     # Suspended agreement: planned shipment cannot ship.
-    shipment(cli, "SH2", cases="10", planned_on="2026-03-01")
+    shipment(cli, "SH2", cases="10", planned_on="2023-03-01")
     suspended = cli.ok(
         "distribution",
         "agreement",
@@ -547,7 +547,7 @@ def test_suspension_expiry_and_report(cli: Cli) -> None:
         "late payment",
     )["agreement"]
     assert suspended["status"] == "suspended"
-    cli.fails(1, "distribution", "shipment", "ship", "SH2", "--on", "2026-03-02")
+    cli.fails(1, "distribution", "shipment", "ship", "SH2", "--on", "2023-03-02")
     back = cli.ok("distribution", "agreement", "activate", "AGR1")["agreement"]
     assert back["status"] == "active"
     # Expiring releases planned reservations.
@@ -596,9 +596,9 @@ def test_suspension_expiry_and_report(cli: Cli) -> None:
         "distribution",
         "report",
         "--as-of",
-        "2026-11-15",
+        "2023-11-15",
         "--year",
-        "2026",
+        "2023",
     )
     assert report["agreements_by_status"]["expired"] == 1
     assert report["shipped_cases"] == 40

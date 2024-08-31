@@ -48,9 +48,9 @@ def round_add(
         "--sdpa",
         sdpa,
         "--received-on",
-        "2026-03-01",
+        "2023-03-01",
         "--due-on",
-        "2026-03-20",
+        "2023-03-20",
     )
 
 
@@ -78,7 +78,7 @@ def test_blind_round_and_satisfactory(cli: Cli) -> None:
         "--uncertainty",
         "0.06",
         "--on",
-        "2026-03-10",
+        "2023-03-10",
     )
     assert out["round"]["assigned"] == "0.6"
     assert out["round"]["z_score"] == "1"
@@ -96,7 +96,7 @@ def test_action_opens_corrective_action_and_blocks_next(cli: Cli) -> None:
         "--result",
         "0.80",
         "--on",
-        "2026-03-10",
+        "2023-03-10",
     )
     assert out["round"]["z_score"] == "4"
     assert out["round"]["classification"] == "action"
@@ -114,7 +114,7 @@ def test_action_opens_corrective_action_and_blocks_next(cli: Cli) -> None:
         "--change",
         "recalibrated cash still against fresh standard",
         "--on",
-        "2026-03-15",
+        "2023-03-15",
     )
     assert out["round"]["status"] == "closed"
     out = cli.ok(
@@ -124,7 +124,7 @@ def test_action_opens_corrective_action_and_blocks_next(cli: Cli) -> None:
         "--result",
         "0.61",
         "--on",
-        "2026-03-16",
+        "2023-03-16",
     )
     assert out["round"]["classification"] == "satisfactory"
     # No open action to close twice.
@@ -147,7 +147,7 @@ def test_report_bias_and_overdue(cli: Cli) -> None:
     round_add(cli, "R2")
     cli.ok("proficiency", "report-result", "R2", "--result", "0.675")
     round_add(cli, "R3", analyte="ph", assigned="3.40", sdpa="0.05")
-    report = cli.ok("proficiency", "report", "--as-of", "2026-04-01")
+    report = cli.ok("proficiency", "report", "--as-of", "2023-04-01")
     assert report["scored"] == 2
     assert report["satisfactory"] == 2
     assert report["bias_by_analyte"]["volatile-acidity"]["bias"] == "high"
@@ -169,7 +169,7 @@ def test_warning_en_fail_and_validation(cli: Cli) -> None:
         "--uncertainty",
         "0.02",
         "--on",
-        "2026-03-10",
+        "2023-03-10",
     )
     assert out["round"]["classification"] == "warning"
     assert "warning" in out["round"]["flags"]
@@ -194,7 +194,7 @@ def test_warning_en_fail_and_validation(cli: Cli) -> None:
         "--result",
         "3.40",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     cli.fails(
         2,
@@ -212,9 +212,9 @@ def test_warning_en_fail_and_validation(cli: Cli) -> None:
         "--sdpa",
         "0",
         "--received-on",
-        "2026-03-01",
+        "2023-03-01",
         "--due-on",
-        "2026-03-20",
+        "2023-03-20",
     )
     cli.fails(
         2,
@@ -232,7 +232,7 @@ def test_warning_en_fail_and_validation(cli: Cli) -> None:
         "--sdpa",
         "0.05",
         "--received-on",
-        "2026-03-20",
+        "2023-03-20",
         "--due-on",
-        "2026-03-01",
+        "2023-03-01",
     )

@@ -13,7 +13,7 @@ def test_weather_add_list_and_duplicate(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
         "--min-c",
         "8.5",
         "--max-c",
@@ -39,7 +39,7 @@ def test_weather_add_list_and_duplicate(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
         "--min-c",
         "9",
         "--max-c",
@@ -53,7 +53,7 @@ def test_weather_add_list_and_duplicate(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-04-02",
+        "2023-04-02",
         "--min-c",
         "25",
         "--max-c",
@@ -62,17 +62,17 @@ def test_weather_add_list_and_duplicate(cli: Cli) -> None:
     assert bad["error"] == "validation_error"
     listed = cli.ok("weather", "list", "--block", "north")
     assert len(listed["weather"]) == 1
-    ranged = cli.ok("weather", "list", "--from", "2026-05-01", "--to", "2026-05-31")
+    ranged = cli.ok("weather", "list", "--from", "2023-05-01", "--to", "2023-05-31")
     assert ranged["weather"] == []
 
 
 def test_weather_summary_gdd_rain_frost_heat(cli: Cli) -> None:
     cli.seed_vineyard()
     days = [
-        ("2026-01-10", "-2", "6", "0"),  # frost, no GDD
-        ("2026-04-01", "10", "20", "5"),  # 5 GDD
-        ("2026-07-01", "20", "36", "0"),  # heat, 18 GDD
-        ("2025-07-01", "20", "36", "9"),  # other season, excluded
+        ("2023-01-10", "-2", "6", "0"),  # frost, no GDD
+        ("2023-04-01", "10", "20", "5"),  # 5 GDD
+        ("2023-07-01", "20", "36", "0"),  # heat, 18 GDD
+        ("2023-07-01", "20", "36", "9"),  # other season, excluded
     ]
     for on, lo, hi, rain in days:
         cli.ok(
@@ -89,8 +89,8 @@ def test_weather_summary_gdd_rain_frost_heat(cli: Cli) -> None:
             "--rain-mm",
             rain,
         )
-    summary = cli.ok("weather", "summary", "--season", "2026")
-    assert summary["season"] == 2026
+    summary = cli.ok("weather", "summary", "--season", "2023")
+    assert summary["season"] == 2023
     (block,) = summary["blocks"]
     assert block["days_recorded"] == 3
     assert block["growing_degree_days"] == "23"
@@ -112,13 +112,13 @@ def test_phenology_order_and_board(cli: Cli) -> None:
         "--stage",
         "budburst",
         "--on",
-        "2026-04-05",
+        "2023-04-05",
         "--pct",
         "60",
         "--observer",
         "marwan",
     )
-    assert result["phenology"]["season"] == 2026
+    assert result["phenology"]["season"] == 2023
     assert result["phenology"]["pct_vines"] == "60"
     assert result["phenology"]["variety_name"] == "Cabernet Sauvignon"
     cli.ok(
@@ -129,7 +129,7 @@ def test_phenology_order_and_board(cli: Cli) -> None:
         "--stage",
         "flowering",
         "--on",
-        "2026-05-20",
+        "2023-05-20",
     )
     # Duplicate stage in the same season.
     dup = cli.fails(
@@ -141,7 +141,7 @@ def test_phenology_order_and_board(cli: Cli) -> None:
         "--stage",
         "budburst",
         "--on",
-        "2026-04-06",
+        "2023-04-06",
     )
     assert dup["error"] == "conflict"
     # Earlier stage dated after a later one.
@@ -154,7 +154,7 @@ def test_phenology_order_and_board(cli: Cli) -> None:
         "--stage",
         "shoot_growth",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )
     assert bad["error"] == "validation_error"
     # Later stage dated before an earlier one.
@@ -167,7 +167,7 @@ def test_phenology_order_and_board(cli: Cli) -> None:
         "--stage",
         "veraison",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     )
     assert bad["error"] == "validation_error"
     # Same stage next season is fine.
@@ -179,14 +179,14 @@ def test_phenology_order_and_board(cli: Cli) -> None:
         "--stage",
         "budburst",
         "--on",
-        "2027-04-02",
+        "2024-04-02",
     )
-    board = cli.ok("phenology", "board", "--season", "2026")
+    board = cli.ok("phenology", "board", "--season", "2023")
     by_id = {row["planting_id"]: row for row in board["plantings"]}
     assert by_id[1]["stage"] == "flowering"
     assert by_id[1]["stages_recorded"] == 2
     assert by_id[2]["stage"] is None
-    listed = cli.ok("phenology", "list", "--planting", "1", "--season", "2026")
+    listed = cli.ok("phenology", "list", "--planting", "1", "--season", "2023")
     assert [row["stage"] for row in listed["phenology"]] == [
         "budburst",
         "flowering",
@@ -202,7 +202,7 @@ def test_frost_alert_lifecycle(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-04-10",
+        "2023-04-10",
         "--forecast-min-c",
         "5",
     )
@@ -213,7 +213,7 @@ def test_frost_alert_lifecycle(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-04-10",
+        "2023-04-10",
         "--forecast-min-c",
         "-1.5",
         "--mitigation",
@@ -248,7 +248,7 @@ def test_frost_alert_lifecycle(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-04-12",
+        "2023-04-12",
         "--forecast-min-c",
         "-3",
     )
@@ -268,7 +268,7 @@ def test_weather_requires_actor(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
         "--min-c",
         "8",
         "--max-c",

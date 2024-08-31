@@ -32,7 +32,7 @@ def survey(cli: Cli, code: str = "TS1", **extra: str) -> dict:
         "--surveyor",
         "Ana",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     ]
     return cli.ok(*_with_extra(argv, extra))["survey"]
 
@@ -66,9 +66,9 @@ def plan(cli: Cli, code: str = "TT1", **extra: str) -> dict:
         "--budget",
         "7000",
         "--due",
-        "2026-03-15",
+        "2023-03-15",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     ]
     return cli.ok(*_with_extra(argv, extra))["treatment"]
 
@@ -91,7 +91,7 @@ def done(
     cli: Cli,
     code: str,
     vines: str,
-    on: str = "2026-03-01",
+    on: str = "2023-03-01",
     cost: str | None = None,
 ) -> dict:
     argv = [
@@ -110,7 +110,7 @@ def done(
 
 
 def done_fails(
-    cli: Cli, expected: int, code: str, vines: str, on: str = "2026-03-01"
+    cli: Cli, expected: int, code: str, vines: str, on: str = "2023-03-01"
 ) -> None:
     cli.fails(
         expected,
@@ -138,7 +138,7 @@ def curettage_and_follow_up(cli: Cli) -> None:
         severe="4",
         dead="3",
         recovered="20",
-        on="2026-09-01",
+        on="2023-09-01",
     )
 
 
@@ -182,7 +182,7 @@ def test_risk_bands_on_incidence_edges(cli: Cli) -> None:
             mild=mild,
             severe="0",
             dead="0",
-            on=f"2026-01-{10 + index:02d}",
+            on=f"2023-01-{10 + index:02d}",
         )
         assert view["incidence_pct"] == incidence
         assert view["risk"] == risk
@@ -200,7 +200,7 @@ def test_survey_refusals(cli: Cli) -> None:
     survey_fails(cli, 2, "TS4", recovered="5")
     survey_fails(cli, 2, "TS5", planting="99")  # unknown planting
     # A removed planting takes no surveys or treatments.
-    cli.ok("planting", "status", "2", "removed", "--on", "2026-01-05")
+    cli.ok("planting", "status", "2", "removed", "--on", "2023-01-05")
     survey_fails(cli, 1, "TS6", planting="2")
     plan_fails(cli, 1, "TT9", planting="2", kind="biocontrol")
 
@@ -213,11 +213,11 @@ def test_remedial_cap_and_cost_per_vine(cli: Cli) -> None:
     assert planned["survey_code"] == "TS1"
     assert planned["budget"] == "$7,000.00"
     # Completion needs the vine count.
-    cli.fails(2, "trunk", "treat", "done", "TT1", "--on", "2026-03-01")
+    cli.fails(2, "trunk", "treat", "done", "TT1", "--on", "2023-03-01")
     # Curettage is capped at the 35 symptomatic vines surveyed.
     done_fails(cli, 1, "TT1", "36")
     # Completion may not predate planning.
-    done_fails(cli, 2, "TT1", "35", on="2026-01-15")
+    done_fails(cli, 2, "TT1", "35", on="2023-01-15")
     finished = done(cli, "TT1", "35", cost="6300")
     assert finished["status"] == "done"
     assert finished["cost_per_vine"] == "$180.00"
@@ -248,7 +248,7 @@ def test_plan_validation_and_cancel(cli: Cli) -> None:
     # The justifying survey must belong to the same planting.
     plan_fails(cli, 2, "TT1", planting="2", survey="TS1")
     # Due may not precede planned.
-    plan_fails(cli, 2, "TT2", on="2026-02-01", due="2026-01-01")
+    plan_fails(cli, 2, "TT2", on="2023-02-01", due="2023-01-01")
     plan(cli, "TT3")
     plan_fails(cli, 1, "tt3", kind="biocontrol")  # duplicate code
     # Cancelling needs a reason and is terminal.
@@ -268,7 +268,7 @@ def test_follow_up_gating_and_recovery(cli: Cli) -> None:
     survey(cli)
     # No completed treatment yet: a follow-up has nothing to follow.
     survey_fails(
-        cli, 1, "TS2", kind="follow_up", vines_inspected="500", on="2026-09-01"
+        cli, 1, "TS2", kind="follow_up", vines_inspected="500", on="2023-09-01"
     )
     plan(cli)
     done(cli, "TT1", "35", cost="6300")
@@ -280,7 +280,7 @@ def test_follow_up_gating_and_recovery(cli: Cli) -> None:
         kind="follow_up",
         vines_inspected="500",
         recovered="36",
-        on="2026-09-01",
+        on="2023-09-01",
     )
     view = survey(
         cli,
@@ -290,7 +290,7 @@ def test_follow_up_gating_and_recovery(cli: Cli) -> None:
         severe="4",
         dead="3",
         recovered="20",
-        on="2026-09-01",
+        on="2023-09-01",
     )
     assert view["symptomatic"] == 15
     assert view["healthy"] == 465
@@ -335,11 +335,11 @@ def test_planting_summary_trend_and_recovered_cost(cli: Cli) -> None:
         kind="vine_removal",
         survey="TS2",
         budget="900",
-        on="2026-09-10",
-        due="2026-10-01",
+        on="2023-09-10",
+        due="2023-10-01",
     )
-    done(cli, "TT2", "3", on="2026-09-20")
-    plan(cli, "TT3", kind="biocontrol", survey="", on="2026-10-01", due="")
+    done(cli, "TT2", "3", on="2023-09-20")
+    plan(cli, "TT3", kind="biocontrol", survey="", on="2023-10-01", due="")
     summary = cli.ok("trunk", "planting", "--planting", "1")
     assert summary["block_code"] == "NORTH"
     assert summary["vine_count"] == 4000
@@ -375,10 +375,10 @@ def test_report_risk_untreated_and_overdue(cli: Cli) -> None:
         kind="vine_removal",
         survey="TS2",
         budget="900",
-        on="2026-09-10",
-        due="2026-10-01",
+        on="2023-09-10",
+        due="2023-10-01",
     )
-    done(cli, "TT2", "3", on="2026-09-20")
+    done(cli, "TT2", "3", on="2023-09-20")
     # Planting 2 is worse: 12% incidence projects 240 symptomatic.
     survey(
         cli,
@@ -389,7 +389,7 @@ def test_report_risk_untreated_and_overdue(cli: Cli) -> None:
         mild="80",
         severe="30",
         dead="10",
-        on="2026-09-05",
+        on="2023-09-05",
     )
     # A planned treatment past its due date at the report date.
     plan(
@@ -398,10 +398,10 @@ def test_report_risk_untreated_and_overdue(cli: Cli) -> None:
         planting="2",
         kind="trunk_renewal",
         survey="TS3",
-        on="2026-09-10",
-        due="2026-10-15",
+        on="2023-09-10",
+        due="2023-10-15",
     )
-    report = cli.ok("trunk", "report", "--as-of", "2026-11-01")
+    report = cli.ok("trunk", "report", "--as-of", "2023-11-01")
     assert report["plantings_surveyed"] == 2
     assert report["plantings_by_risk"] == {"severe": 1, "moderate": 1}
     assert [p["planting_id"] for p in report["plantings"]] == [2, 1]
@@ -418,7 +418,7 @@ def test_report_risk_untreated_and_overdue(cli: Cli) -> None:
     assert report["spend"] == "$7,200.00"
     assert report["surveys_recorded"] == 3
     # Before the due date nothing is overdue.
-    early = cli.ok("trunk", "report", "--as-of", "2026-10-01")
+    early = cli.ok("trunk", "report", "--as-of", "2023-10-01")
     assert early["overdue_treatments"] == []
     # Lists filter by planting.
     surveys = cli.ok("trunk", "survey", "list", "--planting", "1")["surveys"]

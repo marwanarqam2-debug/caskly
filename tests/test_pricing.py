@@ -14,9 +14,9 @@ def trade_list(cli: Cli, code: str = "TRADE26") -> dict:
         "--channel",
         "trade",
         "--from",
-        "2026-01-01",
+        "2023-01-01",
         "--to",
-        "2026-12-31",
+        "2023-12-31",
     )
     cli.ok(
         "price",
@@ -45,7 +45,7 @@ def trade_list(cli: Cli, code: str = "TRADE26") -> dict:
 
 def test_tier_rules(cli: Cli) -> None:
     stocked(cli, cases=100)
-    cli.ok("price", "list-add", "TRADE26", "--channel", "trade", "--from", "2026-01-01")
+    cli.ok("price", "list-add", "TRADE26", "--channel", "trade", "--from", "2023-01-01")
     cli.ok(
         "price",
         "line",
@@ -125,7 +125,7 @@ def test_tier_rules(cli: Cli) -> None:
 def test_activation_overlap_and_immutability(cli: Cli) -> None:
     stocked(cli, cases=100)
     # Empty draft cannot activate.
-    cli.ok("price", "list-add", "EMPTY", "--channel", "trade", "--from", "2026-01-01")
+    cli.ok("price", "list-add", "EMPTY", "--channel", "trade", "--from", "2023-01-01")
     cli.fails(1, "price", "activate", "EMPTY")
     active = trade_list(cli)
     assert active["status"] == "active"
@@ -145,14 +145,14 @@ def test_activation_overlap_and_immutability(cli: Cli) -> None:
     )
     # Overlapping active list for the same channel refuses.
     cli.ok(
-        "price", "list-add", "TRADE26B", "--channel", "trade", "--from", "2026-06-01"
+        "price", "list-add", "TRADE26B", "--channel", "trade", "--from", "2023-06-01"
     )
     cli.ok("price", "line", "TRADE26B", "--stock", "BOT1", "--case-price", "245")
     result = cli.fails(1, "price", "activate", "TRADE26B")
     assert "overlaps" in result["message"]
     # A different channel may overlap freely.
     cli.ok(
-        "price", "list-add", "RETAIL26", "--channel", "retail", "--from", "2026-01-01"
+        "price", "list-add", "RETAIL26", "--channel", "retail", "--from", "2023-01-01"
     )
     cli.ok("price", "line", "RETAIL26", "--stock", "BOT1", "--case-price", "300")
     cli.ok("price", "activate", "RETAIL26")
@@ -166,7 +166,7 @@ def test_quote_tiers_and_promotion(cli: Cli) -> None:
     trade_list(cli)
     # Small order prices at the 1-case tier.
     small = cli.ok(
-        "price", "quote", "--channel", "trade", "--on", "2026-03-01", "--line", "BOT1:5"
+        "price", "quote", "--channel", "trade", "--on", "2023-03-01", "--line", "BOT1:5"
     )
     assert small["price_list"] == "TRADE26"
     assert small["lines"][0]["case_price"] == "$240.00"
@@ -178,7 +178,7 @@ def test_quote_tiers_and_promotion(cli: Cli) -> None:
         "--channel",
         "trade",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
         "--line",
         "BOT1:25",
     )
@@ -196,9 +196,9 @@ def test_quote_tiers_and_promotion(cli: Cli) -> None:
         "--min-cases",
         "10",
         "--from",
-        "2026-03-01",
+        "2023-03-01",
         "--to",
-        "2026-03-31",
+        "2023-03-31",
     )
     promo = cli.ok(
         "price",
@@ -206,7 +206,7 @@ def test_quote_tiers_and_promotion(cli: Cli) -> None:
         "--channel",
         "trade",
         "--on",
-        "2026-03-15",
+        "2023-03-15",
         "--line",
         "BOT1:25",
     )
@@ -214,7 +214,7 @@ def test_quote_tiers_and_promotion(cli: Cli) -> None:
     assert promo["discount"] == "$525.00"
     assert promo["net"] == "$4,725.00"
     below_min = cli.ok(
-        "price", "quote", "--channel", "trade", "--on", "2026-03-15", "--line", "BOT1:5"
+        "price", "quote", "--channel", "trade", "--on", "2023-03-15", "--line", "BOT1:5"
     )
     assert below_min["discount_cents"] == 0
     # Outside the promo window there is no discount.
@@ -224,7 +224,7 @@ def test_quote_tiers_and_promotion(cli: Cli) -> None:
         "--channel",
         "trade",
         "--on",
-        "2026-04-15",
+        "2023-04-15",
         "--line",
         "BOT1:25",
     )
@@ -243,9 +243,9 @@ def test_promotion_overlap_rules(cli: Cli) -> None:
         "--percent-off",
         "10",
         "--from",
-        "2026-03-01",
+        "2023-03-01",
         "--to",
-        "2026-03-31",
+        "2023-03-31",
     )
     # A stock-specific promo overlapping a channel-wide one refuses.
     cli.fails(
@@ -260,9 +260,9 @@ def test_promotion_overlap_rules(cli: Cli) -> None:
         "--percent-off",
         "15",
         "--from",
-        "2026-03-15",
+        "2023-03-15",
         "--to",
-        "2026-04-15",
+        "2023-04-15",
     )
     # Non-overlapping is fine; cancelling frees the window too.
     cli.ok(
@@ -274,9 +274,9 @@ def test_promotion_overlap_rules(cli: Cli) -> None:
         "--percent-off",
         "5",
         "--from",
-        "2026-05-01",
+        "2023-05-01",
         "--to",
-        "2026-05-31",
+        "2023-05-31",
     )
     cli.ok("price", "promo-cancel", "ALL10", "--reason", "margin review")
     cli.ok(
@@ -290,9 +290,9 @@ def test_promotion_overlap_rules(cli: Cli) -> None:
         "--percent-off",
         "15",
         "--from",
-        "2026-03-15",
+        "2023-03-15",
         "--to",
-        "2026-04-15",
+        "2023-04-15",
     )
     promos = cli.ok("price", "promos", "--status", "active")
     assert promos["count"] == 2
@@ -308,7 +308,7 @@ def test_quote_errors(cli: Cli) -> None:
         "--channel",
         "export",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
         "--line",
         "BOT1:5",
     )
@@ -321,7 +321,7 @@ def test_quote_errors(cli: Cli) -> None:
         "--channel",
         "trade",
         "--on",
-        "2027-02-01",
+        "2024-02-01",
         "--line",
         "BOT1:5",
     )
@@ -333,7 +333,7 @@ def test_quote_errors(cli: Cli) -> None:
         "--channel",
         "trade",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
         "--line",
         "BOT1",
     )
@@ -344,7 +344,7 @@ def test_quote_errors(cli: Cli) -> None:
         "--channel",
         "trade",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
         "--line",
         "BOT1:0",
     )
@@ -355,7 +355,7 @@ def test_quote_errors(cli: Cli) -> None:
         "--channel",
         "trade",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
         "--line",
         "NOPE:5",
     )
@@ -363,7 +363,7 @@ def test_quote_errors(cli: Cli) -> None:
 
 def test_unpriced_stock_and_report(cli: Cli) -> None:
     stocked(cli, cases=100)
-    report = cli.ok("price", "report", "--as-of", "2026-03-01")
+    report = cli.ok("price", "report", "--as-of", "2023-03-01")
     assert report["unpriced_stock"] == ["BOT1"]
     assert "trade" in report["channels_without_active_list"]
     trade_list(cli)
@@ -376,11 +376,11 @@ def test_unpriced_stock_and_report(cli: Cli) -> None:
         "--percent-off",
         "10",
         "--from",
-        "2026-03-01",
+        "2023-03-01",
         "--to",
-        "2026-03-31",
+        "2023-03-31",
     )
-    report = cli.ok("price", "report", "--as-of", "2026-03-15")
+    report = cli.ok("price", "report", "--as-of", "2023-03-15")
     assert report["unpriced_stock"] == []
     assert report["active_lists"] == 1
     assert report["live_promotions"] == ["SPRING"]
@@ -399,7 +399,7 @@ def test_below_cost_warning(cli: Cli) -> None:
         "--name",
         "Estate Red",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ready",
         "--volume-l",
@@ -427,11 +427,11 @@ def test_below_cost_warning(cli: Cli) -> None:
         "--cost",
         "12000",
     )
-    cli.ok("price", "list-add", "TRADE26", "--channel", "trade", "--from", "2026-01-01")
+    cli.ok("price", "list-add", "TRADE26", "--channel", "trade", "--from", "2023-01-01")
     cli.ok("price", "line", "TRADE26", "--stock", "BOT1", "--case-price", "100")
     cli.ok("price", "activate", "TRADE26")
     quote = cli.ok(
-        "price", "quote", "--channel", "trade", "--on", "2026-03-01", "--line", "BOT1:5"
+        "price", "quote", "--channel", "trade", "--on", "2023-03-01", "--line", "BOT1:5"
     )
     line = quote["lines"][0]
     assert line["case_cost"] == "$120.00"

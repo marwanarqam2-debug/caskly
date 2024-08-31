@@ -100,7 +100,7 @@ def test_shared_scalar_field_and_insert_helpers(cli: Cli) -> None:
                 code="T9",
                 kind="tank",
                 capacity_ml=1000,
-                created_at="2026-01-01T00:00:00",
+                created_at="2023-01-01T00:00:00",
             )
         assert by_code(store, "vessels", "t9", "vessel")["id"] == vessel_id
         assert by_code(store, "vessels", str(vessel_id), "vessel")["code"] == "T9"
@@ -134,7 +134,7 @@ def test_batched_vessel_and_invoice_lists_match_single_views(cli: Cli) -> None:
                     code=code,
                     kind="tank",
                     capacity_ml=capacity * 1000,
-                    created_at="2026-01-01T00:00:00",
+                    created_at="2023-01-01T00:00:00",
                 )
             t1 = int(by_code(store, "vessels", "T1", "vessel")["id"])
             t2 = int(by_code(store, "vessels", "T2", "vessel")["id"])
@@ -151,18 +151,18 @@ def test_batched_vessel_and_invoice_lists_match_single_views(cli: Cli) -> None:
                     "wine_lots",
                     code=code,
                     name=code,
-                    vintage=2026,
+                    vintage=2023,
                     status=status,
                     volume_ml=volume * 1000,
                     vessel_id=vessel_id,
-                    created_at="2026-01-01T00:00:00",
+                    created_at="2023-01-01T00:00:00",
                 )
             customer_id = insert_row(
                 store,
                 "customers",
                 code="C1",
                 name="Customer One",
-                created_at="2026-01-01T00:00:00",
+                created_at="2023-01-01T00:00:00",
             )
             for n, (total, payments) in enumerate(
                 ((10000, (4000, 2500)), (5000, ()), (7500, (7500,))), start=1
@@ -173,27 +173,27 @@ def test_batched_vessel_and_invoice_lists_match_single_views(cli: Cli) -> None:
                     code=f"ORD{n}",
                     customer_id=customer_id,
                     status="shipped",
-                    created_at="2026-01-01T00:00:00",
+                    created_at="2023-01-01T00:00:00",
                 )
                 invoice_id = insert_row(
                     store,
                     "invoices",
                     code=f"INV{n}",
                     order_id=order_id,
-                    issued_on="2026-01-01",
-                    due_on="2026-01-31",
+                    issued_on="2023-01-01",
+                    due_on="2023-01-31",
                     subtotal_cents=total,
                     total_cents=total,
-                    created_at="2026-01-01T00:00:00",
+                    created_at="2023-01-01T00:00:00",
                 )
                 for amount in payments:
                     insert_row(
                         store,
                         "payments",
                         invoice_id=invoice_id,
-                        paid_on="2026-01-15",
+                        paid_on="2023-01-15",
                         amount_cents=amount,
-                        created_at="2026-01-15T00:00:00",
+                        created_at="2023-01-15T00:00:00",
                     )
     finally:
         store.close()
@@ -205,10 +205,10 @@ def test_batched_vessel_and_invoice_lists_match_single_views(cli: Cli) -> None:
     assert listed["T2"]["lot_code"] is None
     invoices = {
         inv["code"]: inv
-        for inv in cli.ok("invoice", "list", "--as-of", "2026-02-15")["invoices"]
+        for inv in cli.ok("invoice", "list", "--as-of", "2023-02-15")["invoices"]
     }
     for code in ("INV1", "INV2", "INV3"):
-        shown = cli.ok("invoice", "show", code, "--as-of", "2026-02-15")["invoice"]
+        shown = cli.ok("invoice", "show", code, "--as-of", "2023-02-15")["invoice"]
         assert invoices[code] == shown
     assert invoices["INV1"]["paid"] == "$65.00"
     assert invoices["INV1"]["balance"] == "$35.00"

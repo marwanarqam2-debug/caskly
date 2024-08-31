@@ -24,12 +24,12 @@ def flags(**over: str) -> dict[str, str]:
         "--block": "NORTH",
         "--variety": "Chardonnay",
         "--vessel": "C1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--style": "bianco",
         "--grape-kg": "400",
         "--harvest-brix": "22",
         "--weight-loss-pct": "45",
-        "--on": "2026-09-20",
+        "--on": "2023-09-20",
     }
     base.update(over)
     return base
@@ -53,7 +53,7 @@ def press(cli: Cli, code: str = "VS1", **over: str) -> dict[str, Any]:
     base = {
         "--pressed-volume-l": "75",
         "--madre-pct": "10",
-        "--on": "2026-12-01",
+        "--on": "2023-12-01",
     }
     base.update(over)
     argv = ["vinsanto", "press", code]
@@ -66,7 +66,7 @@ def press_fails(cli: Cli, code: str = "VS1", **over: str) -> None:
     base = {
         "--pressed-volume-l": "75",
         "--madre-pct": "10",
-        "--on": "2026-12-01",
+        "--on": "2023-12-01",
     }
     base.update(over)
     argv = ["vinsanto", "press", code]
@@ -126,7 +126,7 @@ def test_happy_path_bianco(cli: Cli) -> None:
         "--va-g-l",
         "0.9",
         "--on",
-        "2028-01-10",
+        "2024-01-10",
     )["lot"]
     assert lot["latest_ullage_l"] == "4"
     assert lot["ullage_shrinks"] == 0
@@ -171,7 +171,7 @@ def test_start_bands(cli: Cli) -> None:
 def test_press_gates(cli: Cli) -> None:
     start(cli)
     # Too few days on the mats.
-    press_fails(cli, **{"--on": "2026-10-20"})
+    press_fails(cli, **{"--on": "2023-10-20"})
     # Yield far above what dried fruit gives.
     press_fails(cli, **{"--pressed-volume-l": "100"})
     # Madre outside its share of the barrel.
@@ -179,7 +179,7 @@ def test_press_gates(cli: Cli) -> None:
     press_fails(cli, **{"--madre-pct": "40"})
     # Pressed must cannot exceed the caratello.
     press_fails(cli, **{"--pressed-volume-l": "120"})
-    lot = press(cli, **{"--on": "2026-10-20", "--override": "hot mats"})["lot"]
+    lot = press(cli, **{"--on": "2023-10-20", "--override": "hot mats"})["lot"]
     assert lot["status"] == "ageing"
     assert lot["override_reason"] == "hot mats"
     cli.fails(
@@ -191,7 +191,7 @@ def test_readings_flag_topping_and_acetic(cli: Cli) -> None:
     start(cli)
     cli.fails(1, "vinsanto", "read", "VS1", "--ullage-l", "2")
     press(cli)
-    cli.fails(2, "vinsanto", "read", "VS1", "--on", "2027-01-01")
+    cli.fails(2, "vinsanto", "read", "VS1", "--on", "2024-01-01")
     cli.ok(
         "vinsanto",
         "read",
@@ -201,9 +201,9 @@ def test_readings_flag_topping_and_acetic(cli: Cli) -> None:
         "--va-g-l",
         "0.8",
         "--on",
-        "2027-06-01",
+        "2024-06-01",
     )
-    cli.fails(1, "vinsanto", "read", "VS1", "--ullage-l", "6", "--on", "2027-06-01")
+    cli.fails(1, "vinsanto", "read", "VS1", "--ullage-l", "6", "--on", "2024-06-01")
     lot = cli.ok(
         "vinsanto",
         "read",
@@ -213,7 +213,7 @@ def test_readings_flag_topping_and_acetic(cli: Cli) -> None:
         "--va-g-l",
         "2.1",
         "--on",
-        "2028-06-01",
+        "2024-06-01",
     )["lot"]
     # Ullage shrinking means somebody topped a sealed barrel.
     assert lot["ullage_shrinks"] == 1
@@ -238,7 +238,7 @@ def test_finish_gates(cli: Cli) -> None:
     )
     press(cli)
     # Opened before the sealed years are earned.
-    finish_fails(cli, **{"--on": "2028-06-01", "--final-volume-l": "70"})
+    finish_fails(cli, **{"--on": "2024-06-01", "--final-volume-l": "70"})
     finish_fails(cli, **{"--alcohol-pct": "12"})
     finish_fails(cli, **{"--residual-sugar-g-l": "20"})
     finish_fails(cli, **{"--va-g-l": "2.4"})

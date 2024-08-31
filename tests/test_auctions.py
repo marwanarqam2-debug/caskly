@@ -14,7 +14,7 @@ def seed(cli: Cli) -> None:
         "--title",
         "Spring library sale",
         "--held-on",
-        "2026-04-18",
+        "2023-04-18",
         "--venue",
         "Barrel hall",
         "--buyer-premium-percent",
@@ -79,7 +79,7 @@ def seed(cli: Cli) -> None:
 
 def test_catalogue_rules(cli: Cli) -> None:
     cli.ok("init")
-    cli.ok("auction", "add", "A1", "--title", "Sale", "--held-on", "2026-04-18")
+    cli.ok("auction", "add", "A1", "--title", "Sale", "--held-on", "2023-04-18")
     # Cannot open an empty auction.
     err = cli.fails(1, "auction", "open", "A1")
     assert "no catalogued lots" in err["message"]
@@ -92,7 +92,7 @@ def test_catalogue_rules(cli: Cli) -> None:
         "--title",
         "Again",
         "--held-on",
-        "2026-04-19",
+        "2023-04-19",
     )
     cli.ok(
         "auction",
@@ -193,7 +193,7 @@ def test_bidding_increment_and_reserve(cli: Cli) -> None:
         "--amount",
         "500",
         "--on",
-        "2026-04-18",
+        "2023-04-18",
     )
     cli.ok("auction", "open", "SPR26")
     # Opening bid may sit below reserve.
@@ -208,7 +208,7 @@ def test_bidding_increment_and_reserve(cli: Cli) -> None:
         "--amount",
         "500",
         "--on",
-        "2026-04-18",
+        "2023-04-18",
     )["lot"]
     assert lot["status"] == "open"
     assert lot["reserve_met"] is False
@@ -225,7 +225,7 @@ def test_bidding_increment_and_reserve(cli: Cli) -> None:
         "--amount",
         "505",
         "--on",
-        "2026-04-18",
+        "2023-04-18",
     )
     assert "minimum increment" in err["message"]
     cli.ok(
@@ -239,7 +239,7 @@ def test_bidding_increment_and_reserve(cli: Cli) -> None:
         "--amount",
         "510",
         "--on",
-        "2026-04-18",
+        "2023-04-18",
     )
     # Below reserve the hammer refuses; passing is the way out.
     err = cli.fails(
@@ -250,7 +250,7 @@ def test_bidding_increment_and_reserve(cli: Cli) -> None:
         "--lot",
         "1",
         "--on",
-        "2026-04-18",
+        "2023-04-18",
     )
     assert "below" in err["message"] and "reserve" in err["message"]
     # A lot under bid cannot be withdrawn.
@@ -266,12 +266,12 @@ def test_bidding_increment_and_reserve(cli: Cli) -> None:
         "--amount",
         "650",
         "--on",
-        "2026-04-18",
+        "2023-04-18",
     )["lot"]
     assert lot["reserve_met"] is True
     # Reserve met: passing refuses, hammer sells.
-    cli.fails(1, "auction", "pass", "SPR26", "--lot", "1", "--on", "2026-04-18")
-    lot = cli.ok("auction", "hammer", "SPR26", "--lot", "1", "--on", "2026-04-18")[
+    cli.fails(1, "auction", "pass", "SPR26", "--lot", "1", "--on", "2023-04-18")
+    lot = cli.ok("auction", "hammer", "SPR26", "--lot", "1", "--on", "2023-04-18")[
         "lot"
     ]
     assert lot["status"] == "sold"
@@ -294,7 +294,7 @@ def test_bidding_increment_and_reserve(cli: Cli) -> None:
         "--amount",
         "700",
         "--on",
-        "2026-04-18",
+        "2023-04-18",
     )
 
 
@@ -315,14 +315,14 @@ def test_pass_withdraw_close_and_cancel(cli: Cli) -> None:
         "--amount",
         "250",
         "--on",
-        "2026-04-18",
+        "2023-04-18",
     )
-    lot = cli.ok("auction", "pass", "SPR26", "--lot", "2", "--on", "2026-04-18")["lot"]
+    lot = cli.ok("auction", "pass", "SPR26", "--lot", "2", "--on", "2023-04-18")["lot"]
     assert lot["status"] == "unsold"
     # Cannot close while lot 1 is still catalogued.
     err = cli.fails(1, "auction", "close", "SPR26")
     assert "still has 1 lot" in err["message"]
-    cli.ok("auction", "pass", "SPR26", "--lot", "1", "--on", "2026-04-18")
+    cli.ok("auction", "pass", "SPR26", "--lot", "1", "--on", "2023-04-18")
     auction = cli.ok("auction", "close", "SPR26")["auction"]
     assert auction["status"] == "closed"
     assert auction["lots_unsold"] == 2
@@ -335,7 +335,7 @@ def test_pass_withdraw_close_and_cancel(cli: Cli) -> None:
         "--title",
         "Autumn",
         "--held-on",
-        "2026-10-03",
+        "2023-10-03",
     )
     auction = cli.ok("auction", "cancel", "AUT26")["auction"]
     assert auction["status"] == "cancelled"
@@ -347,7 +347,7 @@ def test_pass_withdraw_close_and_cancel(cli: Cli) -> None:
         "--title",
         "Winter",
         "--held-on",
-        "2026-07-11",
+        "2023-07-11",
     )
     cli.ok(
         "auction",
@@ -374,9 +374,9 @@ def test_pass_withdraw_close_and_cancel(cli: Cli) -> None:
         "--amount",
         "120",
         "--on",
-        "2026-07-11",
+        "2023-07-11",
     )
-    cli.ok("auction", "hammer", "WIN26", "--lot", "1", "--on", "2026-07-11")
+    cli.ok("auction", "hammer", "WIN26", "--lot", "1", "--on", "2023-07-11")
     cli.fails(1, "auction", "cancel", "WIN26")
 
 
@@ -394,9 +394,9 @@ def test_settlement_ledger_and_overdue(cli: Cli) -> None:
         "--amount",
         "800",
         "--on",
-        "2026-04-18",
+        "2023-04-18",
     )
-    cli.ok("auction", "hammer", "SPR26", "--lot", "1", "--on", "2026-04-18")
+    cli.ok("auction", "hammer", "SPR26", "--lot", "1", "--on", "2023-04-18")
     # Total due $800 + 15% = $920. Overpayment refuses.
     err = cli.fails(
         1,
@@ -408,7 +408,7 @@ def test_settlement_ledger_and_overdue(cli: Cli) -> None:
         "--amount",
         "920.01",
         "--on",
-        "2026-04-20",
+        "2023-04-20",
     )
     assert "exceeds" in err["message"]
     # Unsold/catalogued lots take no payments.
@@ -422,7 +422,7 @@ def test_settlement_ledger_and_overdue(cli: Cli) -> None:
         "--amount",
         "10",
         "--on",
-        "2026-04-20",
+        "2023-04-20",
     )
     lot = cli.ok(
         "auction",
@@ -435,14 +435,14 @@ def test_settlement_ledger_and_overdue(cli: Cli) -> None:
         "--method",
         "card",
         "--on",
-        "2026-04-20",
+        "2023-04-20",
     )["lot"]
     assert lot["settlement"] == "part_paid"
     assert lot["outstanding_cents"] == 52000
-    # Settlement window is 14 days from 2026-04-18.
-    shown = cli.ok("auction", "lot-show", "SPR26", "--lot", "1", "--on", "2026-05-02")
+    # Settlement window is 14 days from 2023-04-18.
+    shown = cli.ok("auction", "lot-show", "SPR26", "--lot", "1", "--on", "2023-05-02")
     assert shown["lot"]["settlement_overdue"] is False
-    shown = cli.ok("auction", "lot-show", "SPR26", "--lot", "1", "--on", "2026-05-03")
+    shown = cli.ok("auction", "lot-show", "SPR26", "--lot", "1", "--on", "2023-05-03")
     assert shown["lot"]["settlement_overdue"] is True
     assert len(shown["bids"]) == 1
     assert len(shown["payments"]) == 1
@@ -455,7 +455,7 @@ def test_settlement_ledger_and_overdue(cli: Cli) -> None:
         "--amount",
         "520",
         "--on",
-        "2026-05-04",
+        "2023-05-04",
     )["lot"]
     assert lot["settlement"] == "settled"
     assert lot["outstanding_cents"] == 0
@@ -475,9 +475,9 @@ def test_report_and_list(cli: Cli) -> None:
         "--amount",
         "800",
         "--on",
-        "2026-04-18",
+        "2023-04-18",
     )
-    cli.ok("auction", "hammer", "SPR26", "--lot", "1", "--on", "2026-04-18")
+    cli.ok("auction", "hammer", "SPR26", "--lot", "1", "--on", "2023-04-18")
     cli.ok(
         "auction",
         "bid",
@@ -489,9 +489,9 @@ def test_report_and_list(cli: Cli) -> None:
         "--amount",
         "250",
         "--on",
-        "2026-04-18",
+        "2023-04-18",
     )
-    cli.ok("auction", "pass", "SPR26", "--lot", "2", "--on", "2026-04-18")
+    cli.ok("auction", "pass", "SPR26", "--lot", "2", "--on", "2023-04-18")
     cli.ok("auction", "lot-withdraw", "SPR26", "--lot", "3")
     cli.ok(
         "auction",
@@ -502,10 +502,10 @@ def test_report_and_list(cli: Cli) -> None:
         "--amount",
         "920",
         "--on",
-        "2026-04-25",
+        "2023-04-25",
     )
     cli.ok("auction", "close", "SPR26")
-    report = cli.ok("auction", "report", "--on", "2026-05-01")
+    report = cli.ok("auction", "report", "--on", "2023-05-01")
     assert report["lots_offered"] == 2
     assert report["lots_sold"] == 1
     assert report["sell_through_percent"] == 50.0

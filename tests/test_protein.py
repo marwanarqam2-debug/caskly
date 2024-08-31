@@ -35,13 +35,13 @@ def seed(cli: Cli) -> None:
             ["lot", "add", "L26-CHA"],
             {
                 "name": "North Chardonnay",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": "white",
                 "variety": "Chardonnay",
                 "status": "ageing",
                 "volume_l": "2000",
                 "vessel": "T1",
-                "started_on": "2026-09-20",
+                "started_on": "2023-09-20",
             },
         )
     )
@@ -59,7 +59,7 @@ def add_lot(
             ["lot", "add", code],
             {
                 "name": f"Lot {code}",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": style,
                 "status": status,
                 "volume_l": volume,
@@ -75,14 +75,14 @@ def heat_argv(code: str, **flags: str | None) -> list[str]:
         "before_ntu": "1.0",
         "heat_temp_c": "80",
         "duration_hours": "2",
-        "on": "2026-11-01",
+        "on": "2023-11-01",
     }
     merged.update(flags)
     return argv(["protein", "test", "add", code], merged)
 
 
 def heat(
-    cli: Cli, code: str, after: str, lot: str = "L26-CHA", on: str = "2026-11-01"
+    cli: Cli, code: str, after: str, lot: str = "L26-CHA", on: str = "2023-11-01"
 ) -> dict[str, Any]:
     return cli.ok(*heat_argv(code, lot=lot, after_ntu=after, on=on))
 
@@ -92,7 +92,7 @@ def trial_argv(code: str, **flags: str | None) -> list[str]:
         "lot": "L26-CHA",
         "dose_g_l": "0.4",
         "delta_ntu": "1.2",
-        "on": "2026-11-03",
+        "on": "2023-11-03",
     }
     merged.update(flags)
     return argv(["protein", "trial", "add", code], merged)
@@ -103,7 +103,7 @@ def treat_argv(code: str, **flags: str | None) -> list[str]:
         "lot": "L26-CHA",
         "kind": "bentonite",
         "dose_g_l": "0.5",
-        "on": "2026-11-05",
+        "on": "2023-11-05",
     }
     merged.update(flags)
     return argv(["protein", "treat", "plan", code], merged)
@@ -117,9 +117,9 @@ def test_heat_test_delta_bands(cli: Cli) -> None:
     assert result["test"]["turbidity_delta_ntu"] == "1.9"
     assert result["test"]["heat_temp_c"] == "80"
     assert result["stability"] == "stable"
-    assert heat(cli, "PT2", "3.0", on="2026-11-02")["test"]["verdict"] == ("borderline")
-    assert heat(cli, "PT3", "6.0", on="2026-11-03")["test"]["verdict"] == ("borderline")
-    result = heat(cli, "PT4", "6.1", on="2026-11-04")
+    assert heat(cli, "PT2", "3.0", on="2023-11-02")["test"]["verdict"] == ("borderline")
+    assert heat(cli, "PT3", "6.0", on="2023-11-03")["test"]["verdict"] == ("borderline")
+    result = heat(cli, "PT4", "6.1", on="2023-11-04")
     assert result["test"]["verdict"] == "unstable"
     assert result["stability"] == "unstable"
     listed = cli.ok("protein", "test", "list", "--lot", "L26-CHA")["tests"]
@@ -165,7 +165,7 @@ def test_tca_tests(cli: Cli) -> None:
         "tca_test",
         "--precipitate",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
     assert result["test"]["verdict"] == "unstable"
     assert result["test"]["precipitate_observed"] is True
@@ -179,7 +179,7 @@ def test_tca_tests(cli: Cli) -> None:
         "tca_test",
         "--no-precipitate",
         "--on",
-        "2026-11-02",
+        "2023-11-02",
     )
     assert result["test"]["verdict"] == "stable"
     assert result["stability"] == "stable"
@@ -216,8 +216,8 @@ def test_tca_tests(cli: Cli) -> None:
 
 def test_void_rederives_stability(cli: Cli) -> None:
     seed(cli)
-    heat(cli, "PT1", "8.0", on="2026-11-01")
-    heat(cli, "PT2", "2.0", on="2026-11-02")
+    heat(cli, "PT1", "8.0", on="2023-11-01")
+    heat(cli, "PT2", "2.0", on="2023-11-02")
     result = cli.ok("protein", "test", "void", "PT2", "--reason", "wrong lot")
     assert result["test"]["status"] == "void"
     assert result["stability"] == "unstable"
@@ -251,7 +251,7 @@ def test_trial_ladder_minimum_effective_dose(cli: Cli) -> None:
     assert result["minimum_effective_dose_g_l"] == "0.6"
     # A lower stable rung does.
     result = cli.ok(
-        *trial_argv("BT5", dose_g_l="0.5", delta_ntu="1.8", on="2026-11-04")
+        *trial_argv("BT5", dose_g_l="0.5", delta_ntu="1.8", on="2023-11-04")
     )
     assert result["minimum_effective_dose_g_l"] == "0.5"
     listed = cli.ok("protein", "trial", "list", "--lot", "L26-CHA")["trials"]
@@ -289,8 +289,8 @@ def test_trial_validation_and_anchors(cli: Cli) -> None:
     err = cli.fails(2, *trial_argv("BT2", dose_g_l="0.4", delta_ntu="0.9"))
     assert "already fines" in err["message"]
     # Same dose on another day is a new rung, not a duplicate.
-    cli.ok(*trial_argv("BT2", dose_g_l="0.4", delta_ntu="0.9", on="2026-11-04"))
-    err = cli.fails(1, *trial_argv("bt1", dose_g_l="0.9", on="2026-11-05"))
+    cli.ok(*trial_argv("BT2", dose_g_l="0.4", delta_ntu="0.9", on="2023-11-04"))
+    err = cli.fails(1, *trial_argv("bt1", dose_g_l="0.9", on="2023-11-05"))
     assert "already exists" in err["message"]
 
 
@@ -310,7 +310,7 @@ def test_treatment_dose_caps(cli: Cli) -> None:
         assert "house cap" in err["message"]
     cli.fails(2, *treat_argv("PX9", dose_g_l="0"))
     cli.fails(2, *treat_argv("PX10", budget="-5"))
-    cli.fails(2, *treat_argv("PX11", due="2026-11-01"))  # before planned
+    cli.fails(2, *treat_argv("PX11", due="2023-11-01"))  # before planned
     result = cli.ok(*treat_argv("PR1", kind="isinglass", dose_g_l="0.05", budget="120"))
     assert result["treatment"]["dose_g_l"] == "0.05"
     assert result["treatment"]["agent_total_g"] == "100"
@@ -359,12 +359,12 @@ def test_below_minimum_and_red_lot_gates(cli: Cli) -> None:
 
 def test_treatment_lifecycle_and_unverified_state(cli: Cli) -> None:
     seed(cli)
-    heat(cli, "PT1", "9.0", on="2026-11-01")
+    heat(cli, "PT1", "9.0", on="2023-11-01")
     cli.ok(*trial_argv("BT1", dose_g_l="0.6", delta_ntu="1.0"))
     cli.ok(
-        *treat_argv("PR1", dose_g_l="0.6", budget="300", due="2026-11-10", trial="BT1")
+        *treat_argv("PR1", dose_g_l="0.6", budget="300", due="2023-11-10", trial="BT1")
     )
-    cli.fails(2, "protein", "treat", "done", "PR1", "--on", "2026-11-01")
+    cli.fails(2, "protein", "treat", "done", "PR1", "--on", "2023-11-01")
     result = cli.ok(
         "protein",
         "treat",
@@ -373,7 +373,7 @@ def test_treatment_lifecycle_and_unverified_state(cli: Cli) -> None:
         "--actual-cost",
         "280",
         "--on",
-        "2026-11-06",
+        "2023-11-06",
     )
     treatment = result["treatment"]
     assert treatment["status"] == "done"
@@ -387,16 +387,16 @@ def test_treatment_lifecycle_and_unverified_state(cli: Cli) -> None:
     assert "not planned" in err["message"]
     cli.fails(1, "protein", "treat", "cancel", "PR1", "--reason", "x")
     # A retest after fining proves the lot.
-    result = heat(cli, "PT2", "2.2", on="2026-11-08")
+    result = heat(cli, "PT2", "2.2", on="2023-11-08")
     assert result["stability"] == "stable"
-    cli.ok(*treat_argv("PR2", dose_g_l="1.4", on="2026-11-09"))
-    result = cli.ok("protein", "treat", "done", "PR2", "--on", "2026-11-09")
+    cli.ok(*treat_argv("PR2", dose_g_l="1.4", on="2023-11-09"))
+    result = cli.ok("protein", "treat", "done", "PR2", "--on", "2023-11-09")
     assert result["treatment"]["stripping_risk"] is True
     assert result["treatment"]["actual_cost"] is None  # no budget recorded
-    cli.ok(*treat_argv("PR3", dose_g_l="0.6", budget="100", on="2026-11-10"))
-    result = cli.ok("protein", "treat", "done", "PR3", "--on", "2026-11-10")
+    cli.ok(*treat_argv("PR3", dose_g_l="0.6", budget="100", on="2023-11-10"))
+    result = cli.ok("protein", "treat", "done", "PR3", "--on", "2023-11-10")
     assert result["treatment"]["actual_cost"] == "$100.00"  # defaults to budget
-    cli.ok(*treat_argv("PR4", dose_g_l="0.6", on="2026-11-11"))
+    cli.ok(*treat_argv("PR4", dose_g_l="0.6", on="2023-11-11"))
     result = cli.ok("protein", "treat", "cancel", "PR4", "--reason", "lot blended away")
     assert result["treatment"]["status"] == "cancelled"
     cli.fails(2, "protein", "treat", "cancel", "NOPE", "--reason", "x")
@@ -427,8 +427,8 @@ def test_lot_view(cli: Cli) -> None:
     cli.ok(*trial_argv("BT1", dose_g_l="0.4", delta_ntu="3.0"))
     cli.ok(*trial_argv("BT2", dose_g_l="0.6", delta_ntu="1.0"))
     cli.ok(*treat_argv("PR1", dose_g_l="0.6", budget="300"))
-    cli.ok("protein", "treat", "done", "PR1", "--on", "2026-11-06")
-    cli.ok(*treat_argv("PR2", dose_g_l="0.6", budget="150", on="2026-11-07"))
+    cli.ok("protein", "treat", "done", "PR1", "--on", "2023-11-06")
+    cli.ok(*treat_argv("PR2", dose_g_l="0.6", budget="150", on="2023-11-07"))
     view = cli.ok("protein", "lot", "--lot", "L26-CHA")
     assert view["lot"]["code"] == "L26-CHA"
     assert view["lot"]["volume_l"] == "2000"
@@ -461,23 +461,23 @@ def test_report_across_ageing_and_ready_lots(cli: Cli) -> None:
             "PR1",
             dose_g_l="0.8",
             budget="200",
-            due="2026-11-04",
+            due="2023-11-04",
             override_reason="no stable rung yet",
-            on="2026-11-03",
+            on="2023-11-03",
         )
     )
-    cli.ok("protein", "treat", "done", "PR1", "--on", "2026-11-05")
+    cli.ok("protein", "treat", "done", "PR1", "--on", "2023-11-05")
     cli.ok(
         *treat_argv(
             "PR2",
             lot="L26-RIE",
             dose_g_l="0.5",
             budget="90",
-            due="2026-11-04",
-            on="2026-11-03",
+            due="2023-11-04",
+            on="2023-11-03",
         )
     )
-    report = cli.ok("protein", "report", "--as-of", "2026-11-06")
+    report = cli.ok("protein", "report", "--as-of", "2023-11-06")
     assert report["lots_considered"] == 3
     assert report["lots_by_stability"] == {
         "stable": 1,

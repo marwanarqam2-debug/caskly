@@ -27,7 +27,7 @@ def _seed(cli: Cli) -> None:
         "--queen-year",
         "2024",
         "--on",
-        "2025-04-01",
+        "2023-04-01",
     )
     cli.ok(
         "apiary",
@@ -40,7 +40,7 @@ def _seed(cli: Cli) -> None:
         "--queen-year",
         "2023",
         "--on",
-        "2025-04-01",
+        "2023-04-01",
     )
 
 
@@ -73,13 +73,13 @@ def test_queenless_detection_and_recovery(cli: Cli) -> None:
         "--stores-frames",
         "6",
         "--on",
-        "2025-05-01",
+        "2023-05-01",
     )
     assert seen["hive"]["status"] == "active"
     # Neither queen nor eggs: the hive reads queenless.
-    lost = _inspect(cli, "H1", "2025-05-20")
+    lost = _inspect(cli, "H1", "2023-05-20")
     assert lost["hive"]["status"] == "queenless"
-    report = cli.ok("apiary", "report", "--on", "2025-05-21")
+    report = cli.ok("apiary", "report", "--on", "2023-05-21")
     assert report["queenless"] == ["H1"]
     # Eggs alone mean she was laying within three days: active again.
     back = cli.ok(
@@ -92,7 +92,7 @@ def test_queenless_detection_and_recovery(cli: Cli) -> None:
         "--stores-frames",
         "6",
         "--on",
-        "2025-05-27",
+        "2023-05-27",
     )
     assert back["hive"]["status"] == "active"
 
@@ -111,10 +111,10 @@ def test_varroa_alert_clears_on_treatment(cli: Cli) -> None:
         "--varroa-per-100",
         "4.5",
         "--on",
-        "2025-08-01",
+        "2023-08-01",
     )
     assert hot["inspection"]["varroa_alert"] is True
-    report = cli.ok("apiary", "report", "--on", "2025-08-02")
+    report = cli.ok("apiary", "report", "--on", "2023-08-02")
     assert report["varroa_alerts"] == ["H1"]
     treated = cli.ok(
         "apiary",
@@ -125,12 +125,12 @@ def test_varroa_alert_clears_on_treatment(cli: Cli) -> None:
         "--withholding-days",
         "14",
         "--on",
-        "2025-08-03",
+        "2023-08-03",
     )
     assert treated["hive"]["varroa_alert"] is False
-    assert treated["treatment"]["withholding_until"] == "2025-08-17"
+    assert treated["treatment"]["withholding_until"] == "2023-08-17"
     # A later low count keeps the alert off; a new high one re-arms it.
-    _inspect(cli, "H1", "2025-09-01", varroa_per_100="1.2")
+    _inspect(cli, "H1", "2023-09-01", varroa_per_100="1.2")
     assert cli.ok("apiary", "show", "H1")["hive"]["varroa_alert"] is False
     cli.ok(
         "apiary",
@@ -144,7 +144,7 @@ def test_varroa_alert_clears_on_treatment(cli: Cli) -> None:
         "--varroa-per-100",
         "3",
         "--on",
-        "2025-10-01",
+        "2023-10-01",
     )
     assert cli.ok("apiary", "show", "H1")["hive"]["varroa_alert"] is True
 
@@ -163,7 +163,7 @@ def test_harvest_rules(cli: Cli) -> None:
         "--honey-kg",
         "40",
         "--on",
-        "2025-08-10",
+        "2023-08-10",
     )
     taken = cli.ok(
         "apiary",
@@ -174,7 +174,7 @@ def test_harvest_rules(cli: Cli) -> None:
         "--honey-kg",
         "24.5",
         "--on",
-        "2025-08-10",
+        "2023-08-10",
     )
     assert taken["harvest"]["kg_per_super"] == "12.25"
     assert taken["hive"]["supers_on"] == 1
@@ -189,7 +189,7 @@ def test_harvest_rules(cli: Cli) -> None:
         "--withholding-days",
         "30",
         "--on",
-        "2025-08-15",
+        "2023-08-15",
     )
     cli.fails(
         1,
@@ -201,7 +201,7 @@ def test_harvest_rules(cli: Cli) -> None:
         "--honey-kg",
         "10",
         "--on",
-        "2025-09-01",
+        "2023-09-01",
     )
     ok = cli.ok(
         "apiary",
@@ -212,12 +212,12 @@ def test_harvest_rules(cli: Cli) -> None:
         "--honey-kg",
         "11",
         "--on",
-        "2025-09-14",
+        "2023-09-14",
     )
     assert ok["hive"]["supers_on"] == 0
     # Queenless hives keep their stores.
     cli.ok("apiary", "supers", "H2", "--change", "2")
-    _inspect(cli, "H2", "2025-08-20")
+    _inspect(cli, "H2", "2023-08-20")
     cli.fails(
         1,
         "apiary",
@@ -228,7 +228,7 @@ def test_harvest_rules(cli: Cli) -> None:
         "--honey-kg",
         "9",
         "--on",
-        "2025-08-25",
+        "2023-08-25",
     )
     # Removing more supers than present is refused.
     cli.fails(1, "apiary", "supers", "H2", "--change", "-3")
@@ -236,7 +236,7 @@ def test_harvest_rules(cli: Cli) -> None:
 
 def test_queen_events_and_hive_end(cli: Cli) -> None:
     _seed(cli)
-    _inspect(cli, "H2", "2025-05-01")
+    _inspect(cli, "H2", "2023-05-01")
     assert cli.ok("apiary", "show", "H2")["hive"]["status"] == "queenless"
     requeened = cli.ok(
         "apiary",
@@ -247,13 +247,13 @@ def test_queen_events_and_hive_end(cli: Cli) -> None:
         "--queen-line",
         "Carniolan",
         "--queen-year",
-        "2025",
+        "2023",
         "--on",
-        "2025-05-10",
+        "2023-05-10",
     )
     assert requeened["hive"]["status"] == "active"
     assert requeened["hive"]["queen_line"] == "Carniolan"
-    assert requeened["hive"]["queen_year"] == 2025
+    assert requeened["hive"]["queen_year"] == 2023
     cli.ok(
         "apiary",
         "queen-event",
@@ -261,7 +261,7 @@ def test_queen_events_and_hive_end(cli: Cli) -> None:
         "--event",
         "swarm",
         "--on",
-        "2025-05-15",
+        "2023-05-15",
     )
     ended = cli.ok(
         "apiary",
@@ -272,7 +272,7 @@ def test_queen_events_and_hive_end(cli: Cli) -> None:
         "--reason",
         "winter loss, isolation starvation",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     assert ended["hive"]["status"] == "dead"
     assert ended["hive"]["supers_on"] == 0
@@ -287,7 +287,7 @@ def test_queen_events_and_hive_end(cli: Cli) -> None:
         "--stores-frames",
         "0",
         "--on",
-        "2026-02-10",
+        "2023-02-10",
     )
     cli.fails(
         1,
@@ -299,7 +299,7 @@ def test_queen_events_and_hive_end(cli: Cli) -> None:
         "--reason",
         "again",
     )
-    report = cli.ok("apiary", "report", "--on", "2026-02-15")
+    report = cli.ok("apiary", "report", "--on", "2023-02-15")
     assert report["dead"] == 1
     assert report["loss_percent"] == 50.0
 
@@ -316,12 +316,12 @@ def test_overdue_and_listing(cli: Cli) -> None:
         "--stores-frames",
         "6",
         "--on",
-        "2025-05-01",
+        "2023-05-01",
     )
-    report = cli.ok("apiary", "report", "--on", "2025-07-01")
+    report = cli.ok("apiary", "report", "--on", "2023-07-01")
     # H1 last seen 61 days ago, H2 never: both overdue.
     assert sorted(report["inspection_overdue"]) == ["H1", "H2"]
-    listed = cli.ok("apiary", "list", "--site", "HEDGE", "--on", "2025-05-02")
+    listed = cli.ok("apiary", "list", "--site", "HEDGE", "--on", "2023-05-02")
     assert listed["count"] == 2
     h1 = [h for h in listed["hives"] if h["code"] == "H1"][0]
     assert h1["days_since_inspection"] == 1
@@ -335,7 +335,7 @@ def test_overdue_and_listing(cli: Cli) -> None:
         "--site",
         "HEDGE",
         "--on",
-        "2025-04-02",
+        "2023-04-02",
     )
     # Inspection before establishment is nonsense input.
     cli.fails(
@@ -348,5 +348,5 @@ def test_overdue_and_listing(cli: Cli) -> None:
         "--stores-frames",
         "1",
         "--on",
-        "2025-03-01",
+        "2023-03-01",
     )

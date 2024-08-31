@@ -17,7 +17,7 @@ def stocked(cli: Cli, cases: int = 100) -> None:
         "--name",
         "Estate Red",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ready",
         "--volume-l",
@@ -102,7 +102,7 @@ def test_order_reserves_ships_and_invoices(cli: Cli) -> None:
     # Invoice only after shipping.
     err = cli.fails(1, "invoice", "add", "INV1", "--order", "ORD1")
     assert err["error"] == "illegal_transition"
-    cli.ok("order", "ship", "ORD1", "--on", "2026-12-21")
+    cli.ok("order", "ship", "ORD1", "--on", "2023-12-21")
     stock = cli.ok("stock", "show", "BOT1")["stock"]
     assert stock["cases_on_hand"] == 80
     assert stock["cases_reserved"] == 0
@@ -116,13 +116,13 @@ def test_order_reserves_ships_and_invoices(cli: Cli) -> None:
         "--tax-pct",
         "20",
         "--issued-on",
-        "2026-12-21",
+        "2023-12-21",
     )["invoice"]
     assert invoice["subtotal"] == "$3,600.00"
     assert invoice["discount"] == "$360.00"
     assert invoice["tax"] == "$648.00"  # 20% of discounted 3240
     assert invoice["total"] == "$3,888.00"
-    assert invoice["due_on"] == "2027-01-20"  # issued + 30 days
+    assert invoice["due_on"] == "2024-01-20"  # issued + 30 days
     assert invoice["effective_status"] == "issued"
     # One invoice per order.
     err = cli.fails(1, "invoice", "add", "INV2", "--order", "ORD1")
@@ -135,7 +135,7 @@ def test_order_reserves_ships_and_invoices(cli: Cli) -> None:
         "--amount",
         "1000",
         "--on",
-        "2026-12-22",
+        "2023-12-22",
         "--method",
         "bank",
         "--reference",
@@ -144,7 +144,7 @@ def test_order_reserves_ships_and_invoices(cli: Cli) -> None:
     assert paid["status"] == "partially_paid"
     assert paid["balance"] == "$2,888.00"
     # Overdue is derived from the due date.
-    shown = cli.ok("invoice", "show", "INV1", "--as-of", "2027-02-01")["invoice"]
+    shown = cli.ok("invoice", "show", "INV1", "--as-of", "2024-02-01")["invoice"]
     assert shown["overdue"] is True
     assert shown["effective_status"] == "overdue"
     overdue = cli.ok(
@@ -153,7 +153,7 @@ def test_order_reserves_ships_and_invoices(cli: Cli) -> None:
         "--status",
         "overdue",
         "--as-of",
-        "2027-02-01",
+        "2024-02-01",
     )["invoices"]
     assert [inv["code"] for inv in overdue] == ["INV1"]
 
@@ -167,15 +167,15 @@ def test_order_reserves_ships_and_invoices(cli: Cli) -> None:
         "--amount",
         "2888",
         "--on",
-        "2027-02-02",
+        "2024-02-02",
     )["invoice"]
     assert settled["status"] == "paid"
     assert settled["balance"] == "$0.00"
     err = cli.fails(1, "invoice", "pay", "INV1", "--amount", "1")
     assert err["error"] == "illegal_transition"
 
-    cli.ok("order", "deliver", "ORD1", "--on", "2026-12-23")
-    summary = cli.ok("sales", "--as-of", "2027-02-03")
+    cli.ok("order", "deliver", "ORD1", "--on", "2023-12-23")
+    summary = cli.ok("sales", "--as-of", "2024-02-03")
     assert summary["invoiced"] == "$3,888.00"
     assert summary["collected"] == "$3,888.00"
     assert summary["outstanding"] == "$0.00"
@@ -303,7 +303,7 @@ def test_invoice_dates_and_discount_rounding(cli: Cli) -> None:
     assert order["discount"] == "$7.50"
     assert order["total"] == "$92.49"
     cli.ok("order", "confirm", "ORD1")
-    cli.ok("order", "ship", "ORD1", "--on", "2026-12-21")
+    cli.ok("order", "ship", "ORD1", "--on", "2023-12-21")
     err = cli.fails(
         2,
         "invoice",
@@ -312,9 +312,9 @@ def test_invoice_dates_and_discount_rounding(cli: Cli) -> None:
         "--order",
         "ORD1",
         "--issued-on",
-        "2026-12-21",
+        "2023-12-21",
         "--due-on",
-        "2026-12-01",
+        "2023-12-01",
     )
     assert err["error"] == "validation_error"
     cli.ok(
@@ -324,9 +324,9 @@ def test_invoice_dates_and_discount_rounding(cli: Cli) -> None:
         "--order",
         "ORD1",
         "--issued-on",
-        "2026-12-21",
+        "2023-12-21",
         "--due-on",
-        "2027-01-05",
+        "2024-01-05",
     )
     err = cli.fails(
         2,
@@ -336,7 +336,7 @@ def test_invoice_dates_and_discount_rounding(cli: Cli) -> None:
         "--amount",
         "10",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )
     assert "before the invoice was issued" in err["message"]
 
@@ -348,7 +348,7 @@ def test_batched_customer_and_order_lists_match_shows(cli: Cli) -> None:
     trade_customer(cli)
     draft_order(cli)  # ORD1: 20 cases, 10% off $180 -> $3,240
     cli.ok("order", "confirm", "ORD1")
-    cli.ok("order", "ship", "ORD1", "--on", "2026-12-21")
+    cli.ok("order", "ship", "ORD1", "--on", "2023-12-21")
     cli.ok(
         "invoice",
         "add",
@@ -358,9 +358,9 @@ def test_batched_customer_and_order_lists_match_shows(cli: Cli) -> None:
         "--tax-pct",
         "20",
         "--issued-on",
-        "2026-12-21",
+        "2023-12-21",
     )
-    cli.ok("invoice", "pay", "INV1", "--amount", "1000", "--on", "2026-12-22")
+    cli.ok("invoice", "pay", "INV1", "--amount", "1000", "--on", "2023-12-22")
     # A second, uninvoiced confirmed order for the same customer and
     # a quiet customer with no orders at all.
     draft_order(cli, code="ORD2", cases="5", price="100", discount=None)

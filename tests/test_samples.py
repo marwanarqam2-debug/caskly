@@ -19,7 +19,7 @@ def recipient(
         "--channel",
         channel,
         "--on",
-        "2026-01-05",
+        "2023-01-05",
     ]
     if cap:
         argv += ["--annual-cap", cap]
@@ -31,7 +31,7 @@ def request(
     code: str = "SMP1",
     recipient_code: str = "DIST1",
     bottles: str = "6",
-    on: str = "2026-01-10",
+    on: str = "2023-01-10",
     repeat_reason: str | None = None,
 ) -> dict:
     argv = [
@@ -55,8 +55,8 @@ def request(
     return cli.ok(*argv)["request"]
 
 
-def dispatched(cli: Cli, code: str = "SMP1", on: str = "2026-01-15") -> dict:
-    cli.ok("sample", "request", "approve", code, "--on", "2026-01-12")
+def dispatched(cli: Cli, code: str = "SMP1", on: str = "2023-01-15") -> dict:
+    cli.ok("sample", "request", "approve", code, "--on", "2023-01-12")
     return cli.ok(
         "sample",
         "request",
@@ -79,12 +79,12 @@ def test_recipient_and_request_lifecycle(cli: Cli) -> None:
     req = request(cli)
     assert req["status"] == "requested"
     assert req["stock_code"] == "BOT1"
-    assert req["vintage"] == 2026
+    assert req["vintage"] == 2023
     assert req["total_cost"] is None
     sent = dispatched(cli)
     assert sent["status"] == "dispatched"
     assert sent["cases_broken"] == 1  # 6 bottles out of a 12-case
-    assert sent["follow_up_due"] == "2026-02-05"  # 21 days on
+    assert sent["follow_up_due"] == "2023-02-05"  # 21 days on
     assert sent["total_cost_cents"] == 6 * 950 + 1400
     stock = cli.ok("stock", "show", "BOT1")["stock"]
     assert stock["cases_on_hand"] == 9
@@ -97,10 +97,10 @@ def test_recipient_and_request_lifecycle(cli: Cli) -> None:
         "--outcome",
         "listed",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )["request"]
     assert outcome["outcome"] == "listed"
-    shown = cli.ok("sample", "recipient", "show", "DIST1", "--year", "2026")[
+    shown = cli.ok("sample", "recipient", "show", "DIST1", "--year", "2023")[
         "recipient"
     ]
     assert shown["committed_bottles"] == 6
@@ -125,14 +125,14 @@ def test_duplicate_guard_and_repeat_reason(cli: Cli) -> None:
         "--bottles",
         "2",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     assert dup["error"] == "conflict"
     again = request(
         cli,
         "SMP2",
         bottles="2",
-        on="2026-02-01",
+        on="2023-02-01",
         repeat_reason="second buyer at the same distributor",
     )
     assert again["repeat_reason"].startswith("second buyer")
@@ -140,7 +140,7 @@ def test_duplicate_guard_and_repeat_reason(cli: Cli) -> None:
     # the earlier ones are closed.
     cli.ok("sample", "request", "decline", "SMP1", "--reason", "not this season")
     cli.ok("sample", "request", "cancel", "SMP2", "--reason", "buyer left")
-    later = request(cli, "SMP3", bottles="2", on="2026-06-01")
+    later = request(cli, "SMP3", bottles="2", on="2023-06-01")
     assert later["status"] == "requested"
 
 
@@ -149,10 +149,10 @@ def test_annual_cap_checked_at_approval_and_dispatch(cli: Cli) -> None:
     recipient(cli, cap="8")
     request(cli, "SMP1", bottles="6")
     request(
-        cli, "SMP2", bottles="6", on="2026-01-11", repeat_reason="different region team"
+        cli, "SMP2", bottles="6", on="2023-01-11", repeat_reason="different region team"
     )
-    cli.ok("sample", "request", "approve", "SMP1", "--on", "2026-01-12")
-    over = cli.fails(1, "sample", "request", "approve", "SMP2", "--on", "2026-01-12")
+    cli.ok("sample", "request", "approve", "SMP1", "--on", "2023-01-12")
+    over = cli.fails(1, "sample", "request", "approve", "SMP2", "--on", "2023-01-12")
     assert over["error"] == "conflict"
     assert "cap is 8" in over["message"]
     # A smaller request that fits the remaining 2 bottles approves.
@@ -160,11 +160,11 @@ def test_annual_cap_checked_at_approval_and_dispatch(cli: Cli) -> None:
         cli,
         "SMP3",
         bottles="2",
-        on="2026-01-12",
+        on="2023-01-12",
         repeat_reason="top-up for the same pitch",
     )
-    cli.ok("sample", "request", "approve", "SMP3", "--on", "2026-01-13")
-    listed = cli.ok("sample", "recipient", "list", "--year", "2026")["recipients"]
+    cli.ok("sample", "request", "approve", "SMP3", "--on", "2023-01-13")
+    listed = cli.ok("sample", "recipient", "list", "--year", "2023")["recipients"]
     assert listed[0]["committed_bottles"] == 8
     assert listed[0]["cap_remaining"] == 0
 
@@ -188,7 +188,7 @@ def test_dispatch_never_touches_reserved_cases(cli: Cli) -> None:
     )
     cli.ok("order", "confirm", "ORD1")
     request(cli, bottles="4")
-    cli.ok("sample", "request", "approve", "SMP1", "--on", "2026-01-12")
+    cli.ok("sample", "request", "approve", "SMP1", "--on", "2023-01-12")
     short = cli.fails(
         1,
         "sample",
@@ -198,7 +198,7 @@ def test_dispatch_never_touches_reserved_cases(cli: Cli) -> None:
         "--bottle-cost",
         "9",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )
     assert short["error"] == "insufficient_quantity"
     still = cli.ok("sample", "request", "show", "SMP1")["request"]
@@ -219,7 +219,7 @@ def test_state_machine_and_validation(cli: Cli) -> None:
         "--bottle-cost",
         "9",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )
     cli.fails(
         1,
@@ -230,15 +230,15 @@ def test_state_machine_and_validation(cli: Cli) -> None:
         "--outcome",
         "listed",
         "--on",
-        "2026-01-20",
+        "2023-01-20",
     )
     # Approval before the request date is unusable input.
-    cli.fails(2, "sample", "request", "approve", "SMP1", "--on", "2026-01-01")
+    cli.fails(2, "sample", "request", "approve", "SMP1", "--on", "2023-01-01")
     sent = dispatched(cli)
     assert sent["status"] == "dispatched"
     # Dispatched cannot be cancelled or re-approved.
     cli.fails(1, "sample", "request", "cancel", "SMP1", "--reason", "oops")
-    cli.fails(1, "sample", "request", "approve", "SMP1", "--on", "2026-01-16")
+    cli.fails(1, "sample", "request", "approve", "SMP1", "--on", "2023-01-16")
     # Score rules: distributor outcomes take no score.
     cli.fails(
         2,
@@ -251,7 +251,7 @@ def test_state_machine_and_validation(cli: Cli) -> None:
         "--score",
         "90",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     cli.fails(
         2,
@@ -264,7 +264,7 @@ def test_state_machine_and_validation(cli: Cli) -> None:
         "--score",
         "90",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     # Outcome before dispatch date.
     cli.fails(
@@ -276,7 +276,7 @@ def test_state_machine_and_validation(cli: Cli) -> None:
         "--outcome",
         "listed",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
     # Bottle bounds and unknown references.
     cli.fails(
@@ -292,7 +292,7 @@ def test_state_machine_and_validation(cli: Cli) -> None:
         "--bottles",
         "25",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )
     cli.fails(
         2,
@@ -307,7 +307,7 @@ def test_state_machine_and_validation(cli: Cli) -> None:
         "--bottles",
         "2",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )
     cli.fails(
         2,
@@ -339,7 +339,7 @@ def test_press_scores_and_blocking(cli: Cli) -> None:
         "--outcome",
         "reviewed",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     reviewed = cli.ok(
         "sample",
@@ -351,7 +351,7 @@ def test_press_scores_and_blocking(cli: Cli) -> None:
         "--score",
         "92",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )["request"]
     assert reviewed["score"] == 92
     blocked = cli.ok(
@@ -376,7 +376,7 @@ def test_press_scores_and_blocking(cli: Cli) -> None:
         "--bottles",
         "2",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     )
     assert cli.ok("sample", "recipient", "list")["recipients"] == []
     assert (
@@ -401,12 +401,12 @@ def test_report_conversion_cost_and_overdue(cli: Cli) -> None:
         "--outcome",
         "ordered",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
-    request(cli, "SMP2", recipient_code="CRITIC1", bottles="2", on="2026-01-11")
-    dispatched(cli, "SMP2", on="2026-01-16")
-    request(cli, "SMP3", bottles="4", on="2026-01-20", repeat_reason="second region")
-    report = cli.ok("sample", "report", "--year", "2026", "--as-of", "2026-03-01")
+    request(cli, "SMP2", recipient_code="CRITIC1", bottles="2", on="2023-01-11")
+    dispatched(cli, "SMP2", on="2023-01-16")
+    request(cli, "SMP3", bottles="4", on="2023-01-20", repeat_reason="second region")
+    report = cli.ok("sample", "report", "--year", "2023", "--as-of", "2023-03-01")
     assert report["dispatched_requests"] == 2
     assert report["conversions"] == 1
     assert report["conversion_pct"] == 50.0

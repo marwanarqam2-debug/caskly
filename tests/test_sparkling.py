@@ -25,7 +25,7 @@ def base_lot(
         "--name",
         "Base Wine",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         style,
         "--status",
@@ -40,7 +40,7 @@ def tirage(
     code: str = "SPK1",
     *,
     bottles: int = 1000,
-    on: str = "2026-01-15",
+    on: str = "2023-01-15",
     min_lees: int = 9,
     lot: str = "BASE26",
 ) -> dict:
@@ -60,7 +60,7 @@ def tirage(
 
 
 def aged_batch(cli: Cli) -> dict:
-    """1000 bottles on lees from 2026-01-15, ageing, gate met 2026-10-15."""
+    """1000 bottles on lees from 2023-01-15, ageing, gate met 2023-10-15."""
     cli.ok("init")
     base_lot(cli)
     batch = tirage(cli)
@@ -85,10 +85,10 @@ def test_sweetness_bands() -> None:
 
 
 def test_completed_months() -> None:
-    assert completed_months(date(2026, 1, 15), date(2026, 10, 14)) == 8
-    assert completed_months(date(2026, 1, 15), date(2026, 10, 15)) == 9
-    assert completed_months(date(2026, 1, 31), date(2027, 1, 30)) == 11
-    assert completed_months(date(2026, 6, 1), date(2026, 1, 1)) == 0
+    assert completed_months(date(2023, 1, 15), date(2023, 10, 14)) == 8
+    assert completed_months(date(2023, 1, 15), date(2023, 10, 15)) == 9
+    assert completed_months(date(2023, 1, 31), date(2024, 1, 30)) == 11
+    assert completed_months(date(2023, 6, 1), date(2023, 1, 1)) == 0
 
 
 def test_tirage_deducts_lot_volume(cli: Cli) -> None:
@@ -187,7 +187,7 @@ def test_lees_gate_blocks_riddling_then_override_records(cli: Cli) -> None:
         "--bottles-turned",
         "1000",
         "--on",
-        "2026-06-15",
+        "2023-06-15",
     )
     assert result["error"] == "illegal_transition"
     assert "5 months" in result["message"]
@@ -198,7 +198,7 @@ def test_lees_gate_blocks_riddling_then_override_records(cli: Cli) -> None:
         "--bottles-turned",
         "1000",
         "--on",
-        "2026-06-15",
+        "2023-06-15",
         "--override-reason",
         "early release for club shipment",
     )["batch"]
@@ -209,14 +209,14 @@ def test_lees_gate_blocks_riddling_then_override_records(cli: Cli) -> None:
     assert any(entry["details"].get("override_reason") for entry in audit)
     # The recorded override also covers disgorging under the minimum.
     batch = cli.ok(
-        "sparkling", "disgorge", "SPK1", "--bottles", "100", "--on", "2026-07-01"
+        "sparkling", "disgorge", "SPK1", "--bottles", "100", "--on", "2023-07-01"
     )["batch"]
     assert batch["disgorged_bottles"] == 100
 
 
 def test_full_lifecycle_to_finished(cli: Cli) -> None:
     aged_batch(cli)
-    shown = cli.ok("sparkling", "show", "SPK1", "--as-of", "2026-10-15")["batch"]
+    shown = cli.ok("sparkling", "show", "SPK1", "--as-of", "2023-10-15")["batch"]
     assert shown["lees_age_months"] == 9
     assert shown["lees_gate_met"] is True
     batch = cli.ok(
@@ -228,7 +228,7 @@ def test_full_lifecycle_to_finished(cli: Cli) -> None:
         "--method",
         "hand",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )["batch"]
     assert batch["status"] == "riddling"
     assert batch["bottles_turned_total"] == 1000
@@ -243,7 +243,7 @@ def test_full_lifecycle_to_finished(cli: Cli) -> None:
         "--reason",
         "dropped pupitre",
         "--on",
-        "2026-10-21",
+        "2023-10-21",
     )["batch"]
     assert batch["remaining_on_lees"] == 988
     assert batch["losses"][0]["stage"] == "riddling"
@@ -257,14 +257,14 @@ def test_full_lifecycle_to_finished(cli: Cli) -> None:
         "--dosage-g-l",
         "8",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
         "--loss-bottles",
         "3",
     )["batch"]
     assert batch["status"] == "disgorged"
     assert batch["sweetness"] == "brut"
     assert batch["remaining_on_lees"] == 485
-    cli.fails(1, "sparkling", "finish", "SPK1", "--on", "2026-11-02")
+    cli.fails(1, "sparkling", "finish", "SPK1", "--on", "2023-11-02")
     batch = cli.ok(
         "sparkling",
         "disgorge",
@@ -276,14 +276,14 @@ def test_full_lifecycle_to_finished(cli: Cli) -> None:
         "--closure",
         "crown",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )["batch"]
     assert batch["remaining_on_lees"] == 0
     assert batch["disgorged_bottles"] == 985
     assert batch["disgorge_yield_pct"] == 98.5
     assert len(batch["disgorgements"]) == 2
     assert batch["disgorgements"][1]["sweetness"] == "brut_nature"
-    batch = cli.ok("sparkling", "finish", "SPK1", "--on", "2026-12-05")["batch"]
+    batch = cli.ok("sparkling", "finish", "SPK1", "--on", "2023-12-05")["batch"]
     assert batch["status"] == "finished"
     cli.fails(1, "sparkling", "cancel", "SPK1", "--reason", "too late")
     cli.fails(1, "sparkling", "pressure", "SPK1", "--bar", "5.5")
@@ -292,7 +292,7 @@ def test_full_lifecycle_to_finished(cli: Cli) -> None:
 def test_disgorge_caps_and_riddle_first(cli: Cli) -> None:
     aged_batch(cli)
     cli.fails(
-        1, "sparkling", "disgorge", "SPK1", "--bottles", "10", "--on", "2027-01-01"
+        1, "sparkling", "disgorge", "SPK1", "--bottles", "10", "--on", "2024-01-01"
     )
     cli.ok(
         "sparkling",
@@ -301,7 +301,7 @@ def test_disgorge_caps_and_riddle_first(cli: Cli) -> None:
         "--bottles-turned",
         "1000",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )
     result = cli.fails(
         1,
@@ -313,7 +313,7 @@ def test_disgorge_caps_and_riddle_first(cli: Cli) -> None:
         "--loss-bottles",
         "2",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
     assert result["error"] == "insufficient_quantity"
     cli.fails(
@@ -324,7 +324,7 @@ def test_disgorge_caps_and_riddle_first(cli: Cli) -> None:
         "--bottles-turned",
         "1001",
         "--on",
-        "2026-10-21",
+        "2023-10-21",
     )
     cli.fails(
         2,
@@ -334,24 +334,24 @@ def test_disgorge_caps_and_riddle_first(cli: Cli) -> None:
         "--bottles-turned",
         "10",
         "--on",
-        "2025-12-01",
+        "2023-12-01",
     )
 
 
 def test_pressure_warnings(cli: Cli) -> None:
     aged_batch(cli)
     batch = cli.ok(
-        "sparkling", "pressure", "SPK1", "--bar", "5.8", "--on", "2026-05-01"
+        "sparkling", "pressure", "SPK1", "--bar", "5.8", "--on", "2023-05-01"
     )["batch"]
     assert batch["latest_pressure_bar"] == "5.8"
     assert not any("pressure" in w for w in batch["warnings"])
     batch = cli.ok(
-        "sparkling", "pressure", "SPK1", "--bar", "3.2", "--on", "2026-06-01"
+        "sparkling", "pressure", "SPK1", "--bar", "3.2", "--on", "2023-06-01"
     )["batch"]
     assert any("outside" in w for w in batch["warnings"])
     assert any("more than 1 bar" in w for w in batch["warnings"])
     cli.fails(2, "sparkling", "pressure", "SPK1", "--bar", "99")
-    cli.fails(2, "sparkling", "pressure", "SPK1", "--bar", "5", "--on", "2025-01-01")
+    cli.fails(2, "sparkling", "pressure", "SPK1", "--bar", "5", "--on", "2023-01-01")
 
 
 def test_loss_caps_and_stages(cli: Cli) -> None:
@@ -369,7 +369,7 @@ def test_loss_caps_and_stages(cli: Cli) -> None:
         "--reason",
         "crown seal failures",
         "--on",
-        "2026-01-20",
+        "2023-01-20",
     )["batch"]
     assert batch["losses"][0]["stage"] == "tirage"
     assert batch["remaining_on_lees"] == 96
@@ -390,7 +390,7 @@ def test_cancel_writes_off_without_restoring_lot(cli: Cli) -> None:
     aged_batch(cli)
     lot_before = cli.ok("lot", "show", "BASE26")["lot"]["volume_l"]
     batch = cli.ok(
-        "sparkling", "cancel", "SPK1", "--reason", "faulty yeast", "--on", "2026-03-01"
+        "sparkling", "cancel", "SPK1", "--reason", "faulty yeast", "--on", "2023-03-01"
     )["batch"]
     assert batch["status"] == "cancelled"
     assert batch["remaining_on_lees"] == 0
@@ -433,7 +433,7 @@ def test_report(cli: Cli) -> None:
         "--bottles-turned",
         "200",
         "--on",
-        "2026-01-20",
+        "2023-01-20",
     )
     cli.ok(
         "sparkling",
@@ -446,9 +446,9 @@ def test_report(cli: Cli) -> None:
         "--loss-bottles",
         "10",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
-    cli.ok("sparkling", "finish", "SPK2", "--on", "2026-02-10")
+    cli.ok("sparkling", "finish", "SPK2", "--on", "2023-02-10")
     cli.ok(
         "sparkling",
         "loss",
@@ -458,10 +458,10 @@ def test_report(cli: Cli) -> None:
         "--reason",
         "breakage in stack",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
     )
-    cli.ok("sparkling", "pressure", "SPK1", "--bar", "7.2", "--on", "2026-09-01")
-    report = cli.ok("sparkling", "report", "--as-of", "2026-10-15")
+    cli.ok("sparkling", "pressure", "SPK1", "--bar", "7.2", "--on", "2023-09-01")
+    report = cli.ok("sparkling", "report", "--as-of", "2023-10-15")
     assert report["batches"] == 2
     assert report["by_status"]["ageing_on_lees"]["batches"] == 1
     assert report["by_status"]["finished"]["disgorged_bottles"] == 190
@@ -495,7 +495,7 @@ def test_actor_required_for_mutations(cli: Cli) -> None:
 def test_dosage_extremes(cli: Cli, dosage: str, sweetness: str) -> None:
     aged_batch(cli)
     cli.ok(
-        "sparkling", "riddle", "SPK1", "--bottles-turned", "10", "--on", "2026-10-20"
+        "sparkling", "riddle", "SPK1", "--bottles-turned", "10", "--on", "2023-10-20"
     )
     batch = cli.ok(
         "sparkling",
@@ -506,7 +506,7 @@ def test_dosage_extremes(cli: Cli, dosage: str, sweetness: str) -> None:
         "--dosage-g-l",
         dosage,
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )["batch"]
     assert batch["sweetness"] == sweetness
     assert batch["dosage_g_per_l"] == dosage

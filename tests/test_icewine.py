@@ -19,10 +19,10 @@ def register(cli: Cli, code: str = "ICE1", **over: str) -> dict[str, Any]:
     flags = {
         "--block": "NORTH",
         "--variety": "Chardonnay",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--expected-kg": "4000",
         "--target-brix": "38",
-        "--on": "2026-10-15",
+        "--on": "2023-10-15",
     }
     flags.update(over)
     argv = ["icewine", "register", code]
@@ -45,7 +45,7 @@ def test_happy_path(cli: Cli) -> None:
         "--berry-brix",
         "30",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
     cli.ok(
         "icewine",
@@ -56,7 +56,7 @@ def test_happy_path(cli: Cli) -> None:
         "--berry-brix",
         "34",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )
     read = cli.ok(
         "icewine",
@@ -67,7 +67,7 @@ def test_happy_path(cli: Cli) -> None:
         "--berry-brix",
         "38",
         "--on",
-        "2027-01-05",
+        "2024-01-05",
     )["lot"]
     assert read["freeze_thaw_cycles"] == 1
     assert read["hanging_days"] == 82
@@ -80,7 +80,7 @@ def test_happy_path(cli: Cli) -> None:
         "--picked-kg",
         "2600",
         "--on",
-        "2027-01-06",
+        "2024-01-06",
     )["lot"]
     assert picked["status"] == "picked"
     assert picked["hanging_loss_pct"] == 35.0
@@ -97,7 +97,7 @@ def test_happy_path(cli: Cli) -> None:
         "--must-ta-g-l",
         "11",
         "--on",
-        "2027-01-06",
+        "2024-01-06",
     )["lot"]
     assert pressed["press_yield_l_per_kg"] == "0.2"
     assert pressed["earns_icewine_name"] is True
@@ -112,7 +112,7 @@ def test_happy_path(cli: Cli) -> None:
         "--residual-sugar-g-l",
         "200",
         "--on",
-        "2027-04-01",
+        "2024-04-01",
     )["lot"]
     assert finished["status"] == "finished"
 
@@ -128,7 +128,7 @@ def test_registration_floor(cli: Cli) -> None:
         "--variety",
         "Chardonnay",
         "--vintage",
-        "2026",
+        "2023",
         "--expected-kg",
         "1000",
         "--target-brix",
@@ -145,7 +145,7 @@ def test_registration_floor(cli: Cli) -> None:
         "--variety",
         "Chardonnay",
         "--vintage",
-        "2026",
+        "2023",
         "--expected-kg",
         "1000",
         "--target-brix",
@@ -163,13 +163,13 @@ def test_reading_rules_and_bird_risk(cli: Cli) -> None:
         "--variety",
         "Chardonnay",
         "--vintage",
-        "2026",
+        "2023",
         "--expected-kg",
         "2000",
         "--target-brix",
         "36",
         "--on",
-        "2026-10-15",
+        "2023-10-15",
     )
     cli.ok(
         "icewine",
@@ -178,7 +178,7 @@ def test_reading_rules_and_bird_risk(cli: Cli) -> None:
         "--berry-brix",
         "32",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
     # Brix does not fall while hanging.
     cli.fails(
@@ -189,9 +189,9 @@ def test_reading_rules_and_bird_risk(cli: Cli) -> None:
         "--berry-brix",
         "28",
         "--on",
-        "2026-11-10",
+        "2023-11-10",
     )
-    cli.fails(2, "icewine", "read", "ICE-OPEN", "--on", "2026-11-10")
+    cli.fails(2, "icewine", "read", "ICE-OPEN", "--on", "2023-11-10")
     cli.fails(
         1,
         "icewine",
@@ -200,9 +200,9 @@ def test_reading_rules_and_bird_risk(cli: Cli) -> None:
         "--temperature-c",
         "-2",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
-    report = cli.ok("icewine", "report", "--as-of", "2026-12-01")
+    report = cli.ok("icewine", "report", "--as-of", "2023-12-01")
     assert [lot["code"] for lot in report["bird_loss_risk"]] == ["ICE-OPEN"]
     assert report["hanging"] == 1
 
@@ -220,7 +220,7 @@ def test_pick_and_press_physics(cli: Cli) -> None:
         "--picked-kg",
         "2600",
         "--on",
-        "2027-01-06",
+        "2024-01-06",
     )
     # Picked weight cannot exceed what was registered hanging.
     cli.fails(
@@ -233,7 +233,7 @@ def test_pick_and_press_physics(cli: Cli) -> None:
         "--picked-kg",
         "4500",
         "--on",
-        "2027-01-06",
+        "2024-01-06",
     )
     cli.ok(
         "icewine",
@@ -244,7 +244,7 @@ def test_pick_and_press_physics(cli: Cli) -> None:
         "--picked-kg",
         "2600",
         "--on",
-        "2027-01-06",
+        "2024-01-06",
     )
     cli.fails(
         1,
@@ -254,7 +254,7 @@ def test_pick_and_press_physics(cli: Cli) -> None:
         "--temperature-c",
         "-10",
         "--on",
-        "2027-01-07",
+        "2024-01-07",
     )
     # Pressing thawed, and yield past the frozen ceiling.
     cli.fails(
@@ -269,7 +269,7 @@ def test_pick_and_press_physics(cli: Cli) -> None:
         "--must-brix",
         "38",
         "--on",
-        "2027-01-06",
+        "2024-01-06",
     )
     cli.fails(
         2,
@@ -283,7 +283,7 @@ def test_pick_and_press_physics(cli: Cli) -> None:
         "--must-brix",
         "38",
         "--on",
-        "2027-01-06",
+        "2024-01-06",
     )
     pressed = cli.ok(
         "icewine",
@@ -296,7 +296,7 @@ def test_pick_and_press_physics(cli: Cli) -> None:
         "--must-brix",
         "32",
         "--on",
-        "2027-01-06",
+        "2024-01-06",
     )["lot"]
     assert pressed["earns_icewine_name"] is False
 
@@ -312,7 +312,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--picked-kg",
         "2600",
         "--on",
-        "2027-01-06",
+        "2024-01-06",
     )
     cli.fails(
         1,
@@ -335,7 +335,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--must-brix",
         "38",
         "--on",
-        "2027-01-06",
+        "2024-01-06",
     )
     # Alcohol outside the band, dry finish, broken arithmetic.
     cli.fails(
@@ -390,7 +390,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--residual-sugar-g-l",
         "200",
         "--on",
-        "2027-04-01",
+        "2024-04-01",
     )["lot"]
     assert finished["status"] == "finished"
     cli.fails(1, "icewine", "discard", "ICE1", "--reason", "too late")
@@ -407,7 +407,7 @@ def test_under_floor_must_needs_override(cli: Cli) -> None:
         "--picked-kg",
         "2000",
         "--on",
-        "2027-01-06",
+        "2024-01-06",
     )
     cli.ok(
         "icewine",
@@ -420,7 +420,7 @@ def test_under_floor_must_needs_override(cli: Cli) -> None:
         "--must-brix",
         "32",
         "--on",
-        "2027-01-06",
+        "2024-01-06",
     )
     cli.fails(
         2,
@@ -443,7 +443,7 @@ def test_under_floor_must_needs_override(cli: Cli) -> None:
         "--override",
         "sold as late-harvest dessert wine",
         "--on",
-        "2027-04-01",
+        "2024-04-01",
     )["lot"]
     assert finished["status"] == "finished"
 
@@ -459,16 +459,16 @@ def test_listing_kinds_report(cli: Cli) -> None:
         "--berry-brix",
         "37",
         "--on",
-        "2027-01-05",
+        "2024-01-05",
     )
-    listed = cli.ok("icewine", "list", "--status", "hanging", "--as-of", "2027-01-05")[
+    listed = cli.ok("icewine", "list", "--status", "hanging", "--as-of", "2024-01-05")[
         "lots"
     ]
     assert [lot["code"] for lot in listed] == ["ICE1"]
     kinds = cli.ok("icewine", "kinds")
     assert kinds["must_brix_floor"] == "35"
     assert kinds["pick_temperature_max_c"] == "-8"
-    report = cli.ok("icewine", "report", "--as-of", "2027-01-05")
+    report = cli.ok("icewine", "report", "--as-of", "2024-01-05")
     assert [lot["code"] for lot in report["ready_by_brix"]] == ["ICE1"]
     discarded = cli.ok("icewine", "discard", "ICE1", "--reason", "rot took the block")[
         "lot"

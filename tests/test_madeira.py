@@ -21,12 +21,12 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
 def flags(**over: str) -> dict[str, str]:
     base = {
         "--vessel": "T1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--style": "boal",
         "--route": "estufagem",
         "--must-volume-l": "800",
         "--initial-sugar-g-l": "240",
-        "--on": "2026-09-01",
+        "--on": "2023-09-01",
     }
     base.update(over)
     return base
@@ -53,7 +53,7 @@ def fortify(cli: Cli, code: str = "MD1", **over: str) -> dict[str, Any]:
         "--residual-sugar-g-l": "95",
         "--spirit-volume-l": "90",
         "--spirit-alcohol-pct": "95",
-        "--on": "2026-09-10",
+        "--on": "2023-09-10",
     }
     base.update(over)
     argv = ["madeira", "fortify", code]
@@ -69,7 +69,7 @@ def fortify_fails(cli: Cli, code: str = "MD1", **over: str) -> None:
         "--residual-sugar-g-l": "95",
         "--spirit-volume-l": "90",
         "--spirit-alcohol-pct": "95",
-        "--on": "2026-09-10",
+        "--on": "2023-09-10",
     }
     base.update(over)
     argv = ["madeira", "fortify", code]
@@ -84,7 +84,7 @@ def finish(cli: Cli, code: str = "MD1", **over: str) -> dict[str, Any]:
         "--sugar-g-l": "100",
         "--va-g-l": "0.8",
         "--final-volume-l": "820",
-        "--on": "2028-09-15",
+        "--on": "2024-09-15",
     }
     base.update(over)
     argv = ["madeira", "finish", code]
@@ -99,7 +99,7 @@ def finish_fails(cli: Cli, code: str = "MD1", **over: str) -> None:
         "--sugar-g-l": "100",
         "--va-g-l": "0.8",
         "--final-volume-l": "820",
-        "--on": "2028-09-15",
+        "--on": "2024-09-15",
     }
     base.update(over)
     argv = ["madeira", "finish", code]
@@ -117,17 +117,17 @@ def test_happy_path_estufagem(cli: Cli) -> None:
     # (780 L at 8.5% + 90 L at 95%) / 870 L = 17.44%.
     assert lot["predicted_alcohol_pct"] == "17.44"
     assert lot["days_fermenting"] == 9
-    cli.fails(1, "madeira", "age", "MD1", "--on", "2026-09-12")
+    cli.fails(1, "madeira", "age", "MD1", "--on", "2023-09-12")
     lot = cli.ok(
-        "madeira", "heat", "MD1", "--temperature-c", "47", "--on", "2026-09-15"
+        "madeira", "heat", "MD1", "--temperature-c", "47", "--on", "2023-09-15"
     )["lot"]
     assert lot["status"] == "heating"
     lot = cli.ok(
-        "madeira", "read", "MD1", "--temperature-c", "48", "--on", "2026-10-15"
+        "madeira", "read", "MD1", "--temperature-c", "48", "--on", "2023-10-15"
     )["lot"]
     assert lot["out_of_band_readings"] == 0
-    cli.fails(2, "madeira", "age", "MD1", "--on", "2026-11-01")
-    lot = cli.ok("madeira", "age", "MD1", "--on", "2026-12-20")["lot"]
+    cli.fails(2, "madeira", "age", "MD1", "--on", "2023-11-01")
+    lot = cli.ok("madeira", "age", "MD1", "--on", "2023-12-20")["lot"]
     assert lot["status"] == "ageing"
     assert lot["days_heating"] == 96
     lot = finish(cli)["lot"]
@@ -158,7 +158,7 @@ def test_fortify_gates(cli: Cli) -> None:
     # Wine volume past the must.
     fortify_fails(cli, **{"--wine-volume-l": "850"})
     # Past the fortification window.
-    fortify_fails(cli, **{"--on": "2026-11-01"})
+    fortify_fails(cli, **{"--on": "2023-11-01"})
     lot = fortify(cli, **{"--residual-sugar-g-l": "60", "--override": "dry boal"})[
         "lot"
     ]
@@ -185,13 +185,13 @@ def test_canteiro_never_heats(cli: Cli) -> None:
     start(cli, "CA1", **{"--vessel": "C1", "--route": "canteiro"})
     fortify(cli, "CA1")
     cli.fails(
-        1, "madeira", "heat", "CA1", "--temperature-c", "47", "--on", "2026-09-15"
+        1, "madeira", "heat", "CA1", "--temperature-c", "47", "--on", "2023-09-15"
     )
-    lot = cli.ok("madeira", "age", "CA1", "--on", "2026-09-15")["lot"]
+    lot = cli.ok("madeira", "age", "CA1", "--on", "2023-09-15")["lot"]
     assert lot["status"] == "ageing"
     # A cold-cellar reading is out of band in the warm loft.
     lot = cli.ok(
-        "madeira", "read", "CA1", "--temperature-c", "18", "--on", "2027-01-15"
+        "madeira", "read", "CA1", "--temperature-c", "18", "--on", "2024-01-15"
     )["lot"]
     assert lot["out_of_band_readings"] == 1
     lot = finish(cli, "CA1")["lot"]
@@ -202,20 +202,20 @@ def test_heat_temperature_band(cli: Cli) -> None:
     start(cli)
     fortify(cli)
     cli.fails(
-        2, "madeira", "heat", "MD1", "--temperature-c", "40", "--on", "2026-09-15"
+        2, "madeira", "heat", "MD1", "--temperature-c", "40", "--on", "2023-09-15"
     )
     cli.fails(
-        2, "madeira", "heat", "MD1", "--temperature-c", "55", "--on", "2026-09-15"
+        2, "madeira", "heat", "MD1", "--temperature-c", "55", "--on", "2023-09-15"
     )
 
 
 def test_finish_gates(cli: Cli) -> None:
     start(cli)
     fortify(cli)
-    cli.ok("madeira", "heat", "MD1", "--temperature-c", "47", "--on", "2026-09-15")
-    cli.ok("madeira", "age", "MD1", "--on", "2026-12-20")
+    cli.ok("madeira", "heat", "MD1", "--temperature-c", "47", "--on", "2023-09-15")
+    cli.ok("madeira", "age", "MD1", "--on", "2023-12-20")
     # Two years from fortification not yet earned.
-    finish_fails(cli, **{"--on": "2028-01-15"})
+    finish_fails(cli, **{"--on": "2024-01-15"})
     finish_fails(cli, **{"--alcohol-pct": "19"})
     finish_fails(cli, **{"--sugar-g-l": "70"})
     # Sugar far above the fortification residue.
@@ -231,7 +231,7 @@ def test_finish_gates(cli: Cli) -> None:
 
 def test_readings_and_discard(cli: Cli) -> None:
     start(cli)
-    cli.fails(2, "madeira", "read", "MD1", "--on", "2026-09-05")
+    cli.fails(2, "madeira", "read", "MD1", "--on", "2023-09-05")
     cli.ok(
         "madeira",
         "read",
@@ -241,15 +241,15 @@ def test_readings_and_discard(cli: Cli) -> None:
         "--sugar-g-l",
         "180",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     cli.fails(
-        1, "madeira", "read", "MD1", "--temperature-c", "24", "--on", "2026-09-05"
+        1, "madeira", "read", "MD1", "--temperature-c", "24", "--on", "2023-09-05"
     )
     lot = cli.ok("madeira", "discard", "MD1", "--reason", "stuck ferment")["lot"]
     assert lot["status"] == "discarded"
     cli.fails(
-        1, "madeira", "read", "MD1", "--temperature-c", "24", "--on", "2026-09-06"
+        1, "madeira", "read", "MD1", "--temperature-c", "24", "--on", "2023-09-06"
     )
 
 
@@ -257,15 +257,15 @@ def test_list_kinds_report(cli: Cli) -> None:
     start(cli)
     start(cli, "CA1", **{"--vessel": "C1", "--route": "canteiro"})
     fortify(cli)
-    cli.ok("madeira", "heat", "MD1", "--temperature-c", "47", "--on", "2026-09-15")
-    cli.ok("madeira", "age", "MD1", "--on", "2026-12-20")
+    cli.ok("madeira", "heat", "MD1", "--temperature-c", "47", "--on", "2023-09-15")
+    cli.ok("madeira", "age", "MD1", "--on", "2023-12-20")
     finish(cli)
     lots = cli.ok("madeira", "list", "--route", "canteiro")["lots"]
     assert [entry["code"] for entry in lots] == ["CA1"]
     kinds = cli.ok("madeira", "kinds")
     assert kinds["min_heating_days"] == 90
     assert kinds["styles"]["malvasia"]["sugar_g_l"] == ["110", "160"]
-    report = cli.ok("madeira", "report", "--as-of", "2028-09-20")
+    report = cli.ok("madeira", "report", "--as-of", "2024-09-20")
     assert report["finished"] == 1
     assert report["finished_by_route"]["estufagem"] == 1
     assert report["finished_volume_l"] == "820"

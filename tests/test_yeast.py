@@ -25,13 +25,13 @@ def seed(cli: Cli) -> None:
             ["lot", "add", "L26-CAB"],
             {
                 "name": "North Cabernet",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": "red",
                 "variety": "Cabernet Sauvignon",
                 "status": "fermenting",
                 "volume_l": "2000",
                 "vessel": "T1",
-                "started_on": "2026-09-20",
+                "started_on": "2023-09-20",
             },
         )
     )
@@ -40,12 +40,12 @@ def seed(cli: Cli) -> None:
             ["lot", "add", "L26-CHA"],
             {
                 "name": "North Chardonnay",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": "white",
                 "variety": "Chardonnay",
                 "status": "must",
                 "volume_l": "1000",
-                "started_on": "2026-09-22",
+                "started_on": "2023-09-22",
             },
         )
     )
@@ -94,7 +94,7 @@ def plan(cli: Cli, code: str = "YI1", **flags: str | None) -> dict[str, Any]:
         "lot": "L26-CAB",
         "kind": "cultured",
         "role": "primary",
-        "planned_on": "2026-09-20",
+        "planned_on": "2023-09-20",
         "strain": "EC1118",
         "dose_g_hl": "25",
         "must_temp_c": "22",
@@ -110,7 +110,7 @@ def plan_fails(cli: Cli, code: str = "YIX", **flags: str | None) -> dict[str, An
         "lot": "L26-CAB",
         "kind": "cultured",
         "role": "primary",
-        "planned_on": "2026-09-20",
+        "planned_on": "2023-09-20",
         "strain": "EC1118",
         "dose_g_hl": "25",
         "must_temp_c": "22",
@@ -127,7 +127,7 @@ def rehydrate(cli: Cli, code: str = "YI1", **flags: str | None) -> dict[str, Any
         "minutes": "20",
         "protectant": "goferm",
         "acclimatisation_steps": "2",
-        "on": "2026-09-20",
+        "on": "2023-09-20",
     }
     merged.update(flags)
     return cli.ok(*argv(["yeast", "inoculation", "rehydrate", code], merged))[
@@ -172,7 +172,7 @@ def test_strain_retire_blocks_pitch(cli: Cli) -> None:
                 "lot": "L26-CAB",
                 "kind": "cultured",
                 "role": "primary",
-                "planned_on": "2026-09-20",
+                "planned_on": "2023-09-20",
                 "strain": "EC1118",
                 "dose_g_hl": "25",
             },
@@ -186,7 +186,7 @@ def test_inoculation_full_protocol(cli: Cli) -> None:
     view = plan(cli)
     assert view["status"] == "planned"
     assert view["total_grams"] == "500"  # 25 g/hL over 20 hL
-    cli.fails(1, "yeast", "inoculation", "pitch", "YI1", "--on", "2026-09-20")
+    cli.fails(1, "yeast", "inoculation", "pitch", "YI1", "--on", "2023-09-20")
     view = rehydrate(cli)
     assert view["status"] == "rehydrated"
     view = cli.ok(
@@ -197,7 +197,7 @@ def test_inoculation_full_protocol(cli: Cli) -> None:
         "--viability-pct",
         "95",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )["inoculation"]
     assert view["status"] == "inoculated"
     assert view["viability_pct"] == "95"
@@ -210,7 +210,7 @@ def test_inoculation_full_protocol(cli: Cli) -> None:
         "--current-brix",
         "24",
         "--on",
-        "2026-09-22",
+        "2023-09-22",
     )
     view = cli.ok(
         "yeast",
@@ -220,7 +220,7 @@ def test_inoculation_full_protocol(cli: Cli) -> None:
         "--current-brix",
         "21.5",
         "--on",
-        "2026-09-22",
+        "2023-09-22",
     )["inoculation"]
     assert view["status"] == "established"
     shown = cli.ok("yeast", "strain", "show", "EC1118")
@@ -275,14 +275,14 @@ def test_pitch_limits_and_override(cli: Cli) -> None:
     add_strain(cli)
     plan(cli, must_temp_c="34")
     rehydrate(cli)
-    cli.fails(2, "yeast", "inoculation", "pitch", "YI1", "--on", "2026-09-20")
+    cli.fails(2, "yeast", "inoculation", "pitch", "YI1", "--on", "2023-09-20")
     view = cli.ok(
         "yeast",
         "inoculation",
         "pitch",
         "YI1",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
         "--override-reason",
         "tank cooling on, falling fast",
     )["inoculation"]
@@ -294,11 +294,11 @@ def test_pitch_so2_and_low_brix(cli: Cli) -> None:
     add_strain(cli)
     plan(cli, must_so2_mg_l="80")
     rehydrate(cli)
-    cli.fails(2, "yeast", "inoculation", "pitch", "YI1", "--on", "2026-09-20")
+    cli.fails(2, "yeast", "inoculation", "pitch", "YI1", "--on", "2023-09-20")
     cli.ok("yeast", "inoculation", "fail", "YI1", "--reason", "SO2 too high")
     plan(cli, "YI2", must_brix="8")
     rehydrate(cli, "YI2")
-    cli.fails(2, "yeast", "inoculation", "pitch", "YI2", "--on", "2026-09-20")
+    cli.fails(2, "yeast", "inoculation", "pitch", "YI2", "--on", "2023-09-20")
 
 
 def test_plan_dose_range_and_wild_rules(cli: Cli) -> None:
@@ -322,7 +322,7 @@ def test_plan_dose_range_and_wild_rules(cli: Cli) -> None:
             },
         ),
     )
-    pitched = cli.ok("yeast", "inoculation", "pitch", "YI3", "--on", "2026-09-22")[
+    pitched = cli.ok("yeast", "inoculation", "pitch", "YI3", "--on", "2023-09-22")[
         "inoculation"
     ]
     assert pitched["status"] == "inoculated"
@@ -340,7 +340,7 @@ def test_one_live_primary_and_cancel(cli: Cli) -> None:
                 "lot": "L26-CAB",
                 "kind": "cultured",
                 "role": "primary",
-                "planned_on": "2026-09-21",
+                "planned_on": "2023-09-21",
                 "strain": "EC1118",
                 "dose_g_hl": "25",
             },
@@ -386,9 +386,9 @@ def test_sequential_inoculation_pattern(cli: Cli) -> None:
             },
         ),
     )
-    cli.ok("yeast", "inoculation", "pitch", "YI1", "--on", "2026-09-20")
+    cli.ok("yeast", "inoculation", "pitch", "YI1", "--on", "2023-09-20")
     plan_fails(cli, "YI2", role="sequential", strain="TORU")
-    seq = plan(cli, "YI3", role="sequential", planned_on="2026-09-23")
+    seq = plan(cli, "YI3", role="sequential", planned_on="2023-09-23")
     assert seq["role"] == "sequential"
 
 
@@ -408,7 +408,7 @@ def test_yan_assessment_verdicts(cli: Cli) -> None:
         "--brix",
         "22",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )["yan_assessment"]
     # low demand: 242 * 0.8 = 193 required
     assert view["demand_class"] == "low"
@@ -429,7 +429,7 @@ def test_yan_assessment_verdicts(cli: Cli) -> None:
         "--demand-class",
         "medium",
         "--on",
-        "2026-09-22",
+        "2023-09-22",
     )["yan_assessment"]
     assert view["required_yan_mg_l"] == 242
     assert view["verdict"] == "adequate"
@@ -447,7 +447,7 @@ def test_yan_assessment_verdicts(cli: Cli) -> None:
         "--brix",
         "22",
         "--on",
-        "2026-09-23",
+        "2023-09-23",
     )
     listed = cli.ok("yeast", "yan", "list", "--verdict", "deficient")["yan_assessments"]
     assert [a["code"] for a in listed] == ["YA1"]
@@ -462,7 +462,7 @@ def add_nutrient(cli: Cli, code: str = "YN1", **flags: str | None) -> dict[str, 
         "dose_g_hl": "25",
         "timing": "one_third_depletion",
         "brix_at_addition": "16",
-        "on": "2026-09-23",
+        "on": "2023-09-23",
     }
     merged.update(flags)
     return cli.ok(*argv(["yeast", "nutrient", "add", code], merged))["addition"]
@@ -486,7 +486,7 @@ def test_nutrient_contribution_and_cap(cli: Cli) -> None:
         "--demand-class",
         "medium",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )
     view = add_nutrient(cli)
     assert view["yan_contribution_mg_l"] == "52.5"
@@ -501,7 +501,7 @@ def test_nutrient_contribution_and_cap(cli: Cli) -> None:
                 "product": "ammonium_sulfate",
                 "dose_g_hl": "80",
                 "timing": "half_depletion",
-                "on": "2026-09-25",
+                "on": "2023-09-25",
             },
         ),
     )
@@ -532,7 +532,7 @@ def test_nutrient_late_inorganic_refused(cli: Cli) -> None:
         "--demand-class",
         "medium",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )
     cli.fails(
         2,
@@ -543,7 +543,7 @@ def test_nutrient_late_inorganic_refused(cli: Cli) -> None:
                 "product": "dap",
                 "dose_g_hl": "20",
                 "timing": "late",
-                "on": "2026-09-28",
+                "on": "2023-09-28",
             },
         ),
     )
@@ -557,7 +557,7 @@ def test_nutrient_late_inorganic_refused(cli: Cli) -> None:
                 "dose_g_hl": "20",
                 "timing": "half_depletion",
                 "brix_at_addition": "6",
-                "on": "2026-09-28",
+                "on": "2023-09-28",
             },
         ),
     )
@@ -590,7 +590,7 @@ def test_lot_nutrition_state_and_overfeed(cli: Cli) -> None:
         "--demand-class",
         "medium",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )
     # deficit is 12 mg/L; 25 g/hL DAP contributes 52.5 -> overfed
     add_nutrient(cli, brix_at_addition="18")
@@ -608,7 +608,7 @@ def diagnose(cli: Cli, code: str = "YV1", **flags: str | None) -> dict[str, Any]
         "current_alcohol_pct": "13.5",
         "current_brix": "4.2",
         "va_g_l": "0.9",
-        "on": "2026-10-05",
+        "on": "2023-10-05",
     }
     merged.update(flags)
     return cli.ok(*argv(["yeast", "intervention", "diagnose", code], merged))[
@@ -640,7 +640,7 @@ def test_intervention_full_restart_protocol(cli: Cli) -> None:
         "--detox-hulls-g-hl",
         "30",
         "--on",
-        "2026-10-06",
+        "2023-10-06",
     )["intervention"]
     assert view["status"] == "treating"
     cli.fails(
@@ -664,7 +664,7 @@ def test_intervention_full_restart_protocol(cli: Cli) -> None:
         "--pied-de-cuve-pct",
         "7",
         "--on",
-        "2026-10-08",
+        "2023-10-08",
     )["intervention"]
     assert view["status"] == "restarted"
     assert view["restart_tolerance_pct"] == "18"
@@ -685,7 +685,7 @@ def test_intervention_full_restart_protocol(cli: Cli) -> None:
         "--final-residual-g-l",
         "2.5",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )["intervention"]
     assert view["status"] == "resolved"
 
@@ -777,7 +777,7 @@ def test_report_aggregates(cli: Cli) -> None:
     add_strain(cli)
     plan(cli)
     rehydrate(cli)
-    cli.ok("yeast", "inoculation", "pitch", "YI1", "--on", "2026-09-20")
+    cli.ok("yeast", "inoculation", "pitch", "YI1", "--on", "2023-09-20")
     cli.ok(
         "yeast",
         "yan",
@@ -792,11 +792,11 @@ def test_report_aggregates(cli: Cli) -> None:
         "--demand-class",
         "medium",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )
     add_nutrient(cli)
     diagnose(cli)
-    report = cli.ok("yeast", "report", "--year", "2026")
+    report = cli.ok("yeast", "report", "--year", "2023")
     assert report["strains_active"] == 1
     assert report["inoculations_by_status"]["inoculated"] == 1
     assert report["fermenting_lots_without_inoculation"] == []
@@ -840,7 +840,7 @@ def test_pied_de_cuve_and_state_guards(cli: Cli) -> None:
             },
         ),
     )
-    cli.ok("yeast", "inoculation", "pitch", "YI1", "--on", "2026-09-21")
+    cli.ok("yeast", "inoculation", "pitch", "YI1", "--on", "2023-09-21")
     cli.fails(1, "yeast", "inoculation", "cancel", "YI1", "--reason", "no")
     failed = cli.ok("yeast", "inoculation", "fail", "YI1", "--reason", "starter died")[
         "inoculation"
@@ -876,7 +876,7 @@ def test_resolve_with_override_and_show(cli: Cli) -> None:
         "--override-reason",
         "big starter already built",
         "--on",
-        "2026-10-08",
+        "2023-10-08",
     )
     view = cli.ok(
         "yeast",
@@ -888,7 +888,7 @@ def test_resolve_with_override_and_show(cli: Cli) -> None:
         "--override-reason",
         "sold as medium-sweet",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )["intervention"]
     assert view["status"] == "resolved"
     shown = cli.ok("yeast", "intervention", "show", "YV1")["intervention"]

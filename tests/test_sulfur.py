@@ -36,13 +36,13 @@ def seed(cli: Cli) -> None:
             ["lot", "add", "L26-CHA"],
             {
                 "name": "North Chardonnay",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": "white",
                 "variety": "Chardonnay",
                 "status": "ageing",
                 "volume_l": "2000",
                 "vessel": "T1",
-                "started_on": "2026-09-20",
+                "started_on": "2023-09-20",
             },
         )
     )
@@ -60,7 +60,7 @@ def add_lot(
             ["lot", "add", code],
             {
                 "name": f"Lot {code}",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": style,
                 "status": status,
                 "volume_l": volume,
@@ -77,7 +77,7 @@ def reading_argv(code: str, **flags: str | None) -> list[str]:
         "free_mg_l": "30",
         "total_mg_l": "90",
         "ph": "3.40",
-        "on": "2026-11-01",
+        "on": "2023-11-01",
     }
     merged.update(flags)
     return argv(["sulfur", "reading", "add", code], merged)
@@ -90,7 +90,7 @@ def read(
     total: str = "90",
     ph: str = "3.40",
     lot: str = "L26-CHA",
-    on: str = "2026-11-01",
+    on: str = "2023-11-01",
     context: str = "tank",
     method: str = "aeration_oxidation",
 ) -> dict[str, Any]:
@@ -113,7 +113,7 @@ def addition_argv(code: str, **flags: str | None) -> list[str]:
         "lot": "L26-CHA",
         "form": "potassium_metabisulfite",
         "target_increase_mg_l": "10",
-        "on": "2026-11-06",
+        "on": "2023-11-06",
     }
     merged.update(flags)
     return argv(["sulfur", "addition", "plan", code], merged)
@@ -126,11 +126,11 @@ def test_molecular_verdict_bands(cli: Cli) -> None:
     # 26.1/26.2 (0.80): boundaries belong to the safer band,
     # except the excessive line, which 0.80 itself still holds.
     cases = [
-        ("SR1", "11.4", "0.349", "unprotected", "2026-11-01"),
-        ("SR2", "11.5", "0.353", "marginal", "2026-11-02"),
-        ("SR3", "16.3", "0.5", "protected", "2026-11-03"),
-        ("SR4", "26.1", "0.8", "protected", "2026-11-04"),
-        ("SR5", "26.2", "0.803", "excessive", "2026-11-05"),
+        ("SR1", "11.4", "0.349", "unprotected", "2023-11-01"),
+        ("SR2", "11.5", "0.353", "marginal", "2023-11-02"),
+        ("SR3", "16.3", "0.5", "protected", "2023-11-03"),
+        ("SR4", "26.1", "0.8", "protected", "2023-11-04"),
+        ("SR5", "26.2", "0.803", "excessive", "2023-11-05"),
     ]
     for code, free, molecular, verdict, on in cases:
         result = read(cli, code, free, ph="3.31", on=on)
@@ -159,7 +159,7 @@ def test_molecular_depends_on_ph(cli: Cli) -> None:
     assert low["total_ceiling_mg_l"] == "250"
     assert low["headroom_to_ceiling_mg_l"] == "160"
     assert low["over_ceiling"] is False
-    high = read(cli, "SR2", "30", ph="3.80", on="2026-11-02")["reading"]
+    high = read(cli, "SR2", "30", ph="3.80", on="2023-11-02")["reading"]
     assert high["molecular_mg_l"] == "0.304"
     assert high["verdict"] == "unprotected"
     # Reaching 0.5 molecular at pH 3.80 needs 49.4 free: 19.4 more.
@@ -200,8 +200,8 @@ def test_reading_validation(cli: Cli) -> None:
 
 def test_void_reading_rederives_state(cli: Cli) -> None:
     seed(cli)
-    read(cli, "SR1", "30", ph="3.40", on="2026-11-01")
-    read(cli, "SR2", "10", total="70", ph="3.80", on="2026-11-02")
+    read(cli, "SR1", "30", ph="3.40", on="2023-11-01")
+    read(cli, "SR2", "10", total="70", ph="3.80", on="2023-11-02")
     lot = cli.ok("sulfur", "lot", "--lot", "L26-CHA")
     assert lot["state"] == "unprotected"
     assert lot["trend_free_mg_l"] == "-20"
@@ -351,7 +351,7 @@ def test_addition_gates(cli: Cli) -> None:
     # Due before planned is refused.
     cli.fails(
         2,
-        *addition_argv("SA5", due="2026-11-01", override_reason="past the gate"),
+        *addition_argv("SA5", due="2023-11-01", override_reason="past the gate"),
     )
 
 
@@ -367,7 +367,7 @@ def test_addition_completion_and_binding(cli: Cli) -> None:
         )
     )
     # Completion cannot predate planning.
-    cli.fails(2, "sulfur", "addition", "done", "SA1", "--on", "2026-11-05")
+    cli.fails(2, "sulfur", "addition", "done", "SA1", "--on", "2023-11-05")
     # A result reading from before the plan cannot verify it,
     # and neither can the baseline itself.
     err = cli.fails(
@@ -379,11 +379,11 @@ def test_addition_completion_and_binding(cli: Cli) -> None:
         "--result-reading",
         "SR1",
         "--on",
-        "2026-11-08",
+        "2023-11-08",
     )
     assert "cannot verify" in err["message"] or "baseline" in err["message"]
     # Dosed for +20, free rose only 20 -> 32: 40% bound.
-    read(cli, "SR2", "32", total="100", ph="3.50", on="2026-11-10")
+    read(cli, "SR2", "32", total="100", ph="3.50", on="2023-11-10")
     result = cli.ok(
         "sulfur",
         "addition",
@@ -392,7 +392,7 @@ def test_addition_completion_and_binding(cli: Cli) -> None:
         "--result-reading",
         "SR2",
         "--on",
-        "2026-11-08",
+        "2023-11-08",
         "--actual-cost",
         "50",
     )
@@ -407,7 +407,7 @@ def test_addition_completion_and_binding(cli: Cli) -> None:
     assert addition["cost_per_litre"] == "$0.02"
     # The verifying reading is the latest, so state is its verdict.
     assert result["state"] == "protected"
-    err = cli.fails(1, "sulfur", "addition", "done", "SA1", "--on", "2026-11-11")
+    err = cli.fails(1, "sulfur", "addition", "done", "SA1", "--on", "2023-11-11")
     assert "not planned" in err["message"]
     err = cli.fails(1, "sulfur", "addition", "cancel", "SA1", "--reason", "too late")
     assert "not planned" in err["message"]
@@ -417,7 +417,7 @@ def test_treated_unverified_and_cancel(cli: Cli) -> None:
     seed(cli)
     read(cli, "SR1", "15", total="70", ph="3.60")
     cli.ok(*addition_argv("SA1", target_increase_mg_l="20"))
-    result = cli.ok("sulfur", "addition", "done", "SA1", "--on", "2026-11-07")
+    result = cli.ok("sulfur", "addition", "done", "SA1", "--on", "2023-11-07")
     # Dosed but unproven: no reading since the addition.
     assert result["state"] == "treated_unverified"
     assert result["addition"]["target_met"] is None
@@ -431,12 +431,12 @@ def test_treated_unverified_and_cancel(cli: Cli) -> None:
     assert lot["additions_done"] == 1
     assert lot["so2_added_g"] == "40.003"
     # A later reading re-derives the state from its own verdict.
-    read(cli, "SR2", "30", total="110", ph="3.60", on="2026-11-12")
+    read(cli, "SR2", "30", total="110", ph="3.60", on="2023-11-12")
     lot = cli.ok("sulfur", "lot", "--lot", "L26-CHA")
     assert lot["state"] == "marginal"
     assert lot["trend_free_mg_l"] == "15"
     # Cancelling a planned addition needs a reason and sticks.
-    cli.ok(*addition_argv("SA2", on="2026-11-13"))
+    cli.ok(*addition_argv("SA2", on="2023-11-13"))
     result = cli.ok(
         "sulfur", "addition", "cancel", "SA2", "--reason", "lot blended away"
     )
@@ -459,7 +459,7 @@ def test_actual_product_rules(cli: Cli) -> None:
         "--actual-product",
         "35",
         "--on",
-        "2026-11-07",
+        "2023-11-07",
     )
     assert "whole 2 g tablets" in err["message"]
     result = cli.ok(
@@ -470,12 +470,12 @@ def test_actual_product_rules(cli: Cli) -> None:
         "--actual-product",
         "40",
         "--on",
-        "2026-11-07",
+        "2023-11-07",
     )
     assert result["addition"]["actual_product"] == "40"
     assert result["addition"]["actual_so2_g"] == "23.04"
     # A short pour of liquid is recorded as poured, in ml.
-    cli.ok(*addition_argv("SA2", form="liquid_solution", on="2026-11-08"))
+    cli.ok(*addition_argv("SA2", form="liquid_solution", on="2023-11-08"))
     result = cli.ok(
         "sulfur",
         "addition",
@@ -484,7 +484,7 @@ def test_actual_product_rules(cli: Cli) -> None:
         "--actual-product",
         "150",
         "--on",
-        "2026-11-09",
+        "2023-11-09",
     )
     assert result["addition"]["product_unit"] == "ml"
     assert result["addition"]["actual_so2_g"] == "15"
@@ -494,17 +494,17 @@ def test_lot_view_and_report(cli: Cli) -> None:
     seed(cli)
     add_lot(cli, "L26-RED", style="red", volume="3000")
     add_lot(cli, "L26-UNM", volume="500")
-    read(cli, "SR1", "20", total="80", ph="3.50", on="2026-11-01")
-    read(cli, "SR2", "35", total="95", ph="3.50", on="2026-11-04")
-    read(cli, "SR3", "10", total="210", ph="3.80", lot="L26-RED", on="2026-11-02")
+    read(cli, "SR1", "20", total="80", ph="3.50", on="2023-11-01")
+    read(cli, "SR2", "35", total="95", ph="3.50", on="2023-11-04")
+    read(cli, "SR3", "10", total="210", ph="3.80", lot="L26-RED", on="2023-11-02")
     cli.ok(
         *addition_argv(
             "SA1",
             lot="L26-RED",
             target_increase_mg_l="10",
             budget="60",
-            on="2026-11-03",
-            due="2026-11-05",
+            on="2023-11-03",
+            due="2023-11-05",
             override_reason="unprotected and over ceiling already",
         )
     )
@@ -513,7 +513,7 @@ def test_lot_view_and_report(cli: Cli) -> None:
     assert lot["readings_recorded"] == 2
     assert lot["total_ceiling_mg_l"] == "250"
     assert lot["trend_free_mg_l"] == "15"
-    report = cli.ok("sulfur", "report", "--as-of", "2026-11-10")
+    report = cli.ok("sulfur", "report", "--as-of", "2023-11-10")
     assert report["lots_considered"] == 3
     assert report["lots_by_state"]["protected"] == 1
     assert report["lots_by_state"]["unprotected"] == 1

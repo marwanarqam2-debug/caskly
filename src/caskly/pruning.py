@@ -856,7 +856,7 @@ def register(sub: argparse._SubParsersAction[Any]) -> None:
     p.add_argument("--system", required=True, choices=SYSTEMS)
     p.add_argument("--target-buds", required=True, type=int)
     p.add_argument("--target-vines", type=int, help="defaults to the whole planting")
-    p.add_argument("--season", type=int, help="season year, e.g. 2027")
+    p.add_argument("--season", type=int, help="season year, e.g. 2024")
     p.add_argument("--budget", help="USD")
     p.add_argument("--on", help="planned YYYY-MM-DD; sets the season year")
     p.add_argument("--notes")

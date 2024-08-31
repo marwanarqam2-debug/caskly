@@ -30,8 +30,8 @@ def register(
         "--logger": "LOG-1",
         "--interval-minutes": "60",
         "--declared-value": "50000",
-        "--eta": "2026-03-10",
-        "--on": "2026-03-01",
+        "--eta": "2023-03-10",
+        "--on": "2023-03-01",
     }
     args.update({"--" + k.replace("_", "-"): v for k, v in over.items()})
     argv = ["coldchain", "register", code]
@@ -49,10 +49,10 @@ def reading(
 
 
 def fill(cli: Cli, code: str, days: int, temp: str, start_day: int = 1) -> None:
-    """Hourly readings for whole days from 2026-03-<start_day>."""
+    """Hourly readings for whole days from 2023-03-<start_day>."""
     for day in range(start_day, start_day + days):
         for hour in range(24):
-            reading(cli, f"2026-03-{day:02d}T{hour:02d}:00", temp, code)
+            reading(cli, f"2023-03-{day:02d}T{hour:02d}:00", temp, code)
 
 
 def test_register_view_and_kinds(cli: Cli) -> None:
@@ -70,14 +70,14 @@ def test_register_view_and_kinds(cli: Cli) -> None:
 def test_register_refusals(cli: Cli) -> None:
     register(cli)
     register(cli, expect=1)  # duplicate code
-    register(cli, "CC2", expect=2, eta="2026-02-01")  # ETA before departure
+    register(cli, "CC2", expect=2, eta="2023-02-01")  # ETA before departure
     register(cli, "CC3", expect=2, cases="0")
     register(cli, "CC4", expect=2, interval_minutes="2")
     register(cli, "CC5", expect=2, declared_value="0")
 
 
 def test_excursion_integration_and_gap_cap() -> None:
-    base = datetime(2026, 3, 1)
+    base = datetime(2023, 3, 1)
     readings = [
         (base.replace(hour=0), 200),  # 2 C over an 18 C ceiling
         (base.replace(hour=3), 200),  # holds 3 h -> 6 degree-hours
@@ -107,7 +107,7 @@ def test_mean_kinetic_punishes_spikes() -> None:
 def test_clean_shipment_accepted(cli: Cli) -> None:
     register(cli)
     fill(cli, "CC1", 2, "15")
-    view = cli.ok("coldchain", "arrive", "CC1", "--on", "2026-03-03")["shipment"]
+    view = cli.ok("coldchain", "arrive", "CC1", "--on", "2023-03-03")["shipment"]
     assert view["coverage_pct"] == 100.0
     assert view["excursion_degree_hours"] == "0"
     assert view["mean_kinetic_c"] == "15"
@@ -118,7 +118,7 @@ def test_clean_shipment_accepted(cli: Cli) -> None:
         "--outcome",
         "accepted",
         "--on",
-        "2026-03-04",
+        "2023-03-04",
     )["shipment"]
     assert view["status"] == "accepted"
     # Nothing went wrong, so there is nothing to claim.
@@ -132,14 +132,14 @@ def test_clean_shipment_accepted(cli: Cli) -> None:
         "--reason",
         "warm",
         "--on",
-        "2026-03-05",
+        "2023-03-05",
     )
 
 
 def test_hot_shipment_quarantine_release_and_claim(cli: Cli) -> None:
     register(cli)
     fill(cli, "CC1", 2, "24")  # 6 C over x 48 h = 288 degree-hours
-    view = cli.ok("coldchain", "arrive", "CC1", "--on", "2026-03-03")["shipment"]
+    view = cli.ok("coldchain", "arrive", "CC1", "--on", "2023-03-03")["shipment"]
     assert view["over_budget"] is True
     assert "excursion-over-budget" in view["flags"]
     cli.fails(
@@ -150,7 +150,7 @@ def test_hot_shipment_quarantine_release_and_claim(cli: Cli) -> None:
         "--outcome",
         "accepted",
         "--on",
-        "2026-03-04",
+        "2023-03-04",
     )
     view = cli.ok(
         "coldchain",
@@ -159,9 +159,9 @@ def test_hot_shipment_quarantine_release_and_claim(cli: Cli) -> None:
         "--outcome",
         "quarantined",
         "--recheck",
-        "2026-03-20",
+        "2023-03-20",
         "--on",
-        "2026-03-04",
+        "2023-03-04",
     )["shipment"]
     assert view["status"] == "quarantined"
     cli.fails(
@@ -174,7 +174,7 @@ def test_hot_shipment_quarantine_release_and_claim(cli: Cli) -> None:
         "--sensory",
         "fine",
         "--on",
-        "2026-03-10",
+        "2023-03-10",
     )
     view = cli.ok(
         "coldchain",
@@ -185,7 +185,7 @@ def test_hot_shipment_quarantine_release_and_claim(cli: Cli) -> None:
         "--sensory",
         "cooked fruit, flat",
         "--on",
-        "2026-03-20",
+        "2023-03-20",
     )["shipment"]
     assert view["status"] == "rejected"
     cli.fails(
@@ -198,7 +198,7 @@ def test_hot_shipment_quarantine_release_and_claim(cli: Cli) -> None:
         "--reason",
         "heat damage",
         "--on",
-        "2026-03-25",
+        "2023-03-25",
     )
     view = cli.ok(
         "coldchain",
@@ -209,7 +209,7 @@ def test_hot_shipment_quarantine_release_and_claim(cli: Cli) -> None:
         "--reason",
         "heat damage",
         "--on",
-        "2026-03-25",
+        "2023-03-25",
     )["shipment"]
     assert view["status"] == "claimed"
     cli.fails(
@@ -220,10 +220,10 @@ def test_hot_shipment_quarantine_release_and_claim(cli: Cli) -> None:
         "--amount",
         "41000",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
     )
     view = cli.ok(
-        "coldchain", "settle", "CC1", "--amount", "32000", "--on", "2026-04-01"
+        "coldchain", "settle", "CC1", "--amount", "32000", "--on", "2023-04-01"
     )["shipment"]
     assert view["status"] == "closed"
     assert view["settled"] == "$32,000.00"
@@ -231,9 +231,9 @@ def test_hot_shipment_quarantine_release_and_claim(cli: Cli) -> None:
 
 def test_freeze_breach_and_claim_window(cli: Cli) -> None:
     register(cli, wine_class="white-aromatic")
-    reading(cli, "2026-03-01T00:00", "-4")  # past the -2 floor
+    reading(cli, "2023-03-01T00:00", "-4")  # past the -2 floor
     fill(cli, "CC1", 1, "10", start_day=2)
-    view = cli.ok("coldchain", "arrive", "CC1", "--on", "2026-03-03")["shipment"]
+    view = cli.ok("coldchain", "arrive", "CC1", "--on", "2023-03-03")["shipment"]
     assert view["freeze_breach"] is True
     assert "freeze-breach" in view["flags"]
     cli.fails(
@@ -246,7 +246,7 @@ def test_freeze_breach_and_claim_window(cli: Cli) -> None:
         "--reason",
         "frozen",
         "--on",
-        "2026-04-15",  # 43 days out
+        "2023-04-15",  # 43 days out
     )
     view = cli.ok(
         "coldchain",
@@ -257,32 +257,32 @@ def test_freeze_breach_and_claim_window(cli: Cli) -> None:
         "--reason",
         "frozen",
         "--on",
-        "2026-03-20",
+        "2023-03-20",
     )["shipment"]
     assert view["claim"] == "$100.00"
 
 
 def test_reading_and_arrival_rules(cli: Cli) -> None:
     register(cli)
-    reading(cli, "2026-02-28T00:00", "15", expect=2)  # before departure
-    reading(cli, "2026-03-01T00:00", "15")
-    reading(cli, "2026-03-01T00:00", "16", expect=1)  # duplicate moment
+    reading(cli, "2023-02-28T00:00", "15", expect=2)  # before departure
+    reading(cli, "2023-03-01T00:00", "15")
+    reading(cli, "2023-03-01T00:00", "16", expect=1)  # duplicate moment
     reading(cli, "not-a-date", "15", expect=2)
-    cli.fails(2, "coldchain", "arrive", "CC1", "--on", "2026-02-01")
-    cli.ok("coldchain", "arrive", "CC1", "--on", "2026-03-02")
-    reading(cli, "2026-03-05T00:00", "15", expect=2)  # after arrival
-    cli.fails(1, "coldchain", "arrive", "CC1", "--on", "2026-03-03")
+    cli.fails(2, "coldchain", "arrive", "CC1", "--on", "2023-02-01")
+    cli.ok("coldchain", "arrive", "CC1", "--on", "2023-03-02")
+    reading(cli, "2023-03-05T00:00", "15", expect=2)  # after arrival
+    cli.fails(1, "coldchain", "arrive", "CC1", "--on", "2023-03-03")
 
 
 def test_arrival_without_readings_needs_override(cli: Cli) -> None:
     register(cli)
-    cli.fails(2, "coldchain", "arrive", "CC1", "--on", "2026-03-05")
+    cli.fails(2, "coldchain", "arrive", "CC1", "--on", "2023-03-05")
     view = cli.ok(
         "coldchain",
         "arrive",
         "CC1",
         "--on",
-        "2026-03-05",
+        "2023-03-05",
         "--override",
         "logger lost overboard",
     )["shipment"]
@@ -297,7 +297,7 @@ def test_arrival_without_readings_needs_override(cli: Cli) -> None:
         "--outcome",
         "accepted",
         "--on",
-        "2026-03-06",
+        "2023-03-06",
     )
     view = cli.ok(
         "coldchain",
@@ -306,7 +306,7 @@ def test_arrival_without_readings_needs_override(cli: Cli) -> None:
         "--outcome",
         "accepted",
         "--on",
-        "2026-03-06",
+        "2023-03-06",
         "--override",
         "reefer printout on file",
     )["shipment"]
@@ -315,9 +315,9 @@ def test_arrival_without_readings_needs_override(cli: Cli) -> None:
 
 def test_reject_needs_reason_and_report(cli: Cli) -> None:
     register(cli)
-    register(cli, "CC2", carrier="SlowBoat", eta="2026-03-20")
+    register(cli, "CC2", carrier="SlowBoat", eta="2023-03-20")
     fill(cli, "CC1", 1, "15")
-    cli.ok("coldchain", "arrive", "CC1", "--on", "2026-03-02")
+    cli.ok("coldchain", "arrive", "CC1", "--on", "2023-03-02")
     cli.fails(
         2,
         "coldchain",
@@ -326,7 +326,7 @@ def test_reject_needs_reason_and_report(cli: Cli) -> None:
         "--outcome",
         "rejected",
         "--on",
-        "2026-03-03",
+        "2023-03-03",
     )
     cli.ok(
         "coldchain",
@@ -337,11 +337,11 @@ def test_reject_needs_reason_and_report(cli: Cli) -> None:
         "--reason",
         "broken cases, corks pushed",
         "--on",
-        "2026-03-03",
+        "2023-03-03",
     )
     listed = cli.ok("coldchain", "list", "--carrier", "SlowBoat")["shipments"]
     assert [s["code"] for s in listed] == ["CC2"]
-    report = cli.ok("coldchain", "report", "--as-of", "2026-03-25")
+    report = cli.ok("coldchain", "report", "--as-of", "2023-03-25")
     assert report["shipments"] == 2
     assert report["rejected"] == 1
     assert report["in-transit"] == 1
@@ -355,13 +355,13 @@ def test_parse_moment_rejects_garbage_and_offsets() -> None:
     from caskly.errors import ValidationError
 
     # A well-formed local moment parses, seconds truncated.
-    assert parse_moment("2026-03-01T08:30:45") == datetime(2026, 3, 1, 8, 30)
+    assert parse_moment("2023-03-01T08:30:45") == datetime(2023, 3, 1, 8, 30)
     # Garbage is a typed validation error, never a bare ValueError
     # escaping or a silently defaulted time.
     with _pytest.raises(ValidationError):
         parse_moment("next tuesday")
     with _pytest.raises(ValidationError):
-        parse_moment("2026-13-01T08:00")
+        parse_moment("2023-13-01T08:00")
     # Offset-bearing values are refused: logger time is local.
     with _pytest.raises(ValidationError):
-        parse_moment("2026-03-01T08:30+02:00")
+        parse_moment("2023-03-01T08:30+02:00")

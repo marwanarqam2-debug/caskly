@@ -40,13 +40,13 @@ def seed_cellar(cli: Cli) -> None:
         "--name",
         "North Cabernet",
         "--vintage",
-        "2026",
+        "2023",
         "--variety",
         "Cabernet Sauvignon",
         "--vessel",
         "T1",
         "--started-on",
-        "2026-09-20",
+        "2023-09-20",
     )
 
 
@@ -59,7 +59,7 @@ def accepted_pick(cli: Cli, kg: str = "4000") -> int:
         "--planting",
         "1",
         "--on",
-        "2026-09-18",
+        "2023-09-18",
         "--kg",
         kg,
         "--brix",
@@ -119,7 +119,7 @@ def test_crush_draws_down_pick_and_fills_vessel(cli: Cli) -> None:
         "--juice-l",
         "2100",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )
     assert result["yield_ml_per_kg"] == 700
     assert result["lot"]["volume_l"] == "2100"
@@ -170,7 +170,7 @@ def test_crush_guards(cli: Cli) -> None:
         "--planting",
         "1",
         "--on",
-        "2026-09-18",
+        "2023-09-18",
         "--kg",
         "500",
     )["pick"]
@@ -212,7 +212,7 @@ def test_crush_guards(cli: Cli) -> None:
         "--name",
         "Old Cabernet",
         "--vintage",
-        "2025",
+        "2023",
         "--variety",
         "Cabernet Sauvignon",
     )
@@ -238,7 +238,7 @@ def test_crush_guards(cli: Cli) -> None:
         "--name",
         "Chardonnay",
         "--vintage",
-        "2026",
+        "2023",
         "--variety",
         "Chardonnay",
         "--style",
@@ -425,8 +425,8 @@ def test_cellar_summary(cli: Cli) -> None:
     assert summary["capacity_l"] == "5225"
     assert summary["wine_volume_l"] == "2800"
     assert summary["lots_by_vintage"] == [
-        {"vintage": 2026, "lots": 1, "volume_l": "2800"}
+        {"vintage": 2023, "lots": 1, "volume_l": "2800"}
     ]
     assert summary["vessels_by_status"]["in_use"] == 1
-    lots = cli.ok("lot", "list", "--vintage", "2026", "--style", "red")["lots"]
+    lots = cli.ok("lot", "list", "--vintage", "2023", "--style", "red")["lots"]
     assert [lot["code"] for lot in lots] == ["L26-CAB"]

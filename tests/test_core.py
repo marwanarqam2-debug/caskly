@@ -55,9 +55,9 @@ def test_money_is_integer_cents() -> None:
 
 
 def test_dates_codes_percent() -> None:
-    assert parse_date("2026-09-01").isoformat() == "2026-09-01"
+    assert parse_date("2023-09-01").isoformat() == "2023-09-01"
     with pytest.raises(ValidationError):
-        parse_date("01/09/2026")
+        parse_date("01/09/2023")
     assert require_code("NORTH-1") == "NORTH-1"
     with pytest.raises(ValidationError):
         require_code("north slope!")
@@ -140,7 +140,7 @@ def test_old_database_upgrades_in_place(tmp_path: Path) -> None:
             conn.execute(f"PRAGMA user_version = {version}")
     conn.execute(
         "INSERT INTO blocks (code, name, area_m2, created_at)"
-        " VALUES ('NORTH', 'North Slope', 25000, '2026-12-24T00:00:00Z')"
+        " VALUES ('NORTH', 'North Slope', 25000, '2023-12-24T00:00:00Z')"
     )
     conn.commit()
     conn.close()

@@ -20,7 +20,7 @@ def _seed_equipment(cli: Cli) -> None:
         "--service-interval-days",
         "180",
         "--last-serviced-on",
-        "2026-01-01",
+        "2023-01-01",
         "--meter-hours",
         "1200.5",
     )
@@ -28,12 +28,12 @@ def _seed_equipment(cli: Cli) -> None:
 
 def test_equipment_service_due_derivation(cli: Cli) -> None:
     _seed_equipment(cli)
-    listed = cli.ok("equipment", "list", "--as-of", "2026-07-15")
+    listed = cli.ok("equipment", "list", "--as-of", "2023-07-15")
     (tractor,) = listed["equipment"]
-    assert tractor["next_service_due"] == "2026-06-30"
+    assert tractor["next_service_due"] == "2023-06-30"
     assert tractor["service_overdue"] is True
     assert tractor["meter_hours"] == "1200.5"
-    soon = cli.ok("equipment", "list", "--as-of", "2026-06-20")
+    soon = cli.ok("equipment", "list", "--as-of", "2023-06-20")
     assert soon["equipment"][0]["service_due_soon"] is True
     assert soon["equipment"][0]["service_overdue"] is False
     dup = cli.fails(1, "equipment", "add", "tractor-1", "--name", "Copy")
@@ -49,7 +49,7 @@ def test_maintenance_moves_due_date_and_meter(cli: Cli) -> None:
         "--kind",
         "service",
         "--on",
-        "2026-07-01",
+        "2023-07-01",
         "--cost",
         "450.00",
         "--meter-hours",
@@ -58,8 +58,8 @@ def test_maintenance_moves_due_date_and_meter(cli: Cli) -> None:
         "sam",
     )
     assert result["maintenance"]["cost"] == "$450.00"
-    assert result["equipment"]["last_serviced_on"] == "2026-07-01"
-    assert result["equipment"]["next_service_due"] == "2026-12-28"
+    assert result["equipment"]["last_serviced_on"] == "2023-07-01"
+    assert result["equipment"]["next_service_due"] == "2023-12-28"
     # A repair does not reset the service clock.
     cli.ok(
         "equipment",
@@ -68,12 +68,12 @@ def test_maintenance_moves_due_date_and_meter(cli: Cli) -> None:
         "--kind",
         "repair",
         "--on",
-        "2026-08-01",
+        "2023-08-01",
         "--cost",
         "120",
     )
     shown = cli.ok("equipment", "show", "TRACTOR-1")
-    assert shown["equipment"]["last_serviced_on"] == "2026-07-01"
+    assert shown["equipment"]["last_serviced_on"] == "2023-07-01"
     assert shown["maintenance_cost_total"] == "$570.00"
     assert len(shown["maintenance"]) == 2
     # Meter readings cannot go backwards.
@@ -83,7 +83,7 @@ def test_maintenance_moves_due_date_and_meter(cli: Cli) -> None:
         "maintenance",
         "TRACTOR-1",
         "--on",
-        "2026-08-02",
+        "2023-08-02",
         "--meter-hours",
         "1000",
     )
@@ -103,7 +103,7 @@ def test_task_lifecycle_and_priority_order(cli: Cli) -> None:
         "--priority",
         "low",
         "--due-on",
-        "2026-05-01",
+        "2023-05-01",
     )["task"]
     urgent = cli.ok(
         "task",
@@ -118,7 +118,7 @@ def test_task_lifecycle_and_priority_order(cli: Cli) -> None:
         "--assignee",
         "sam",
         "--due-on",
-        "2026-04-01",
+        "2023-04-01",
         "--estimate-hours",
         "2.5",
     )["task"]
@@ -130,8 +130,8 @@ def test_task_lifecycle_and_priority_order(cli: Cli) -> None:
     assert started["task"]["status"] == "in_progress"
     again = cli.fails(1, "task", "start", str(urgent["id"]))
     assert again["error"] == "illegal_transition"
-    done = cli.ok("task", "complete", str(urgent["id"]), "--on", "2026-04-02")
-    assert done["task"]["completed_on"] == "2026-04-02"
+    done = cli.ok("task", "complete", str(urgent["id"]), "--on", "2023-04-02")
+    assert done["task"]["completed_on"] == "2023-04-02"
     cancelled = cli.ok("task", "cancel", str(low["id"]))
     assert cancelled["task"]["status"] == "cancelled"
     # Maintenance tasks must name their equipment.
@@ -150,14 +150,14 @@ def test_completing_task_can_record_service(cli: Cli) -> None:
         "--equipment",
         "TRACTOR-1",
         "--due-on",
-        "2026-06-30",
+        "2023-06-30",
     )["task"]
     cli.ok(
         "task",
         "complete",
         str(task["id"]),
         "--on",
-        "2026-06-29",
+        "2023-06-29",
         "--record-service",
         "--cost",
         "380.50",
@@ -165,7 +165,7 @@ def test_completing_task_can_record_service(cli: Cli) -> None:
         "sam",
     )
     shown = cli.ok("equipment", "show", "TRACTOR-1")
-    assert shown["equipment"]["last_serviced_on"] == "2026-06-29"
+    assert shown["equipment"]["last_serviced_on"] == "2023-06-29"
     assert shown["maintenance"][0]["cost"] == "$380.50"
     assert "via task" in shown["maintenance"][0]["notes"]
 
@@ -191,7 +191,7 @@ def test_retirement_guards(cli: Cli) -> None:
     assert back["error"] == "illegal_transition"
     new_task = cli.fails(1, "task", "add", "Use it anyway", "--equipment", "TRACTOR-1")
     assert new_task["error"] == "illegal_transition"
-    maint = cli.fails(1, "equipment", "maintenance", "TRACTOR-1", "--on", "2026-09-01")
+    maint = cli.fails(1, "equipment", "maintenance", "TRACTOR-1", "--on", "2023-09-01")
     assert maint["error"] == "illegal_transition"
 
 
@@ -208,7 +208,7 @@ def test_ops_report(cli: Cli) -> None:
         "--service-interval-days",
         "365",
         "--last-serviced-on",
-        "2026-06-01",
+        "2023-06-01",
     )
     cli.ok("equipment", "status", "PRESS-1", "maintenance")
     cli.ok(
@@ -220,14 +220,14 @@ def test_ops_report(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--due-on",
-        "2026-06-01",
+        "2023-06-01",
     )
-    cli.ok("task", "add", "Order bottles", "--due-on", "2026-12-01")
-    report = cli.ok("ops", "--as-of", "2026-07-15")
+    cli.ok("task", "add", "Order bottles", "--due-on", "2023-12-01")
+    report = cli.ok("ops", "--as-of", "2023-07-15")
     assert [e["code"] for e in report["service_overdue"]] == ["TRACTOR-1"]
     assert [e["code"] for e in report["equipment_in_maintenance"]] == ["PRESS-1"]
     assert [t["title"] for t in report["overdue_tasks"]] == ["Prune north rows"]
     assert report["tasks_by_status"]["open"] == 2
-    overdue = cli.ok("task", "list", "--overdue", "--as-of", "2026-07-15")
+    overdue = cli.ok("task", "list", "--overdue", "--as-of", "2023-07-15")
     assert len(overdue["tasks"]) == 1
     assert overdue["tasks"][0]["overdue"] is True

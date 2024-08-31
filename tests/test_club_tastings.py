@@ -23,7 +23,7 @@ def club_customer(cli: Cli) -> None:
 def test_membership_tier_discount_and_guards(cli: Cli) -> None:
     stocked(cli)
     cli.ok("customer", "add", "REST1", "--name", "Bistro", "--kind", "trade")
-    bad = cli.fails(2, "club", "join", "REST1", "--joined-on", "2026-01-15")
+    bad = cli.fails(2, "club", "join", "REST1", "--joined-on", "2023-01-15")
     assert bad["error"] == "validation_error"
     club_customer(cli)
     joined = cli.ok(
@@ -33,7 +33,7 @@ def test_membership_tier_discount_and_guards(cli: Cli) -> None:
         "--tier",
         "reserve",
         "--joined-on",
-        "2026-01-15",
+        "2023-01-15",
         "--cases-per-shipment",
         "2",
         "--shipments-per-year",
@@ -41,7 +41,7 @@ def test_membership_tier_discount_and_guards(cli: Cli) -> None:
     )["membership"]
     assert joined["discount_pct"] == "15"
     assert joined["status"] == "active"
-    dup = cli.fails(1, "club", "join", "CLUB1", "--joined-on", "2026-02-01")
+    dup = cli.fails(1, "club", "join", "CLUB1", "--joined-on", "2023-02-01")
     assert dup["error"] == "conflict"
     members = cli.ok("club", "members", "--tier", "reserve")
     assert len(members["memberships"]) == 1
@@ -57,7 +57,7 @@ def test_club_shipment_reserves_and_ships(cli: Cli) -> None:
         "--tier",
         "reserve",
         "--joined-on",
-        "2026-01-15",
+        "2023-01-15",
     )
     cli.ok(
         "club",
@@ -66,7 +66,7 @@ def test_club_shipment_reserves_and_ships(cli: Cli) -> None:
         "--customer",
         "CLUB1",
         "--planned-on",
-        "2026-03-01",
+        "2023-03-01",
     )
     empty = cli.fails(2, "club", "pack", "SHIP1")
     assert empty["error"] == "validation_error"
@@ -103,8 +103,8 @@ def test_club_shipment_reserves_and_ships(cli: Cli) -> None:
         "200",
     )
     assert frozen["error"] == "illegal_transition"
-    shipped = cli.ok("club", "ship", "SHIP1", "--on", "2026-03-02")
-    assert shipped["shipment"]["shipped_on"] == "2026-03-02"
+    shipped = cli.ok("club", "ship", "SHIP1", "--on", "2023-03-02")
+    assert shipped["shipment"]["shipped_on"] == "2023-03-02"
     stock = cli.ok("stock", "show", "BOT1")["stock"]
     assert stock["cases_on_hand"] == 8
     assert stock["cases_reserved"] == 0
@@ -115,7 +115,7 @@ def test_club_shipment_reserves_and_ships(cli: Cli) -> None:
 def test_club_pause_freezes_and_cancel_releases(cli: Cli) -> None:
     stocked(cli, cases=5)
     club_customer(cli)
-    cli.ok("club", "join", "CLUB1", "--joined-on", "2026-01-15")
+    cli.ok("club", "join", "CLUB1", "--joined-on", "2023-01-15")
     cli.ok("club", "shipment", "SHIP1", "--customer", "CLUB1")
     cli.ok(
         "club",
@@ -170,7 +170,7 @@ def test_tasting_capacity_bookings_and_no_show(cli: Cli) -> None:
         "--title",
         "Spring release",
         "--on",
-        "2026-04-18",
+        "2023-04-18",
         "--capacity",
         "10",
         "--fee",
@@ -216,7 +216,7 @@ def test_tasting_pour_draws_loose_then_breaks_cases(cli: Cli) -> None:
         "--title",
         "Barrel sample",
         "--on",
-        "2026-04-18",
+        "2023-04-18",
         "--capacity",
         "8",
     )
@@ -254,7 +254,7 @@ def test_tasting_cancel_releases_bookings(cli: Cli) -> None:
         "--title",
         "Harvest lunch",
         "--on",
-        "2026-09-12",
+        "2023-09-12",
         "--capacity",
         "20",
     )

@@ -27,11 +27,11 @@ def _seed(cli: Cli) -> None:
         "--variety",
         "Nebbiolo",
         "--vintage-year",
-        "2025",
+        "2023",
         "--kg",
         "2000",
         "--on",
-        "2025-10-20",
+        "2023-10-20",
     )
 
 
@@ -47,7 +47,7 @@ def _completed_run(cli: Cli) -> None:
         "--charge-kg",
         "1000",
         "--on",
-        "2025-11-02",
+        "2023-11-02",
     )
     cli.ok(
         "distillery",
@@ -62,7 +62,7 @@ def _completed_run(cli: Cli) -> None:
         "--hearts-abv",
         "65",
         "--on",
-        "2025-11-03",
+        "2023-11-03",
     )
 
 
@@ -79,7 +79,7 @@ def test_charge_draws_down_marc_and_spends_it(cli: Cli) -> None:
         "--charge-kg",
         "1200",
         "--on",
-        "2025-11-02",
+        "2023-11-02",
     )["run"]
     assert run["status"] == "running"
     marc = cli.ok("distillery", "marc-list")["marc_lots"][0]
@@ -176,7 +176,7 @@ def test_cuts_yield_and_strength_gates(cli: Cli) -> None:
         "--charge-kg",
         "1000",
         "--on",
-        "2025-11-02",
+        "2023-11-02",
     )
     # 300 L of hearts from 1000 kg is beyond any still.
     err = cli.fails(
@@ -222,7 +222,7 @@ def test_cuts_yield_and_strength_gates(cli: Cli) -> None:
         "--hearts-abv",
         "65",
         "--on",
-        "2025-11-03",
+        "2023-11-03",
     )["run"]
     assert run["hearts_l_per_100kg"] == "10"
     assert run["hearts_abv"] == "65"
@@ -240,7 +240,7 @@ def test_spirit_lot_proofing_and_bottling_minimum(cli: Cli) -> None:
         "--kind",
         "grappa",
         "--on",
-        "2025-11-04",
+        "2023-11-04",
     )["spirit_lot"]
     assert spirit["volume_l"] == "100"
     assert spirit["abv"] == "65"

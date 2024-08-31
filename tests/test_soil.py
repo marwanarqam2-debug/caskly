@@ -8,7 +8,7 @@ from helpers import Cli
 def _soil(cli: Cli, code: str = "SOIL-1", **over: str) -> dict:
     args = {
         "--block": "NORTH",
-        "--on": "2026-02-01",
+        "--on": "2023-02-01",
         "--ph": "5.2",
         "--organic-matter": "1.1",
         "--nitrogen-ppm": "6",
@@ -81,7 +81,7 @@ def test_saline_ec_warnings(cli: Cli) -> None:
     soil = _soil(cli, **{"--ec": "4.5"})
     assert soil["ec_ds_m"] == "4.5"
     assert any("saline" in w for w in soil["warnings"])
-    soil2 = _soil(cli, "SOIL-2", **{"--on": "2026-03-01", "--ec": "2.5"})
+    soil2 = _soil(cli, "SOIL-2", **{"--on": "2023-03-01", "--ec": "2.5"})
     assert any("rootstocks" in w for w in soil2["warnings"])
 
 
@@ -96,7 +96,7 @@ def test_duplicate_sample_refused_other_depth_ok(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
         "--ph",
         "5.4",
     )
@@ -111,8 +111,8 @@ def test_report_latest_stale_and_unsampled(cli: Cli) -> None:
     cli.seed_vineyard()
     cli.ok("block", "add", "SOUTH", "--name", "South", "--area-ha", "1.2")
     _soil(cli)
-    _soil(cli, "SOIL-2", **{"--on": "2026-06-01", "--ph": "6.1"})
-    report = cli.ok("soil", "report", "--as-of", "2029-01-01")
+    _soil(cli, "SOIL-2", **{"--on": "2023-06-01", "--ph": "6.1"})
+    report = cli.ok("soil", "report", "--as-of", "2024-01-01")
     assert [v["code"] for v in report["latest_per_block"]] == ["SOIL-2"]
     assert report["latest_per_block"][0]["stale"] is True
     assert report["blocks_without_analysis"] == ["SOUTH"]
@@ -129,6 +129,6 @@ def test_void_and_guards(cli: Cli) -> None:
     cli.fails(2, "soil", "plan", "--block", "NORTH")
     cli.fails(2, "soil", "plan")
     cli.fails(
-        2, "soil", "add", "X", "--block", "NORTH", "--on", "2026-01-01", "--ph", "2.5"
+        2, "soil", "add", "X", "--block", "NORTH", "--on", "2023-01-01", "--ph", "2.5"
     )
     cli.fails(2, "soil", "show", "NOPE")

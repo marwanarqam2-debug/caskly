@@ -40,7 +40,7 @@ def lay(cli: Cli, code: str = "DRY1", **over: str) -> dict[str, Any]:
         "--target-loss-pct": "35",
         "--block": "NORTH",
         "--variety": "Chardonnay",
-        "--on": "2026-09-01",
+        "--on": "2023-09-01",
     }
     flags.update(over)
     argv = ["appassimento", "lay-down", code]
@@ -202,7 +202,7 @@ def test_loss_arithmetic_and_prediction(cli: Cli) -> None:
     view = lay(cli)
     assert view["loss_pct"] == "0"
     assert view["predicted_brix"] == "22"
-    view = weigh(cli, "DRY1", "800", "1", "2026-09-15")
+    view = weigh(cli, "DRY1", "800", "1", "2023-09-15")
     assert view["loss_pct"] == "20"
     assert view["predicted_brix"] == "27.5"  # 22 / 0.8
     assert view["mould_band"] == "clean"
@@ -218,7 +218,7 @@ def test_sorted_out_kept_apart_from_water_loss(cli: Cli) -> None:
         "DRY1",
         "850",
         "6",
-        "2026-09-15",
+        "2023-09-15",
         **{"--sorted-out-kg": "50"},
     )
     # 1000 - 850 - 50 sorted = 100 kg water = 10% loss.
@@ -231,7 +231,7 @@ def test_sorted_out_kept_apart_from_water_loss(cli: Cli) -> None:
 def test_weight_cannot_go_back_up(cli: Cli) -> None:
     room(cli)
     lay(cli)
-    weigh(cli, "DRY1", "800", "1", "2026-09-15")
+    weigh(cli, "DRY1", "800", "1", "2023-09-15")
     err = cli.fails(
         2,
         "appassimento",
@@ -242,7 +242,7 @@ def test_weight_cannot_go_back_up(cli: Cli) -> None:
         "--mould-pct",
         "1",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )
     assert "do not gain water back" in str(err)
 
@@ -250,7 +250,7 @@ def test_weight_cannot_go_back_up(cli: Cli) -> None:
 def test_duplicate_weighing_day_conflicts(cli: Cli) -> None:
     room(cli)
     lay(cli)
-    weigh(cli, "DRY1", "900", "1", "2026-09-10")
+    weigh(cli, "DRY1", "900", "1", "2023-09-10")
     err = cli.fails(
         1,
         "appassimento",
@@ -261,7 +261,7 @@ def test_duplicate_weighing_day_conflicts(cli: Cli) -> None:
         "--mould-pct",
         "1",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
     )
     assert "already has a weighing" in str(err)
 
@@ -269,14 +269,14 @@ def test_duplicate_weighing_day_conflicts(cli: Cli) -> None:
 def ready_lot(cli: Cli) -> None:
     room(cli)
     lay(cli)
-    weigh(cli, "DRY1", "850", "1", "2026-09-15")
-    weigh(cli, "DRY1", "720", "2", "2026-10-01")
-    weigh(cli, "DRY1", "640", "3", "2026-10-15")
+    weigh(cli, "DRY1", "850", "1", "2023-09-15")
+    weigh(cli, "DRY1", "720", "2", "2023-10-01")
+    weigh(cli, "DRY1", "640", "3", "2023-10-15")
 
 
 def test_press_ready_lot_derives_yield(cli: Cli) -> None:
     ready_lot(cli)
-    shown = cli.ok("appassimento", "show", "DRY1", "--as-of", "2026-10-16")["lot"]
+    shown = cli.ok("appassimento", "show", "DRY1", "--as-of", "2023-10-16")["lot"]
     assert shown["ready_to_press"] is True
     assert shown["loss_pct"] == "36"
     assert len(shown["weighing_history"]) == 3
@@ -289,7 +289,7 @@ def test_press_ready_lot_derives_yield(cli: Cli) -> None:
         "--must-brix",
         "34",
         "--on",
-        "2026-10-16",
+        "2023-10-16",
     )["lot"]
     assert pressed["status"] == "pressed"
     assert pressed["yield_l_per_100kg_intake"] == "38"
@@ -301,15 +301,15 @@ def test_press_ready_lot_derives_yield(cli: Cli) -> None:
 def test_press_early_needs_override(cli: Cli) -> None:
     room(cli)
     lay(cli)
-    weigh(cli, "DRY1", "900", "1", "2026-09-10")
-    err = cli.fails(2, "appassimento", "press", "DRY1", "--on", "2026-09-20")
+    weigh(cli, "DRY1", "900", "1", "2023-09-10")
+    err = cli.fails(2, "appassimento", "press", "DRY1", "--on", "2023-09-20")
     assert "weighing" in str(err)
     pressed = cli.ok(
         "appassimento",
         "press",
         "DRY1",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
         "--override",
         "mould pressure, press what we have",
     )["lot"]
@@ -319,30 +319,30 @@ def test_press_early_needs_override(cli: Cli) -> None:
 def test_press_below_target_loss_needs_override(cli: Cli) -> None:
     room(cli)
     lay(cli)
-    weigh(cli, "DRY1", "900", "1", "2026-09-15")
-    weigh(cli, "DRY1", "820", "1", "2026-10-01")
-    weigh(cli, "DRY1", "780", "1", "2026-10-15")
-    err = cli.fails(2, "appassimento", "press", "DRY1", "--on", "2026-10-16")
+    weigh(cli, "DRY1", "900", "1", "2023-09-15")
+    weigh(cli, "DRY1", "820", "1", "2023-10-01")
+    weigh(cli, "DRY1", "780", "1", "2023-10-15")
+    err = cli.fails(2, "appassimento", "press", "DRY1", "--on", "2023-10-16")
     assert "has lost 22%" in str(err)
 
 
 def test_mould_past_press_band_and_discard_band(cli: Cli) -> None:
     room(cli)
     lay(cli)
-    weigh(cli, "DRY1", "850", "4", "2026-09-15")
-    weigh(cli, "DRY1", "720", "8", "2026-10-01")
-    view = weigh(cli, "DRY1", "640", "15", "2026-10-15")
+    weigh(cli, "DRY1", "850", "4", "2023-09-15")
+    weigh(cli, "DRY1", "720", "8", "2023-10-01")
+    view = weigh(cli, "DRY1", "640", "15", "2023-10-15")
     assert view["mould_band"] == "press_override_only"
-    err = cli.fails(2, "appassimento", "press", "DRY1", "--on", "2026-10-16")
+    err = cli.fails(2, "appassimento", "press", "DRY1", "--on", "2023-10-16")
     assert "past the 10% pressable band" in str(err)
-    weigh(cli, "DRY1", "630", "30", "2026-10-20")
+    weigh(cli, "DRY1", "630", "30", "2023-10-20")
     err = cli.fails(
         1,
         "appassimento",
         "press",
         "DRY1",
         "--on",
-        "2026-10-21",
+        "2023-10-21",
         "--override",
         "press anyway",
     )
@@ -354,7 +354,7 @@ def test_mould_past_press_band_and_discard_band(cli: Cli) -> None:
         "--reason",
         "grey mould",
         "--on",
-        "2026-10-21",
+        "2023-10-21",
     )["lot"]
     assert discarded["status"] == "discarded"
 
@@ -362,7 +362,7 @@ def test_mould_past_press_band_and_discard_band(cli: Cli) -> None:
 def test_turn_due_flag_and_event(cli: Cli) -> None:
     room(cli)
     lay(cli)
-    shown = cli.ok("appassimento", "show", "DRY1", "--as-of", "2026-09-20")["lot"]
+    shown = cli.ok("appassimento", "show", "DRY1", "--as-of", "2023-09-20")["lot"]
     assert shown["turn_due"] is True  # passito interval 7 days
     cli.ok(
         "appassimento",
@@ -373,9 +373,9 @@ def test_turn_due_flag_and_event(cli: Cli) -> None:
         "--crew",
         "cellar team",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )
-    shown = cli.ok("appassimento", "show", "DRY1", "--as-of", "2026-09-25")["lot"]
+    shown = cli.ok("appassimento", "show", "DRY1", "--as-of", "2023-09-25")["lot"]
     assert shown["turn_due"] is False
     assert shown["events"][0]["kind"] == "turn"
 
@@ -383,7 +383,7 @@ def test_turn_due_flag_and_event(cli: Cli) -> None:
 def test_overdue_past_style_max(cli: Cli) -> None:
     room(cli)
     lay(cli, **{"--target-style": "sweet", "--target-loss-pct": "20"})
-    shown = cli.ok("appassimento", "show", "DRY1", "--as-of", "2026-12-15")["lot"]
+    shown = cli.ok("appassimento", "show", "DRY1", "--as-of", "2023-12-15")["lot"]
     assert shown["overdue"] is True  # sweet max 90 days
 
 
@@ -407,7 +407,7 @@ def test_retire_room_blocked_while_drying(cli: Cli) -> None:
         "--reason",
         "mould",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
     )
     retired = cli.ok(
         "appassimento",
@@ -437,7 +437,7 @@ def test_retire_room_blocked_while_drying(cli: Cli) -> None:
 
 def test_report_and_kinds(cli: Cli) -> None:
     ready_lot(cli)
-    report = cli.ok("appassimento", "report", "--as-of", "2026-10-16")
+    report = cli.ok("appassimento", "report", "--as-of", "2023-10-16")
     assert report["lots_drying"] == 1
     assert len(report["ready_to_press"]) == 1
     assert report["rooms"][0]["occupied_kg"] == "1000"
@@ -450,6 +450,6 @@ def test_report_and_kinds(cli: Cli) -> None:
         "--status",
         "drying",
         "--as-of",
-        "2026-10-16",
+        "2023-10-16",
     )["lots"]
     assert [lot["code"] for lot in listed] == ["DRY1"]

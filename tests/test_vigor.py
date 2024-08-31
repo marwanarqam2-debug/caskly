@@ -44,7 +44,7 @@ def add_scan(cli: Cli, code: str = "VS1", **flags: str | None) -> dict[str, Any]
         "cv_pct": "24.5",
         "resolution_cm": "5",
         "cloud_cover_pct": "5",
-        "on": "2026-08-15",
+        "on": "2023-08-15",
     }
     merged.update(flags)
     return cli.ok(*argv(["vigor", "scan", "add", code], merged))["scan"]
@@ -62,7 +62,7 @@ def scan_fails(cli: Cli, code: str = "VSX", **flags: str | None) -> dict[str, An
         "cv_pct": "24.5",
         "resolution_cm": "5",
         "cloud_cover_pct": "5",
-        "on": "2026-08-15",
+        "on": "2023-08-15",
     }
     merged.update(flags)
     return cli.fails(2, *argv(["vigor", "scan", "add", code], merged))
@@ -94,7 +94,7 @@ def plan(cli: Cli, code: str = "VP1", **flags: str | None) -> dict[str, Any]:
         "rate_low": "60",
         "rate_medium": "40",
         "rate_high": "20",
-        "planned_on": "2026-09-01",
+        "planned_on": "2023-09-01",
     }
     merged.update(flags)
     return cli.ok(*argv(["vigor", "prescription", "plan", code], merged))[
@@ -109,7 +109,7 @@ def plan_fails(cli: Cli, code: str = "VPX", **flags: str | None) -> dict[str, An
         "rate_low": "60",
         "rate_medium": "40",
         "rate_high": "20",
-        "planned_on": "2026-09-01",
+        "planned_on": "2023-09-01",
     }
     merged.update(flags)
     return cli.fails(2, *argv(["vigor", "prescription", "plan", code], merged))
@@ -167,7 +167,7 @@ def test_lai_range_and_scale(cli: Cli) -> None:
         mean="8.5",
         min="1",
         max="8.5",
-        on="2026-08-16",
+        on="2023-08-16",
     )
     assert "mean" in err["message"]
 
@@ -300,7 +300,7 @@ def test_uniformity_bands(cli: Cli) -> None:
     ]
     for position, (cv, band) in enumerate(cases):
         scan = add_scan(
-            cli, f"VB{position}", cv_pct=cv, on=f"2026-08-{position + 1:02d}"
+            cli, f"VB{position}", cv_pct=cv, on=f"2023-08-{position + 1:02d}"
         )
         assert scan["uniformity"] == band, cv
 
@@ -335,7 +335,7 @@ def test_vigor_class_bands_per_index(cli: Cli) -> None:
             mean=mean,
             min=low,
             max=high,
-            on=f"2026-07-{position + 1:02d}",
+            on=f"2023-07-{position + 1:02d}",
         )
         assert scan["vigor_class"] == klass, (index, mean)
 
@@ -353,9 +353,9 @@ def test_scan_list_filters(cli: Cli) -> None:
         mean="0.4",
         min="0.1",
         max="0.7",
-        on="2026-08-20",
+        on="2023-08-20",
     )
-    add_scan(cli, "VS3", on="2025-08-15")
+    add_scan(cli, "VS3", on="2023-08-15")
     cli.ok("vigor", "scan", "void", "VS3", "--reason", "superseded flight")
     all_live = cli.ok("vigor", "scan", "list")["scans"]
     assert [s["code"] for s in all_live] == ["VS2", "VS1"]
@@ -373,7 +373,7 @@ def test_scan_list_filters(cli: Cli) -> None:
     assert [s["code"] for s in by_band] == ["VS2"]
     by_class = cli.ok("vigor", "scan", "list", "--vigor-class", "moderate")["scans"]
     assert [s["code"] for s in by_class] == ["VS2"]
-    by_year = cli.ok("vigor", "scan", "list", "--year", "2026")["scans"]
+    by_year = cli.ok("vigor", "scan", "list", "--year", "2023")["scans"]
     assert len(by_year) == 2
     with_void = cli.ok("vigor", "scan", "list", "--include-void")["scans"]
     assert len(with_void) == 3
@@ -820,7 +820,7 @@ def test_prescription_on_void_scan_refused(cli: Cli) -> None:
         "--rate-high",
         "20",
         "--planned-on",
-        "2026-09-01",
+        "2023-09-01",
     )
     assert "void" in err["message"]
 
@@ -829,7 +829,7 @@ def test_planned_before_scan_refused(cli: Cli) -> None:
     seed(cli)
     add_scan(cli)
     fully_zone(cli)
-    err = plan_fails(cli, planned_on="2026-08-01")
+    err = plan_fails(cli, planned_on="2023-08-01")
     assert "predates scan" in err["message"]
 
 
@@ -838,7 +838,7 @@ def test_approve_and_apply_within_variance(cli: Cli) -> None:
     add_scan(cli)
     fully_zone(cli)
     plan(cli)
-    approved = cli.ok("vigor", "prescription", "approve", "VP1", "--on", "2026-09-02")[
+    approved = cli.ok("vigor", "prescription", "approve", "VP1", "--on", "2023-09-02")[
         "prescription"
     ]
     assert approved["status"] == "approved"
@@ -851,7 +851,7 @@ def test_approve_and_apply_within_variance(cli: Cli) -> None:
         "--actual-total",
         "105",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )["prescription"]
     assert applied["status"] == "applied"
     assert applied["actual_total"] == "105"
@@ -864,7 +864,7 @@ def test_apply_variance_flagged_beyond_15(cli: Cli) -> None:
     add_scan(cli)
     fully_zone(cli)
     plan(cli)
-    cli.ok("vigor", "prescription", "approve", "VP1", "--on", "2026-09-02")
+    cli.ok("vigor", "prescription", "approve", "VP1", "--on", "2023-09-02")
     applied = cli.ok(
         "vigor",
         "prescription",
@@ -873,7 +873,7 @@ def test_apply_variance_flagged_beyond_15(cli: Cli) -> None:
         "--actual-total",
         "125",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )["prescription"]
     assert applied["variance_pct"] == "22.3"
     assert applied["variance_flagged"] is True
@@ -888,7 +888,7 @@ def test_apply_under_delivery_flagged(cli: Cli) -> None:
     add_scan(cli)
     fully_zone(cli)
     plan(cli)
-    cli.ok("vigor", "prescription", "approve", "VP1", "--on", "2026-09-02")
+    cli.ok("vigor", "prescription", "approve", "VP1", "--on", "2023-09-02")
     applied = cli.ok(
         "vigor",
         "prescription",
@@ -897,7 +897,7 @@ def test_apply_under_delivery_flagged(cli: Cli) -> None:
         "--actual-total",
         "80",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )["prescription"]
     assert applied["variance_pct"] == "-21.7"
     assert applied["variance_flagged"] is True
@@ -911,7 +911,7 @@ def test_second_approver_over_threshold(cli: Cli) -> None:
     # 150x1.8 + 120x2.7 + 90x1.5 = 729 kg, past the 500 kg line.
     assert prescription["planned_total"] == "729"
     assert prescription["needs_second_approver"] is True
-    err = cli.fails(2, "vigor", "prescription", "approve", "VP1", "--on", "2026-09-02")
+    err = cli.fails(2, "vigor", "prescription", "approve", "VP1", "--on", "2023-09-02")
     assert "cannot also approve" in err["message"]
     approved = cli.ok(
         "vigor",
@@ -919,7 +919,7 @@ def test_second_approver_over_threshold(cli: Cli) -> None:
         "approve",
         "VP1",
         "--on",
-        "2026-09-02",
+        "2023-09-02",
         actor="sara",
     )["prescription"]
     assert approved["approved_by"] == "sara"
@@ -940,7 +940,7 @@ def test_apply_requires_approved(cli: Cli) -> None:
         "--actual-total",
         "100",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     assert "not approved" in err["message"]
 
@@ -950,7 +950,7 @@ def test_terminal_states_refuse_transitions(cli: Cli) -> None:
     add_scan(cli)
     fully_zone(cli)
     plan(cli)
-    cli.ok("vigor", "prescription", "approve", "VP1", "--on", "2026-09-02")
+    cli.ok("vigor", "prescription", "approve", "VP1", "--on", "2023-09-02")
     cli.ok(
         "vigor",
         "prescription",
@@ -959,11 +959,11 @@ def test_terminal_states_refuse_transitions(cli: Cli) -> None:
         "--actual-total",
         "100",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     err = cli.fails(1, "vigor", "prescription", "cancel", "VP1", "--reason", "late")
     assert "terminal" in err["message"]
-    err = cli.fails(1, "vigor", "prescription", "approve", "VP1", "--on", "2026-09-06")
+    err = cli.fails(1, "vigor", "prescription", "approve", "VP1", "--on", "2023-09-06")
     assert "not planned" in err["message"]
     plan(cli, "VP2", input="potassium")
     cli.ok("vigor", "prescription", "cancel", "VP2", "--reason", "no stock")
@@ -976,7 +976,7 @@ def test_terminal_states_refuse_transitions(cli: Cli) -> None:
         "--actual-total",
         "10",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     assert "not approved" in err["message"]
     err = cli.fails(1, "vigor", "prescription", "cancel", "VP2", "--reason", "again")
@@ -988,7 +988,7 @@ def test_approve_before_planned_date_refused(cli: Cli) -> None:
     add_scan(cli)
     fully_zone(cli)
     plan(cli)
-    err = cli.fails(2, "vigor", "prescription", "approve", "VP1", "--on", "2026-08-20")
+    err = cli.fails(2, "vigor", "prescription", "approve", "VP1", "--on", "2023-08-20")
     assert "predates the planned date" in err["message"]
 
 
@@ -997,7 +997,7 @@ def test_apply_future_refused(cli: Cli) -> None:
     add_scan(cli)
     fully_zone(cli)
     plan(cli)
-    cli.ok("vigor", "prescription", "approve", "VP1", "--on", "2026-09-02")
+    cli.ok("vigor", "prescription", "approve", "VP1", "--on", "2023-09-02")
     err = cli.fails(
         2,
         "vigor",
@@ -1017,7 +1017,7 @@ def test_prescription_list_filters_and_show(cli: Cli) -> None:
     add_scan(cli)
     fully_zone(cli)
     plan(cli)
-    plan(cli, "VP2", input="potassium", planned_on="2026-09-03")
+    plan(cli, "VP2", input="potassium", planned_on="2023-09-03")
     all_items = cli.ok("vigor", "prescription", "list")["prescriptions"]
     assert [p["code"] for p in all_items] == ["VP2", "VP1"]
     by_scan = cli.ok("vigor", "prescription", "list", "--scan", "VS1")["prescriptions"]
@@ -1072,7 +1072,7 @@ def test_mutation_requires_actor(cli: Cli) -> None:
         "--cloud-cover-pct",
         "5",
         "--on",
-        "2026-08-15",
+        "2023-08-15",
         actor=None,
     )
     assert code == 2
@@ -1140,7 +1140,7 @@ def test_report_aggregates(cli: Cli) -> None:
     add_scan(cli)
     fully_zone(cli)
     plan(cli)
-    cli.ok("vigor", "prescription", "approve", "VP1", "--on", "2026-09-02")
+    cli.ok("vigor", "prescription", "approve", "VP1", "--on", "2023-09-02")
     cli.ok(
         "vigor",
         "prescription",
@@ -1149,9 +1149,9 @@ def test_report_aggregates(cli: Cli) -> None:
         "--actual-total",
         "125",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
-    plan(cli, "VP2", input="potassium", planned_on="2026-09-03")
+    plan(cli, "VP2", input="potassium", planned_on="2023-09-03")
     add_scan(
         cli,
         "VS2",
@@ -1162,9 +1162,9 @@ def test_report_aggregates(cli: Cli) -> None:
         mean="0.4",
         min="0.1",
         max="0.7",
-        on="2026-08-20",
+        on="2023-08-20",
     )
-    report = cli.ok("vigor", "report", "--year", "2026")
+    report = cli.ok("vigor", "report", "--year", "2023")
     assert report["scans"] == 2
     assert report["scans_by_source"]["drone"] == 1
     assert report["scans_by_source"]["satellite"] == 1
@@ -1206,11 +1206,11 @@ def test_report_empty_and_year_filter(cli: Cli) -> None:
     assert report["scans"] == 0
     assert report["blocks_never_scanned"] == ["NORTH", "SOUTH"]
     assert report["latest_scan_per_block"] == []
-    add_scan(cli, on="2025-08-15")
+    add_scan(cli, on="2023-08-15")
     add_zone(cli, "ZL", "low")
-    report = cli.ok("vigor", "report", "--year", "2026")
+    report = cli.ok("vigor", "report", "--year", "2023")
     assert report["scans"] == 0
-    report = cli.ok("vigor", "report", "--year", "2025")
+    report = cli.ok("vigor", "report", "--year", "2023")
     assert report["scans"] == 1
     assert report["partially_zoned_scans"] == 1
     assert report["blocks_never_scanned"] == ["SOUTH"]

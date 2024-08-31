@@ -21,14 +21,14 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
 def flags(**over: str) -> dict[str, str]:
     base = {
         "--vessel": "T1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--style": "semi-sweet",
         "--kind": "traditional",
         "--honey": "orange-blossom",
         "--yeast": "d47",
         "--honey-kg": "240",
         "--water-l": "700",
-        "--on": "2026-09-01",
+        "--on": "2023-09-01",
     }
     base.update(over)
     return base
@@ -60,7 +60,7 @@ def feed(cli: Cli, code: str = "ME1") -> None:
         "--brix",
         "21",
         "--on",
-        "2026-09-02",
+        "2023-09-02",
     )
     cli.ok(
         "mead",
@@ -73,7 +73,7 @@ def feed(cli: Cli, code: str = "ME1") -> None:
         "--brix",
         "18",
         "--on",
-        "2026-09-04",
+        "2023-09-04",
     )
 
 
@@ -83,7 +83,7 @@ def finish(cli: Cli, code: str = "ME1", **over: str) -> dict[str, Any]:
         "--sugar-g-l": "18",
         "--va-g-l": "0.5",
         "--final-volume-l": "860",
-        "--on": "2026-12-01",
+        "--on": "2023-12-01",
     }
     base.update(over)
     argv = ["mead", "finish", code]
@@ -98,7 +98,7 @@ def finish_fails(cli: Cli, code: str = "ME1", **over: str) -> None:
         "--sugar-g-l": "18",
         "--va-g-l": "0.5",
         "--final-volume-l": "860",
-        "--on": "2026-12-01",
+        "--on": "2023-12-01",
     }
     base.update(over)
     argv = ["mead", "finish", code]
@@ -109,7 +109,7 @@ def finish_fails(cli: Cli, code: str = "ME1", **over: str) -> None:
 
 def aged(cli: Cli, code: str = "ME1") -> None:
     feed(cli, code)
-    cli.ok("mead", "age", code, "--brix", "0.5", "--on", "2026-09-25")
+    cli.ok("mead", "age", code, "--brix", "0.5", "--on", "2023-09-25")
 
 
 def test_happy_path_backsweetened(cli: Cli) -> None:
@@ -131,11 +131,11 @@ def test_happy_path_backsweetened(cli: Cli) -> None:
         "--temperature-c",
         "20",
         "--on",
-        "2026-09-08",
+        "2023-09-08",
     )["lot"]
     assert lot["yan_added_mg_l"] == 224
     assert lot["yan_pct_of_target"] == 86
-    lot = cli.ok("mead", "age", "ME1", "--brix", "0.5", "--on", "2026-09-25")["lot"]
+    lot = cli.ok("mead", "age", "ME1", "--brix", "0.5", "--on", "2023-09-25")["lot"]
     assert lot["status"] == "ageing"
     lot = cli.ok(
         "mead",
@@ -148,7 +148,7 @@ def test_happy_path_backsweetened(cli: Cli) -> None:
         "--stabiliser",
         "sorbate",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )["lot"]
     assert lot["backsweetened_sugar_g_l"] == "18.1"
     lot = finish(cli)["lot"]
@@ -201,7 +201,7 @@ def test_feed_window(cli: Cli) -> None:
         "--brix",
         "10",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
     )
     lot = cli.ok(
         "mead",
@@ -216,7 +216,7 @@ def test_feed_window(cli: Cli) -> None:
         "--override",
         "restarting a stall",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
     )["lot"]
     assert lot["yan_added_mg_l"] > 0
     cli.fails(
@@ -231,19 +231,19 @@ def test_feed_window(cli: Cli) -> None:
         "--brix",
         "20",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
     )
 
 
 def test_age_gates(cli: Cli) -> None:
     start(cli)
     # Underfed and too young.
-    cli.fails(2, "mead", "age", "ME1", "--brix", "0.5", "--on", "2026-09-25")
+    cli.fails(2, "mead", "age", "ME1", "--brix", "0.5", "--on", "2023-09-25")
     feed(cli)
-    cli.fails(2, "mead", "age", "ME1", "--brix", "0.5", "--on", "2026-09-10")
+    cli.fails(2, "mead", "age", "ME1", "--brix", "0.5", "--on", "2023-09-10")
     # Ferment not finished.
-    cli.fails(2, "mead", "age", "ME1", "--brix", "6", "--on", "2026-09-25")
-    lot = cli.ok("mead", "age", "ME1", "--brix", "0.5", "--on", "2026-09-25")["lot"]
+    cli.fails(2, "mead", "age", "ME1", "--brix", "6", "--on", "2023-09-25")
+    lot = cli.ok("mead", "age", "ME1", "--brix", "0.5", "--on", "2023-09-25")["lot"]
     assert lot["status"] == "ageing"
     cli.fails(
         1,
@@ -257,7 +257,7 @@ def test_age_gates(cli: Cli) -> None:
         "--brix",
         "20",
         "--on",
-        "2026-09-26",
+        "2023-09-26",
     )
 
 
@@ -289,7 +289,7 @@ def test_backsweeten_gates(cli: Cli) -> None:
         "--stabiliser",
         "sorbate",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
     cli.ok(
         "mead",
@@ -302,7 +302,7 @@ def test_backsweeten_gates(cli: Cli) -> None:
         "--stabiliser",
         "sterile-filter",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
     cli.fails(
         1,
@@ -316,7 +316,7 @@ def test_backsweeten_gates(cli: Cli) -> None:
         "--stabiliser",
         "sorbate",
         "--on",
-        "2026-11-02",
+        "2023-11-02",
     )
 
 
@@ -334,10 +334,10 @@ def test_finish_gates(cli: Cli) -> None:
         "--stabiliser",
         "sorbate",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
     # Young mead.
-    finish_fails(cli, **{"--on": "2026-10-15"})
+    finish_fails(cli, **{"--on": "2023-10-15"})
     finish_fails(cli, **{"--alcohol-pct": "15"})
     finish_fails(cli, **{"--sugar-g-l": "40"})
     finish_fails(cli, **{"--va-g-l": "1.4"})
@@ -350,7 +350,7 @@ def test_finish_gates(cli: Cli) -> None:
 
 def test_readings_and_discard(cli: Cli) -> None:
     start(cli)
-    cli.fails(2, "mead", "read", "ME1", "--on", "2026-09-05")
+    cli.fails(2, "mead", "read", "ME1", "--on", "2023-09-05")
     lot = cli.ok(
         "mead",
         "read",
@@ -360,10 +360,10 @@ def test_readings_and_discard(cli: Cli) -> None:
         "--temperature-c",
         "29",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )["lot"]
     assert lot["hot_readings"] == 1
-    cli.fails(1, "mead", "read", "ME1", "--brix", "19", "--on", "2026-09-05")
+    cli.fails(1, "mead", "read", "ME1", "--brix", "19", "--on", "2023-09-05")
     lot = cli.ok("mead", "discard", "ME1", "--reason", "infected")["lot"]
     assert lot["status"] == "discarded"
 
@@ -383,7 +383,7 @@ def test_list_kinds_report(cli: Cli) -> None:
         "--stabiliser",
         "sorbate",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
     finish(cli)
     lots = cli.ok("mead", "list", "--style", "dry")["lots"]
@@ -391,7 +391,7 @@ def test_list_kinds_report(cli: Cli) -> None:
     kinds = cli.ok("mead", "kinds")
     assert kinds["yeast_tolerance_pct"]["d47"] == "14"
     assert kinds["nutrient_nitrogen_per_mille"]["dap"] == 210
-    report = cli.ok("mead", "report", "--as-of", "2026-12-05")
+    report = cli.ok("mead", "report", "--as-of", "2023-12-05")
     assert report["finished"] == 1
     assert report["finished_by_style"]["semi-sweet"] == 1
     assert report["finished_volume_l"] == "860"

@@ -26,7 +26,7 @@ def seed(cli: Cli) -> None:
                 "name": "Roof Solar",
                 "kind": "solar",
                 "capacity_kw": "80",
-                "installed_on": "2025-06-01",
+                "installed_on": "2023-06-01",
                 "location": "cellar roof",
             },
         )
@@ -66,7 +66,7 @@ def seed(cli: Cli) -> None:
             ["energy", "tariff", "add", "TAR1"],
             {
                 "name": "Estate Tariff",
-                "effective_from": "2026-01-01",
+                "effective_from": "2023-01-01",
                 "base_rate_cents_per_kwh": "20",
                 "tier_threshold_kwh": "1000",
                 "tier_rate_cents_per_kwh": "30",
@@ -80,8 +80,8 @@ def seed(cli: Cli) -> None:
 def reading(cli: Cli, code: str = "ER1", **flags: str | None) -> dict[str, Any]:
     merged: dict[str, str | None] = {
         "tariff": "TAR1",
-        "period_start": "2026-09-01",
-        "period_end": "2026-09-30",
+        "period_start": "2023-09-01",
+        "period_end": "2023-09-30",
         "generated_kwh": "6000",
         "consumed_kwh": "8000",
         "exported_kwh": "1000",
@@ -99,8 +99,8 @@ def reading_fails(
 ) -> dict[str, Any]:
     merged: dict[str, str | None] = {
         "tariff": "TAR1",
-        "period_start": "2026-09-01",
-        "period_end": "2026-09-30",
+        "period_start": "2023-09-01",
+        "period_end": "2023-09-30",
         "generated_kwh": "6000",
         "consumed_kwh": "8000",
         "exported_kwh": "1000",
@@ -196,7 +196,7 @@ def test_tariff_rules(cli: Cli) -> None:
             ["energy", "tariff", "add", "TARX"],
             {
                 "name": "Half Tier",
-                "effective_from": "2026-01-01",
+                "effective_from": "2023-01-01",
                 "base_rate_cents_per_kwh": "20",
                 "tier_threshold_kwh": "1000",
                 "export_rate_cents_per_kwh": "8",
@@ -210,7 +210,7 @@ def test_tariff_rules(cli: Cli) -> None:
             ["energy", "tariff", "add", "TARY"],
             {
                 "name": "Generous Export",
-                "effective_from": "2026-01-01",
+                "effective_from": "2023-01-01",
                 "base_rate_cents_per_kwh": "20",
                 "export_rate_cents_per_kwh": "25",
                 "demand_rate_cents_per_kw": "500",
@@ -222,7 +222,7 @@ def test_tariff_rules(cli: Cli) -> None:
             ["energy", "tariff", "add", "TAR2"],
             {
                 "name": "Flat Tariff",
-                "effective_from": "2026-01-01",
+                "effective_from": "2023-01-01",
                 "base_rate_cents_per_kwh": "25.5",
                 "export_rate_cents_per_kwh": "10",
                 "demand_rate_cents_per_kw": "0",
@@ -255,36 +255,36 @@ def test_reading_balance_cost_and_overlap(cli: Cli) -> None:
     assert view["saving_cents"] == 143000
     # Overlapping live reading refused.
     err = reading_fails(
-        cli, expected=1, period_start="2026-09-15", period_end="2026-10-15"
+        cli, expected=1, period_start="2023-09-15", period_end="2023-10-15"
     )
     assert err["error"] == "illegal_transition"
     # Export past generation plus discharge.
     reading_fails(
         cli,
-        period_start="2026-10-01",
-        period_end="2026-10-31",
+        period_start="2023-10-01",
+        period_end="2023-10-31",
         exported_kwh="9000",
     )
     # Wildly unbalanced without override; with override it records.
     reading_fails(
         cli,
-        period_start="2026-10-01",
-        period_end="2026-10-31",
+        period_start="2023-10-01",
+        period_end="2023-10-31",
         consumed_kwh="1000",
     )
     odd = reading(
         cli,
         "ER2",
-        period_start="2026-10-01",
-        period_end="2026-10-31",
+        period_start="2023-10-01",
+        period_end="2023-10-31",
         consumed_kwh="1000",
         override_reason="submeter offline, estimated",
     )
     assert odd["balance_pct"] > 10
     # Period too long, reversed, tariff not yet effective.
-    reading_fails(cli, period_start="2026-01-01", period_end="2026-06-30")
-    reading_fails(cli, period_start="2026-11-10", period_end="2026-11-01")
-    listed = cli.ok("energy", "reading", "list", "--year", "2026")["readings"]
+    reading_fails(cli, period_start="2023-01-01", period_end="2023-06-30")
+    reading_fails(cli, period_start="2023-11-10", period_end="2023-11-01")
+    listed = cli.ok("energy", "reading", "list", "--year", "2023")["readings"]
     assert [r["code"] for r in listed] == ["ER1", "ER2"]
     voided = cli.ok("energy", "reading", "void", "ER2", "--reason", "meter replaced")[
         "reading"
@@ -292,7 +292,7 @@ def test_reading_balance_cost_and_overlap(cli: Cli) -> None:
     assert voided["status"] == "void"
     cli.fails(1, "energy", "reading", "void", "ER2", "--reason", "again")
     # Voiding frees the period.
-    again = reading(cli, "ER3", period_start="2026-10-01", period_end="2026-10-31")
+    again = reading(cli, "ER3", period_start="2023-10-01", period_end="2023-10-31")
     assert again["status"] == "recorded"
 
 
@@ -367,7 +367,7 @@ def test_battery_cycles(cli: Cli) -> None:
                 "discharged_kwh": "140",
                 "soc_start_pct": "20",
                 "soc_end_pct": "30",
-                "on": "2026-09-15",
+                "on": "2023-09-15",
             },
         )
     )["cycle"]
@@ -386,7 +386,7 @@ def test_battery_cycles(cli: Cli) -> None:
                 "discharged_kwh": "120",
                 "soc_start_pct": "20",
                 "soc_end_pct": "10",
-                "on": "2026-09-16",
+                "on": "2023-09-16",
             },
         ),
     )
@@ -400,7 +400,7 @@ def test_battery_cycles(cli: Cli) -> None:
                 "discharged_kwh": "90",
                 "soc_start_pct": "20",
                 "soc_end_pct": "90",
-                "on": "2026-09-16",
+                "on": "2023-09-16",
             },
         ),
     )
@@ -414,7 +414,7 @@ def test_battery_cycles(cli: Cli) -> None:
                 "discharged_kwh": "90",
                 "soc_start_pct": "20",
                 "soc_end_pct": "25",
-                "on": "2026-09-16",
+                "on": "2023-09-16",
             },
         ),
     )
@@ -428,7 +428,7 @@ def test_battery_cycles(cli: Cli) -> None:
                 "discharged_kwh": "140",
                 "soc_start_pct": "20",
                 "soc_end_pct": "30",
-                "on": "2026-09-15",
+                "on": "2023-09-15",
             },
         ),
     )
@@ -441,7 +441,7 @@ def test_battery_cycles(cli: Cli) -> None:
                 "discharged_kwh": "80",
                 "soc_start_pct": "10",
                 "soc_end_pct": "70",
-                "on": "2026-09-17",
+                "on": "2023-09-17",
             },
         )
     )["cycle"]
@@ -476,7 +476,7 @@ def test_generator_runs_and_report(cli: Cli) -> None:
                 "discharged_kwh": "140",
                 "soc_start_pct": "20",
                 "soc_end_pct": "30",
-                "on": "2026-09-15",
+                "on": "2023-09-15",
             },
         )
     )
@@ -489,7 +489,7 @@ def test_generator_runs_and_report(cli: Cli) -> None:
                 "hours": "4",
                 "fuel_l": "120",
                 "generated_kwh": "320",
-                "on": "2026-09-10",
+                "on": "2023-09-10",
             },
         )
     )["run"]
@@ -506,7 +506,7 @@ def test_generator_runs_and_report(cli: Cli) -> None:
                 "hours": "1",
                 "fuel_l": "40",
                 "generated_kwh": "150",
-                "on": "2026-09-11",
+                "on": "2023-09-11",
             },
         ),
     )
@@ -520,7 +520,7 @@ def test_generator_runs_and_report(cli: Cli) -> None:
                 "hours": "1",
                 "fuel_l": "0",
                 "generated_kwh": "50",
-                "on": "2026-09-11",
+                "on": "2023-09-11",
             },
         ),
     )
@@ -534,7 +534,7 @@ def test_generator_runs_and_report(cli: Cli) -> None:
                 "hours": "1",
                 "fuel_l": "10",
                 "generated_kwh": "50",
-                "on": "2026-09-11",
+                "on": "2023-09-11",
             },
         ),
     )
@@ -551,11 +551,11 @@ def test_generator_runs_and_report(cli: Cli) -> None:
                 "hours": "2",
                 "fuel_l": "60",
                 "generated_kwh": "160",
-                "on": "2026-09-20",
+                "on": "2023-09-20",
             },
         )
     )
-    report = cli.ok("energy", "report", "--year", "2026")
+    report = cli.ok("energy", "report", "--year", "2023")
     assert report["readings"] == 1
     assert report["generated_kwh"] == "6000"
     assert report["self_sufficiency_pct"] == 56.3  # 4500/8000 = 56.25%, half-up

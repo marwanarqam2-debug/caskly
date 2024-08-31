@@ -77,10 +77,10 @@ def book(cli: Cli, code: str = "R1", **over: str) -> dict:
         "--table": "T1",
         "--guest": "Ana",
         "--party-size": "4",
-        "--reserved-on": "2026-09-12",
+        "--reserved-on": "2023-09-12",
         "--slot": "dinner",
         "--deposit-per-person": "10",
-        "--booked-on": "2026-09-01",
+        "--booked-on": "2023-09-01",
     }
     args.update(over)
     flat: list[str] = []
@@ -144,11 +144,11 @@ def test_booking_rules(cli: Cli) -> None:
         "--party-size",
         "2",
         "--reserved-on",
-        "2026-09-12",
+        "2023-09-12",
         "--slot",
         "dinner",
         "--booked-on",
-        "2026-09-01",
+        "2023-09-01",
     )
     lunch = book(cli, "R2", **{"--slot": "lunch", "--party-size": "2"})
     assert lunch["slot"] == "lunch"
@@ -165,9 +165,9 @@ def test_booking_rules(cli: Cli) -> None:
         "--party-size",
         "6",
         "--reserved-on",
-        "2026-09-13",
+        "2023-09-13",
         "--booked-on",
-        "2026-09-01",
+        "2023-09-01",
     )
     cli.fails(
         2,
@@ -181,9 +181,9 @@ def test_booking_rules(cli: Cli) -> None:
         "--party-size",
         "2",
         "--reserved-on",
-        "2026-08-01",
+        "2023-08-01",
         "--booked-on",
-        "2026-09-01",
+        "2023-09-01",
     )
     cli.fails(
         2,
@@ -197,9 +197,9 @@ def test_booking_rules(cli: Cli) -> None:
         "--party-size",
         "2",
         "--reserved-on",
-        "2026-09-13",
+        "2023-09-13",
         "--booked-on",
-        "2026-09-01",
+        "2023-09-01",
     )
 
 
@@ -207,13 +207,13 @@ def test_deposit_gate_and_service_flow(cli: Cli) -> None:
     seed(cli)
     book(cli)
     # Payments before seating are capped at the deposit.
-    cli.fails(1, "restaurant", "pay", "R1", "--amount", "41", "--on", "2026-09-02")
-    cli.ok("restaurant", "pay", "R1", "--amount", "25", "--on", "2026-09-02")
+    cli.fails(1, "restaurant", "pay", "R1", "--amount", "41", "--on", "2023-09-02")
+    cli.ok("restaurant", "pay", "R1", "--amount", "25", "--on", "2023-09-02")
     # Cannot seat with deposit short, nor on the wrong day.
-    cli.fails(1, "restaurant", "seat", "R1", "--on", "2026-09-12")
-    cli.ok("restaurant", "pay", "R1", "--amount", "15", "--on", "2026-09-03")
-    cli.fails(1, "restaurant", "seat", "R1", "--on", "2026-09-11")
-    seated = cli.ok("restaurant", "seat", "R1", "--on", "2026-09-12")
+    cli.fails(1, "restaurant", "seat", "R1", "--on", "2023-09-12")
+    cli.ok("restaurant", "pay", "R1", "--amount", "15", "--on", "2023-09-03")
+    cli.fails(1, "restaurant", "seat", "R1", "--on", "2023-09-11")
+    seated = cli.ok("restaurant", "seat", "R1", "--on", "2023-09-12")
     assert seated["reservation"]["status"] == "seated"
     # Order, fire, serve; void only before firing.
     line1 = cli.ok("restaurant", "order", "R1", "--dish", "BURRATA", "--quantity", "2")[
@@ -240,9 +240,9 @@ def test_deposit_gate_and_service_flow(cli: Cli) -> None:
     assert shown["reservation"]["total_cents"] == 20240
     assert shown["reservation"]["balance_outstanding_cents"] == 16240
     cli.fails(1, "restaurant", "complete", "R1")
-    cli.fails(1, "restaurant", "pay", "R1", "--amount", "200", "--on", "2026-09-12")
-    cli.ok("restaurant", "pay", "R1", "--amount", "162.40", "--on", "2026-09-12")
-    cli.ok("restaurant", "tip", "R1", "--amount", "20", "--on", "2026-09-12")
+    cli.fails(1, "restaurant", "pay", "R1", "--amount", "200", "--on", "2023-09-12")
+    cli.ok("restaurant", "pay", "R1", "--amount", "162.40", "--on", "2023-09-12")
+    cli.ok("restaurant", "tip", "R1", "--amount", "20", "--on", "2023-09-12")
     done = cli.ok("restaurant", "complete", "R1")["reservation"]
     assert done["status"] == "completed"
     assert done["tips_cents"] == 2000
@@ -252,7 +252,7 @@ def test_deposit_gate_and_service_flow(cli: Cli) -> None:
 def test_reprice_freezes_ordered_lines(cli: Cli) -> None:
     seed(cli)
     book(cli, **{"--deposit-per-person": "0"})
-    cli.ok("restaurant", "seat", "R1", "--on", "2026-09-12")
+    cli.ok("restaurant", "seat", "R1", "--on", "2023-09-12")
     cli.ok("restaurant", "order", "R1", "--dish", "LAMB", "--quantity", "1")
     cli.ok("restaurant", "dish-reprice", "LAMB", "--price", "42")
     shown = cli.ok("restaurant", "show", "R1")
@@ -264,56 +264,56 @@ def test_reprice_freezes_ordered_lines(cli: Cli) -> None:
 
 def test_cancel_ladder_and_no_show(cli: Cli) -> None:
     seed(cli)
-    book(cli, "EARLY", **{"--reserved-on": "2026-09-20"})
-    cli.ok("restaurant", "pay", "EARLY", "--amount", "40", "--on", "2026-09-02")
-    cancelled = cli.ok("restaurant", "cancel", "EARLY", "--on", "2026-09-10")[
+    book(cli, "EARLY", **{"--reserved-on": "2023-09-20"})
+    cli.ok("restaurant", "pay", "EARLY", "--amount", "40", "--on", "2023-09-02")
+    cancelled = cli.ok("restaurant", "cancel", "EARLY", "--on", "2023-09-10")[
         "reservation"
     ]
     assert cancelled["refund_owed_cents"] == 4000
     cli.fails(
-        1, "restaurant", "refund", "EARLY", "--amount", "41", "--on", "2026-09-10"
+        1, "restaurant", "refund", "EARLY", "--amount", "41", "--on", "2023-09-10"
     )
     refunded = cli.ok(
-        "restaurant", "refund", "EARLY", "--amount", "40", "--on", "2026-09-10"
+        "restaurant", "refund", "EARLY", "--amount", "40", "--on", "2023-09-10"
     )["reservation"]
     assert refunded["refund_owed_cents"] == 0
     # One day of notice: half the deposit back, half forfeited.
-    book(cli, "LATE", **{"--reserved-on": "2026-09-21"})
-    cli.ok("restaurant", "pay", "LATE", "--amount", "40", "--on", "2026-09-02")
-    late = cli.ok("restaurant", "cancel", "LATE", "--on", "2026-09-20")["reservation"]
+    book(cli, "LATE", **{"--reserved-on": "2023-09-21"})
+    cli.ok("restaurant", "pay", "LATE", "--amount", "40", "--on", "2023-09-02")
+    late = cli.ok("restaurant", "cancel", "LATE", "--on", "2023-09-20")["reservation"]
     assert late["refund_owed_cents"] == 2000
     assert late["forfeited"] == "$20.00"
     # No-show forfeits the whole deposit, and not before the day.
-    book(cli, "GHOST", **{"--reserved-on": "2026-09-22"})
-    cli.ok("restaurant", "pay", "GHOST", "--amount", "40", "--on", "2026-09-02")
-    cli.fails(1, "restaurant", "no-show", "GHOST", "--on", "2026-09-21")
-    ghost = cli.ok("restaurant", "no-show", "GHOST", "--on", "2026-09-22")[
+    book(cli, "GHOST", **{"--reserved-on": "2023-09-22"})
+    cli.ok("restaurant", "pay", "GHOST", "--amount", "40", "--on", "2023-09-02")
+    cli.fails(1, "restaurant", "no-show", "GHOST", "--on", "2023-09-21")
+    ghost = cli.ok("restaurant", "no-show", "GHOST", "--on", "2023-09-22")[
         "reservation"
     ]
     assert ghost["status"] == "no_show"
     assert ghost["forfeited"] == "$40.00"
     # The freed slot can be rebooked.
-    rebooked = book(cli, "AGAIN", **{"--reserved-on": "2026-09-22"})
+    rebooked = book(cli, "AGAIN", **{"--reserved-on": "2023-09-22"})
     assert rebooked["status"] == "booked"
 
 
 def test_retire_guards_and_report(cli: Cli) -> None:
     seed(cli)
     book(cli, **{"--deposit-per-person": "0"})
-    cli.fails(1, "restaurant", "table-retire", "T1", "--on", "2026-09-01")
-    cli.ok("restaurant", "seat", "R1", "--on", "2026-09-12")
+    cli.fails(1, "restaurant", "table-retire", "T1", "--on", "2023-09-01")
+    cli.ok("restaurant", "seat", "R1", "--on", "2023-09-12")
     line = cli.ok("restaurant", "order", "R1", "--dish", "LAMB", "--quantity", "4")[
         "line_id"
     ]
     cli.ok("restaurant", "fire", "R1", "--line", str(line))
     cli.ok("restaurant", "serve", "R1", "--line", str(line))
     # 4x38 = 152 + 10% service = 167.20.
-    cli.ok("restaurant", "pay", "R1", "--amount", "167.20", "--on", "2026-09-12")
+    cli.ok("restaurant", "pay", "R1", "--amount", "167.20", "--on", "2023-09-12")
     cli.ok("restaurant", "complete", "R1")
-    book(cli, "GHOST", **{"--reserved-on": "2026-09-13", "--deposit-per-person": "10"})
-    cli.ok("restaurant", "pay", "GHOST", "--amount", "40", "--on", "2026-09-02")
-    cli.ok("restaurant", "no-show", "GHOST", "--on", "2026-09-13")
-    retired = cli.ok("restaurant", "table-retire", "T2", "--on", "2026-09-14")["table"]
+    book(cli, "GHOST", **{"--reserved-on": "2023-09-13", "--deposit-per-person": "10"})
+    cli.ok("restaurant", "pay", "GHOST", "--amount", "40", "--on", "2023-09-02")
+    cli.ok("restaurant", "no-show", "GHOST", "--on", "2023-09-13")
+    retired = cli.ok("restaurant", "table-retire", "T2", "--on", "2023-09-14")["table"]
     assert retired["status"] == "retired"
     cli.fails(
         1,
@@ -327,11 +327,11 @@ def test_retire_guards_and_report(cli: Cli) -> None:
         "--party-size",
         "2",
         "--reserved-on",
-        "2026-09-20",
+        "2023-09-20",
         "--booked-on",
-        "2026-09-14",
+        "2023-09-14",
     )
-    report = cli.ok("restaurant", "report", "--on", "2026-09-14")
+    report = cli.ok("restaurant", "report", "--on", "2023-09-14")
     assert report["completed"] == 1
     assert report["covers"] == 4
     assert report["revenue_cents"] == 16720

@@ -117,7 +117,7 @@ def _run(
     base_alcohol: str = "8",
     base_sugar: str = "110",
     target: str = "19.5",
-    on: str = "2026-09-05",
+    on: str = "2023-09-05",
     *extra: str,
 ) -> dict:
     return ok(
@@ -146,7 +146,7 @@ def _run(
     )
 
 
-def _age(cli: Cli, lot: str, kind: str = "barrel", on: str = "2026-09-06") -> dict:
+def _age(cli: Cli, lot: str, kind: str = "barrel", on: str = "2023-09-06") -> dict:
     return ok(
         cli,
         "ageing-add",
@@ -258,7 +258,7 @@ def test_styles_spirit_and_plan(cli: Cli) -> None:
         "--volume-l",
         "100",
         "--on",
-        "2026-09-01",
+        "2023-09-01",
     )
     fails(
         cli,
@@ -288,9 +288,9 @@ def test_run_computed_actual_variance_and_sugar_override(cli: Cli) -> None:
         "8",
         "110",
         "19.5",
-        "2026-09-05",
+        "2023-09-05",
         "--vintage-year",
-        "2026",
+        "2023",
     )
     run = result["run"]
     assert run["computed_spirit_l"] == "200"
@@ -312,7 +312,7 @@ def test_run_computed_actual_variance_and_sugar_override(cli: Cli) -> None:
         "8",
         "120",
         "19.5",
-        "2026-09-05",
+        "2023-09-05",
         "--actual-spirit-l",
         "230",
     )["run"]
@@ -344,7 +344,7 @@ def test_run_computed_actual_variance_and_sugar_override(cli: Cli) -> None:
         "--operator",
         "ines",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     assert "override" in err["message"]
     dry = _run(
@@ -355,7 +355,7 @@ def test_run_computed_actual_variance_and_sugar_override(cli: Cli) -> None:
         "8",
         "60",
         "19.5",
-        "2026-09-05",
+        "2023-09-05",
         "--override-reason",
         "dry house style",
     )["run"]
@@ -384,7 +384,7 @@ def test_run_computed_actual_variance_and_sugar_override(cli: Cli) -> None:
         "--operator",
         "ines",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     fails(
         cli,
@@ -408,7 +408,7 @@ def test_run_computed_actual_variance_and_sugar_override(cli: Cli) -> None:
         "--operator",
         "ines",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     fails(
         cli,
@@ -432,7 +432,7 @@ def test_run_computed_actual_variance_and_sugar_override(cli: Cli) -> None:
         "--operator",
         "ines",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     # Spirit stock is a hard limit: 1550 L remain, this needs 2000.
     err = fails(
@@ -457,7 +457,7 @@ def test_run_computed_actual_variance_and_sugar_override(cli: Cli) -> None:
         "--operator",
         "ines",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     assert err["error"] == "insufficient_quantity"
     # Retired spirit and style take no new runs.
@@ -484,14 +484,14 @@ def test_run_computed_actual_variance_and_sugar_override(cli: Cli) -> None:
         "--operator",
         "ines",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
 
 
 def test_ageing_vessel_rule_and_gauging_evaporation(cli: Cli) -> None:
     _seed(cli)
     _run(cli, "RUBY-1")
-    _run(cli, "VINT-1", "VINTAGE", "500", "8", "115", "20", "2026-09-05")
+    _run(cli, "VINT-1", "VINTAGE", "500", "8", "115", "20", "2023-09-05")
     _age(cli, "RUBY-1")
     # Vintage ages in bottle only; a barrel assignment is refused.
     err = fails(
@@ -504,7 +504,7 @@ def test_ageing_vessel_rule_and_gauging_evaporation(cli: Cli) -> None:
         "--vessel-ref",
         "CASK-9",
         "--on",
-        "2026-09-06",
+        "2023-09-06",
     )
     assert "bottle only" in err["message"]
     _age(cli, "VINT-1", "bottle")
@@ -516,7 +516,7 @@ def test_ageing_vessel_rule_and_gauging_evaporation(cli: Cli) -> None:
         "--measured-l",
         "1176",
         "--on",
-        "2027-09-06",
+        "2024-09-06",
     )
     assert gauged["gauging"]["loss_l"] == "24"
     assert gauged["gauging"]["days_since_previous"] == 365
@@ -532,7 +532,7 @@ def test_ageing_vessel_rule_and_gauging_evaporation(cli: Cli) -> None:
         "--measured-l",
         "1200",
         "--on",
-        "2027-10-06",
+        "2024-10-06",
     )
     fails(
         cli,
@@ -542,9 +542,9 @@ def test_ageing_vessel_rule_and_gauging_evaporation(cli: Cli) -> None:
         "--measured-l",
         "1170",
         "--on",
-        "2027-09-06",
+        "2024-09-06",
     )
-    lots = ok(cli, "lot-list", "--on", "2027-09-06")["lots"]
+    lots = ok(cli, "lot-list", "--on", "2024-09-06")["lots"]
     ruby = next(lot for lot in lots if lot["code"] == "RUBY-1")
     assert ruby["age_months"] == "12"
     assert ruby["evaporated_l"] == "24"
@@ -552,7 +552,7 @@ def test_ageing_vessel_rule_and_gauging_evaporation(cli: Cli) -> None:
 
 def test_flor_checks_and_younger_wine_feeding(cli: Cli) -> None:
     _seed(cli)
-    _run(cli, "FINO-1", "FINO", "800", "12", "4", "15", "2026-09-05")
+    _run(cli, "FINO-1", "FINO", "800", "12", "4", "15", "2023-09-05")
     _run(cli, "RUBY-1")
     _age(cli, "FINO-1")
     # Flor does not apply to a ruby.
@@ -564,7 +564,7 @@ def test_flor_checks_and_younger_wine_feeding(cli: Cli) -> None:
         "--flor-status",
         "healthy",
         "--on",
-        "2026-10-01",
+        "2023-10-01",
     )
     checked = ok(
         cli,
@@ -575,11 +575,11 @@ def test_flor_checks_and_younger_wine_feeding(cli: Cli) -> None:
         "--coverage-pct",
         "95",
         "--on",
-        "2026-10-01",
+        "2023-10-01",
     )
     assert checked["flor_check"]["coverage_pct"] == "95"
     # A year younger fino feeds the older butt: volumes balance.
-    _run(cli, "FINO-2", "FINO", "800", "12", "4", "15", "2027-09-05")
+    _run(cli, "FINO-2", "FINO", "800", "12", "4", "15", "2024-09-05")
     fed = ok(
         cli,
         "flor-feed",
@@ -589,7 +589,7 @@ def test_flor_checks_and_younger_wine_feeding(cli: Cli) -> None:
         "--volume-l",
         "50",
         "--on",
-        "2027-09-06",
+        "2024-09-06",
     )
     assert fed["lot"]["remaining_l"] == "888.71"
     assert fed["lot"]["fed_in_l"] == "50"
@@ -606,7 +606,7 @@ def test_flor_checks_and_younger_wine_feeding(cli: Cli) -> None:
         "--volume-l",
         "10",
         "--on",
-        "2027-09-06",
+        "2024-09-06",
     )
     fails(
         cli,
@@ -618,7 +618,7 @@ def test_flor_checks_and_younger_wine_feeding(cli: Cli) -> None:
         "--volume-l",
         "10",
         "--on",
-        "2027-09-06",
+        "2024-09-06",
     )
     err = fails(
         cli,
@@ -630,7 +630,7 @@ def test_flor_checks_and_younger_wine_feeding(cli: Cli) -> None:
         "--volume-l",
         "900",
         "--on",
-        "2027-09-06",
+        "2024-09-06",
     )
     assert err["error"] == "insufficient_quantity"
     fails(
@@ -643,7 +643,7 @@ def test_flor_checks_and_younger_wine_feeding(cli: Cli) -> None:
         "--volume-l",
         "10",
         "--on",
-        "2027-09-06",
+        "2024-09-06",
     )
 
 
@@ -652,7 +652,7 @@ def test_blend_weighted_age_and_indication(cli: Cli) -> None:
     _run(cli, "TAW-OLD", "TAWNY", "1000", "8", "115", "19.5", "2010-01-01")
     _run(cli, "TAW-YOUNG", "TAWNY", "1000", "8", "115", "19.5", "2024-01-01")
     _run(cli, "RUBY-1")
-    _run(cli, "RUBY-2", "RUBY", "100", "8", "110", "19.5", "2026-01-01")
+    _run(cli, "RUBY-2", "RUBY", "100", "8", "110", "19.5", "2023-01-01")
     # 600 L of 16-year-old with 200 L of 2-year-old averages 12.5
     # years: a 10-year indication is earned, 20 is not.
     err = fails(
@@ -669,7 +669,7 @@ def test_blend_weighted_age_and_indication(cli: Cli) -> None:
         "--claim-indication",
         "20",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
     assert "20-year" in err["message"]
     blended = ok(
@@ -685,7 +685,7 @@ def test_blend_weighted_age_and_indication(cli: Cli) -> None:
         "--claim-indication",
         "10",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
     blend = blended["blend"]
     assert blend["total_volume_l"] == "800"
@@ -696,7 +696,7 @@ def test_blend_weighted_age_and_indication(cli: Cli) -> None:
     assert blended["lot"]["age_indication_years"] == 10
     assert blended["lot"]["source_kind"] == "blend"
     lots = {
-        lot["code"]: lot for lot in ok(cli, "lot-list", "--on", "2026-01-01")["lots"]
+        lot["code"]: lot for lot in ok(cli, "lot-list", "--on", "2023-01-01")["lots"]
     }
     assert lots["TAW-OLD"]["remaining_l"] == "600"
     assert lots["TAW-OLD"]["blended_out_l"] == "600"
@@ -712,7 +712,7 @@ def test_blend_weighted_age_and_indication(cli: Cli) -> None:
         "--component",
         "TAW-OLD:100",
         "--on",
-        "2026-01-02",
+        "2023-01-02",
     )
     fails(
         cli,
@@ -726,7 +726,7 @@ def test_blend_weighted_age_and_indication(cli: Cli) -> None:
         "--component",
         "RUBY-1:100",
         "--on",
-        "2026-01-02",
+        "2023-01-02",
     )
     err = fails(
         cli,
@@ -740,7 +740,7 @@ def test_blend_weighted_age_and_indication(cli: Cli) -> None:
         "--component",
         "TAW-YOUNG:100",
         "--on",
-        "2026-01-02",
+        "2023-01-02",
     )
     assert err["error"] == "insufficient_quantity"
     # Indications belong to indication styles only.
@@ -758,7 +758,7 @@ def test_blend_weighted_age_and_indication(cli: Cli) -> None:
         "--claim-indication",
         "10",
         "--on",
-        "2026-01-02",
+        "2023-01-02",
     )
 
 
@@ -767,7 +767,7 @@ def test_clearance_gates_and_release(cli: Cli) -> None:
     _run(cli, "RUBY-1")
     _age(cli, "RUBY-1")
     # At one year: too young and no lab check; release lists gates.
-    clearance = ok(cli, "clearance", "RUBY-1", "--on", "2027-09-05")
+    clearance = ok(cli, "clearance", "RUBY-1", "--on", "2024-09-05")
     assert clearance["eligible"] is False
     assert clearance["unmet_gates"] == [
         "minimum_age",
@@ -785,7 +785,7 @@ def test_clearance_gates_and_release(cli: Cli) -> None:
         "--destination",
         "bottling",
         "--on",
-        "2027-09-05",
+        "2024-09-05",
     )
     assert "minimum_age" in err["message"]
     # A failing lab check keeps the gate shut even at full age.
@@ -800,10 +800,10 @@ def test_clearance_gates_and_release(cli: Cli) -> None:
         "--analyst",
         "sam",
         "--on",
-        "2028-09-01",
+        "2024-09-01",
     )
     assert lab["lab_check"]["passed"] is False
-    clearance = ok(cli, "clearance", "RUBY-1", "--on", "2028-09-05")
+    clearance = ok(cli, "clearance", "RUBY-1", "--on", "2024-09-05")
     assert "lab_check" in clearance["unmet_gates"]
     assert "alcohol_in_range" in clearance["unmet_gates"]
     # Passing, fresh lab at 36 months clears every gate.
@@ -820,14 +820,14 @@ def test_clearance_gates_and_release(cli: Cli) -> None:
         "--free-so2",
         "25",
         "--on",
-        "2028-09-02",
+        "2024-09-02",
     )
     assert lab["lab_check"]["passed"] is True
-    clearance = ok(cli, "clearance", "RUBY-1", "--on", "2028-09-05")
+    clearance = ok(cli, "clearance", "RUBY-1", "--on", "2024-09-05")
     assert clearance["eligible"] is True
     assert clearance["unmet_gates"] == []
     # A stale lab check (over 180 days) closes the gate again.
-    stale = ok(cli, "clearance", "RUBY-1", "--on", "2029-06-01")
+    stale = ok(cli, "clearance", "RUBY-1", "--on", "2024-06-01")
     assert stale["unmet_gates"] == ["lab_check"]
     released = ok(
         cli,
@@ -838,9 +838,9 @@ def test_clearance_gates_and_release(cli: Cli) -> None:
         "--destination",
         "bottling",
         "--reference",
-        "BOT-2028-014",
+        "BOT-2024-014",
         "--on",
-        "2028-09-05",
+        "2024-09-05",
     )
     assert released["lot"]["remaining_l"] == "700"
     assert released["lot"]["status"] == "ageing"
@@ -854,7 +854,7 @@ def test_clearance_gates_and_release(cli: Cli) -> None:
         "--destination",
         "bulk",
         "--on",
-        "2028-09-06",
+        "2024-09-06",
     )
     assert err["error"] == "insufficient_quantity"
     done = ok(
@@ -866,7 +866,7 @@ def test_clearance_gates_and_release(cli: Cli) -> None:
         "--destination",
         "bottling",
         "--on",
-        "2028-09-06",
+        "2024-09-06",
     )
     assert done["lot"]["remaining_l"] == "0"
     assert done["lot"]["status"] == "released"
@@ -880,7 +880,7 @@ def test_clearance_gates_and_release(cli: Cli) -> None:
         "--destination",
         "bulk",
         "--on",
-        "2028-09-07",
+        "2024-09-07",
     )
     releases = ok(cli, "release-list", "--lot", "RUBY-1")
     assert releases["count"] == 2
@@ -889,7 +889,7 @@ def test_clearance_gates_and_release(cli: Cli) -> None:
 
 def test_fino_release_needs_fresh_healthy_flor(cli: Cli) -> None:
     _seed(cli)
-    _run(cli, "FINO-1", "FINO", "800", "12", "4", "15", "2026-09-05")
+    _run(cli, "FINO-1", "FINO", "800", "12", "4", "15", "2023-09-05")
     _age(cli, "FINO-1")
     ok(
         cli,
@@ -900,7 +900,7 @@ def test_fino_release_needs_fresh_healthy_flor(cli: Cli) -> None:
         "--coverage-pct",
         "98",
         "--on",
-        "2026-10-01",
+        "2023-10-01",
     )
     ok(
         cli,
@@ -911,10 +911,10 @@ def test_fino_release_needs_fresh_healthy_flor(cli: Cli) -> None:
         "--sugar",
         "3",
         "--on",
-        "2028-09-01",
+        "2024-09-01",
     )
     # Age and lab pass, but the flor check is two years stale.
-    clearance = ok(cli, "clearance", "FINO-1", "--on", "2028-09-05")
+    clearance = ok(cli, "clearance", "FINO-1", "--on", "2024-09-05")
     assert clearance["unmet_gates"] == ["flor"]
     ok(
         cli,
@@ -927,9 +927,9 @@ def test_fino_release_needs_fresh_healthy_flor(cli: Cli) -> None:
         "--action",
         "refeed scheduled",
         "--on",
-        "2028-09-03",
+        "2024-09-03",
     )
-    clearance = ok(cli, "clearance", "FINO-1", "--on", "2028-09-05")
+    clearance = ok(cli, "clearance", "FINO-1", "--on", "2024-09-05")
     assert clearance["unmet_gates"] == ["flor"]
     ok(
         cli,
@@ -940,7 +940,7 @@ def test_fino_release_needs_fresh_healthy_flor(cli: Cli) -> None:
         "--coverage-pct",
         "96",
         "--on",
-        "2028-09-04",
+        "2024-09-04",
     )
     released = ok(
         cli,
@@ -951,7 +951,7 @@ def test_fino_release_needs_fresh_healthy_flor(cli: Cli) -> None:
         "--destination",
         "bottling",
         "--on",
-        "2028-09-05",
+        "2024-09-05",
     )
     assert released["lot"]["released_l"] == "100"
 
@@ -973,7 +973,7 @@ def test_report_stock_spirit_evaporation_indications(cli: Cli) -> None:
         "--claim-indication",
         "10",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
     _run(cli, "RUBY-1")
     _age(cli, "RUBY-1")
@@ -984,9 +984,9 @@ def test_report_stock_spirit_evaporation_indications(cli: Cli) -> None:
         "--measured-l",
         "1176",
         "--on",
-        "2027-09-06",
+        "2024-09-06",
     )
-    _run(cli, "LBV-1", "LBV", "500", "8", "110", "19.5", "2026-09-05")
+    _run(cli, "LBV-1", "LBV", "500", "8", "110", "19.5", "2023-09-05")
     report = ok(cli, "report", "--on", "2030-04-01")
     stock = {s["style"]: s for s in report["stock_by_style"]}
     # Tawny: 600 old + 1000 young + 800 blend remain.

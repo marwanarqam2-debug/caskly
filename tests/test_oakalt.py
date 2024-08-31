@@ -55,7 +55,7 @@ def add_plan(
         "--lot",
         "L26-CAB",
         "--on",
-        "2026-09-25",
+        "2023-09-25",
         *extra,
     )["plan"]
 
@@ -71,7 +71,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--name",
         "North Cabernet",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ageing",
         "--volume-l",
@@ -112,15 +112,15 @@ def test_plan_dose_remove_within_window(cli: Cli) -> None:
     assert view["contact_max_days"] == 180
     assert view["lot_exposure"]["projected_deci_pct"] == 500
     assert view["lot_exposure"]["exposure_deci_pct"] == 0
-    dosed = cli.ok("oakalt", "dose", "OAK-1", "--on", "2026-10-01")["plan"]
+    dosed = cli.ok("oakalt", "dose", "OAK-1", "--on", "2023-10-01")["plan"]
     assert dosed["status"] == "dosed"
-    assert dosed["target_removal_on"] == "2026-12-30"
-    assert dosed["latest_removal_on"] == "2027-03-30"
+    assert dosed["target_removal_on"] == "2023-12-30"
+    assert dosed["latest_removal_on"] == "2024-03-30"
     assert dosed["stock_grams_remaining"] == 15_000
-    shown = cli.ok("oakalt", "plan", "show", "OAK-1", "--as-of", "2026-11-01")["plan"]
+    shown = cli.ok("oakalt", "plan", "show", "OAK-1", "--as-of", "2023-11-01")["plan"]
     assert shown["days_in_contact"] == 31
     assert shown["overdue"] is False
-    removed = cli.ok("oakalt", "remove", "OAK-1", "--on", "2026-12-20")["plan"]
+    removed = cli.ok("oakalt", "remove", "OAK-1", "--on", "2023-12-20")["plan"]
     assert removed["status"] == "removed"
     assert removed["actual_contact_days"] == 80
     assert removed["variance_days"] == -10
@@ -134,7 +134,7 @@ def test_stock_refusal_then_restock(cli: Cli) -> None:
     assert view["grams"] == 2_500
     assert view["cost_cents"] == 3_125
     assert "stock-short" in view["flags"]
-    err = cli.fails(1, "oakalt", "dose", "OAK-1", "--on", "2026-10-01")
+    err = cli.fails(1, "oakalt", "dose", "OAK-1", "--on", "2023-10-01")
     assert err["error"] == "insufficient_quantity"
     restocked = cli.ok(
         "oakalt",
@@ -144,12 +144,12 @@ def test_stock_refusal_then_restock(cli: Cli) -> None:
         "--grams",
         "3000",
         "--on",
-        "2026-09-30",
+        "2023-09-30",
     )
     assert restocked["restock"]["cost_cents"] == 3_750
     assert restocked["product"]["stock_grams"] == 3_100
     assert restocked["product"]["flags"] == []
-    dosed = cli.ok("oakalt", "dose", "OAK-1", "--on", "2026-10-01")["plan"]
+    dosed = cli.ok("oakalt", "dose", "OAK-1", "--on", "2023-10-01")["plan"]
     assert dosed["stock_grams_remaining"] == 600
     product = cli.ok("oakalt", "product", "show", "CHIP-H")["product"]
     assert product["stock_kg"] == "0.6"
@@ -158,19 +158,19 @@ def test_stock_refusal_then_restock(cli: Cli) -> None:
 
 def test_illegal_transitions_and_chronology(cli: Cli) -> None:
     add_plan(cli, "OAK-1")
-    cli.fails(1, "oakalt", "remove", "OAK-1", "--on", "2026-10-01")
-    cli.fails(2, "oakalt", "dose", "OAK-1", "--on", "2026-09-24")
-    cli.ok("oakalt", "dose", "OAK-1", "--on", "2026-10-01")
-    cli.fails(1, "oakalt", "cancel", "OAK-1", "--on", "2026-10-02")
-    cli.fails(1, "oakalt", "dose", "OAK-1", "--on", "2026-10-02")
-    cli.fails(2, "oakalt", "remove", "OAK-1", "--on", "2026-09-30")
-    cli.ok("oakalt", "remove", "OAK-1", "--on", "2026-12-01")
-    cli.fails(1, "oakalt", "remove", "OAK-1", "--on", "2026-12-02")
+    cli.fails(1, "oakalt", "remove", "OAK-1", "--on", "2023-10-01")
+    cli.fails(2, "oakalt", "dose", "OAK-1", "--on", "2023-09-24")
+    cli.ok("oakalt", "dose", "OAK-1", "--on", "2023-10-01")
+    cli.fails(1, "oakalt", "cancel", "OAK-1", "--on", "2023-10-02")
+    cli.fails(1, "oakalt", "dose", "OAK-1", "--on", "2023-10-02")
+    cli.fails(2, "oakalt", "remove", "OAK-1", "--on", "2023-09-30")
+    cli.ok("oakalt", "remove", "OAK-1", "--on", "2023-12-01")
+    cli.fails(1, "oakalt", "remove", "OAK-1", "--on", "2023-12-02")
     add_plan(cli, "OAK-2")
-    cancelled = cli.ok("oakalt", "cancel", "OAK-2", "--on", "2026-09-26")["plan"]
+    cancelled = cli.ok("oakalt", "cancel", "OAK-2", "--on", "2023-09-26")["plan"]
     assert cancelled["status"] == "cancelled"
-    cli.fails(1, "oakalt", "dose", "OAK-2", "--on", "2026-10-01")
-    cli.fails(1, "oakalt", "cancel", "OAK-2", "--on", "2026-09-27")
+    cli.fails(1, "oakalt", "dose", "OAK-2", "--on", "2023-10-01")
+    cli.fails(1, "oakalt", "cancel", "OAK-2", "--on", "2023-09-27")
     cli.fails(2, "oakalt", "plan", "show", "NOPE")
 
 
@@ -208,7 +208,7 @@ def test_rate_and_contact_validation(cli: Cli) -> None:
         "--rate-g-hl",
         "201",
         "--on",
-        "2026-09-25",
+        "2023-09-25",
     )
     for days in ("15", "2"):
         cli.fails(
@@ -224,7 +224,7 @@ def test_rate_and_contact_validation(cli: Cli) -> None:
             "--contact-days",
             days,
             "--on",
-            "2026-09-25",
+            "2023-09-25",
         )
     ok = add_plan(cli, "OAK-1", "POW-L", "--rate-g-hl", "200", "--contact-days", "14")
     assert ok["grams"] == 5_000
@@ -257,7 +257,7 @@ def test_rate_and_contact_validation(cli: Cli) -> None:
         "--lot",
         "NOPE",
         "--on",
-        "2026-09-25",
+        "2023-09-25",
     )
 
 
@@ -271,15 +271,15 @@ def test_cumulative_exposure_over_cap(cli: Cli) -> None:
     assert exposure["projected_deci_pct"] == 2_000
     assert exposure["projected_over_cap"] is True
     assert exposure["over_cap"] is False
-    cli.ok("oakalt", "dose", "OAK-1", "--on", "2026-10-01")
-    cli.ok("oakalt", "dose", "OAK-2", "--on", "2026-10-01")
+    cli.ok("oakalt", "dose", "OAK-1", "--on", "2023-10-01")
+    cli.ok("oakalt", "dose", "OAK-2", "--on", "2023-10-01")
     exposure = cli.ok("oakalt", "exposure", "L26-CAB")
     assert exposure["exposure_deci_pct"] == 2_000
     assert exposure["exposure_pct"] == "200"
     assert exposure["over_cap"] is True
     assert exposure["doses"] == 2
     assert exposure["total_cost_cents"] == 80_000
-    report = cli.ok("oakalt", "report", "--as-of", "2026-10-15")
+    report = cli.ok("oakalt", "report", "--as-of", "2023-10-15")
     assert report["dosed"] == 2
     assert [x["lot_code"] for x in report["lots_over_exposure_cap"]] == ["L26-CAB"]
     assert report["total_dosed_grams"] == 20_000
@@ -291,16 +291,16 @@ def test_cumulative_exposure_over_cap(cli: Cli) -> None:
 def test_report_overdue_and_due_soon(cli: Cli) -> None:
     add_product(cli, "CHIP-H", "chips", "100", "12.50", "20000", "heavy", "american")
     add_plan(cli, "OAK-1", "CHIP-H")
-    dosed = cli.ok("oakalt", "dose", "OAK-1", "--on", "2026-10-01")["plan"]
-    assert dosed["target_removal_on"] == "2026-11-12"
-    assert dosed["latest_removal_on"] == "2026-12-30"
-    soon = cli.ok("oakalt", "report", "--as-of", "2026-11-10")
+    dosed = cli.ok("oakalt", "dose", "OAK-1", "--on", "2023-10-01")["plan"]
+    assert dosed["target_removal_on"] == "2023-11-12"
+    assert dosed["latest_removal_on"] == "2023-12-30"
+    soon = cli.ok("oakalt", "report", "--as-of", "2023-11-10")
     assert [p["code"] for p in soon["removals_due_soon"]] == ["OAK-1"]
     assert soon["overdue_removals"] == []
-    past = cli.ok("oakalt", "report", "--as-of", "2026-11-20")
+    past = cli.ok("oakalt", "report", "--as-of", "2023-11-20")
     assert [p["code"] for p in past["past_target_removals"]] == ["OAK-1"]
     assert past["overdue_removals"] == []
-    late = cli.ok("oakalt", "report", "--as-of", "2027-01-15")
+    late = cli.ok("oakalt", "report", "--as-of", "2024-01-15")
     assert [p["code"] for p in late["overdue_removals"]] == ["OAK-1"]
     assert late["overdue_removals"][0]["days_in_contact"] == 106
     assert "overdue-removal" in late["overdue_removals"][0]["flags"]
@@ -310,13 +310,13 @@ def test_early_and_over_extracted_removals(cli: Cli) -> None:
     add_product(cli, "POW-L", "powder", "100", "8.00", "10000", "light")
     for code in ("OAK-1", "OAK-2"):
         add_plan(cli, code, "POW-L")
-        cli.ok("oakalt", "dose", code, "--on", "2026-10-01")
-    early = cli.ok("oakalt", "remove", "OAK-1", "--on", "2026-10-03")["plan"]
+        cli.ok("oakalt", "dose", code, "--on", "2023-10-01")
+    early = cli.ok("oakalt", "remove", "OAK-1", "--on", "2023-10-03")["plan"]
     assert early["actual_contact_days"] == 2
     assert early["variance_days"] == -5
     assert early["extraction"] == "early"
     assert "early-removal" in early["flags"]
-    late = cli.ok("oakalt", "remove", "OAK-2", "--on", "2026-10-20")["plan"]
+    late = cli.ok("oakalt", "remove", "OAK-2", "--on", "2023-10-20")["plan"]
     assert late["actual_contact_days"] == 19
     assert late["variance_days"] == 12
     assert late["extraction"] == "over_extracted"
@@ -349,7 +349,7 @@ def test_lists_kinds_and_lot_eligibility(cli: Cli) -> None:
         "--name",
         "Bottled",
         "--vintage",
-        "2025",
+        "2023",
         "--status",
         "bottled",
         "--volume-l",
@@ -366,7 +366,7 @@ def test_lists_kinds_and_lot_eligibility(cli: Cli) -> None:
         "--lot",
         "L25-BOT",
         "--on",
-        "2026-09-25",
+        "2023-09-25",
     )
     cli.ok(
         "lot",
@@ -375,7 +375,7 @@ def test_lists_kinds_and_lot_eligibility(cli: Cli) -> None:
         "--name",
         "Empty",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ageing",
     )
@@ -390,5 +390,5 @@ def test_lists_kinds_and_lot_eligibility(cli: Cli) -> None:
         "--lot",
         "L26-EMPTY",
         "--on",
-        "2026-09-25",
+        "2023-09-25",
     )

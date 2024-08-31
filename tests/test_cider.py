@@ -21,7 +21,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
 def flags(**over: str) -> dict[str, str]:
     base = {
         "--vessel": "T1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--fruit": "apple",
         "--fruit-class": "bittersharp",
         "--style": "dry",
@@ -31,7 +31,7 @@ def flags(**over: str) -> dict[str, str]:
         "--ph": "3.4",
         "--ta-g-l": "6",
         "--tannin-g-l": "2.5",
-        "--on": "2026-09-01",
+        "--on": "2023-09-01",
     }
     base.update(over)
     return base
@@ -52,7 +52,7 @@ def press_fails(cli: Cli, code: str, **over: str) -> None:
 
 
 def rack(cli: Cli, code: str = "CI1", **over: str) -> dict[str, Any]:
-    base = {"--brix": "0.5", "--on": "2026-09-25"}
+    base = {"--brix": "0.5", "--on": "2023-09-25"}
     base.update(over)
     argv = ["cider", "rack", code]
     for key, value in base.items():
@@ -67,7 +67,7 @@ def finish(cli: Cli, code: str = "CI1", **over: str) -> dict[str, Any]:
         "--ta-g-l": "5.5",
         "--va-g-l": "0.4",
         "--final-volume-l": "780",
-        "--on": "2026-11-15",
+        "--on": "2023-11-15",
     }
     base.update(over)
     argv = ["cider", "finish", code]
@@ -83,7 +83,7 @@ def finish_fails(cli: Cli, code: str = "CI1", **over: str) -> None:
         "--ta-g-l": "5.5",
         "--va-g-l": "0.4",
         "--final-volume-l": "780",
-        "--on": "2026-11-15",
+        "--on": "2023-11-15",
     }
     base.update(over)
     argv = ["cider", "finish", code]
@@ -107,7 +107,7 @@ def test_happy_path_sparkling(cli: Cli) -> None:
         "--temperature-c",
         "15",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
     )["lot"]
     assert read["latest_brix"] == "6"
     assert read["hot_readings"] == 0
@@ -123,7 +123,7 @@ def test_happy_path_sparkling(cli: Cli) -> None:
         "--volumes",
         "2.5",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )["lot"]
     # (2.5 - 0.8 residual) volumes x 4 g/L x 800 L of priming sugar.
     assert carbonated["priming_sugar_g"] == "5440"
@@ -167,7 +167,7 @@ def test_keeved_sweet(cli: Cli) -> None:
         "--residual-sugar-g-l",
         "45",
         "--on",
-        "2026-09-02",
+        "2023-09-02",
     )["lot"]
     assert keeved["keeved"] is True
     assert keeved["predicted_residual_g_l"] == "45"
@@ -186,15 +186,15 @@ def test_keeved_sweet(cli: Cli) -> None:
         "--residual-sugar-g-l",
         "45",
         "--on",
-        "2026-09-03",
+        "2023-09-03",
     )
     rack(cli, **{"--brix": "4.5"})
     # Keeved lots crawl: ninety days before finishing.
     finish_fails(
-        cli, **{"--alcohol-pct": "4.4", "--sugar-g-l": "45", "--on": "2026-11-15"}
+        cli, **{"--alcohol-pct": "4.4", "--sugar-g-l": "45", "--on": "2023-11-15"}
     )
     done = finish(
-        cli, **{"--alcohol-pct": "4.4", "--sugar-g-l": "45", "--on": "2026-12-10"}
+        cli, **{"--alcohol-pct": "4.4", "--sugar-g-l": "45", "--on": "2023-12-10"}
     )["lot"]
     assert done["status"] == "finished"
 
@@ -214,7 +214,7 @@ def test_keeve_gates(cli: Cli) -> None:
         "--residual-sugar-g-l",
         "45",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
     )
     # Retained sugar must land in the style band.
     cli.fails(
@@ -229,7 +229,7 @@ def test_keeve_gates(cli: Cli) -> None:
         "--residual-sugar-g-l",
         "15",
         "--on",
-        "2026-09-02",
+        "2023-09-02",
     )
     # A dry lot cannot keeve its way to sweetness it never declared.
     press(cli, "CI2", **{"--vessel": "T2"})
@@ -245,7 +245,7 @@ def test_keeve_gates(cli: Cli) -> None:
         "--residual-sugar-g-l",
         "45",
         "--on",
-        "2026-09-02",
+        "2023-09-02",
     )
 
 
@@ -258,7 +258,7 @@ def test_chaptalise_cap_and_volume(cli: Cli) -> None:
         "--sugar-kg",
         "10",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )["lot"]
     # 10 kg in 800 L is 12.5 g/L, worth 0.73% of potential, and
     # the dissolved sugar itself takes 6.3 L of vessel.
@@ -274,7 +274,7 @@ def test_chaptalise_cap_and_volume(cli: Cli) -> None:
         "--sugar-kg",
         "25",
         "--on",
-        "2026-09-07",
+        "2023-09-07",
     )
     # One chaptalisation a day.
     cli.fails(
@@ -285,7 +285,7 @@ def test_chaptalise_cap_and_volume(cli: Cli) -> None:
         "--sugar-kg",
         "1",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     # An override may cross the cap, on the record.
     over = cli.ok(
@@ -297,7 +297,7 @@ def test_chaptalise_cap_and_volume(cli: Cli) -> None:
         "--override",
         "heritage strong cider",
         "--on",
-        "2026-09-07",
+        "2023-09-07",
     )["lot"]
     assert over["override_reason"] == "heritage strong cider"
 
@@ -319,7 +319,7 @@ def test_mlf_exchange(cli: Cli) -> None:
         "--ph-after",
         "3.6",
         "--on",
-        "2026-10-01",
+        "2023-10-01",
     )
     rack(cli)
     converted = cli.ok(
@@ -335,7 +335,7 @@ def test_mlf_exchange(cli: Cli) -> None:
         "--ph-after",
         "3.6",
         "--on",
-        "2026-10-15",
+        "2023-10-15",
     )["lot"]
     # 4.5 g/L of malic converted lowers TA by about half: 6 -> 3.8.
     assert converted["mlf_predicted_ta_g_l"] == "3.8"
@@ -354,7 +354,7 @@ def test_mlf_exchange(cli: Cli) -> None:
         "--ph-after",
         "3.7",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )
 
 
@@ -376,7 +376,7 @@ def test_mlf_gates(cli: Cli) -> None:
         "--ph-after",
         "3.6",
         "--on",
-        "2026-10-15",
+        "2023-10-15",
     )
     cli.fails(
         2,
@@ -392,7 +392,7 @@ def test_mlf_gates(cli: Cli) -> None:
         "--ph-after",
         "3.4",
         "--on",
-        "2026-10-15",
+        "2023-10-15",
     )
 
 
@@ -410,7 +410,7 @@ def test_backsweeten_and_carbonate_rules(cli: Cli) -> None:
         "--stabiliser",
         "sorbate",
         "--on",
-        "2026-10-10",
+        "2023-10-10",
     )["lot"]
     # 24 kg of 65% concentrate in about 798 L lands near 19.5 g/L.
     assert sweetened["backsweetened_sugar_g_l"] == "19.5"
@@ -427,7 +427,7 @@ def test_backsweeten_and_carbonate_rules(cli: Cli) -> None:
         "--stabiliser",
         "sorbate",
         "--on",
-        "2026-10-11",
+        "2023-10-11",
     )
     # Sorbate-stabilised cider cannot bottle-condition.
     cli.fails(
@@ -440,7 +440,7 @@ def test_backsweeten_and_carbonate_rules(cli: Cli) -> None:
         "--volumes",
         "2.5",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )
     forced = cli.ok(
         "cider",
@@ -451,7 +451,7 @@ def test_backsweeten_and_carbonate_rules(cli: Cli) -> None:
         "--volumes",
         "2.5",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )["lot"]
     assert forced["priming_sugar_g"] == "0"
     # Gas is decided once, and volumes stay in the declared band.
@@ -465,7 +465,7 @@ def test_backsweeten_and_carbonate_rules(cli: Cli) -> None:
         "--volumes",
         "2.5",
         "--on",
-        "2026-10-21",
+        "2023-10-21",
     )
     done = finish(
         cli,
@@ -488,7 +488,7 @@ def test_carbonate_gates(cli: Cli) -> None:
         "--volumes",
         "2.5",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )
     press(cli, "CI2", **{"--vessel": "T2", "--carbonation": "petillant"})
     rack(cli, "CI2")
@@ -503,7 +503,7 @@ def test_carbonate_gates(cli: Cli) -> None:
         "--volumes",
         "4",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )
     ok = cli.ok(
         "cider",
@@ -514,7 +514,7 @@ def test_carbonate_gates(cli: Cli) -> None:
         "--volumes",
         "1.8",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )["lot"]
     # (1.8 - 0.8) x 4 g/L x 800 L.
     assert ok["priming_sugar_g"] == "3200"
@@ -534,11 +534,11 @@ def test_finish_gates(cli: Cli) -> None:
         "--volumes",
         "3",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )
     # Too young, wrong alcohol, wrong sugar, flabby, volatile,
     # and volume that vanishes or appears from nowhere.
-    finish_fails(cli, **{"--on": "2026-10-10"})
+    finish_fails(cli, **{"--on": "2023-10-10"})
     finish_fails(cli, **{"--alcohol-pct": "8.5"})
     finish_fails(cli, **{"--sugar-g-l": "25"})
     finish_fails(cli, **{"--ta-g-l": "1"})
@@ -564,7 +564,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--final-volume-l",
         "780",
         "--on",
-        "2026-11-16",
+        "2023-11-16",
     )
     cli.fails(1, "cider", "discard", "CI1", "--reason", "late")
 
@@ -572,8 +572,8 @@ def test_finish_gates(cli: Cli) -> None:
 def test_readings_rack_and_discard(cli: Cli) -> None:
     press(cli)
     # A reading must measure something, on or after pressing, once a day.
-    cli.fails(2, "cider", "read", "CI1", "--on", "2026-09-05")
-    cli.fails(2, "cider", "read", "CI1", "--brix", "8", "--on", "2026-08-01")
+    cli.fails(2, "cider", "read", "CI1", "--on", "2023-09-05")
+    cli.fails(2, "cider", "read", "CI1", "--brix", "8", "--on", "2023-08-01")
     hot = cli.ok(
         "cider",
         "read",
@@ -583,16 +583,16 @@ def test_readings_rack_and_discard(cli: Cli) -> None:
         "--temperature-c",
         "24",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )["lot"]
     assert hot["hot_readings"] == 1
-    cli.fails(1, "cider", "read", "CI1", "--brix", "7", "--on", "2026-09-05")
+    cli.fails(1, "cider", "read", "CI1", "--brix", "7", "--on", "2023-09-05")
     # Racking too early, or while sugar remains, needs an override.
-    cli.fails(2, "cider", "rack", "CI1", "--brix", "0.5", "--on", "2026-09-10")
-    cli.fails(2, "cider", "rack", "CI1", "--brix", "5", "--on", "2026-09-25")
+    cli.fails(2, "cider", "rack", "CI1", "--brix", "0.5", "--on", "2023-09-10")
+    cli.fails(2, "cider", "rack", "CI1", "--brix", "5", "--on", "2023-09-25")
     discarded = cli.ok("cider", "discard", "CI1", "--reason", "acetic bloom")["lot"]
     assert discarded["status"] == "discarded"
-    cli.fails(1, "cider", "read", "CI1", "--brix", "2", "--on", "2026-09-26")
+    cli.fails(1, "cider", "read", "CI1", "--brix", "2", "--on", "2023-09-26")
 
 
 def test_list_kinds_report(cli: Cli) -> None:
@@ -617,7 +617,7 @@ def test_list_kinds_report(cli: Cli) -> None:
         "--volumes",
         "3",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )
     finish(cli)
     listed = cli.ok("cider", "list", "--status", "finished")["lots"]
@@ -628,7 +628,7 @@ def test_list_kinds_report(cli: Cli) -> None:
     assert kinds["fruit_classes"]["bittersharp"]["tannin_g_l"] == ["1.5", "4"]
     assert kinds["carbonations"]["sparkling"]["co2_volumes"] == ["2.5", "6"]
     assert kinds["chaptalise_cap_pct"] == "2"
-    report = cli.ok("cider", "report", "--as-of", "2026-11-20")
+    report = cli.ok("cider", "report", "--as-of", "2023-11-20")
     assert report["lots"] == 2
     assert report["finished"] == 1
     assert report["finished_by_fruit"]["apple"] == 1

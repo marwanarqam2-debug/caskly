@@ -23,12 +23,12 @@ def start(cli: Cli, code: str = "PQ1", **over: str) -> dict[str, Any]:
         "--block": "NORTH",
         "--variety": "Cabernet Sauvignon",
         "--vessel": "T1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--colour": "red",
         "--pomace-mass-kg": "400",
         "--water-volume-l": "520",
         "--must-brix": "11",
-        "--on": "2026-10-01",
+        "--on": "2023-10-01",
     }
     flags.update(over)
     argv = ["piquette", "start", code]
@@ -42,12 +42,12 @@ def start_fails(cli: Cli, code: str, **over: str) -> None:
         "--block": "NORTH",
         "--variety": "Cabernet Sauvignon",
         "--vessel": "T1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--colour": "red",
         "--pomace-mass-kg": "400",
         "--water-volume-l": "520",
         "--must-brix": "11",
-        "--on": "2026-10-01",
+        "--on": "2023-10-01",
     }
     flags.update(over)
     argv = ["piquette", "start", code]
@@ -62,7 +62,7 @@ def finish(cli: Cli, code: str = "PQ1", **over: str) -> dict[str, Any]:
         "--residual-sugar-g-l": "3",
         "--va-g-l": "0.5",
         "--final-volume-l": "540",
-        "--on": "2026-10-12",
+        "--on": "2023-10-12",
     }
     flags.update(over)
     argv = ["piquette", "finish", code]
@@ -77,7 +77,7 @@ def finish_fails(cli: Cli, code: str = "PQ1", **over: str) -> None:
         "--residual-sugar-g-l": "3",
         "--va-g-l": "0.5",
         "--final-volume-l": "540",
-        "--on": "2026-10-12",
+        "--on": "2023-10-12",
     }
     flags.update(over)
     argv = ["piquette", "finish", code]
@@ -105,7 +105,7 @@ def test_happy_path_red(cli: Cli) -> None:
         "--temperature-c",
         "21",
         "--on",
-        "2026-10-04",
+        "2023-10-04",
     )
     lot = cli.ok(
         "piquette",
@@ -118,7 +118,7 @@ def test_happy_path_red(cli: Cli) -> None:
         "--volume-l",
         "560",
         "--on",
-        "2026-10-10",
+        "2023-10-10",
     )["lot"]
     assert lot["latest_brix"] == "1.5"
     assert lot["current_volume_l"] == "560"
@@ -173,7 +173,7 @@ def test_rehydration_arithmetic_gates(cli: Cli) -> None:
         "--vessel",
         "T1",
         "--vintage",
-        "2026",
+        "2023",
         "--colour",
         "red",
         "--pomace-mass-kg",
@@ -188,8 +188,8 @@ def test_rehydration_arithmetic_gates(cli: Cli) -> None:
 def test_finish_gates(cli: Cli) -> None:
     start(cli)
     # Calendar: under a week, and past the vinegar ceiling.
-    finish_fails(cli, **{"--on": "2026-10-04"})
-    finish_fails(cli, **{"--on": "2026-11-30"})
+    finish_fails(cli, **{"--on": "2023-10-04"})
+    finish_fails(cli, **{"--on": "2023-11-30"})
     # Alcohol outside the low band.
     finish_fails(cli, **{"--final-abv-pct": "10"})
     finish_fails(cli, **{"--final-abv-pct": "3"})
@@ -209,7 +209,7 @@ def test_finish_gates(cli: Cli) -> None:
     assert lot["status"] == "finished"
     assert lot["override_reason"] == "pomace was second-press, recorded"
     cli.fails(1, "piquette", "discard", "PQ1", "--reason", "too late")
-    cli.fails(1, "piquette", "read", "PQ1", "--brix", "1", "--on", "2026-10-20")
+    cli.fails(1, "piquette", "read", "PQ1", "--brix", "1", "--on", "2023-10-20")
     cli.fails(
         1,
         "piquette",
@@ -224,16 +224,16 @@ def test_finish_gates(cli: Cli) -> None:
         "--final-volume-l",
         "500",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )
 
 
 def test_reading_flags_and_duplicates(cli: Cli) -> None:
     start(cli)
-    cli.fails(2, "piquette", "read", "PQ1", "--on", "2026-10-03")
-    cli.fails(2, "piquette", "read", "PQ1", "--brix", "9", "--on", "2026-09-30")
-    cli.ok("piquette", "read", "PQ1", "--brix", "8", "--on", "2026-10-03")
-    cli.fails(1, "piquette", "read", "PQ1", "--brix", "7.5", "--on", "2026-10-03")
+    cli.fails(2, "piquette", "read", "PQ1", "--on", "2023-10-03")
+    cli.fails(2, "piquette", "read", "PQ1", "--brix", "9", "--on", "2023-09-30")
+    cli.ok("piquette", "read", "PQ1", "--brix", "8", "--on", "2023-10-03")
+    cli.fails(1, "piquette", "read", "PQ1", "--brix", "7.5", "--on", "2023-10-03")
     lot = cli.ok(
         "piquette",
         "read",
@@ -245,7 +245,7 @@ def test_reading_flags_and_duplicates(cli: Cli) -> None:
         "--temperature-c",
         "30",
         "--on",
-        "2026-10-06",
+        "2023-10-06",
     )["lot"]
     # Brix rising mid-ferment, acetic and hot readings all flag.
     assert lot["brix_rises"] == 1
@@ -263,13 +263,13 @@ def test_list_report_and_discard(cli: Cli) -> None:
     assert [lot["code"] for lot in lots] == ["PQ2"]
     lots = cli.ok("piquette", "list", "--colour", "red")["lots"]
     assert [lot["code"] for lot in lots] == ["PQ1"]
-    report = cli.ok("piquette", "report", "--as-of", "2026-10-20")
+    report = cli.ok("piquette", "report", "--as-of", "2023-10-20")
     assert report["lots"] == 2
     assert report["finished"] == 1
     assert report["finished_by_colour"]["red"] == 1
     assert report["finished_volume_l"] == "540"
     assert [lot["code"] for lot in report["ready_to_press"]] == ["PQ2"]
-    report = cli.ok("piquette", "report", "--as-of", "2026-12-01")
+    report = cli.ok("piquette", "report", "--as-of", "2023-12-01")
     assert [lot["code"] for lot in report["overdue"]] == ["PQ2"]
     lot = cli.ok("piquette", "discard", "PQ2", "--reason", "turned")["lot"]
     assert lot["status"] == "discarded"

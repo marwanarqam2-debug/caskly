@@ -35,13 +35,13 @@ def seed(cli: Cli) -> None:
             ["lot", "add", "L26-CHA"],
             {
                 "name": "North Chardonnay",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": "white",
                 "variety": "Chardonnay",
                 "status": "ageing",
                 "volume_l": "2000",
                 "vessel": "T1",
-                "started_on": "2026-09-20",
+                "started_on": "2023-09-20",
             },
         )
     )
@@ -59,7 +59,7 @@ def add_lot(
             ["lot", "add", code],
             {
                 "name": f"Lot {code}",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": style,
                 "status": status,
                 "volume_l": volume,
@@ -75,7 +75,7 @@ def reading_argv(code: str, **flags: str | None) -> list[str]:
         "method": "titration",
         "ta_g_l": "6.5",
         "ph": "3.20",
-        "on": "2026-11-01",
+        "on": "2023-11-01",
     }
     merged.update(flags)
     return argv(["acidity", "reading", "add", code], merged)
@@ -90,7 +90,7 @@ def adjustment_argv(code: str, **flags: str | None) -> list[str]:
         "lot": "L26-CHA",
         "agent": "tartaric",
         "delta_ta_g_l": "0.5",
-        "on": "2026-11-06",
+        "on": "2023-11-06",
     }
     merged.update(flags)
     return argv(["acidity", "adjustment", "plan", code], merged)
@@ -140,7 +140,7 @@ def test_assessment_bands_and_boundaries(cli: Cli) -> None:
         ("AR8", "5.0", "2.95", "conflicting"),
     ]
     for index, (code, ta, ph, expected) in enumerate(cases):
-        result = read(cli, code, ta_g_l=ta, ph=ph, on=f"2026-11-{index + 1:02d}")
+        result = read(cli, code, ta_g_l=ta, ph=ph, on=f"2023-11-{index + 1:02d}")
         assert result["reading"]["assessment"] == expected
         assert result["state"] == expected
 
@@ -149,7 +149,7 @@ def test_ta_delta_to_band_is_signed(cli: Cli) -> None:
     seed(cli)
     low = read(cli, "AR1", ta_g_l="5.0", ph="3.55")["reading"]
     assert low["ta_delta_to_band_g_l"] == "0.5"
-    high = read(cli, "AR2", ta_g_l="8.6", ph="3.20", on="2026-11-02")["reading"]
+    high = read(cli, "AR2", ta_g_l="8.6", ph="3.20", on="2023-11-02")["reading"]
     assert high["ta_delta_to_band_g_l"] == "-0.6"
 
 
@@ -173,7 +173,7 @@ def test_va_status_bands_white(cli: Cli) -> None:
         ("AR6", "1.08", "over_limit", True),
     ]
     for index, (code, va, status, blocked) in enumerate(cases):
-        reading = read(cli, code, va_g_l=va, on=f"2026-11-{index + 1:02d}")["reading"]
+        reading = read(cli, code, va_g_l=va, on=f"2023-11-{index + 1:02d}")["reading"]
         assert reading["va_status"] == status
         assert reading["blend_blocked"] is blocked
         assert reading["va_ceiling_g_l"] == "1.08"
@@ -185,7 +185,7 @@ def test_va_ceiling_is_higher_for_red(cli: Cli) -> None:
     reading = read(cli, "AR1", lot="L26-CAB", va_g_l="1.19")["reading"]
     assert reading["va_status"] == "elevated"
     assert reading["blend_blocked"] is False
-    reading = read(cli, "AR2", lot="L26-CAB", va_g_l="1.20", on="2026-11-02")["reading"]
+    reading = read(cli, "AR2", lot="L26-CAB", va_g_l="1.20", on="2023-11-02")["reading"]
     assert reading["va_status"] == "over_limit"
     assert reading["blend_blocked"] is True
 
@@ -199,7 +199,7 @@ def test_ph_risk_bands(cli: Cli) -> None:
         ("AR4", "3.81", "unstable"),
     ]
     for index, (code, ph, risk) in enumerate(cases):
-        reading = read(cli, code, ph=ph, on=f"2026-11-{index + 1:02d}")["reading"]
+        reading = read(cli, code, ph=ph, on=f"2023-11-{index + 1:02d}")["reading"]
         assert reading["ph_risk"] == risk
 
 
@@ -248,7 +248,7 @@ def test_duplicate_code_conflicts(cli: Cli) -> None:
 def test_void_reading_rederives_state(cli: Cli) -> None:
     seed(cli)
     read(cli, "AR1", ta_g_l="5.0", ph="3.55")
-    read(cli, "AR2", ta_g_l="6.5", ph="3.20", on="2026-11-02")
+    read(cli, "AR2", ta_g_l="6.5", ph="3.20", on="2023-11-02")
     result = cli.ok("acidity", "reading", "void", "AR2", "--reason", "sample swapped")
     assert result["reading"]["status"] == "void"
     assert result["state"] == "flat"
@@ -271,7 +271,7 @@ def test_void_twice_is_transition_error(cli: Cli) -> None:
 def test_reading_list_filters(cli: Cli) -> None:
     seed(cli)
     read(cli, "AR1", ta_g_l="5.0", ph="3.55")
-    read(cli, "AR2", on="2026-11-02", method="ftir", context="pre_blend")
+    read(cli, "AR2", on="2023-11-02", method="ftir", context="pre_blend")
     flat = cli.ok("acidity", "reading", "list", "--assessment", "flat")["readings"]
     assert [item["code"] for item in flat] == ["AR1"]
     ftir = cli.ok("acidity", "reading", "list", "--method", "ftir")["readings"]
@@ -426,7 +426,7 @@ def test_large_adjustment_needs_bench_trial(cli: Cli) -> None:
         cli,
         "AA1",
         delta_ta_g_l="1.5",
-        bench_trial_on="2026-11-05",
+        bench_trial_on="2023-11-05",
         bench_trial_ta_g_l="5.9",
     )
     assert adjustment["bench_trial_required"] is True
@@ -442,7 +442,7 @@ def test_bench_trial_must_move_the_right_way(cli: Cli) -> None:
         *adjustment_argv(
             "AA1",
             delta_ta_g_l="1.5",
-            bench_trial_on="2026-11-05",
+            bench_trial_on="2023-11-05",
             bench_trial_ta_g_l="4.4",
         ),
     )
@@ -454,14 +454,14 @@ def test_bench_trial_pairing_and_date(cli: Cli) -> None:
     read(cli, "AR1", ta_g_l="4.5", ph="3.60")
     cli.fails(
         2,
-        *adjustment_argv("AA1", delta_ta_g_l="1.5", bench_trial_on="2026-11-05"),
+        *adjustment_argv("AA1", delta_ta_g_l="1.5", bench_trial_on="2023-11-05"),
     )
     cli.fails(
         2,
         *adjustment_argv(
             "AA1",
             delta_ta_g_l="1.5",
-            bench_trial_on="2026-11-07",
+            bench_trial_on="2023-11-07",
             bench_trial_ta_g_l="5.9",
         ),
     )
@@ -525,19 +525,19 @@ def test_empty_lot_cannot_be_adjusted(cli: Cli) -> None:
 def test_due_before_planned_refused(cli: Cli) -> None:
     seed(cli)
     read(cli, "AR1")
-    cli.fails(2, *adjustment_argv("AA1", due="2026-11-01"))
+    cli.fails(2, *adjustment_argv("AA1", due="2023-11-01"))
 
 
 def test_approve_then_done_happy_path(cli: Cli) -> None:
     seed(cli)
     read(cli, "AR1", ta_g_l="5.0", ph="3.55")
     plan(cli, "AA1", delta_ta_g_l="1.0", budget="25")
-    approved = cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2026-11-06")[
+    approved = cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2023-11-06")[
         "adjustment"
     ]
     assert approved["status"] == "approved"
     assert approved["approved_by"] == "marwan"
-    read(cli, "AR2", ta_g_l="5.95", ph="3.38", on="2026-11-12")
+    read(cli, "AR2", ta_g_l="5.95", ph="3.38", on="2023-11-12")
     result = cli.ok(
         "acidity",
         "adjustment",
@@ -548,7 +548,7 @@ def test_approve_then_done_happy_path(cli: Cli) -> None:
         "--actual-cost",
         "24.50",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )
     adjustment = result["adjustment"]
     assert adjustment["status"] == "done"
@@ -573,8 +573,8 @@ def test_approve_twice_refused(cli: Cli) -> None:
     seed(cli)
     read(cli, "AR1", ta_g_l="5.0", ph="3.55")
     plan(cli, "AA1")
-    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2026-11-06")
-    err = cli.fails(1, "acidity", "adjustment", "approve", "AA1", "--on", "2026-11-07")
+    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2023-11-06")
+    err = cli.fails(1, "acidity", "adjustment", "approve", "AA1", "--on", "2023-11-07")
     assert err["error"] == "illegal_transition"
 
 
@@ -585,10 +585,10 @@ def test_large_adjustment_needs_second_approver(cli: Cli) -> None:
         cli,
         "AA1",
         delta_ta_g_l="1.5",
-        bench_trial_on="2026-11-05",
+        bench_trial_on="2023-11-05",
         bench_trial_ta_g_l="5.9",
     )
-    err = cli.fails(1, "acidity", "adjustment", "approve", "AA1", "--on", "2026-11-06")
+    err = cli.fails(1, "acidity", "adjustment", "approve", "AA1", "--on", "2023-11-06")
     assert "someone other" in err["message"]
     approved = cli.ok(
         "acidity",
@@ -596,7 +596,7 @@ def test_large_adjustment_needs_second_approver(cli: Cli) -> None:
         "approve",
         "AA1",
         "--on",
-        "2026-11-06",
+        "2023-11-06",
         actor="winemaker",
     )["adjustment"]
     assert approved["approved_by"] == "winemaker"
@@ -606,7 +606,7 @@ def test_approval_before_planning_refused(cli: Cli) -> None:
     seed(cli)
     read(cli, "AR1", ta_g_l="5.0", ph="3.55")
     plan(cli, "AA1")
-    cli.fails(2, "acidity", "adjustment", "approve", "AA1", "--on", "2026-11-01")
+    cli.fails(2, "acidity", "adjustment", "approve", "AA1", "--on", "2023-11-01")
 
 
 def test_cancel_from_planned_and_approved(cli: Cli) -> None:
@@ -618,7 +618,7 @@ def test_cancel_from_planned_and_approved(cli: Cli) -> None:
     )["adjustment"]
     assert cancelled["status"] == "cancelled"
     plan(cli, "AA2")
-    cli.ok("acidity", "adjustment", "approve", "AA2", "--on", "2026-11-06")
+    cli.ok("acidity", "adjustment", "approve", "AA2", "--on", "2023-11-06")
     cancelled = cli.ok(
         "acidity", "adjustment", "cancel", "AA2", "--reason", "tank moved"
     )["adjustment"]
@@ -630,11 +630,11 @@ def test_cancel_from_planned_and_approved(cli: Cli) -> None:
 def test_result_reading_rules(cli: Cli) -> None:
     seed(cli)
     add_lot(cli, "L26-OTH")
-    read(cli, "AR1", ta_g_l="5.0", ph="3.55", on="2026-11-01")
-    read(cli, "AR0", ta_g_l="5.1", ph="3.50", on="2026-10-20")
-    read(cli, "ARX", lot="L26-OTH", on="2026-11-10")
+    read(cli, "AR1", ta_g_l="5.0", ph="3.55", on="2023-11-01")
+    read(cli, "AR0", ta_g_l="5.1", ph="3.50", on="2023-10-20")
+    read(cli, "ARX", lot="L26-OTH", on="2023-11-10")
     plan(cli, "AA1", delta_ta_g_l="1.0", reading="AR1")
-    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2026-11-06")
+    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2023-11-06")
     # Baseline cannot verify itself.
     cli.fails(
         2,
@@ -645,7 +645,7 @@ def test_result_reading_rules(cli: Cli) -> None:
         "--result-reading",
         "AR1",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )
     # A reading from before planning cannot verify it.
     cli.fails(
@@ -657,7 +657,7 @@ def test_result_reading_rules(cli: Cli) -> None:
         "--result-reading",
         "AR0",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )
     # Another lot's reading cannot verify it.
     cli.fails(
@@ -669,7 +669,7 @@ def test_result_reading_rules(cli: Cli) -> None:
         "--result-reading",
         "ARX",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )
 
 
@@ -677,13 +677,13 @@ def test_done_without_result_is_unverified(cli: Cli) -> None:
     seed(cli)
     read(cli, "AR1", ta_g_l="5.0", ph="3.55")
     plan(cli, "AA1", delta_ta_g_l="1.0")
-    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2026-11-06")
-    result = cli.ok("acidity", "adjustment", "done", "AA1", "--on", "2026-11-08")
+    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2023-11-06")
+    result = cli.ok("acidity", "adjustment", "done", "AA1", "--on", "2023-11-08")
     assert result["state"] == "adjusted_unverified"
     assert result["adjustment"]["achieved_delta_ta_g_l"] is None
     assert result["adjustment"]["target_met"] is None
     # A fresh reading after the dose settles the state again.
-    settled = read(cli, "AR2", ta_g_l="6.0", ph="3.35", on="2026-11-15")
+    settled = read(cli, "AR2", ta_g_l="6.0", ph="3.35", on="2023-11-15")
     assert settled["state"] == "balanced"
 
 
@@ -691,8 +691,8 @@ def test_variance_flag_on_shortfall(cli: Cli) -> None:
     seed(cli)
     read(cli, "AR1", ta_g_l="5.0", ph="3.55")
     plan(cli, "AA1", delta_ta_g_l="1.0")
-    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2026-11-06")
-    read(cli, "AR2", ta_g_l="5.4", ph="3.48", on="2026-11-12")
+    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2023-11-06")
+    read(cli, "AR2", ta_g_l="5.4", ph="3.48", on="2023-11-12")
     adjustment = cli.ok(
         "acidity",
         "adjustment",
@@ -701,7 +701,7 @@ def test_variance_flag_on_shortfall(cli: Cli) -> None:
         "--result-reading",
         "AR2",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )["adjustment"]
     assert adjustment["achieved_delta_ta_g_l"] == "0.4"
     assert adjustment["variance_ta_g_l"] == "-0.6"
@@ -719,7 +719,7 @@ def test_deacidify_achieved_delta(cli: Cli) -> None:
         lot="L26-RED",
         agent="calcium_carbonate",
         delta_ta_g_l="1.5",
-        bench_trial_on="2026-11-05",
+        bench_trial_on="2023-11-05",
         bench_trial_ta_g_l="6.1",
     )
     cli.ok(
@@ -728,10 +728,10 @@ def test_deacidify_achieved_delta(cli: Cli) -> None:
         "approve",
         "AA1",
         "--on",
-        "2026-11-06",
+        "2023-11-06",
         actor="winemaker",
     )
-    read(cli, "AR2", lot="L26-RED", ta_g_l="6.05", ph="3.45", on="2026-11-12")
+    read(cli, "AR2", lot="L26-RED", ta_g_l="6.05", ph="3.45", on="2023-11-12")
     adjustment = cli.ok(
         "acidity",
         "adjustment",
@@ -740,7 +740,7 @@ def test_deacidify_achieved_delta(cli: Cli) -> None:
         "--result-reading",
         "AR2",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )["adjustment"]
     # 1.5 g/L on 1000 L of CaCO3 at 1.50 effectiveness is 1000 g.
     assert adjustment["planned_product_g"] == "1000"
@@ -753,7 +753,7 @@ def test_actual_product_and_cost_defaults(cli: Cli) -> None:
     seed(cli)
     read(cli, "AR1", ta_g_l="5.0", ph="3.55")
     plan(cli, "AA1", delta_ta_g_l="1.0", budget="25")
-    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2026-11-06")
+    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2023-11-06")
     adjustment = cli.ok(
         "acidity",
         "adjustment",
@@ -762,7 +762,7 @@ def test_actual_product_and_cost_defaults(cli: Cli) -> None:
         "--actual-product-g",
         "1950",
         "--on",
-        "2026-11-08",
+        "2023-11-08",
     )["adjustment"]
     assert adjustment["actual_product_g"] == "1950"
     assert adjustment["actual_cost"] == "$25.00"
@@ -794,8 +794,8 @@ def test_lot_view_aggregates(cli: Cli) -> None:
     seed(cli)
     read(cli, "AR1", ta_g_l="5.0", ph="3.55", va_g_l="0.45")
     plan(cli, "AA1", delta_ta_g_l="1.0", budget="25")
-    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2026-11-06")
-    read(cli, "AR2", ta_g_l="5.4", ph="3.48", on="2026-11-12")
+    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2023-11-06")
+    read(cli, "AR2", ta_g_l="5.4", ph="3.48", on="2023-11-12")
     cli.ok(
         "acidity",
         "adjustment",
@@ -806,9 +806,9 @@ def test_lot_view_aggregates(cli: Cli) -> None:
         "--actual-cost",
         "30",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )
-    plan(cli, "AA2", delta_ta_g_l="0.5", budget="10", on="2026-11-13")
+    plan(cli, "AA2", delta_ta_g_l="0.5", budget="10", on="2023-11-13")
     view = cli.ok("acidity", "lot", "--lot", "L26-CHA")
     assert view["state"] == "flat"
     assert view["trend_ta_g_l"] == "0.4"
@@ -843,9 +843,9 @@ def test_report_rollup(cli: Cli) -> None:
         va_g_l="1.30",
     )
     add_lot(cli, "L26-NEW")
-    plan(cli, "AA1", delta_ta_g_l="1.0", budget="25", due="2026-11-10")
-    plan(cli, "AA2", delta_ta_g_l="0.5", due="2026-11-20")
-    report = cli.ok("acidity", "report", "--as-of", "2026-11-15")
+    plan(cli, "AA1", delta_ta_g_l="1.0", budget="25", due="2023-11-10")
+    plan(cli, "AA2", delta_ta_g_l="0.5", due="2023-11-20")
+    report = cli.ok("acidity", "report", "--as-of", "2023-11-15")
     assert report["lots_considered"] == 3
     assert report["lots_by_state"]["flat"] == 2
     assert report["lots_by_state"]["unmeasured"] == 1
@@ -868,8 +868,8 @@ def test_report_history_and_variance(cli: Cli) -> None:
     seed(cli)
     read(cli, "AR1", ta_g_l="5.0", ph="3.55")
     plan(cli, "AA1", delta_ta_g_l="1.0", budget="25")
-    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2026-11-06")
-    read(cli, "AR2", ta_g_l="5.4", ph="3.48", on="2026-11-12")
+    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2023-11-06")
+    read(cli, "AR2", ta_g_l="5.4", ph="3.48", on="2023-11-12")
     cli.ok(
         "acidity",
         "adjustment",
@@ -880,9 +880,9 @@ def test_report_history_and_variance(cli: Cli) -> None:
         "--actual-cost",
         "30",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )
-    report = cli.ok("acidity", "report", "--as-of", "2026-11-15")
+    report = cli.ok("acidity", "report", "--as-of", "2023-11-15")
     assert report["adjustments_done"] == 1
     history = report["adjustment_history"]
     assert history[0]["code"] == "AA1"
@@ -904,7 +904,7 @@ def test_audit_trail(cli: Cli) -> None:
     seed(cli)
     read(cli, "AR1", ta_g_l="5.0", ph="3.55")
     plan(cli, "AA1")
-    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2026-11-06")
+    cli.ok("acidity", "adjustment", "approve", "AA1", "--on", "2023-11-06")
     audit = cli.ok("audit", "--entity", "acidity_adjustments")["audit"]
     actions = [entry["action"] for entry in audit]
     assert actions == ["acidity.adjustment.approve", "acidity.adjustment.plan"]

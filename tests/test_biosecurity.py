@@ -136,13 +136,13 @@ def test_confirmed_phylloxera_quarantines_and_lift_needs_clear(
         "--result",
         "confirmed",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )["inspection"]
     assert result["zone_quarantined"] is True
     assert result["positive_percent"] == 1.5
     zones = {z["code"]: z for z in cli.ok("biosecurity", "zone-list")["zones"]}
     assert zones["HOME"]["status"] == "quarantined"
-    assert zones["HOME"]["quarantined_since"] == "2026-03-01"
+    assert zones["HOME"]["quarantined_since"] == "2023-03-01"
     # Quarantined zone now gates entry like a high-risk one.
     cli.fails(
         1,
@@ -168,7 +168,7 @@ def test_confirmed_phylloxera_quarantines_and_lift_needs_clear(
         "--vines-checked",
         "200",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )
     cli.fails(1, "biosecurity", "zone-lift", "HOME")
     cli.ok(
@@ -181,7 +181,7 @@ def test_confirmed_phylloxera_quarantines_and_lift_needs_clear(
         "--vines-checked",
         "400",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )
     zone = cli.ok("biosecurity", "zone-lift", "HOME")["zone"]
     assert zone["status"] == "active"
@@ -286,9 +286,9 @@ def test_station_service_overdue(cli: Cli) -> None:
         "station-service",
         "FB1",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )["station"]
-    assert station["service_due_on"] == "2026-01-15"
+    assert station["service_due_on"] == "2023-01-15"
     report = cli.ok("biosecurity", "report")
     # Serviced long ago relative to today: overdue again.
     assert [s["code"] for s in report["overdue_stations"]] == ["FB1"]
@@ -309,13 +309,13 @@ def test_plant_material_quarantine(cli: Cli) -> None:
         "--source",
         "Certified nursery",
         "--certificate-ref",
-        "PHYTO-2026-118",
+        "PHYTO-2023-118",
         "--quarantine-days",
         "90",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     )["material"]
-    assert material["quarantine_until"] == "2026-04-10"
+    assert material["quarantine_until"] == "2023-04-10"
     assert material["status"] == "in_quarantine"
     # Early release refused even with a clear inspection.
     cli.ok(
@@ -325,7 +325,7 @@ def test_plant_material_quarantine(cli: Cli) -> None:
         "--result",
         "clear",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     err = cli.fails(
         1,
@@ -333,7 +333,7 @@ def test_plant_material_quarantine(cli: Cli) -> None:
         "material-release",
         "CUT26",
         "--on",
-        "2026-04-09",
+        "2023-04-09",
     )
     assert err["error"] == "illegal_transition"
     material = cli.ok(
@@ -341,10 +341,10 @@ def test_plant_material_quarantine(cli: Cli) -> None:
         "material-release",
         "CUT26",
         "--on",
-        "2026-04-10",
+        "2023-04-10",
     )["material"]
     assert material["status"] == "released"
-    assert material["released_on"] == "2026-04-10"
+    assert material["released_on"] == "2023-04-10"
     # No certificate reference, no consignment.
     cli.fails(
         2,
@@ -379,7 +379,7 @@ def test_material_release_needs_clear_and_reject_flow(cli: Cli) -> None:
         "--quarantine-days",
         "30",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
     # Quarantine served but never inspected: still refused.
     cli.fails(
@@ -388,7 +388,7 @@ def test_material_release_needs_clear_and_reject_flow(cli: Cli) -> None:
         "material-release",
         "ROOT26",
         "--on",
-        "2026-02-15",
+        "2023-02-15",
     )
     cli.ok(
         "biosecurity",
@@ -397,7 +397,7 @@ def test_material_release_needs_clear_and_reject_flow(cli: Cli) -> None:
         "--result",
         "suspect",
         "--on",
-        "2026-02-10",
+        "2023-02-10",
     )
     cli.fails(
         1,
@@ -405,7 +405,7 @@ def test_material_release_needs_clear_and_reject_flow(cli: Cli) -> None:
         "material-release",
         "ROOT26",
         "--on",
-        "2026-02-15",
+        "2023-02-15",
     )
     material = cli.ok(
         "biosecurity",
@@ -443,7 +443,7 @@ def test_incident_lifecycle(cli: Cli) -> None:
         "--summary",
         "Symptomatic vines along the boundary row",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )["incident"]
     assert incident["status"] == "reported"
     cli.ok(
@@ -467,9 +467,9 @@ def test_incident_lifecycle(cli: Cli) -> None:
         "--status",
         "eradicated",
         "--on",
-        "2026-09-01",
+        "2023-09-01",
     )["incident"]
-    assert incident["closed_on"] == "2026-09-01"
+    assert incident["closed_on"] == "2023-09-01"
     # Eradicated is terminal.
     cli.fails(
         1,

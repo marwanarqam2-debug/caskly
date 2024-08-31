@@ -18,7 +18,7 @@ def cellar_lots(cli: Cli) -> None:
         "--name",
         "Cabernet",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ageing",
         "--volume-l",
@@ -33,7 +33,7 @@ def cellar_lots(cli: Cli) -> None:
         "--name",
         "Merlot",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ageing",
         "--volume-l",
@@ -47,7 +47,7 @@ def cellar_lots(cli: Cli) -> None:
         "--lot",
         "CAB",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
         "--alcohol",
         "13.5",
         "--ph",
@@ -61,7 +61,7 @@ def cellar_lots(cli: Cli) -> None:
         "--lot",
         "MER",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
         "--alcohol",
         "12.5",
         "--ph",
@@ -83,7 +83,7 @@ def draft_blend(cli: Cli, cab_pct: str = "70", mer_pct: str = "30") -> None:
         "--new-lot",
         "EST26",
         "--vintage",
-        "2026",
+        "2023",
         "--vessel",
         "T3",
     )
@@ -101,7 +101,7 @@ def test_execute_new_lot_conserves_volume_and_weights_lab(cli: Cli) -> None:
     assert draws == {"CAB": "700", "MER": "300"}
 
     cli.ok("blend", "approve", "BL1")
-    result = cli.ok("blend", "execute", "BL1", "--on", "2026-12-20")
+    result = cli.ok("blend", "execute", "BL1", "--on", "2023-12-20")
     assert result["destination_lot"] == "EST26"
     assert result["lab_coverage_pct"] == 100.0
     lab = result["weighted_lab_estimate"]
@@ -158,7 +158,7 @@ def test_cannot_draw_more_than_source_holds(cli: Cli) -> None:
         "--new-lot",
         "EST26",
         "--vintage",
-        "2026",
+        "2023",
     )
     cli.ok("blend", "component", "BL1", "--lot", "CAB", "--percent", "50")
     cli.ok("blend", "component", "BL1", "--lot", "MER", "--percent", "50")
@@ -190,7 +190,7 @@ def test_credit_existing_destination_and_capacity(cli: Cli) -> None:
         "--name",
         "Estate",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ageing",
         "--volume-l",
@@ -267,7 +267,7 @@ def test_plan_validation_and_state_machine(cli: Cli) -> None:
         "--new-lot",
         "EST26",
         "--vintage",
-        "2026",
+        "2023",
     )
     assert err["error"] == "validation_error"
     # New-lot code must be free and carry a vintage.
@@ -283,7 +283,7 @@ def test_plan_validation_and_state_machine(cli: Cli) -> None:
         "--new-lot",
         "CAB",
         "--vintage",
-        "2026",
+        "2023",
     )
     assert "already exists" in err["message"]
     err = cli.fails(
@@ -389,7 +389,7 @@ def test_destination_cannot_be_component_and_warnings(cli: Cli) -> None:
         "--name",
         "Must",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "must",
         "--volume-l",

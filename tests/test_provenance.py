@@ -39,7 +39,7 @@ def check(
     kind: str,
     result: str = "pass",
     code: str = "BTL-001",
-    on: str = "2026-01-10",
+    on: str = "2023-01-10",
     expect: int = 0,
 ) -> dict[str, Any]:
     argv = (
@@ -149,7 +149,7 @@ def test_storage_attestation_and_warm_flag(cli: Cli) -> None:
         "--temp-c",
         "22",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
     out = cli.ok(
         "provenance",
@@ -162,7 +162,7 @@ def test_storage_attestation_and_warm_flag(cli: Cli) -> None:
         "--temp-c",
         "13.5",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
     assert "poor-storage" not in out["bottle"]["flags"]
     out = cli.ok(
@@ -176,7 +176,7 @@ def test_storage_attestation_and_warm_flag(cli: Cli) -> None:
         "--temp-c",
         "24",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     assert "poor-storage" in out["bottle"]["flags"]
 
@@ -190,18 +190,18 @@ def test_verification_needs_three_features(cli: Cli) -> None:
     assert out["bottle"]["status"] == "verified"
     assert out["bottle"]["features_passed"] == 3
     # A suspect finding demotes a verified bottle to flagged.
-    out = check(cli, "fill", "suspect", on="2026-02-01")
+    out = check(cli, "fill", "suspect", on="2023-02-01")
     assert out["bottle"]["status"] == "flagged"
     assert "suspect-features" in out["bottle"]["flags"]
     # A later pass on the same feature supersedes the suspect.
-    out = check(cli, "fill", "pass", on="2026-02-15")
+    out = check(cli, "fill", "pass", on="2023-02-15")
     assert out["bottle"]["status"] == "verified"
 
 
 def test_fail_disputes_freezes_and_counterfeit_retires(cli: Cli) -> None:
     for kind in ("capsule", "label", "glass"):
         check(cli, kind)
-    out = check(cli, "etching", "fail", on="2026-03-01")
+    out = check(cli, "etching", "fail", on="2023-03-01")
     assert out["bottle"]["status"] == "disputed"
     assert out["bottle"]["authenticity_score"] == 0
     cli.fails(
@@ -214,7 +214,7 @@ def test_fail_disputes_freezes_and_counterfeit_retires(cli: Cli) -> None:
         "--to",
         "Collector A",
         "--on",
-        "2026-03-02",
+        "2023-03-02",
     )
     out = cli.ok(
         "provenance",
@@ -227,7 +227,7 @@ def test_fail_disputes_freezes_and_counterfeit_retires(cli: Cli) -> None:
         "--reason",
         "etching font wrong",
         "--on",
-        "2026-03-05",
+        "2023-03-05",
     )
     assert out["bottle"]["status"] == "retired"
     # The serial is dead: no checks, no reissue.
@@ -264,7 +264,7 @@ def test_genuine_resolution_clears_findings(cli: Cli) -> None:
         "--reason",
         "glass mould variant documented for 2010",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     # Two passes plus the cleared glass makes three: verified.
     assert out["bottle"]["status"] == "verified"
@@ -286,7 +286,7 @@ def test_genuine_resolution_clears_findings(cli: Cli) -> None:
         "--reason",
         "again",
         "--on",
-        "2026-02-02",
+        "2023-02-02",
     )
 
 
@@ -321,7 +321,7 @@ def test_issue_validation_and_report(cli: Cli) -> None:
         "--custodian",
         "Estate",
     )
-    report = cli.ok("provenance", "report", "--as-of", "2026-01-15")
+    report = cli.ok("provenance", "report", "--as-of", "2023-01-15")
     assert report["bottles"] == 1
     assert report["cellared"] == 1
     assert report["verified_pct"] == 0.0

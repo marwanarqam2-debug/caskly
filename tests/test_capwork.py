@@ -22,7 +22,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--name",
         "North Cabernet",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "red",
         "--variety",
@@ -32,7 +32,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--volume-l",
         "4000",
         "--started-on",
-        "2026-09-20",
+        "2023-09-20",
     )
     c.ok(
         "lot",
@@ -41,7 +41,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--name",
         "North Chardonnay",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "white",
         "--variety",
@@ -51,7 +51,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--volume-l",
         "2000",
         "--started-on",
-        "2026-09-20",
+        "2023-09-20",
     )
     return c
 
@@ -64,7 +64,7 @@ def plan(cli: Cli, code: str = "CAP1", expect: int = 0, **over: str) -> dict[str
         "--rounds-per-day": "3",
         "--target-days": "10",
         "--max-cap-temp-c": "30",
-        "--on": "2026-09-21",
+        "--on": "2023-09-21",
     }
     args.update({("--" + k.replace("_", "-")): v for k, v in over.items()})
     argv = ["cap", "plan", code]
@@ -96,11 +96,11 @@ def round_(
 
 
 def test_expected_rounds_and_temp_bands() -> None:
-    start = date(2026, 9, 21)
-    assert expected_rounds(start, 10, 3, date(2026, 9, 20)) == 0
+    start = date(2023, 9, 21)
+    assert expected_rounds(start, 10, 3, date(2023, 9, 20)) == 0
     assert expected_rounds(start, 10, 3, start) == 3
-    assert expected_rounds(start, 10, 3, date(2026, 9, 25)) == 15
-    assert expected_rounds(start, 10, 3, date(2026, 12, 1)) == 30  # capped
+    assert expected_rounds(start, 10, 3, date(2023, 9, 25)) == 15
+    assert expected_rounds(start, 10, 3, date(2023, 12, 1)) == 30  # capped
     assert temp_verdict(300, 300) == "within-ceiling"
     assert temp_verdict(301, 300) == "over-ceiling"
     assert temp_verdict(330, 300) == "over-ceiling"
@@ -112,7 +112,7 @@ def test_plan_gates_white_lot_and_second_active(cli: Cli) -> None:
     assert "no cap" in err["message"] or "skin cap" in err["message"]
     view = plan(cli)["plan"]
     assert view["status"] == "active"
-    assert view["target_end_on"] == "2026-09-30"
+    assert view["target_end_on"] == "2023-09-30"
     err = plan(cli, "CAP2", expect=2)
     assert "already has active" in err["message"]
     # Pumpover is allowed on the white lot.
@@ -124,19 +124,19 @@ def test_plan_gates_white_lot_and_second_active(cli: Cli) -> None:
 
 def test_rounds_slots_and_hot_cap(cli: Cli) -> None:
     plan(cli)
-    result = round_(cli, "1", "2026-09-21", temp="29")
+    result = round_(cli, "1", "2023-09-21", temp="29")
     assert result["round_verdict"] == "within-ceiling"
-    err = round_(cli, "1", "2026-09-21", expect=1)
+    err = round_(cli, "1", "2023-09-21", expect=1)
     assert "already recorded" in err["message"]
-    err = round_(cli, "4", "2026-09-21", expect=2)
+    err = round_(cli, "4", "2023-09-21", expect=2)
     assert "passes the cadence" in err["message"]
-    result = round_(cli, "2", "2026-09-21", temp="31")
+    result = round_(cli, "2", "2023-09-21", temp="31")
     assert result["round_verdict"] == "over-ceiling"
-    result = round_(cli, "3", "2026-09-21", temp="34")
+    result = round_(cli, "3", "2023-09-21", temp="34")
     assert result["round_verdict"] == "hot-cap"
     assert result["plan"]["hot_cap_rounds"] == 1
     assert "hot-cap-seen" in result["plan"]["flags"]
-    shown = cli.ok("cap", "show", "CAP1", "--as-of", "2026-09-21")
+    shown = cli.ok("cap", "show", "CAP1", "--as-of", "2023-09-21")
     assert [r["verdict"] for r in shown["rounds"]] == [
         "within-ceiling",
         "over-ceiling",
@@ -148,12 +148,12 @@ def test_rounds_slots_and_hot_cap(cli: Cli) -> None:
 def test_adherence_steer_and_completion_gates(cli: Cli) -> None:
     plan(cli)
     for slot in ("1", "2", "3"):
-        round_(cli, slot, "2026-09-21")
-    listed = cli.ok("cap", "list", "--as-of", "2026-09-24")["plans"][0]
+        round_(cli, slot, "2023-09-21")
+    listed = cli.ok("cap", "list", "--as-of", "2023-09-24")["plans"][0]
     assert listed["rounds_expected"] == 12
     assert listed["adherence_pct"] == 25.0
     assert "adherence-low" in listed["flags"]
-    err = cli.fails(2, "cap", "complete", "CAP1", "--on", "2026-09-24")
+    err = cli.fails(2, "cap", "complete", "CAP1", "--on", "2023-09-24")
     assert "needs a --reason" in err["message"]
     view = cli.ok(
         "cap",
@@ -164,7 +164,7 @@ def test_adherence_steer_and_completion_gates(cli: Cli) -> None:
         "--reason",
         "tannins biting, ease off",
         "--on",
-        "2026-09-24",
+        "2023-09-24",
     )["plan"]
     assert view["rounds_per_day"] == 2
     err = cli.fails(
@@ -177,7 +177,7 @@ def test_adherence_steer_and_completion_gates(cli: Cli) -> None:
         "--reason",
         "same",
         "--on",
-        "2026-09-24",
+        "2023-09-24",
     )
     assert "already reads" in err["message"]
     view = cli.ok(
@@ -187,7 +187,7 @@ def test_adherence_steer_and_completion_gates(cli: Cli) -> None:
         "--reason",
         "pressed early for freshness",
         "--on",
-        "2026-09-25",
+        "2023-09-25",
     )["plan"]
     assert view["status"] == "completed"
     cli.fails(
@@ -202,18 +202,18 @@ def test_adherence_steer_and_completion_gates(cli: Cli) -> None:
         "--minutes",
         "10",
         "--on",
-        "2026-09-26",
+        "2023-09-26",
     )
 
 
 def test_full_adherence_completion_and_report(cli: Cli) -> None:
     plan(cli, target_days="2", rounds_per_day="2")
-    for on in ("2026-09-21", "2026-09-22"):
+    for on in ("2023-09-21", "2023-09-22"):
         for slot in ("1", "2"):
             round_(cli, slot, on)
-    view = cli.ok("cap", "complete", "CAP1", "--on", "2026-09-22")["plan"]
+    view = cli.ok("cap", "complete", "CAP1", "--on", "2023-09-22")["plan"]
     assert view["adherence_pct"] == 100.0
-    report = cli.ok("cap", "report", "--as-of", "2026-09-23")
+    report = cli.ok("cap", "report", "--as-of", "2023-09-23")
     assert report["plans"] == 1
     assert report["completed"] == 1
     assert report["rounds_done"] == 4
@@ -224,7 +224,7 @@ def test_full_adherence_completion_and_report(cli: Cli) -> None:
 
 def test_abandon_and_past_target_flag(cli: Cli) -> None:
     plan(cli, target_days="3")
-    listed = cli.ok("cap", "list", "--as-of", "2026-09-28")["plans"][0]
+    listed = cli.ok("cap", "list", "--as-of", "2023-09-28")["plans"][0]
     assert "past-target-days" in listed["flags"]
     view = cli.ok(
         "cap",
@@ -233,7 +233,7 @@ def test_abandon_and_past_target_flag(cli: Cli) -> None:
         "--reason",
         "lot blended away",
         "--on",
-        "2026-09-28",
+        "2023-09-28",
     )["plan"]
     assert view["status"] == "abandoned"
-    cli.fails(1, "cap", "abandon", "CAP1", "--reason", "again", "--on", "2026-09-29")
+    cli.fails(1, "cap", "abandon", "CAP1", "--reason", "again", "--on", "2023-09-29")

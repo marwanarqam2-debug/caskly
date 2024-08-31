@@ -16,7 +16,7 @@ def _seed(cli: Cli) -> None:
         "--licence-no",
         "LIC-123",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )
     cli.ok(
         "custom-crush",
@@ -25,7 +25,7 @@ def _seed(cli: Cli) -> None:
         "--client",
         "NEIGHBOUR",
         "--vintage",
-        "2026",
+        "2023",
         "--variety",
         "Shiraz",
         "--service",
@@ -53,7 +53,7 @@ def test_contract_lifecycle_and_intake_ceiling(cli: Cli) -> None:
         "--kg",
         "5000",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )
     assert err["error"] == "illegal_transition"
     cli.ok("custom-crush", "contract-status", "CC26-SHIRAZ", "active")
@@ -66,7 +66,7 @@ def test_contract_lifecycle_and_intake_ceiling(cli: Cli) -> None:
         "--kg",
         "5000",
         "--on",
-        "2025-03-01",
+        "2023-03-01",
     )
     intake = cli.ok(
         "custom-crush",
@@ -85,7 +85,7 @@ def test_contract_lifecycle_and_intake_ceiling(cli: Cli) -> None:
         "--lot-ref",
         "CC26-A",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )["intake"]
     assert intake["accepted_tonnes"] == "11.5"
     # Crush billed on accepted tonnes: 11.5 x $450.
@@ -99,7 +99,7 @@ def test_contract_lifecycle_and_intake_ceiling(cli: Cli) -> None:
         "--kg",
         "10500",
         "--on",
-        "2026-03-05",
+        "2023-03-05",
     )
     assert err["error"] == "illegal_transition"
     # Implausible juice yield is a units mistake.
@@ -113,7 +113,7 @@ def test_contract_lifecycle_and_intake_ceiling(cli: Cli) -> None:
         "--juice-l",
         "800",
         "--on",
-        "2026-03-05",
+        "2023-03-05",
     )
     result = cli.ok(
         "custom-crush",
@@ -124,7 +124,7 @@ def test_contract_lifecycle_and_intake_ceiling(cli: Cli) -> None:
         "--juice-l",
         "5600",
         "--on",
-        "2026-03-05",
+        "2023-03-05",
     )
     contract = result["contract"]
     assert contract["received_tonnes"] == "20"
@@ -147,7 +147,7 @@ def test_operations_payments_and_release_gate(cli: Cli) -> None:
         "--juice-l",
         "7000",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )
     operation = cli.ok(
         "custom-crush",
@@ -162,7 +162,7 @@ def test_operations_payments_and_release_gate(cli: Cli) -> None:
         "--rate",
         "0.05",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
     )["operation"]
     assert operation["amount"] == "$350.00"
     # Balance is $4,500 crush + $350 storage.
@@ -178,7 +178,7 @@ def test_operations_payments_and_release_gate(cli: Cli) -> None:
         "--volume-l",
         "1000",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     )
     assert err["error"] == "illegal_transition"
     # Overpayment is refused; exact settlement works.
@@ -190,7 +190,7 @@ def test_operations_payments_and_release_gate(cli: Cli) -> None:
         "--amount",
         "4850.01",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     )
     cli.ok(
         "custom-crush",
@@ -201,7 +201,7 @@ def test_operations_payments_and_release_gate(cli: Cli) -> None:
         "--method",
         "transfer",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     )
     # Release beyond held wine is insufficient.
     err = cli.fails(
@@ -212,7 +212,7 @@ def test_operations_payments_and_release_gate(cli: Cli) -> None:
         "--volume-l",
         "7001",
         "--on",
-        "2026-05-02",
+        "2023-05-02",
     )
     assert err["error"] == "insufficient_quantity"
     release = cli.ok(
@@ -224,7 +224,7 @@ def test_operations_payments_and_release_gate(cli: Cli) -> None:
         "--destination",
         "Neighbour cellar",
         "--on",
-        "2026-05-02",
+        "2023-05-02",
     )
     assert release["contract"]["wine_held_l"] == "0"
     assert release["contract"]["balance"] == "$0.00"
@@ -245,7 +245,7 @@ def test_service_scope_and_completion_gates(cli: Cli) -> None:
         "--client",
         "NEIGHBOUR",
         "--vintage",
-        "2026",
+        "2023",
         "--variety",
         "Riesling",
         "--service",
@@ -271,7 +271,7 @@ def test_service_scope_and_completion_gates(cli: Cli) -> None:
         "--rate",
         "12",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )
     cli.fails(
         1,
@@ -287,7 +287,7 @@ def test_service_scope_and_completion_gates(cli: Cli) -> None:
         "--rate",
         "0.05",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )
     cli.ok(
         "custom-crush",
@@ -298,7 +298,7 @@ def test_service_scope_and_completion_gates(cli: Cli) -> None:
         "--juice-l",
         "3500",
         "--on",
-        "2026-03-10",
+        "2023-03-10",
     )
     # Completion blocked by balance and held wine without a reason.
     cli.fails(1, "custom-crush", "contract-status", "CC26-CRUSHONLY", "completed")
@@ -312,7 +312,7 @@ def test_service_scope_and_completion_gates(cli: Cli) -> None:
         "--reason",
         "long-standing client, invoice issued",
         "--on",
-        "2026-03-15",
+        "2023-03-15",
     )["release"]
     assert release["override_reason"] != ""
     # Cancelling needs a reason; suspended clients get no contracts.
@@ -326,7 +326,7 @@ def test_service_scope_and_completion_gates(cli: Cli) -> None:
         "--client",
         "NEIGHBOUR",
         "--vintage",
-        "2027",
+        "2024",
         "--variety",
         "Shiraz",
         "--tonnes",
@@ -334,7 +334,7 @@ def test_service_scope_and_completion_gates(cli: Cli) -> None:
         "--rate-per-tonne",
         "450",
     )
-    report = cli.ok("custom-crush", "report", "--on", "2026-06-01")
+    report = cli.ok("custom-crush", "report", "--on", "2023-06-01")
     assert report["total_outstanding"] == "$1,500.00"
     crush_only = [c for c in report["contracts"] if c["code"] == "CC26-CRUSHONLY"][0]
     assert "wine_held_against_balance" not in crush_only["flags"]

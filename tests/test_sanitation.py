@@ -40,9 +40,9 @@ def _seed(cli: Cli) -> None:
         "--supplier",
         "CellarChem",
         "--expiry-on",
-        "2027-01-01",
+        "2024-01-01",
         "--on",
-        "2026-01-02",
+        "2023-01-02",
     )
     cli.ok(
         "sanitation",
@@ -55,7 +55,7 @@ def _seed(cli: Cli) -> None:
         "--cost",
         "100",
         "--on",
-        "2026-01-02",
+        "2023-01-02",
     )
     cli.ok(
         "sanitation",
@@ -130,7 +130,7 @@ def _seed(cli: Cli) -> None:
         "--plan",
         "TANK-CIP",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
 
 
@@ -172,7 +172,7 @@ def test_plan_asset_and_schedule_derivation(cli: Cli) -> None:
         "--plan",
         "TANK-CIP",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
     # Duplicate codes conflict; unknown references are unusable input.
     err = cli.fails(
@@ -190,15 +190,15 @@ def test_plan_asset_and_schedule_derivation(cli: Cli) -> None:
     assert err["error"] == "conflict"
     cli.fails(2, "sanitation", "schedule", "--asset", "NOPE")
     # Never cleaned: due 14 days after commissioning, not cleared.
-    entry = cli.ok("sanitation", "schedule", "--on", "2026-01-10")["schedule"][0]
-    assert entry["next_due_on"] == "2026-01-15"
+    entry = cli.ok("sanitation", "schedule", "--on", "2023-01-10")["schedule"][0]
+    assert entry["next_due_on"] == "2023-01-15"
     assert entry["due_status"] == "due_soon"
     assert entry["cleared_for_use"] is False
     assert "never_cleaned" in entry["flags"]
-    entry = cli.ok("sanitation", "schedule", "--on", "2026-01-20")["schedule"][0]
+    entry = cli.ok("sanitation", "schedule", "--on", "2023-01-20")["schedule"][0]
     assert entry["due_status"] == "overdue"
     assert entry["days_overdue"] == 5
-    due = cli.ok("sanitation", "schedule", "--due-only", "--on", "2026-01-20")
+    due = cli.ok("sanitation", "schedule", "--due-only", "--on", "2023-01-20")
     assert due["count"] == 1
 
 
@@ -207,7 +207,7 @@ def test_failed_clean_recorded_and_clock_not_reset(cli: Cli) -> None:
     # Weak, cold and short: all three minimums missed.
     result = _clean(
         cli,
-        "2026-01-14",
+        "2023-01-14",
         **{
             "--measured-concentration-pct": "1.5",
             "--measured-temperature-c": "45",
@@ -221,7 +221,7 @@ def test_failed_clean_recorded_and_clock_not_reset(cli: Cli) -> None:
     # Chemical was still consumed and costed: 5 L of a $250/100 L batch.
     assert clean["chemical_cost"] == "$12.50"
     # The due date still runs from commissioning, not the attempt.
-    assert result["asset"]["next_due_on"] == "2026-01-15"
+    assert result["asset"]["next_due_on"] == "2023-01-15"
     assert result["asset"]["cleared_for_use"] is False
     # A failed clean cannot be swabbed into a pass.
     err = cli.fails(
@@ -234,7 +234,7 @@ def test_failed_clean_recorded_and_clock_not_reset(cli: Cli) -> None:
         "--reading",
         "10",
         "--on",
-        "2026-01-14",
+        "2023-01-14",
     )
     assert err["error"] == "illegal_transition"
     failed = cli.ok("sanitation", "clean-list", "--status", "failed")
@@ -262,7 +262,7 @@ def test_failed_clean_recorded_and_clock_not_reset(cli: Cli) -> None:
         "--contact-minutes",
         "20",
         "--on",
-        "2026-01-14",
+        "2023-01-14",
     )
     cli.fails(
         2,
@@ -284,20 +284,20 @@ def test_failed_clean_recorded_and_clock_not_reset(cli: Cli) -> None:
         "--contact-minutes",
         "25",
         "--on",
-        "2025-12-31",
+        "2023-12-31",
     )
 
 
 def test_swab_gate_and_reclean(cli: Cli) -> None:
     _seed(cli)
-    result = _clean(cli, "2026-01-14")
+    result = _clean(cli, "2023-01-14")
     clean_id = result["clean"]["id"]
     assert result["clean"]["status"] == "passed"
     # Passed parameters alone do not clear the tank: swab pending,
     # and the schedule pulls the due date in to the clean date.
     assert result["asset"]["swab_state"] == "awaiting"
     assert result["asset"]["cleared_for_use"] is False
-    assert result["asset"]["next_due_on"] == "2026-01-14"
+    assert result["asset"]["next_due_on"] == "2023-01-14"
     # ATP 400 RLU against a 150 limit fails and forces a re-clean.
     swabbed = cli.ok(
         "sanitation",
@@ -310,7 +310,7 @@ def test_swab_gate_and_reclean(cli: Cli) -> None:
         "--location",
         "manway",
         "--on",
-        "2026-01-14",
+        "2023-01-14",
     )
     assert swabbed["swab"]["result"] == "failed"
     assert swabbed["asset"]["cleared_for_use"] is False
@@ -326,9 +326,9 @@ def test_swab_gate_and_reclean(cli: Cli) -> None:
         "--reading",
         "0",
         "--on",
-        "2026-01-14",
+        "2023-01-14",
     )
-    result = _clean(cli, "2026-01-15")
+    result = _clean(cli, "2023-01-15")
     clean_id = result["clean"]["id"]
     swabbed = cli.ok(
         "sanitation",
@@ -339,11 +339,11 @@ def test_swab_gate_and_reclean(cli: Cli) -> None:
         "--reading",
         "150",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )
     assert swabbed["swab"]["result"] == "passed"  # at the limit passes
     assert swabbed["asset"]["cleared_for_use"] is True
-    assert swabbed["asset"]["next_due_on"] == "2026-01-29"
+    assert swabbed["asset"]["next_due_on"] == "2023-01-29"
     # Duplicate swab kind is refused; a micro swab may still be added.
     cli.fails(
         1,
@@ -355,7 +355,7 @@ def test_swab_gate_and_reclean(cli: Cli) -> None:
         "--reading",
         "10",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )
     cli.ok(
         "sanitation",
@@ -366,13 +366,13 @@ def test_swab_gate_and_reclean(cli: Cli) -> None:
         "--reading",
         "3",
         "--on",
-        "2026-01-16",
+        "2023-01-16",
     )
     # Once overdue again the tank drops out of clearance.
-    entry = cli.ok("sanitation", "schedule", "--on", "2026-01-30")["schedule"][0]
+    entry = cli.ok("sanitation", "schedule", "--on", "2023-01-30")["schedule"][0]
     assert entry["due_status"] == "overdue"
     assert entry["cleared_for_use"] is False
-    uncleared = cli.ok("sanitation", "asset-list", "--uncleared", "--on", "2026-01-30")
+    uncleared = cli.ok("sanitation", "asset-list", "--uncleared", "--on", "2023-01-30")
     assert uncleared["count"] == 1
 
 
@@ -399,7 +399,7 @@ def test_chemical_stock_batches_and_expiry(cli: Cli) -> None:
         "--contact-minutes",
         "25",
         "--on",
-        "2026-01-14",
+        "2023-01-14",
     )
     assert err["error"] == "insufficient_quantity"
     assert cli.ok("sanitation", "clean-list")["count"] == 0
@@ -424,7 +424,7 @@ def test_chemical_stock_batches_and_expiry(cli: Cli) -> None:
         "--contact-minutes",
         "25",
         "--on",
-        "2026-01-14",
+        "2023-01-14",
     )
     # Duplicate batch receipt conflicts; expired batch cannot be used.
     cli.fails(
@@ -437,7 +437,7 @@ def test_chemical_stock_batches_and_expiry(cli: Cli) -> None:
         "--quantity-l",
         "10",
         "--on",
-        "2026-01-03",
+        "2023-01-03",
     )
     cli.ok(
         "sanitation",
@@ -450,9 +450,9 @@ def test_chemical_stock_batches_and_expiry(cli: Cli) -> None:
         "--cost",
         "20",
         "--expiry-on",
-        "2026-01-31",
+        "2023-01-31",
         "--on",
-        "2026-01-03",
+        "2023-01-03",
     )
     err = cli.fails(
         1,
@@ -474,10 +474,10 @@ def test_chemical_stock_batches_and_expiry(cli: Cli) -> None:
         "--contact-minutes",
         "25",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     assert err["error"] == "illegal_transition"
-    _clean(cli, "2026-01-14")
+    _clean(cli, "2023-01-14")
     chemicals = {
         c["code"]: c for c in cli.ok("sanitation", "chemical-list")["chemicals"]
     }
@@ -488,8 +488,8 @@ def test_chemical_stock_batches_and_expiry(cli: Cli) -> None:
 
 def test_report_and_retired_plan(cli: Cli) -> None:
     _seed(cli)
-    _clean(cli, "2026-01-14", **{"--measured-concentration-pct": "1"})
-    result = _clean(cli, "2026-01-15")
+    _clean(cli, "2023-01-14", **{"--measured-concentration-pct": "1"})
+    result = _clean(cli, "2023-01-15")
     cli.ok(
         "sanitation",
         "swab-add",
@@ -499,9 +499,9 @@ def test_report_and_retired_plan(cli: Cli) -> None:
         "--reading",
         "900",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )
-    report = cli.ok("sanitation", "report", "--on", "2026-01-20")
+    report = cli.ok("sanitation", "report", "--on", "2023-01-20")
     assert report["assets"] == 1
     assert report["cleared_for_use"] == 0
     assert report["due_or_overdue_count"] == 1
@@ -547,7 +547,7 @@ def test_report_and_retired_plan(cli: Cli) -> None:
         "--contact-minutes",
         "25",
         "--on",
-        "2026-01-21",
+        "2023-01-21",
     )
     retired = cli.ok("sanitation", "plan-list", "--status", "retired")
     assert retired["count"] == 1
@@ -604,7 +604,7 @@ def test_no_swab_plan_clears_on_passed_clean(cli: Cli) -> None:
         "--plan",
         "HOSE-FLUSH",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
     result = cli.ok(
         "sanitation",
@@ -625,8 +625,8 @@ def test_no_swab_plan_clears_on_passed_clean(cli: Cli) -> None:
         "--contact-minutes",
         "12",
         "--on",
-        "2026-01-05",
+        "2023-01-05",
     )
     assert result["asset"]["swab_state"] == "not_required"
     assert result["asset"]["cleared_for_use"] is True
-    assert result["asset"]["next_due_on"] == "2026-01-12"
+    assert result["asset"]["next_due_on"] == "2023-01-12"

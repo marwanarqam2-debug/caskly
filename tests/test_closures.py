@@ -25,7 +25,7 @@ def receive(
         "--supplier": "CorkCo",
         "--quantity": "10000",
         "--unit-cost": "0.85",
-        "--on": "2026-01-05",
+        "--on": "2023-01-05",
     }
     args.update({"--" + k.replace("_", "-"): v for k, v in over.items()})
     argv = ["closures", "receive", code]
@@ -45,7 +45,7 @@ def inspect(
         "--minor": "5",
         "--tca-ppt": "0.8",
         "--moisture-pct": "6",
-        "--on": "2026-01-10",
+        "--on": "2023-01-10",
     }
     args.update({"--" + k.replace("_", "-"): v for k, v in over.items()})
     argv = ["closures", "inspect", code]
@@ -87,7 +87,7 @@ def test_quarantined_lot_cannot_be_drawn(cli: Cli) -> None:
         "--bottling-ref",
         "BOT-1",
         "--on",
-        "2026-01-06",
+        "2023-01-06",
     )
 
 
@@ -169,7 +169,7 @@ def test_draws_deplete_and_cannot_overdraw(cli: Cli) -> None:
         "--bottling-ref",
         "BOT-1",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     view = cli.ok(
         "closures",
@@ -180,7 +180,7 @@ def test_draws_deplete_and_cannot_overdraw(cli: Cli) -> None:
         "--bottling-ref",
         "BOT-1",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )["lot"]
     assert view["remaining"] == 50
     assert "running-low" in view["flags"]
@@ -193,7 +193,7 @@ def test_draws_deplete_and_cannot_overdraw(cli: Cli) -> None:
         "--bottling-ref",
         "BOT-2",
         "--on",
-        "2026-01-13",
+        "2023-01-13",
     )["lot"]
     assert view["status"] == "depleted"
 
@@ -210,7 +210,7 @@ def test_recall_claim_and_settle(cli: Cli) -> None:
         "--bottling-ref",
         "BOT-1",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     view = cli.ok(
         "closures",
@@ -219,7 +219,7 @@ def test_recall_claim_and_settle(cli: Cli) -> None:
         "--reason",
         "musty bottles reported",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )["lot"]
     assert view["status"] == "recalled"
     assert view["used"] == 3000
@@ -233,7 +233,7 @@ def test_recall_claim_and_settle(cli: Cli) -> None:
         "--bottling-ref",
         "BOT-2",
         "--on",
-        "2026-03-02",
+        "2023-03-02",
     )
     # Lot value is 10,000 x $0.85.
     cli.fails(
@@ -246,7 +246,7 @@ def test_recall_claim_and_settle(cli: Cli) -> None:
         "--reason",
         "taint",
         "--on",
-        "2026-03-10",
+        "2023-03-10",
     )
     cli.fails(
         2,
@@ -258,7 +258,7 @@ def test_recall_claim_and_settle(cli: Cli) -> None:
         "--reason",
         "taint",
         "--on",
-        "2026-10-01",  # past 180 days
+        "2023-10-01",  # past 180 days
     )
     view = cli.ok(
         "closures",
@@ -269,7 +269,7 @@ def test_recall_claim_and_settle(cli: Cli) -> None:
         "--reason",
         "taint",
         "--on",
-        "2026-03-10",
+        "2023-03-10",
     )["lot"]
     assert view["claim"] == "$6,000.00"
     cli.fails(
@@ -280,10 +280,10 @@ def test_recall_claim_and_settle(cli: Cli) -> None:
         "--amount",
         "6001",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
     )
     view = cli.ok(
-        "closures", "settle", "CK1", "--amount", "4500", "--on", "2026-04-01"
+        "closures", "settle", "CK1", "--amount", "4500", "--on", "2023-04-01"
     )["lot"]
     assert view["status"] == "closed"
 
@@ -300,13 +300,13 @@ def test_rejected_lot_claim_and_report(cli: Cli) -> None:
         "--reason",
         "TCA failure",
         "--on",
-        "2026-01-20",
+        "2023-01-20",
     )["lot"]
     assert view["claim"] == "$8,500.00"
-    receive(cli, "CK2", supplier="OtherCork", on="2026-01-01")
+    receive(cli, "CK2", supplier="OtherCork", on="2023-01-01")
     listed = cli.ok("closures", "list", "--supplier", "OtherCork")["lots"]
     assert [lot["code"] for lot in listed] == ["CK2"]
-    report = cli.ok("closures", "report", "--as-of", "2026-03-01")
+    report = cli.ok("closures", "report", "--as-of", "2023-03-01")
     assert report["lots"] == 2
     assert report["rejected"] == 1
     assert report["quarantined"] == 1

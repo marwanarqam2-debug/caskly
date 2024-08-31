@@ -52,7 +52,7 @@ def reading(cli: Cli, code: str, **over: str) -> dict[str, Any]:
         "--method": "tensiometer",
         "--value": "80",
         "--depth-cm": "60",
-        "--on": "2026-01-10",
+        "--on": "2023-01-10",
     }
     flags.update(over)
     argv = ["irrigation", "reading", "add", code]
@@ -67,7 +67,7 @@ def plan(cli: Cli, code: str = "EV1", **over: str) -> dict[str, Any]:
         "--zone": "DRIP1",
         "--purpose": "full_replacement",
         "--target-depth-mm": "20",
-        "--on": "2026-01-12",
+        "--on": "2023-01-12",
     }
     flags.update(over)
     argv = ["irrigation", "event", "plan", code]
@@ -79,11 +79,11 @@ def plan(cli: Cli, code: str = "EV1", **over: str) -> dict[str, Any]:
 
 def run_event(cli: Cli, code: str = "EV1", **over: str) -> dict[str, Any]:
     """Start and complete the default 20 mm drip event on plan."""
-    cli.ok("irrigation", "event", "start", code, "--on", "2026-01-12")
+    cli.ok("irrigation", "event", "start", code, "--on", "2023-01-12")
     flags = {
         "--duration-h": "23.15",
         "--volume-kl": "555.6",
-        "--on": "2026-01-13",
+        "--on": "2023-01-13",
     }
     flags.update(over)
     argv = ["irrigation", "event", "complete", code]
@@ -259,7 +259,7 @@ def test_zone_lifecycle(cli: Cli) -> None:
     plan(cli)
     # Retiring is blocked by the live planned event.
     cli.fails(1, "irrigation", "zone", "retire", "DRIP1", "--reason", "old")
-    cli.ok("irrigation", "event", "start", "EV1", "--on", "2026-01-12")
+    cli.ok("irrigation", "event", "start", "EV1", "--on", "2023-01-12")
     # Suspending is blocked while an event is running.
     cli.fails(1, "irrigation", "zone", "suspend", "DRIP1", "--reason", "repair")
     cli.ok(
@@ -270,7 +270,7 @@ def test_zone_lifecycle(cli: Cli) -> None:
         "--reason",
         "pump trip",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     z = cli.ok("irrigation", "zone", "suspend", "DRIP1", "--reason", "lateral repair")[
         "zone"
@@ -290,7 +290,7 @@ def test_zone_lifecycle(cli: Cli) -> None:
         "--target-depth-mm",
         "10",
         "--on",
-        "2026-01-14",
+        "2023-01-14",
     )
     # While suspended, a replacement active drip zone may be added;
     # resuming the first then clashes with it.
@@ -311,7 +311,7 @@ def test_reading_stress_bands_per_method(cli: Cli) -> None:
         ("R1", {"--value": "25"}, "well_watered"),
         ("R2", {"--value": "45", "--depth-cm": "30"}, "mild"),
         ("R3", {"--value": "80", "--depth-cm": "90"}, "moderate"),
-        ("R4", {"--value": "120", "--on": "2026-01-11"}, "severe"),
+        ("R4", {"--value": "120", "--on": "2023-01-11"}, "severe"),
         (
             "R5",
             {"--method": "capacitance_probe", "--value": "28"},
@@ -338,7 +338,7 @@ def test_reading_stress_bands_per_method(cli: Cli) -> None:
                 "--method": "pressure_chamber",
                 "--value": "-1.2",
                 "--depth-cm": "",
-                "--on": "2026-01-11",
+                "--on": "2023-01-11",
             },
             "moderate",
         ),
@@ -348,7 +348,7 @@ def test_reading_stress_bands_per_method(cli: Cli) -> None:
                 "--method": "pressure_chamber",
                 "--value": "-1.6",
                 "--depth-cm": "",
-                "--on": "2026-01-12",
+                "--on": "2023-01-12",
             },
             "severe",
         ),
@@ -382,7 +382,7 @@ def test_reading_method_true_ranges_and_depth(cli: Cli) -> None:
         "--value",
         "50",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     )
     cli.fails(
         2,
@@ -397,7 +397,7 @@ def test_reading_method_true_ranges_and_depth(cli: Cli) -> None:
         "--depth-cm",
         "60",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     )
     # Values are bounded by each method's own unit and range.
     cli.fails(
@@ -413,7 +413,7 @@ def test_reading_method_true_ranges_and_depth(cli: Cli) -> None:
         "--depth-cm",
         "60",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     )
     cli.fails(
         2,
@@ -426,7 +426,7 @@ def test_reading_method_true_ranges_and_depth(cli: Cli) -> None:
         "--value",
         "0.5",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     )
     cli.fails(
         2,
@@ -441,7 +441,7 @@ def test_reading_method_true_ranges_and_depth(cli: Cli) -> None:
         "--depth-cm",
         "60",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     )
     cli.fails(
         2,
@@ -454,7 +454,7 @@ def test_reading_method_true_ranges_and_depth(cli: Cli) -> None:
         "--value",
         "2.5",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     )
     cli.fails(
         2,
@@ -467,7 +467,7 @@ def test_reading_method_true_ranges_and_depth(cli: Cli) -> None:
         "--value",
         "6",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     )
 
 
@@ -490,7 +490,7 @@ def test_duplicate_reading_and_void(cli: Cli) -> None:
         "--depth-cm",
         "60",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     )
     # A different depth on the same day is a different reading.
     reading(cli, "R2", **{"--depth-cm": "30", "--value": "30"})
@@ -533,7 +533,7 @@ def test_plan_derives_duration_depth_and_volume(cli: Cli) -> None:
         "--duration-h",
         "10",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     e = plan(
         cli,
@@ -559,7 +559,7 @@ def test_plan_derives_duration_depth_and_volume(cli: Cli) -> None:
         "--purpose",
         "full_replacement",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     cli.ok("irrigation", "event", "cancel", "EV3", "--reason", "rain")
     cli.fails(
@@ -577,7 +577,7 @@ def test_plan_derives_duration_depth_and_volume(cli: Cli) -> None:
         "--duration-h",
         "10",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     cli.fails(
         2,
@@ -592,7 +592,7 @@ def test_plan_derives_duration_depth_and_volume(cli: Cli) -> None:
         "--target-depth-mm",
         "100",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
 
 
@@ -612,7 +612,7 @@ def test_plan_purpose_rules(cli: Cli) -> None:
         "--duration-h",
         "6",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     # Fertigation names its product; other purposes may not.
     cli.fails(
@@ -626,7 +626,7 @@ def test_plan_purpose_rules(cli: Cli) -> None:
         "--duration-h",
         "6",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     cli.fails(
         2,
@@ -641,7 +641,7 @@ def test_plan_purpose_rules(cli: Cli) -> None:
         "--product",
         "urea",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     e = plan(
         cli,
@@ -667,7 +667,7 @@ def test_plan_purpose_rules(cli: Cli) -> None:
         "--duration-h",
         "24",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     e = plan(
         cli,
@@ -728,7 +728,7 @@ def test_plan_purpose_rules(cli: Cli) -> None:
         "--duration-h",
         "6",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     plan(
         cli,
@@ -758,21 +758,21 @@ def test_deficit_needs_recent_reading(cli: Cli) -> None:
         "12",
     ]
     # No reading at all: deficit is unmeasured.
-    cli.fails(2, *base, "--on", "2026-01-12")
+    cli.fails(2, *base, "--on", "2023-01-12")
     # A reading three weeks before the plan is stale evidence.
-    reading(cli, "R1", **{"--on": "2025-12-20"})
-    cli.fails(2, *base, "--on", "2026-01-12")
+    reading(cli, "R1", **{"--on": "2023-12-20"})
+    cli.fails(2, *base, "--on", "2023-01-12")
     # A reading after the planned date does not count either.
-    reading(cli, "R2", **{"--on": "2026-01-20"})
-    cli.fails(2, *base, "--on", "2026-01-12")
+    reading(cli, "R2", **{"--on": "2023-01-20"})
+    cli.fails(2, *base, "--on", "2023-01-12")
     # An override records the gamble and lets it through.
-    e = cli.ok(*base, "--on", "2026-01-12", "--override", "probe failed")["event"]
+    e = cli.ok(*base, "--on", "2023-01-12", "--override", "probe failed")["event"]
     assert e["override_reason"] == "probe failed"
     cli.ok("irrigation", "event", "cancel", "EV1", "--reason", "probe fixed")
     # A fresh reading makes the same plan honest without override.
-    reading(cli, "R3", **{"--on": "2026-01-05", "--depth-cm": "30"})
+    reading(cli, "R3", **{"--on": "2023-01-05", "--depth-cm": "30"})
     base[3] = "EV2"
-    e = cli.ok(*base, "--on", "2026-01-12")["event"]
+    e = cli.ok(*base, "--on", "2023-01-12")["event"]
     assert e["override_reason"] == ""
 
 
@@ -792,7 +792,7 @@ def test_event_lifecycle_and_illegal_transitions(cli: Cli) -> None:
         "--volume-kl",
         "555.6",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     cli.fails(
         1,
@@ -803,11 +803,11 @@ def test_event_lifecycle_and_illegal_transitions(cli: Cli) -> None:
         "--reason",
         "x",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
-    cli.fails(2, "irrigation", "event", "start", "EV1", "--on", "2026-01-11")
-    cli.ok("irrigation", "event", "start", "EV1", "--on", "2026-01-12")
-    cli.fails(1, "irrigation", "event", "start", "EV1", "--on", "2026-01-12")
+    cli.fails(2, "irrigation", "event", "start", "EV1", "--on", "2023-01-11")
+    cli.ok("irrigation", "event", "start", "EV1", "--on", "2023-01-12")
+    cli.fails(1, "irrigation", "event", "start", "EV1", "--on", "2023-01-12")
     cli.fails(1, "irrigation", "event", "cancel", "EV1", "--reason", "rain")
     cli.fails(
         2,
@@ -820,7 +820,7 @@ def test_event_lifecycle_and_illegal_transitions(cli: Cli) -> None:
         "--volume-kl",
         "555.6",
         "--on",
-        "2026-01-11",
+        "2023-01-11",
     )
     # Duration and metered volume travel as a pair.
     cli.fails(
@@ -834,7 +834,7 @@ def test_event_lifecycle_and_illegal_transitions(cli: Cli) -> None:
         "--duration-h",
         "5",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     # An aborted set that states its metered volume still applied
     # that water, and the season totals say so.
@@ -850,11 +850,11 @@ def test_event_lifecycle_and_illegal_transitions(cli: Cli) -> None:
         "--volume-kl",
         "120",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )["event"]
     assert e["status"] == "aborted"
     assert e["actual_depth_mm"] == "4.32"
-    state = cli.ok("irrigation", "block", "--block", "NORTH", "--as-of", "2026-01-31")
+    state = cli.ok("irrigation", "block", "--block", "NORTH", "--as-of", "2023-01-31")
     assert state["season_volume_kl"] == "120"
     assert state["season_applied_mm"] == "4.32"
     assert state["irrigation_state"] == "never_irrigated"
@@ -867,14 +867,14 @@ def test_event_lifecycle_and_illegal_transitions(cli: Cli) -> None:
         "--reason",
         "again",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
 
 
 def test_completion_variance_flag_and_override(cli: Cli) -> None:
     drip(cli)
     plan(cli)
-    cli.ok("irrigation", "event", "start", "EV1", "--on", "2026-01-12")
+    cli.ok("irrigation", "event", "start", "EV1", "--on", "2023-01-12")
     # 700 kL against a 555.6 kL expectation is +26%: refused
     # until an override explains it.
     cli.fails(
@@ -888,7 +888,7 @@ def test_completion_variance_flag_and_override(cli: Cli) -> None:
         "--volume-kl",
         "700",
         "--on",
-        "2026-01-13",
+        "2023-01-13",
     )
     result = cli.ok(
         "irrigation",
@@ -902,7 +902,7 @@ def test_completion_variance_flag_and_override(cli: Cli) -> None:
         "--actual-cost",
         "120",
         "--on",
-        "2026-01-13",
+        "2023-01-13",
         "--override",
         "two laterals found burst, repaired",
     )
@@ -915,8 +915,8 @@ def test_completion_variance_flag_and_override(cli: Cli) -> None:
     assert result["block_state"]["season_volume_kl"] == "700"
     assert result["block_state"]["irrigation_state"] == "irrigated"
     # An on-plan completion derives clean figures.
-    plan(cli, "EV2", **{"--on": "2026-01-20"})
-    cli.ok("irrigation", "event", "start", "EV2", "--on", "2026-01-20")
+    plan(cli, "EV2", **{"--on": "2023-01-20"})
+    cli.ok("irrigation", "event", "start", "EV2", "--on", "2023-01-20")
     e = cli.ok(
         "irrigation",
         "event",
@@ -929,7 +929,7 @@ def test_completion_variance_flag_and_override(cli: Cli) -> None:
         "--actual-cost",
         "120",
         "--on",
-        "2026-01-21",
+        "2023-01-21",
     )["event"]
     assert e["variance_flag"] is False
     assert e["volume_variance_pct"] == 0.0
@@ -982,7 +982,7 @@ def test_event_source_foreign_key(cli: Cli) -> None:
         "--source",
         "NOPE",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     cli.fails(
         1,
@@ -999,7 +999,7 @@ def test_event_source_foreign_key(cli: Cli) -> None:
         "--source",
         "DAM1",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     e = plan(cli, "EV1", **{"--source": "BORE1"})
     assert e["source_code"] == "BORE1"
@@ -1007,14 +1007,14 @@ def test_event_source_foreign_key(cli: Cli) -> None:
 
 def test_block_state_and_recommendation(cli: Cli) -> None:
     drip(cli)
-    state = cli.ok("irrigation", "block", "--block", "NORTH", "--as-of", "2026-01-12")
+    state = cli.ok("irrigation", "block", "--block", "NORTH", "--as-of", "2023-01-12")
     assert state["irrigation_state"] == "never_irrigated"
     assert state["recommendation"] == "monitor"
     assert state["season_applied_mm"] == "0"
     assert state["days_since_irrigation"] is None
     # Severe stress, never irrigated: run now.
-    reading(cli, "R1", **{"--value": "120", "--on": "2026-01-10"})
-    state = cli.ok("irrigation", "block", "--block", "NORTH", "--as-of", "2026-01-12")
+    reading(cli, "R1", **{"--value": "120", "--on": "2023-01-10"})
+    state = cli.ok("irrigation", "block", "--block", "NORTH", "--as-of", "2023-01-12")
     assert state["latest_stress_band"] == "severe"
     assert state["recommendation"] == "irrigate_now"
     plan(cli)
@@ -1025,16 +1025,16 @@ def test_block_state_and_recommendation(cli: Cli) -> None:
     assert state["season_spend"] == "$120.00"
     assert state["days_since_irrigation"] == 0
     # Severe reading but watered yesterday: recheck, do not rerun.
-    state = cli.ok("irrigation", "block", "--block", "NORTH", "--as-of", "2026-01-14")
+    state = cli.ok("irrigation", "block", "--block", "NORTH", "--as-of", "2023-01-14")
     assert state["days_since_irrigation"] == 1
     assert state["recommendation"] == "monitor"
     # A fresh well-watered reading says hold.
-    reading(cli, "R2", **{"--value": "20", "--on": "2026-01-14"})
-    state = cli.ok("irrigation", "block", "--block", "NORTH", "--as-of", "2026-01-15")
+    reading(cli, "R2", **{"--value": "20", "--on": "2023-01-14"})
+    state = cli.ok("irrigation", "block", "--block", "NORTH", "--as-of", "2023-01-15")
     assert state["latest_stress_band"] == "well_watered"
     assert state["recommendation"] == "hold"
     # Weeks later the reading is stale and the block unmeasured.
-    state = cli.ok("irrigation", "block", "--block", "NORTH", "--as-of", "2026-02-15")
+    state = cli.ok("irrigation", "block", "--block", "NORTH", "--as-of", "2023-02-15")
     assert state["recommendation"] == "monitor"
     assert state["reading_age_days"] == 32
     # Last season's water is not this season's.
@@ -1044,9 +1044,9 @@ def test_block_state_and_recommendation(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--season",
-        "2025",
+        "2023",
         "--as-of",
-        "2026-02-15",
+        "2023-02-15",
     )
     assert state["season_volume_kl"] == "0"
     assert state["season_events"] == 0
@@ -1073,11 +1073,11 @@ def test_kinds_and_report(cli: Cli) -> None:
         "--soil",
         "clay loam",
     )
-    reading(cli, "R1", **{"--value": "120", "--on": "2026-01-10"})
+    reading(cli, "R1", **{"--value": "120", "--on": "2023-01-10"})
     plan(cli)
     run_event(cli, **{"--actual-cost": "120"})
-    reading(cli, "R2", **{"--value": "90", "--on": "2026-01-20"})
-    report = cli.ok("irrigation", "report", "--as-of", "2026-01-27")
+    reading(cli, "R2", **{"--value": "90", "--on": "2023-01-20"})
+    report = cli.ok("irrigation", "report", "--as-of", "2023-01-27")
     assert report["blocks_considered"] == 2
     assert report["season_volume_kl"] == "555.6"
     assert report["season_spend"] == "$120.00"
@@ -1112,7 +1112,7 @@ def test_not_found_and_actor_required(cli: Cli) -> None:
         "--duration-h",
         "6",
         "--on",
-        "2026-01-12",
+        "2023-01-12",
     )
     cli.fails(
         2,
@@ -1127,7 +1127,7 @@ def test_not_found_and_actor_required(cli: Cli) -> None:
         "--value",
         "2",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     )
     cli.fails(2, "irrigation", "block", "--block", "NOPE")
     # Mutations need an actor; reads do not.

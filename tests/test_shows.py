@@ -16,9 +16,9 @@ def add_show(cli: Cli, code: str = "IWSC26", **overrides: str) -> dict:
         "--region",
         "London",
         "--entry-deadline",
-        overrides.get("deadline", "2026-03-01"),
+        overrides.get("deadline", "2023-03-01"),
         "--judging-on",
-        overrides.get("judging", "2026-04-10"),
+        overrides.get("judging", "2023-04-10"),
         "--entry-fee",
         overrides.get("fee", "85"),
         "--bottles",
@@ -40,7 +40,7 @@ def enter(cli: Cli, code: str = "IWSC26", class_name: str = "Cabernet") -> dict:
         "--class",
         class_name,
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )["entry"]
 
 
@@ -55,9 +55,9 @@ def test_show_validation(cli: Cli) -> None:
         "--name",
         "Bad",
         "--entry-deadline",
-        "2026-03-01",
+        "2023-03-01",
         "--judging-on",
-        "2026-02-01",
+        "2023-02-01",
     )
     cli.fails(
         2,
@@ -67,9 +67,9 @@ def test_show_validation(cli: Cli) -> None:
         "--name",
         "Bad",
         "--entry-deadline",
-        "2026-03-01",
+        "2023-03-01",
         "--judging-on",
-        "2026-04-01",
+        "2023-04-01",
         "--gold",
         "90",
         "--silver",
@@ -88,9 +88,9 @@ def test_show_validation(cli: Cli) -> None:
         "--name",
         "Again",
         "--entry-deadline",
-        "2026-03-01",
+        "2023-03-01",
         "--judging-on",
-        "2026-04-10",
+        "2023-04-10",
     )
 
 
@@ -100,7 +100,7 @@ def test_entry_deadline_and_duplicates(cli: Cli) -> None:
     entry = enter(cli)
     assert entry["status"] == "entered"
     assert entry["fee_outstanding"] == "$85.00"
-    assert entry["lot_vintage"] == 2026
+    assert entry["lot_vintage"] == 2023
     # Same stock, same class: refused. A second class is fine.
     cli.fails(
         1,
@@ -112,7 +112,7 @@ def test_entry_deadline_and_duplicates(cli: Cli) -> None:
         "--class",
         "cabernet",
         "--on",
-        "2026-02-02",
+        "2023-02-02",
     )
     second = enter(cli, class_name="Bordeaux Blend")
     assert second["id"] != entry["id"]
@@ -127,7 +127,7 @@ def test_entry_deadline_and_duplicates(cli: Cli) -> None:
         "--class",
         "Reserve",
         "--on",
-        "2026-03-02",
+        "2023-03-02",
     )
     # Unknown stock / show are unusable input.
     cli.fails(
@@ -140,7 +140,7 @@ def test_entry_deadline_and_duplicates(cli: Cli) -> None:
         "--class",
         "Reserve",
         "--on",
-        "2026-02-02",
+        "2023-02-02",
     )
     cli.fails(2, "show", "show", "NOPE")
 
@@ -175,7 +175,7 @@ def test_fee_gate_and_shipping_breaks_cases(cli: Cli) -> None:
         "--entry",
         str(entry["id"]),
         "--on",
-        "2026-02-20",
+        "2023-02-20",
     )["entry"]
     assert shipped["status"] == "shipped"
     assert shipped["bottles_sent"] == 4
@@ -203,7 +203,7 @@ def test_waiver_and_withdraw(cli: Cli) -> None:
     )["entry"]
     assert waived["fee_waived"] is True
     shipped = cli.ok(
-        "show", "ship", "IWSC26", "--entry", str(entry["id"]), "--on", "2026-02-20"
+        "show", "ship", "IWSC26", "--entry", str(entry["id"]), "--on", "2023-02-20"
     )["entry"]
     assert shipped["status"] == "shipped"
     # A paid entry cannot be waived after the fact.
@@ -265,7 +265,7 @@ def test_judging_medals_and_trophy(cli: Cli) -> None:
             "--entry",
             str(entry["id"]),
             "--on",
-            "2026-02-20",
+            "2023-02-20",
         )
         entries.append(entry)
     # Results before judging day refuse.
@@ -279,7 +279,7 @@ def test_judging_medals_and_trophy(cli: Cli) -> None:
         "--score",
         "96",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
     )
     # Trophy needs gold.
     cli.fails(
@@ -293,7 +293,7 @@ def test_judging_medals_and_trophy(cli: Cli) -> None:
         "91",
         "--trophy",
         "--on",
-        "2026-04-10",
+        "2023-04-10",
     )
     scores = ["96.5", "91", "86", "80"]
     medals = []
@@ -307,7 +307,7 @@ def test_judging_medals_and_trophy(cli: Cli) -> None:
             "--score",
             score,
             "--on",
-            "2026-04-10",
+            "2023-04-10",
         ]
         if score == "96.5":
             argv.append("--trophy")
@@ -327,7 +327,7 @@ def test_custom_thresholds(cli: Cli) -> None:
     add_show(cli, code="LOCAL26", gold="90", silver="85", bronze="80")
     entry = enter(cli, code="LOCAL26")
     cli.ok("show", "pay", "LOCAL26", "--entry", str(entry["id"]), "--amount", "85")
-    cli.ok("show", "ship", "LOCAL26", "--entry", str(entry["id"]), "--on", "2026-02-20")
+    cli.ok("show", "ship", "LOCAL26", "--entry", str(entry["id"]), "--on", "2023-02-20")
     judged = cli.ok(
         "show",
         "judge",
@@ -337,7 +337,7 @@ def test_custom_thresholds(cli: Cli) -> None:
         "--score",
         "90",
         "--on",
-        "2026-04-10",
+        "2023-04-10",
     )["entry"]
     assert judged["medal"] == "gold"
 
@@ -360,11 +360,11 @@ def test_close_cancel_and_report(cli: Cli) -> None:
         "--class",
         "Cabernet",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     # A shipped entry blocks cancellation.
     cli.ok("show", "pay", "IWSC26", "--entry", str(entry["id"]), "--amount", "85")
-    cli.ok("show", "ship", "IWSC26", "--entry", str(entry["id"]), "--on", "2026-02-20")
+    cli.ok("show", "ship", "IWSC26", "--entry", str(entry["id"]), "--on", "2023-02-20")
     cli.fails(1, "show", "cancel", "IWSC26", "--reason", "changed mind")
     closed = cli.ok("show", "close", "IWSC26")["show"]
     assert closed["status"] == "closed"
@@ -377,9 +377,9 @@ def test_close_cancel_and_report(cli: Cli) -> None:
         "--score",
         "93",
         "--on",
-        "2026-04-10",
+        "2023-04-10",
     )
-    report = cli.ok("show", "report", "--as-of", "2026-05-01")
+    report = cli.ok("show", "report", "--as-of", "2023-05-01")
     assert report["show_count"] == 2
     assert report["entries"] == 1
     assert report["judged"] == 1
@@ -395,10 +395,10 @@ def test_deadline_warnings(cli: Cli) -> None:
     stocked(cli, cases=10)
     add_show(cli)
     enter(cli)
-    show = cli.ok("show", "show", "IWSC26", "--as-of", "2026-02-25")["show"]
+    show = cli.ok("show", "show", "IWSC26", "--as-of", "2023-02-25")["show"]
     assert show["days_to_deadline"] == 4
     assert any("not yet shipped" in w for w in show["warnings"])
     assert any("fees outstanding" in w for w in show["warnings"])
-    report = cli.ok("show", "report", "--as-of", "2026-02-25")
+    report = cli.ok("show", "report", "--as-of", "2023-02-25")
     assert report["upcoming_deadlines"][0]["code"] == "IWSC26"
     assert report["warnings"]

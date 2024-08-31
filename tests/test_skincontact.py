@@ -22,12 +22,12 @@ def start(cli: Cli, code: str = "ORG1", **over: str) -> dict[str, Any]:
         "--block": "NORTH",
         "--variety": "Chardonnay",
         "--vessel": "QV1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--style": "amber",
         "--target-days": "21",
         "--fruit-kg": "3000",
         "--starting-brix": "22.5",
-        "--on": "2026-09-20",
+        "--on": "2023-09-20",
     }
     flags.update(over)
     argv = ["skin-contact", "start", code]
@@ -51,7 +51,7 @@ def test_happy_path(cli: Cli) -> None:
         "--times",
         "2",
         "--on",
-        "2026-09-21",
+        "2023-09-21",
     )
     cli.ok(
         "skin-contact",
@@ -60,7 +60,7 @@ def test_happy_path(cli: Cli) -> None:
         "--kind",
         "pump_over",
         "--on",
-        "2026-09-22",
+        "2023-09-22",
     )
     read = cli.ok(
         "skin-contact",
@@ -71,7 +71,7 @@ def test_happy_path(cli: Cli) -> None:
         "--brix",
         "18",
         "--on",
-        "2026-09-22",
+        "2023-09-22",
     )["lot"]
     assert read["punch_downs"] == 2
     assert read["pump_overs"] == 1
@@ -85,7 +85,7 @@ def test_happy_path(cli: Cli) -> None:
         "--brix",
         "2",
         "--on",
-        "2026-10-05",
+        "2023-10-05",
     )
     pressed = cli.ok(
         "skin-contact",
@@ -94,7 +94,7 @@ def test_happy_path(cli: Cli) -> None:
         "--press-volume-l",
         "1950",
         "--on",
-        "2026-10-11",
+        "2023-10-11",
     )["lot"]
     assert pressed["status"] == "pressed"
     assert pressed["contact_days"] == 21
@@ -113,7 +113,7 @@ def test_happy_path(cli: Cli) -> None:
         "--residual-sugar-g-l",
         "1.5",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )["lot"]
     assert finished["status"] == "finished"
     assert finished["colour_in_band"] is True
@@ -134,7 +134,7 @@ def test_start_rules(cli: Cli) -> None:
         "--vessel",
         "QV1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "amber",
         "--target-days",
@@ -158,7 +158,7 @@ def test_start_rules(cli: Cli) -> None:
         "--vessel",
         "QV1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "amber",
         "--target-days",
@@ -181,7 +181,7 @@ def test_start_rules(cli: Cli) -> None:
         "--vessel",
         "SMALL",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "textured",
         "--target-days",
@@ -204,7 +204,7 @@ def test_start_rules(cli: Cli) -> None:
         "--vessel",
         "QV1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "amber",
         "--target-days",
@@ -218,7 +218,7 @@ def test_start_rules(cli: Cli) -> None:
 
 def test_cap_work_and_dry_cap_risk(cli: Cli) -> None:
     start(cli)
-    report = cli.ok("skin-contact", "report", "--as-of", "2026-09-25")
+    report = cli.ok("skin-contact", "report", "--as-of", "2023-09-25")
     assert [lot["code"] for lot in report["dry_cap_risk"]] == ["ORG1"]
     cli.ok(
         "skin-contact",
@@ -229,7 +229,7 @@ def test_cap_work_and_dry_cap_risk(cli: Cli) -> None:
         "--times",
         "3",
         "--on",
-        "2026-09-25",
+        "2023-09-25",
     )
     # Same work kind twice in a day is one record with a count.
     cli.fails(
@@ -240,9 +240,9 @@ def test_cap_work_and_dry_cap_risk(cli: Cli) -> None:
         "--kind",
         "punch_down",
         "--on",
-        "2026-09-25",
+        "2023-09-25",
     )
-    report = cli.ok("skin-contact", "report", "--as-of", "2026-09-26")
+    report = cli.ok("skin-contact", "report", "--as-of", "2023-09-26")
     assert report["dry_cap_risk"] == []
     # Brix does not climb while fermenting on skins.
     cli.ok(
@@ -254,7 +254,7 @@ def test_cap_work_and_dry_cap_risk(cli: Cli) -> None:
         "--brix",
         "15",
         "--on",
-        "2026-09-26",
+        "2023-09-26",
     )
     cli.fails(
         2,
@@ -264,7 +264,7 @@ def test_cap_work_and_dry_cap_risk(cli: Cli) -> None:
         "--brix",
         "17",
         "--on",
-        "2026-09-27",
+        "2023-09-27",
     )
     read = cli.ok(
         "skin-contact",
@@ -275,11 +275,11 @@ def test_cap_work_and_dry_cap_risk(cli: Cli) -> None:
         "--brix",
         "12",
         "--on",
-        "2026-09-27",
+        "2023-09-27",
     )["lot"]
     assert read["hot_readings"] == 1
     assert read["cold_readings"] == 1
-    cli.fails(2, "skin-contact", "read", "ORG1", "--on", "2026-09-28")
+    cli.fails(2, "skin-contact", "read", "ORG1", "--on", "2023-09-28")
 
 
 def test_press_and_finish_gates(cli: Cli) -> None:
@@ -293,7 +293,7 @@ def test_press_and_finish_gates(cli: Cli) -> None:
         "--press-volume-l",
         "1950",
         "--on",
-        "2026-09-25",
+        "2023-09-25",
     )
     # Yield past the white-press ceiling.
     cli.fails(
@@ -304,7 +304,7 @@ def test_press_and_finish_gates(cli: Cli) -> None:
         "--press-volume-l",
         "2600",
         "--on",
-        "2026-10-11",
+        "2023-10-11",
     )
     cli.ok(
         "skin-contact",
@@ -313,7 +313,7 @@ def test_press_and_finish_gates(cli: Cli) -> None:
         "--press-volume-l",
         "1950",
         "--on",
-        "2026-10-11",
+        "2023-10-11",
     )
     cli.fails(
         1,
@@ -323,7 +323,7 @@ def test_press_and_finish_gates(cli: Cli) -> None:
         "--kind",
         "punch_down",
         "--on",
-        "2026-10-12",
+        "2023-10-12",
     )
     base = [
         "skin-contact",
@@ -352,7 +352,7 @@ def test_press_and_finish_gates(cli: Cli) -> None:
         "--override",
         "natural claim dropped at bottling",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )["lot"]
     assert finished["status"] == "finished"
     assert finished["so2_added_mg_l"] == 30
@@ -371,7 +371,7 @@ def test_listing_kinds_report(cli: Cli) -> None:
     kinds = cli.ok("skin-contact", "kinds")
     assert kinds["styles"]["orange"]["contact_days"] == [41, 120]
     assert kinds["max_press_l_per_kg"] == "0.78"
-    report = cli.ok("skin-contact", "report", "--as-of", "2026-11-15")
+    report = cli.ok("skin-contact", "report", "--as-of", "2023-11-15")
     assert report["macerating"] == 2
     assert {lot["code"] for lot in report["past_style_band"]} == {
         "ORG1",

@@ -20,7 +20,7 @@ def _seed(cli: Cli) -> None:
         "--wind-direction",
         "NW",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
 
 
@@ -38,7 +38,7 @@ def test_exposure_index_and_window(cli: Cli) -> None:
         "--hours",
         "10",
         "--on",
-        "2026-02-02",
+        "2023-02-02",
     )["reading"]
     assert reading["exposure_index"] == "1805"
     cli.ok(
@@ -53,7 +53,7 @@ def test_exposure_index_and_window(cli: Cli) -> None:
         "--hours",
         "20",
         "--on",
-        "2026-02-03",
+        "2023-02-03",
     )
     event = cli.ok("smoke", "event-list")["events"][0]
     block = event["exposure_by_block"][0]
@@ -74,7 +74,7 @@ def test_exposure_index_and_window(cli: Cli) -> None:
         "--hours",
         "5",
         "--on",
-        "2026-02-03",
+        "2023-02-03",
     )
     assert err["error"] == "conflict"
     # Readings outside the window are refused.
@@ -91,9 +91,9 @@ def test_exposure_index_and_window(cli: Cli) -> None:
         "--hours",
         "5",
         "--on",
-        "2026-01-31",
+        "2023-01-31",
     )
-    cli.ok("smoke", "event-end", "FIRE26", "--on", "2026-02-05")
+    cli.ok("smoke", "event-end", "FIRE26", "--on", "2023-02-05")
     cli.fails(
         2,
         "smoke",
@@ -107,9 +107,9 @@ def test_exposure_index_and_window(cli: Cli) -> None:
         "--hours",
         "5",
         "--on",
-        "2026-02-06",
+        "2023-02-06",
     )
-    cli.fails(1, "smoke", "event-end", "FIRE26", "--on", "2026-02-06")
+    cli.fails(1, "smoke", "event-end", "FIRE26", "--on", "2023-02-06")
 
 
 def test_marker_risk_thresholds(cli: Cli) -> None:
@@ -136,7 +136,7 @@ def test_marker_risk_thresholds(cli: Cli) -> None:
             "--lab",
             "AWRI",
             "--on",
-            "2026-02-10",
+            "2023-02-10",
         )["sample"]
         assert sample["risk"] == risk, code
     report = cli.ok("smoke", "report")
@@ -176,7 +176,7 @@ def test_decision_gates(cli: Cli) -> None:
         "--methylguaiacol",
         "4",
         "--on",
-        "2026-02-10",
+        "2023-02-10",
     )
     # High risk: accept needs a written override.
     cli.fails(
@@ -214,7 +214,7 @@ def test_decision_gates(cli: Cli) -> None:
         "--reason",
         "bulk buyer accepts with disclosure",
         "--on",
-        "2026-02-12",
+        "2023-02-12",
     )["decision"]
     assert decision["risk_at_decision"] == "high"
     # A later decision supersedes; the trail keeps both.
@@ -231,7 +231,7 @@ def test_decision_gates(cli: Cli) -> None:
         "--methylguaiacol",
         "0.5",
         "--on",
-        "2026-02-20",
+        "2023-02-20",
     )
     decision = cli.ok(
         "smoke",
@@ -243,7 +243,7 @@ def test_decision_gates(cli: Cli) -> None:
         "--decision",
         "accept",
         "--on",
-        "2026-02-21",
+        "2023-02-21",
     )["decision"]
     assert decision["risk_at_decision"] == "low"
     report = cli.ok("smoke", "report")
@@ -269,12 +269,12 @@ def test_assess_requires_decisions_and_mitigation_costs(
         "--methylguaiacol",
         "1",
         "--on",
-        "2026-02-10",
+        "2023-02-10",
     )
     # Cannot assess an active event, nor an ended one with
     # undecided sampled blocks.
     cli.fails(1, "smoke", "event-assess", "FIRE26")
-    cli.ok("smoke", "event-end", "FIRE26", "--on", "2026-02-08")
+    cli.ok("smoke", "event-end", "FIRE26", "--on", "2023-02-08")
     err = cli.fails(1, "smoke", "event-assess", "FIRE26")
     assert err["error"] == "illegal_transition"
     report = cli.ok("smoke", "report")
@@ -303,7 +303,7 @@ def test_assess_requires_decisions_and_mitigation_costs(
         "--cost",
         "1250.50",
         "--on",
-        "2026-02-15",
+        "2023-02-15",
     )["mitigation"]
     assert mitigation["event_mitigation_total"] == "$1,250.50"
     cli.ok(

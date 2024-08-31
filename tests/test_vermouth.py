@@ -32,7 +32,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--name",
         "North Chardonnay",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "white",
         "--variety",
@@ -44,7 +44,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--vessel",
         "T1",
         "--started-on",
-        "2026-09-20",
+        "2023-09-20",
     )
     return c
 
@@ -122,7 +122,7 @@ def start(cli: Cli, code: str = "VB1", **over: str) -> dict[str, Any]:
         "--base-l": "1000",
         "--base-abv-pct": "12",
         "--base-sugar-g-l": "2",
-        "--on": "2026-10-01",
+        "--on": "2023-10-01",
     }
     flags.update(over)
     argv = ["vermouth", "start", code]
@@ -350,20 +350,20 @@ def full_batch(cli: Cli) -> None:
 
 def test_maceration_minimum_and_strain(cli: Cli) -> None:
     full_batch(cli)
-    err = cli.fails(2, "vermouth", "strain", "VB1", "--on", "2026-10-10")
+    err = cli.fails(2, "vermouth", "strain", "VB1", "--on", "2023-10-10")
     assert "at least 21 days" in str(err)
-    view = cli.ok("vermouth", "strain", "VB1", "--on", "2026-10-25")["batch"]
+    view = cli.ok("vermouth", "strain", "VB1", "--on", "2023-10-25")["batch"]
     assert view["status"] == "strained"
     assert view["maceration_days"] == 24
 
 
 def test_rest_and_bottle_happy_path(cli: Cli) -> None:
     full_batch(cli)
-    cli.ok("vermouth", "strain", "VB1", "--on", "2026-10-25")
-    cli.ok("vermouth", "rest", "VB1", "--on", "2026-10-26")
-    err = cli.fails(2, "vermouth", "bottle", "VB1", "--on", "2026-11-10")
+    cli.ok("vermouth", "strain", "VB1", "--on", "2023-10-25")
+    cli.ok("vermouth", "rest", "VB1", "--on", "2023-10-26")
+    err = cli.fails(2, "vermouth", "bottle", "VB1", "--on", "2023-11-10")
     assert "rests at least 45 days" in str(err)
-    view = cli.ok("vermouth", "bottle", "VB1", "--on", "2026-12-15")["batch"]
+    view = cli.ok("vermouth", "bottle", "VB1", "--on", "2023-12-15")["batch"]
     assert view["status"] == "bottled"
     assert view["earns_vermouth_name"] is True
     err = cli.fails(1, "vermouth", "discard", "VB1", "--reason", "oops")
@@ -375,16 +375,16 @@ def test_bottle_sugar_out_of_band_blocked(cli: Cli) -> None:
     recipe(cli)
     start(cli)
     cli.ok("vermouth", "fortify", "VB1", "--spirit-abv-pct", "96")
-    cli.ok("vermouth", "strain", "VB1", "--on", "2026-10-25")
-    cli.ok("vermouth", "rest", "VB1", "--on", "2026-10-26")
-    err = cli.fails(2, "vermouth", "bottle", "VB1", "--on", "2026-12-15")
+    cli.ok("vermouth", "strain", "VB1", "--on", "2023-10-25")
+    cli.ok("vermouth", "rest", "VB1", "--on", "2023-10-26")
+    err = cli.fails(2, "vermouth", "bottle", "VB1", "--on", "2023-12-15")
     assert "outside the sweet band" in str(err)
     view = cli.ok(
         "vermouth",
         "bottle",
         "VB1",
         "--on",
-        "2026-12-15",
+        "2023-12-15",
         "--override",
         "sold as aromatised wine, not sweet vermouth",
     )["batch"]
@@ -393,7 +393,7 @@ def test_bottle_sugar_out_of_band_blocked(cli: Cli) -> None:
 
 def test_report_and_kinds(cli: Cli) -> None:
     full_batch(cli)
-    report = cli.ok("vermouth", "report", "--as-of", "2027-01-15")
+    report = cli.ok("vermouth", "report", "--as-of", "2024-01-15")
     assert report["macerating"] == 1
     assert len(report["maceration_overdue"]) == 1  # cold max 90 days
     kinds = cli.ok("vermouth", "kinds")

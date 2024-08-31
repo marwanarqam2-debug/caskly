@@ -26,7 +26,7 @@ def add_sample(cli: Cli, code: str = "TS1", **extra: str) -> dict:
         "--units-taken",
         "80",
         "--on",
-        "2026-05-20",
+        "2023-05-20",
     ]
     for flag, value in extra.items():
         argv += [f"--{flag.replace('_', '-')}", value]
@@ -101,13 +101,13 @@ def test_stage_and_tissue_change_the_band(cli: Cli) -> None:
     # 0.7% N is deficient-ish at flowering, adequate at veraison.
     add_sample(cli, "TS1")
     assert add_result(cli, "N", "0.7")["rating"] == "marginal"
-    add_sample(cli, "TS2", stage="veraison", on="2026-08-01")
+    add_sample(cli, "TS2", stage="veraison", on="2023-08-01")
     assert add_result(cli, "N", "0.7", sample="TS2")["rating"] == "adequate"
     # Leaf blade N runs far higher than petiole N.
     add_sample(cli, "TS3", tissue="leaf_blade", units_taken="40")
     assert add_result(cli, "N", "2.5", sample="TS3")["rating"] == "adequate"
     # No published band for dormant cane: unrated, never borrowed.
-    add_sample(cli, "TS4", stage="dormant_cane", on="2026-01-15")
+    add_sample(cli, "TS4", stage="dormant_cane", on="2023-01-15")
     result = add_result(cli, "K", "1.0", sample="TS4")
     assert result["rating"] == "unrated"
     assert result["sufficiency_low"] is None
@@ -170,16 +170,16 @@ def test_sample_adequacy_and_planting_block_match(cli: Cli) -> None:
 
 def test_trend_against_previous_sample(cli: Cli) -> None:
     seed(cli)
-    add_sample(cli, "TS0", on="2025-05-20")
+    add_sample(cli, "TS0", on="2023-05-20")
     add_result(cli, "K", "1.2", sample="TS0")
-    add_sample(cli, "TS1", on="2026-05-20")
+    add_sample(cli, "TS1", on="2023-05-20")
     result = add_result(cli, "K", "1.8")
     assert result["previous_value"] == "1.2"
     assert result["change_pct"] == 50.0
     shown = cli.ok("tissue", "sample", "show", "TS1")["sample"]
     assert shown["previous_sample"] == "TS0"
     # A decline reports a negative change.
-    add_sample(cli, "TS2", on="2027-05-20")
+    add_sample(cli, "TS2", on="2024-05-20")
     result = add_result(cli, "K", "0.9", sample="TS2")
     assert result["previous_value"] == "1.8"
     assert result["change_pct"] == -50.0
@@ -189,10 +189,10 @@ def test_trend_against_previous_sample(cli: Cli) -> None:
 def test_report_deficiencies_stale_and_void(cli: Cli) -> None:
     seed(cli)
     cli.ok("block", "add", "SOUTH", "--name", "South", "--area-ha", "1.5")
-    add_sample(cli, "TS1", on="2025-05-20")
+    add_sample(cli, "TS1", on="2023-05-20")
     add_result(cli, "K", "1.0")
     add_result(cli, "Mg", "0.35")
-    report = cli.ok("tissue", "report", "--as-of", "2026-07-01")
+    report = cli.ok("tissue", "report", "--as-of", "2023-07-01")
     assert report["blocks"] == 2
     assert report["blocks_sampled"] == 1
     assert report["blocks_unsampled"] == ["SOUTH"]
@@ -218,7 +218,7 @@ def test_report_deficiencies_stale_and_void(cli: Cli) -> None:
         "1.0",
     )
     cli.fails(1, "tissue", "sample", "void", "TS1", "--reason", "again")
-    report = cli.ok("tissue", "report", "--as-of", "2026-06-01")
+    report = cli.ok("tissue", "report", "--as-of", "2023-06-01")
     assert report["blocks_sampled"] == 0
     assert report["deficiencies"] == []
     listed = cli.ok("tissue", "sample", "list", "--include-void")["samples"]

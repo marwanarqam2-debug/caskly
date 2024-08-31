@@ -6,7 +6,7 @@ from helpers import Cli
 
 
 def seed_water(cli: Cli) -> None:
-    """Vineyard plus BORE-1 with 1000 kL + 100 kL carryover for 2026."""
+    """Vineyard plus BORE-1 with 1000 kL + 100 kL carryover for 2023."""
     cli.seed_vineyard()
     cli.ok(
         "water",
@@ -24,7 +24,7 @@ def seed_water(cli: Cli) -> None:
         "allocate",
         "BORE-1",
         "--season",
-        "2026",
+        "2023",
         "--kl",
         "1000",
         "--carryover-kl",
@@ -108,7 +108,7 @@ def test_allocate_rules(cli: Cli) -> None:
         "allocate",
         "RIVER",
         "--season",
-        "2026",
+        "2023",
         "--kl",
         "500",
         "--carryover-kl",
@@ -120,32 +120,32 @@ def test_allocate_rules(cli: Cli) -> None:
     assert alloc["remaining_kl"] == 550
     assert alloc["pct_used"] == 0.0
     # one allocation per source and season
-    err = cli.fails(1, "water", "allocate", "RIVER", "--season", "2026", "--kl", "600")
+    err = cli.fails(1, "water", "allocate", "RIVER", "--season", "2023", "--kl", "600")
     assert "already has an allocation" in err["message"]
     # a different season is fine
-    cli.ok("water", "allocate", "RIVER", "--season", "2027", "--kl", "600")
+    cli.ok("water", "allocate", "RIVER", "--season", "2024", "--kl", "600")
     # validation: season range, positive quantities, known source
     cli.fails(2, "water", "allocate", "RIVER", "--season", "1999", "--kl", "10")
     cli.fails(2, "water", "allocate", "RIVER", "--season", "2101", "--kl", "10")
-    cli.fails(2, "water", "allocate", "RIVER", "--season", "2028", "--kl", "0")
+    cli.fails(2, "water", "allocate", "RIVER", "--season", "2024", "--kl", "0")
     cli.fails(
         2,
         "water",
         "allocate",
         "RIVER",
         "--season",
-        "2028",
+        "2024",
         "--kl",
         "10",
         "--carryover-kl",
         "-5",
     )
-    cli.fails(2, "water", "allocate", "NOPE", "--season", "2026", "--kl", "10")
+    cli.fails(2, "water", "allocate", "NOPE", "--season", "2023", "--kl", "10")
     # source-show defaults to the latest season, --season picks one
     shown = cli.ok("water", "source-show", "RIVER")["source"]
-    assert shown["season"]["season_year"] == 2027
+    assert shown["season"]["season_year"] == 2024
     assert len(shown["allocations"]) == 2
-    shown = cli.ok("water", "source-show", "RIVER", "--season", "2026")["source"]
+    shown = cli.ok("water", "source-show", "RIVER", "--season", "2023")["source"]
     assert shown["season"]["total_kl"] == 550
     assert shown["remaining_kl"] == 550
     shown = cli.ok("water", "source-show", "RIVER", "--season", "2030")["source"]
@@ -155,9 +155,9 @@ def test_allocate_rules(cli: Cli) -> None:
 
 def test_use_against_allocation(cli: Cli) -> None:
     seed_water(cli)
-    # no allocation for the 2025 season yet
-    err = cli.fails(1, "water", "use", "BORE-1", "--kl", "10", "--on", "2025-06-01")
-    assert "no allocation for season 2025" in err["message"]
+    # no allocation for the 2023 season yet
+    err = cli.fails(1, "water", "use", "BORE-1", "--kl", "10", "--on", "2023-06-01")
+    assert "no allocation for season 2023" in err["message"]
     use = cli.ok(
         "water",
         "use",
@@ -165,13 +165,13 @@ def test_use_against_allocation(cli: Cli) -> None:
         "--kl",
         "200",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
         "--block",
         "NORTH",
     )["use"]
     assert use["purpose"] == "irrigation"  # default
     assert use["block_code"] == "NORTH"
-    assert use["season_year"] == 2026
+    assert use["season_year"] == 2023
     assert use["cumulative_kl"] == 200
     assert use["remaining_kl"] == 900
     assert use["pct_used"] == 18.2
@@ -185,14 +185,14 @@ def test_use_against_allocation(cli: Cli) -> None:
         "--kl",
         "10",
         "--on",
-        "2026-01-16",
+        "2023-01-16",
         "--block",
         "NOPE",
     )
-    cli.fails(2, "water", "use", "NOPE", "--kl", "10", "--on", "2026-01-16")
-    cli.fails(2, "water", "use", "BORE-1", "--kl", "0", "--on", "2026-01-16")
-    cli.fails(2, "water", "use", "BORE-1", "--kl", "-10", "--on", "2026-01-16")
-    cli.fails(2, "water", "use", "BORE-1", "--kl", "10", "--on", "16/01/2026")
+    cli.fails(2, "water", "use", "NOPE", "--kl", "10", "--on", "2023-01-16")
+    cli.fails(2, "water", "use", "BORE-1", "--kl", "0", "--on", "2023-01-16")
+    cli.fails(2, "water", "use", "BORE-1", "--kl", "-10", "--on", "2023-01-16")
+    cli.fails(2, "water", "use", "BORE-1", "--kl", "10", "--on", "16/01/2023")
     frost = cli.ok(
         "water",
         "use",
@@ -200,18 +200,18 @@ def test_use_against_allocation(cli: Cli) -> None:
         "--kl",
         "50",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
         "--purpose",
         "frost_protection",
     )["use"]
     assert frost["cumulative_kl"] == 250
     assert frost["block_code"] is None
-    listing = cli.ok("water", "uses", "BORE-1", "--season", "2026")
+    listing = cli.ok("water", "uses", "BORE-1", "--season", "2023")
     assert listing["total_kl"] == 250
     assert [u["cumulative_kl"] for u in listing["uses"]] == [200, 250]
     assert listing["by_purpose_kl"]["irrigation"] == 200
     assert listing["by_purpose_kl"]["frost_protection"] == 50
-    assert cli.ok("water", "uses", "BORE-1", "--season", "2025")["uses"] == []
+    assert cli.ok("water", "uses", "BORE-1", "--season", "2023")["uses"] == []
     shown = cli.ok("water", "source-show", "BORE-1")["source"]
     assert shown["season"]["by_purpose_kl"]["irrigation"] == 200
     assert shown["total_used_kl"] == 250
@@ -220,9 +220,9 @@ def test_use_against_allocation(cli: Cli) -> None:
 
 def test_over_allocation_refused_then_allowed(cli: Cli) -> None:
     seed_water(cli)
-    cli.ok("water", "use", "BORE-1", "--kl", "1000", "--on", "2026-02-01")
+    cli.ok("water", "use", "BORE-1", "--kl", "1000", "--on", "2023-02-01")
     # 100 kL of carryover remains; 150 kL does not fit
-    err = cli.fails(1, "water", "use", "BORE-1", "--kl", "150", "--on", "2026-02-02")
+    err = cli.fails(1, "water", "use", "BORE-1", "--kl", "150", "--on", "2023-02-02")
     assert "100 kL left" in err["message"]
     assert "1000 kL used of 1100 kL" in err["message"]
     use = cli.ok(
@@ -232,14 +232,14 @@ def test_over_allocation_refused_then_allowed(cli: Cli) -> None:
         "--kl",
         "150",
         "--on",
-        "2026-02-02",
+        "2023-02-02",
         "--allow-over",
     )["use"]
     assert use["over_allocation"] is True
     assert use["remaining_kl"] == -50
     assert use["pct_used"] == 104.5
     assert any("over allocation by 50" in w for w in use["warnings"])
-    report = cli.ok("water", "report", "--season", "2026")
+    report = cli.ok("water", "report", "--season", "2023")
     assert report["over_allocated"] == ["BORE-1"]
     assert report["totals"]["used_kl"] == 1150
     assert report["totals"]["remaining_kl"] == -50
@@ -247,10 +247,10 @@ def test_over_allocation_refused_then_allowed(cli: Cli) -> None:
 
 def test_near_limit_warning(cli: Cli) -> None:
     seed_water(cli)
-    use = cli.ok("water", "use", "BORE-1", "--kl", "990", "--on", "2026-03-01")["use"]
+    use = cli.ok("water", "use", "BORE-1", "--kl", "990", "--on", "2023-03-01")["use"]
     assert use["pct_used"] == 90.0
     assert any("90.0%" in w for w in use["warnings"])
-    report = cli.ok("water", "report", "--season", "2026")
+    report = cli.ok("water", "report", "--season", "2023")
     assert report["near_limit"] == ["BORE-1"]
     assert report["over_allocated"] == []
     entry = report["sources"][0]
@@ -284,14 +284,14 @@ def test_restricted_and_retired_sources(cli: Cli) -> None:
         "--kl",
         "5",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
         "--purpose",
         "amenity",
     )
     assert "amenity use is refused" in err["message"]
-    use = cli.ok("water", "use", "BORE-1", "--kl", "40", "--on", "2026-04-01")["use"]
+    use = cli.ok("water", "use", "BORE-1", "--kl", "40", "--on", "2023-04-01")["use"]
     assert any("restricted" in w for w in use["warnings"])
-    report = cli.ok("water", "report", "--season", "2026")
+    report = cli.ok("water", "report", "--season", "2023")
     assert report["restricted"] == ["BORE-1"]
     # back to active, amenity allowed again
     cli.ok("water", "source-status", "BORE-1", "--to", "active")
@@ -302,7 +302,7 @@ def test_restricted_and_retired_sources(cli: Cli) -> None:
         "--kl",
         "5",
         "--on",
-        "2026-04-02",
+        "2023-04-02",
         "--purpose",
         "amenity",
     )
@@ -329,8 +329,8 @@ def test_restricted_and_retired_sources(cli: Cli) -> None:
         "--reason",
         "x",
     )
-    cli.fails(1, "water", "use", "BORE-1", "--kl", "1", "--on", "2026-04-03")
-    cli.fails(1, "water", "allocate", "BORE-1", "--season", "2027", "--kl", "100")
+    cli.fails(1, "water", "use", "BORE-1", "--kl", "1", "--on", "2023-04-03")
+    cli.fails(1, "water", "allocate", "BORE-1", "--season", "2024", "--kl", "100")
     # history stays readable
     assert cli.ok("water", "uses", "BORE-1")["total_kl"] == 45
 
@@ -344,7 +344,7 @@ def test_meter_readings(cli: Cli) -> None:
         "--kl",
         "100",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
         "--meter-kl",
         "5000",
     )["use"]
@@ -357,7 +357,7 @@ def test_meter_readings(cli: Cli) -> None:
         "--kl",
         "120",
         "--on",
-        "2026-01-20",
+        "2023-01-20",
         "--meter-kl",
         "5120",
     )["use"]
@@ -371,7 +371,7 @@ def test_meter_readings(cli: Cli) -> None:
         "--kl",
         "100",
         "--on",
-        "2026-01-30",
+        "2023-01-30",
         "--meter-kl",
         "5230",
     )["use"]
@@ -384,7 +384,7 @@ def test_meter_readings(cli: Cli) -> None:
         "--kl",
         "100",
         "--on",
-        "2026-02-09",
+        "2023-02-09",
         "--meter-kl",
         "5400",
     )["use"]
@@ -399,7 +399,7 @@ def test_meter_readings(cli: Cli) -> None:
         "--kl",
         "10",
         "--on",
-        "2026-02-10",
+        "2023-02-10",
         "--meter-kl",
         "5399",
     )
@@ -412,7 +412,7 @@ def test_meter_readings(cli: Cli) -> None:
         "--kl",
         "10",
         "--on",
-        "2026-02-10",
+        "2023-02-10",
         "--meter-kl",
         "-1",
     )
@@ -436,7 +436,7 @@ def test_report_across_sources(cli: Cli) -> None:
         "allocate",
         "RECYCLED",
         "--season",
-        "2026",
+        "2023",
         "--kl",
         "300",
     )
@@ -456,7 +456,7 @@ def test_report_across_sources(cli: Cli) -> None:
         "--kl",
         "550",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
         "--block",
         "NORTH",
     )
@@ -467,12 +467,12 @@ def test_report_across_sources(cli: Cli) -> None:
         "--kl",
         "90",
         "--on",
-        "2026-05-02",
+        "2023-05-02",
         "--purpose",
         "cellar",
     )
-    report = cli.ok("water", "report", "--season", "2026")
-    assert report["season_year"] == 2026
+    report = cli.ok("water", "report", "--season", "2023")
+    assert report["season_year"] == 2023
     by_code = {s["code"]: s for s in report["sources"]}
     bore = by_code["BORE-1"]
     assert bore["allocated_kl"] == 1000
@@ -496,8 +496,8 @@ def test_report_across_sources(cli: Cli) -> None:
         "remaining_kl": 760,
         "pct_used": 45.7,
     }
-    # another season has its own numbers, untouched by 2026 use
-    report = cli.ok("water", "report", "--season", "2027")
+    # another season has its own numbers, untouched by 2023 use
+    report = cli.ok("water", "report", "--season", "2024")
     assert report["totals"]["used_kl"] == 0
     assert set(report["without_allocation"]) == {
         "BORE-1",

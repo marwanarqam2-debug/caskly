@@ -92,26 +92,26 @@ def indices(cli: Cli, code: str, season: str) -> dict[str, Any]:
 
 def test_season_windows_and_hemispheres() -> None:
     # North: Apr 1 - Oct 31 of the season year, 214 days.
-    start, end = season_window("north", 2026)
-    assert (start, end) == (date(2026, 4, 1), date(2026, 10, 31))
+    start, end = season_window("north", 2023)
+    assert (start, end) == (date(2023, 4, 1), date(2023, 10, 31))
     assert (end - start).days + 1 == 214
-    # South: Oct 1 prior year - Apr 30 harvest year; Feb 2026
+    # South: Oct 1 prior year - Apr 30 harvest year; Feb 2023
     # has 28 days, so 212; leap Feb 2024 makes season 2024 213.
-    start, end = season_window("south", 2026)
-    assert (start, end) == (date(2025, 10, 1), date(2026, 4, 30))
+    start, end = season_window("south", 2023)
+    assert (start, end) == (date(2023, 10, 1), date(2023, 4, 30))
     assert (end - start).days + 1 == 212
     start, end = season_window("south", 2024)
     assert (end - start).days + 1 == 213
-    assert huglin_window("north", 2026) == (date(2026, 4, 1), date(2026, 9, 30))
-    assert huglin_window("south", 2026) == (date(2025, 10, 1), date(2026, 3, 31))
-    assert ripening_month("north", 2026) == (date(2026, 9, 1), date(2026, 9, 30))
-    assert ripening_month("south", 2026) == (date(2026, 3, 1), date(2026, 3, 31))
+    assert huglin_window("north", 2023) == (date(2023, 4, 1), date(2023, 9, 30))
+    assert huglin_window("south", 2023) == (date(2023, 10, 1), date(2023, 3, 31))
+    assert ripening_month("north", 2023) == (date(2023, 9, 1), date(2023, 9, 30))
+    assert ripening_month("south", 2023) == (date(2023, 3, 1), date(2023, 3, 31))
     # A December day is next year's southern season and no
     # northern season; a June day is the mirror image.
-    assert season_of("south", date(2025, 12, 15)) == 2026
-    assert season_of("north", date(2025, 12, 15)) is None
-    assert season_of("north", date(2026, 6, 15)) == 2026
-    assert season_of("south", date(2026, 6, 15)) is None
+    assert season_of("south", date(2023, 12, 15)) == 2023
+    assert season_of("north", date(2023, 12, 15)) is None
+    assert season_of("north", date(2023, 6, 15)) == 2023
+    assert season_of("south", date(2023, 6, 15)) is None
 
 
 def test_classification_boundaries() -> None:
@@ -159,8 +159,8 @@ def test_indices_hand_computed_ripening_days(cli: Cli) -> None:
     # -> 156.0, class very-cool (Tonietto bound 1500). CNI = mean tmin 10.0 very-cool.
     # GST 20.0 hot, diurnal 20.0, coverage 10/214 = 4.7%.
     for n in range(1, 11):
-        day(cli, "HILL", f"2025-09-{n:02d}", "10", "30")
-    result = indices(cli, "HILL", "2025")
+        day(cli, "HILL", f"2023-09-{n:02d}", "10", "30")
+    result = indices(cli, "HILL", "2023")
     assert (result["gdd_deci"], result["gdd"]) == (1_000, "100")
     assert result["winkler_region"] == "I"
     assert (result["huglin_deci"], result["huglin_k"]) == (1_560, "1.04")
@@ -185,16 +185,16 @@ def test_indices_hand_computed_mixed_days(cli: Cli) -> None:
     # GST (10+20+19)/3 = 16.3 intermediate; diurnal
     # (20+30+42)/3 = 30.7. Frost (tmin<=0) 2, heat>=35 2,
     # >=40 1. April rain is budburst-flowering: 12.5, 2 wet.
-    day(cli, "VALE", "2025-04-01", "0", "20", "10", "--rh-pct", "80")
-    day(cli, "VALE", "2025-04-02", "5", "35", "0", "--rh-pct", "60")
-    day(cli, "VALE", "2025-04-03", "-2", "40", "2.5")
-    result = indices(cli, "VALE", "2025")
+    day(cli, "VALE", "2023-04-01", "0", "20", "10", "--rh-pct", "80")
+    day(cli, "VALE", "2023-04-02", "5", "35", "0", "--rh-pct", "60")
+    day(cli, "VALE", "2023-04-03", "-2", "40", "2.5")
+    result = indices(cli, "VALE", "2023")
     assert (result["gdd"], result["huglin"], result["huglin_k"]) == ("19", "42", "1")
     assert (result["gst_c"], result["gst_class"]) == ("16.3", "intermediate")
     assert result["diurnal_range_c"] == "30.7"
     assert result["frost_days"] == 2
-    assert result["first_frost_on"] == "2025-04-01"
-    assert result["last_frost_on"] == "2025-04-03"
+    assert result["first_frost_on"] == "2023-04-01"
+    assert result["last_frost_on"] == "2023-04-03"
     assert (result["heat_days_35"], result["heat_days_40"]) == (2, 1)
     assert result["rain_mm"] == "12.5"
     assert result["rain_by_period"][0]["rain_mm"] == "12.5"
@@ -207,15 +207,15 @@ def test_indices_hand_computed_mixed_days(cli: Cli) -> None:
 
 
 def test_full_season_is_reliable(cli: Cli) -> None:
-    # Every day Apr 1 - Oct 31 2025 at tmin 15 / tmax 25.
+    # Every day Apr 1 - Oct 31 2023 at tmin 15 / tmax 25.
     # GDD 10/day x 214 = 2140 -> region IV. Huglin Apr-Sep:
     # 183 days x ((10)+(15))/2 x 1.04 = 13/day -> 2379,
     # warm-temperate. CNI 15.0 temperate, GST 20 hot.
-    on = date(2025, 4, 1)
-    while on <= date(2025, 10, 31):
+    on = date(2023, 4, 1)
+    while on <= date(2023, 10, 31):
         day(cli, "HILL", on.isoformat(), "15", "25")
         on += timedelta(days=1)
-    result = indices(cli, "HILL", "2025")
+    result = indices(cli, "HILL", "2023")
     assert result["recorded_days"] == 214
     assert result["coverage_pct"] == "100"
     assert result["reliable"] is True and result["flags"] == []
@@ -227,31 +227,31 @@ def test_full_season_is_reliable(cli: Cli) -> None:
 
 def test_southern_station_season(cli: Cli) -> None:
     station(cli, "SOUTH", "south", "-33.9")
-    # October 2025 and March 2026 belong to season 2026; March
+    # October 2023 and March 2023 belong to season 2023; March
     # is the ripening month there, October budburst-flowering.
-    assert day(cli, "SOUTH", "2025-10-15", "12", "24", "5")["season"] == 2026
-    day(cli, "SOUTH", "2026-03-15", "14", "28")
-    result = indices(cli, "SOUTH", "2026")
-    assert result["window_start"] == "2025-10-01"
-    assert result["window_end"] == "2026-04-30"
+    assert day(cli, "SOUTH", "2023-10-15", "12", "24", "5")["season"] == 2023
+    day(cli, "SOUTH", "2023-03-15", "14", "28")
+    result = indices(cli, "SOUTH", "2023")
+    assert result["window_start"] == "2023-10-01"
+    assert result["window_end"] == "2023-04-30"
     assert result["recorded_days"] == 2
     assert (result["cni_c"], result["cni_class"]) == ("14", "cool")
     assert result["rain_by_period"][0]["rain_mm"] == "5"
-    # Season 2025's window closed before either day.
-    assert indices(cli, "SOUTH", "2025")["recorded_days"] == 0
+    # Season 2023's window closed before either day.
+    assert indices(cli, "SOUTH", "2023")["recorded_days"] == 0
     view = cli.ok("climate", "station-show", "SOUTH")["station"]
-    assert view["seasons"] == [2026] and view["latitude"] == "-33.9"
+    assert view["seasons"] == [2023] and view["latitude"] == "-33.9"
 
 
 def test_day_validation_and_duplicates(cli: Cli) -> None:
-    day(cli, "HILL", "2025-05-01", "10", "20", "1")
+    day(cli, "HILL", "2023-05-01", "10", "20", "1")
     # One observation per station per date: conflict, exit 1.
-    assert day_fails(cli, 1, "2025-05-01", "11", "21")["error"] == "conflict"
+    assert day_fails(cli, 1, "2023-05-01", "11", "21")["error"] == "conflict"
     # Inverted temps, future date, bad ranges: exit 2.
-    day_fails(cli, 2, "2025-05-02", "25", "20")
+    day_fails(cli, 2, "2023-05-02", "25", "20")
     day_fails(cli, 2, "2999-05-02", "10", "20")
-    day_fails(cli, 2, "2025-05-02", "10", "20", "-1")
-    day_fails(cli, 2, "2025-05-02", "10", "20", "0", "--rh-pct", "101")
+    day_fails(cli, 2, "2023-05-02", "10", "20", "-1")
+    day_fails(cli, 2, "2023-05-02", "10", "20", "0", "--rh-pct", "101")
     cli.fails(
         2,
         "climate",
@@ -259,7 +259,7 @@ def test_day_validation_and_duplicates(cli: Cli) -> None:
         "--station",
         "NOPE",
         "--on",
-        "2025-05-02",
+        "2023-05-02",
         "--tmin-c",
         "10",
         "--tmax-c",
@@ -273,11 +273,11 @@ def test_day_validation_and_duplicates(cli: Cli) -> None:
         "--station",
         "HILL",
         "--from",
-        "2025-05-01",
+        "2023-05-01",
         "--to",
-        "2025-05-31",
+        "2023-05-31",
     )["days"]
-    assert [d["observed_on"] for d in days] == ["2025-05-01"]
+    assert [d["observed_on"] for d in days] == ["2023-05-01"]
     assert days[0]["mean_c"] == "15" and days[0]["station_code"] == "HILL"
 
 
@@ -314,28 +314,28 @@ def test_station_validation_and_retirement(cli: Cli) -> None:
     assert stations[0]["huglin_k"] == "1.04"
     cli.ok("climate", "station-retire", "HILL")
     cli.fails(1, "climate", "station-retire", "HILL")
-    day_fails(cli, 1, "2025-05-01", "10", "20")  # series closed
+    day_fails(cli, 1, "2023-05-01", "10", "20")  # series closed
     cli.fails(2, "climate", "station-show", "NOPE")
 
 
 def test_compare_years_and_stations(cli: Cli) -> None:
     station(cli, "VALE", "north", "39")
-    # HILL 2024 mean 20 -> GDD 10; 2025 mean 25 -> GDD 15,
+    # HILL 2024 mean 20 -> GDD 10; 2023 mean 25 -> GDD 15,
     # a +5.0 (50 deci) year-on-year delta.
     day(cli, "HILL", "2024-07-01", "15", "25")
-    day(cli, "HILL", "2025-07-01", "20", "30")
-    day(cli, "VALE", "2025-07-01", "10", "20")
+    day(cli, "HILL", "2023-07-01", "20", "30")
+    day(cli, "VALE", "2023-07-01", "10", "20")
     rows = cli.ok("climate", "compare", "--station", "HILL")["comparison"]
-    assert [r["season"] for r in rows] == [2024, 2025]
+    assert [r["season"] for r in rows] == [2024, 2023]
     assert rows[0]["gdd_delta_deci"] is None
     assert rows[1]["gdd_delta_deci"] == 50
-    rows = cli.ok("climate", "compare", "--season", "2025")["comparison"]
+    rows = cli.ok("climate", "compare", "--season", "2023")["comparison"]
     assert [r["station_code"] for r in rows] == ["HILL", "VALE"]
     assert rows[1]["gdd"] == "5"
 
 
 def test_report_and_kinds(cli: Cli) -> None:
-    day(cli, "HILL", "2025-09-01", "10", "30")
+    day(cli, "HILL", "2023-09-01", "10", "30")
     kinds = cli.ok("climate", "kinds")
     assert kinds["base_c"] == "10" and kinds["reliable_coverage_pct"] == "90"
     assert kinds["winkler_bounds_gdd"][-1]["region"] == "V"
@@ -343,7 +343,7 @@ def test_report_and_kinds(cli: Cli) -> None:
     assert report["stations"] == 1 and report["active_stations"] == 1
     assert report["days_recorded"] == 1
     summary = report["station_summaries"][0]
-    assert summary["season"] == 2025 and summary["indices"]["gdd"] == "10"
+    assert summary["season"] == 2023 and summary["indices"]["gdd"] == "10"
     # The thin season is flagged in the report, not hidden.
     assert report["flagged"][0]["station_code"] == "HILL"
     assert "incomplete" in report["flagged"][0]["flags"]

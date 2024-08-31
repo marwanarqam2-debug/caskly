@@ -23,13 +23,13 @@ def _open_va(cli: Cli, code: str = "F26-VA1", lot: str = "TANK-7") -> None:
         "--lot-ref",
         lot,
         "--vintage",
-        "2026",
+        "2023",
         "--variety",
         "Shiraz",
         "--volume-l",
         "1000",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
     )
 
 
@@ -47,7 +47,7 @@ def test_confirmation_needs_lab_or_two_independent_observers(cli: Cli) -> None:
         "--lot-ref",
         "TANK-7",
         "--vintage",
-        "2026",
+        "2023",
         "--variety",
         "Shiraz",
         "--volume-l",
@@ -66,7 +66,7 @@ def test_confirmation_needs_lab_or_two_independent_observers(cli: Cli) -> None:
         "--observer",
         "Amina",
         "--on",
-        "2026-04-02",
+        "2023-04-02",
     )
     assert result["observation"]["level"] == "suspect"
     assert result["case"]["status"] == "suspected"
@@ -82,7 +82,7 @@ def test_confirmation_needs_lab_or_two_independent_observers(cli: Cli) -> None:
         "--observer",
         "amina",
         "--on",
-        "2026-04-03",
+        "2023-04-03",
     )
     assert result["case"]["status"] == "suspected"
     # A second, independent observer at suspect level confirms.
@@ -97,13 +97,13 @@ def test_confirmation_needs_lab_or_two_independent_observers(cli: Cli) -> None:
         "--observer",
         "Karim",
         "--on",
-        "2026-04-03",
+        "2023-04-03",
     )
     assert result["case"]["status"] == "confirmed"
     assert result["observation"]["confirmation_basis"] == (
         "two independent observations"
     )
-    assert result["case"]["confirmed_on"] == "2026-04-03"
+    assert result["case"]["confirmed_on"] == "2023-04-03"
 
 
 def test_lab_confirm_and_supporting_marker_and_bad_input(cli: Cli) -> None:
@@ -117,13 +117,13 @@ def test_lab_confirm_and_supporting_marker_and_bad_input(cli: Cli) -> None:
         "--lot-ref",
         "BARREL-12",
         "--vintage",
-        "2026",
+        "2023",
         "--variety",
         "Chardonnay",
         "--volume-l",
         "225",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
     )
     # A non-primary marker supports but never confirms.
     result = cli.ok(
@@ -139,7 +139,7 @@ def test_lab_confirm_and_supporting_marker_and_bad_input(cli: Cli) -> None:
         "--observer",
         "lab",
         "--on",
-        "2026-04-02",
+        "2023-04-02",
     )
     assert result["observation"]["level"] == "supporting"
     assert result["case"]["status"] == "suspected"
@@ -155,7 +155,7 @@ def test_lab_confirm_and_supporting_marker_and_bad_input(cli: Cli) -> None:
         "--observer",
         "lab",
         "--on",
-        "2026-04-02",
+        "2023-04-02",
     )
     assert result["observation"]["level"] == "confirm"
     assert result["case"]["status"] == "confirmed"
@@ -191,7 +191,7 @@ def test_lab_confirm_and_supporting_marker_and_bad_input(cli: Cli) -> None:
         "--lot-ref",
         "TANK-1",
         "--vintage",
-        "2026",
+        "2023",
         "--variety",
         "Shiraz",
         "--volume-l",
@@ -232,9 +232,9 @@ def test_dose_math_caps_and_step_order(cli: Cli) -> None:
         "--observer",
         "lab",
         "--on",
-        "2026-04-02",
+        "2023-04-02",
     )
-    cli.ok("faults", "plan-add", "PLAN-1", "--case", "F26-VA1", "--on", "2026-04-03")
+    cli.ok("faults", "plan-add", "PLAN-1", "--case", "F26-VA1", "--on", "2023-04-03")
     # One active plan per case.
     cli.fails(1, "faults", "plan-add", "PLAN-2", "--case", "F26-VA1")
     # SO2 dose math: 30 mg/L over the 1000 L case volume is 30 g.
@@ -286,7 +286,7 @@ def test_dose_math_caps_and_step_order(cli: Cli) -> None:
         "--operator",
         "Amina",
         "--on",
-        "2026-04-04",
+        "2023-04-04",
     )
     assert "required step 1" in err["message"]
     # Treating more volume than the case covers is insufficient.
@@ -301,7 +301,7 @@ def test_dose_math_caps_and_step_order(cli: Cli) -> None:
         "--volume-l",
         "1001",
         "--on",
-        "2026-04-04",
+        "2023-04-04",
     )
     assert err["error"] == "insufficient_quantity"
     # Execute in order; the optional copper step is passed over and
@@ -316,7 +316,7 @@ def test_dose_math_caps_and_step_order(cli: Cli) -> None:
         "--cost",
         "12.50",
         "--on",
-        "2026-04-04",
+        "2023-04-04",
     )
     assert treated["treatment"]["dose_g"] == "30"
     assert treated["treatment"]["cost"] == "$12.50"
@@ -330,7 +330,7 @@ def test_dose_math_caps_and_step_order(cli: Cli) -> None:
         "--cost",
         "180",
         "--on",
-        "2026-04-05",
+        "2023-04-05",
     )
     statuses = {s["step_no"]: s["status"] for s in treated["plan"]["steps"]}
     assert statuses == {1: "done", 2: "skipped", 3: "done"}
@@ -356,7 +356,7 @@ def test_retest_resolution_escalation_and_clearance_gate(cli: Cli) -> None:
         "--observer",
         "lab",
         "--on",
-        "2026-04-02",
+        "2023-04-02",
     )
     # Confirmed and unresolved: clearance is a negative answer.
     err = cli.fails(1, "faults", "clearance", "--lot-ref", "TANK-7")
@@ -364,7 +364,7 @@ def test_retest_resolution_escalation_and_clearance_gate(cli: Cli) -> None:
     assert "confirmed VA" in err["message"]
     # Re-test before any treatment is refused.
     cli.fails(1, "faults", "retest", "F26-VA1", "--reading", "0.5")
-    cli.ok("faults", "plan-add", "PLAN-1", "--case", "F26-VA1", "--on", "2026-04-03")
+    cli.ok("faults", "plan-add", "PLAN-1", "--case", "F26-VA1", "--on", "2023-04-03")
     cli.ok(
         "faults",
         "step-add",
@@ -382,18 +382,18 @@ def test_retest_resolution_escalation_and_clearance_gate(cli: Cli) -> None:
         "--cost",
         "40",
         "--on",
-        "2026-04-04",
+        "2023-04-04",
     )
     # Still over the resolve threshold: severity escalates, case
     # stays confirmed and blocking, a fresh plan may be written.
     result = cli.ok(
-        "faults", "retest", "F26-VA1", "--reading", "0.9", "--on", "2026-04-06"
+        "faults", "retest", "F26-VA1", "--reading", "0.9", "--on", "2023-04-06"
     )
     assert result["retest"]["result"] == "still_over"
     assert result["case"]["status"] == "confirmed"
     assert result["case"]["severity"] == "severe"
     cli.fails(1, "faults", "clearance", "--lot-ref", "TANK-7")
-    cli.ok("faults", "plan-add", "PLAN-2", "--case", "F26-VA1", "--on", "2026-04-07")
+    cli.ok("faults", "plan-add", "PLAN-2", "--case", "F26-VA1", "--on", "2023-04-07")
     cli.ok("faults", "step-add", "PLAN-2", "--treatment", "filtration")
     cli.ok(
         "faults",
@@ -405,15 +405,15 @@ def test_retest_resolution_escalation_and_clearance_gate(cli: Cli) -> None:
         "--cost",
         "90",
         "--on",
-        "2026-04-08",
+        "2023-04-08",
     )
     # Back under threshold: resolved, and the lot clears.
     result = cli.ok(
-        "faults", "retest", "F26-VA1", "--reading", "0.55", "--on", "2026-04-10"
+        "faults", "retest", "F26-VA1", "--reading", "0.55", "--on", "2023-04-10"
     )
     assert result["retest"]["result"] == "resolved"
     assert result["case"]["status"] == "resolved"
-    assert result["case"]["closed_on"] == "2026-04-10"
+    assert result["case"]["closed_on"] == "2023-04-10"
     cleared = cli.ok("faults", "clearance", "--lot-ref", "TANK-7")
     assert cleared["cleared"] is True
     assert cleared["warnings"] == []
@@ -441,13 +441,13 @@ def test_below_direction_downgrade_and_report(cli: Cli) -> None:
         "--lot-ref",
         "TANK-9",
         "--vintage",
-        "2025",
+        "2023",
         "--variety",
         "Riesling",
         "--volume-l",
         "2000",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )
     # Free SO2 at 8 mg/L is past the below-direction confirm line.
     result = cli.ok(
@@ -461,10 +461,10 @@ def test_below_direction_downgrade_and_report(cli: Cli) -> None:
         "--observer",
         "lab",
         "--on",
-        "2026-03-02",
+        "2023-03-02",
     )
     assert result["case"]["status"] == "confirmed"
-    cli.ok("faults", "plan-add", "PLAN-SO2", "--case", "F26-SO2", "--on", "2026-03-03")
+    cli.ok("faults", "plan-add", "PLAN-SO2", "--case", "F26-SO2", "--on", "2023-03-03")
     # 25 mg/L over 2000 L is 50 g of SO2.
     step = cli.ok(
         "faults",
@@ -486,11 +486,11 @@ def test_below_direction_downgrade_and_report(cli: Cli) -> None:
         "--cost",
         "6",
         "--on",
-        "2026-03-04",
+        "2023-03-04",
     )
     # Resolve needs free SO2 back at or above 25 mg/L.
     result = cli.ok(
-        "faults", "retest", "F26-SO2", "--reading", "28", "--on", "2026-03-06"
+        "faults", "retest", "F26-SO2", "--reading", "28", "--on", "2023-03-06"
     )
     assert result["case"]["status"] == "resolved"
     # A second lot is downgraded rather than resolved.
@@ -506,9 +506,9 @@ def test_below_direction_downgrade_and_report(cli: Cli) -> None:
         "--observer",
         "lab",
         "--on",
-        "2026-04-02",
+        "2023-04-02",
     )
-    cli.ok("faults", "plan-add", "PLAN-9", "--case", "F26-VA9", "--on", "2026-04-03")
+    cli.ok("faults", "plan-add", "PLAN-9", "--case", "F26-VA9", "--on", "2023-04-03")
     cli.ok("faults", "step-add", "PLAN-9", "--treatment", "downgrade")
     treated = cli.ok(
         "faults",
@@ -520,12 +520,12 @@ def test_below_direction_downgrade_and_report(cli: Cli) -> None:
         "--cost",
         "0",
         "--on",
-        "2026-04-05",
+        "2023-04-05",
     )
     assert treated["case"]["status"] == "downgraded"
     # Downgraded wine no longer blocks its lot, but is not resolved.
     assert cli.ok("faults", "clearance", "--lot-ref", "TANK-11")["cleared"] is True
-    report = cli.ok("faults", "report", "--on", "2026-05-01")
+    report = cli.ok("faults", "report", "--on", "2023-05-01")
     assert report["cases"] == 2
     assert report["open"] == 0
     assert report["resolved"] == 1
@@ -550,9 +550,9 @@ def test_report_open_ageing_and_blocked_lots(cli: Cli) -> None:
         "--observer",
         "lab",
         "--on",
-        "2026-04-02",
+        "2023-04-02",
     )
-    report = cli.ok("faults", "report", "--on", "2026-05-20")
+    report = cli.ok("faults", "report", "--on", "2023-05-20")
     assert report["open"] == 1
     assert report["open_by_category"]["microbial"] == 1
     assert report["open_by_severity"]["high"] == 1

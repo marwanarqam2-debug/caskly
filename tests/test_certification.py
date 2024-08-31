@@ -10,7 +10,7 @@ def seed_cert(cli: Cli) -> int:
     cli.ok(
         "cert",
         "add",
-        "ORG-2026",
+        "ORG-2023",
         "--scheme",
         "organic",
         "--certifier",
@@ -19,11 +19,11 @@ def seed_cert(cli: Cli) -> int:
     audit = cli.ok(
         "cert",
         "audit",
-        "ORG-2026",
+        "ORG-2023",
         "--kind",
         "initial",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
         "--auditor",
         "Iris",
     )["audit"]
@@ -32,7 +32,7 @@ def seed_cert(cli: Cli) -> int:
 
 def test_audit_findings_block_issue_until_verified(cli: Cli) -> None:
     audit_id = seed_cert(cli)
-    shown = cli.ok("cert", "show", "ORG-2026")["certification"]
+    shown = cli.ok("cert", "show", "ORG-2023")["certification"]
     assert shown["status"] == "auditing"
     # findings need a live audit
     cli.fails(
@@ -59,9 +59,9 @@ def test_audit_findings_block_issue_until_verified(cli: Cli) -> None:
         "--owner",
         "Sam",
         "--on",
-        "2026-03-02",
+        "2023-03-02",
     )["finding"]
-    assert major["due_on"] == "2026-04-01"  # major: 30 days
+    assert major["due_on"] == "2023-04-01"  # major: 30 days
     minor = cli.ok(
         "cert",
         "finding",
@@ -71,9 +71,9 @@ def test_audit_findings_block_issue_until_verified(cli: Cli) -> None:
         "--description",
         "signage faded",
         "--on",
-        "2026-03-02",
+        "2023-03-02",
     )["finding"]
-    assert minor["due_on"] == "2026-05-31"  # minor: 90 days
+    assert minor["due_on"] == "2023-05-31"  # minor: 90 days
     # outcome is derived from findings
     err = cli.fails(
         1,
@@ -81,23 +81,23 @@ def test_audit_findings_block_issue_until_verified(cli: Cli) -> None:
         "complete",
         str(audit_id),
         "--on",
-        "2026-03-03",
+        "2023-03-03",
         "--outcome",
         "pass",
     )
     assert "pass_with_findings" in err["message"]
-    completed = cli.ok("cert", "complete", str(audit_id), "--on", "2026-03-03")["audit"]
+    completed = cli.ok("cert", "complete", str(audit_id), "--on", "2023-03-03")["audit"]
     assert completed["outcome"] == "pass_with_findings"
     # major finding still open: cannot issue
     err = cli.fails(
         1,
         "cert",
         "issue",
-        "ORG-2026",
+        "ORG-2023",
         "--issued-on",
-        "2026-03-10",
+        "2023-03-10",
         "--expires-on",
-        "2027-03-09",
+        "2024-03-09",
         "--certificate-no",
         "GC-991",
     )
@@ -110,7 +110,7 @@ def test_audit_findings_block_issue_until_verified(cli: Cli) -> None:
         "--evidence",
         "records rebuilt from spray diary, photos attached",
         "--on",
-        "2026-03-08",
+        "2023-03-08",
     )
     # resolver cannot verify their own fix
     err = cli.fails(1, "cert", "verify", str(major["id"]))
@@ -119,17 +119,17 @@ def test_audit_findings_block_issue_until_verified(cli: Cli) -> None:
     issued = cli.ok(
         "cert",
         "issue",
-        "ORG-2026",
+        "ORG-2023",
         "--issued-on",
-        "2026-03-10",
+        "2023-03-10",
         "--expires-on",
-        "2027-03-09",
+        "2024-03-09",
         "--certificate-no",
         "GC-991",
     )["certification"]
     assert issued["status"] == "certified"
     assert issued["certificate_no"] == "GC-991"
-    assert issued["next_surveillance_due"] == "2027-03-03"
+    assert issued["next_surveillance_due"] == "2024-03-03"
 
 
 def test_critical_finding_fails_audit(cli: Cli) -> None:
@@ -144,7 +144,7 @@ def test_critical_finding_fails_audit(cli: Cli) -> None:
         "--description",
         "prohibited input found in store",
         "--on",
-        "2026-03-02",
+        "2023-03-02",
     )
     err = cli.fails(
         1,
@@ -152,23 +152,23 @@ def test_critical_finding_fails_audit(cli: Cli) -> None:
         "complete",
         str(audit_id),
         "--on",
-        "2026-03-03",
+        "2023-03-03",
         "--outcome",
         "pass_with_findings",
         "--allow-outcome-override",
     )
     assert "cannot pass" in err["message"]
-    completed = cli.ok("cert", "complete", str(audit_id), "--on", "2026-03-03")["audit"]
+    completed = cli.ok("cert", "complete", str(audit_id), "--on", "2023-03-03")["audit"]
     assert completed["outcome"] == "fail"
     err = cli.fails(
         1,
         "cert",
         "issue",
-        "ORG-2026",
+        "ORG-2023",
         "--issued-on",
-        "2026-03-10",
+        "2023-03-10",
         "--expires-on",
-        "2027-03-09",
+        "2024-03-09",
         "--certificate-no",
         "GC-1",
     )
@@ -178,16 +178,16 @@ def test_critical_finding_fails_audit(cli: Cli) -> None:
 def test_stale_audit_cannot_issue(cli: Cli) -> None:
     audit_id = seed_cert(cli)
     cli.ok("cert", "start", str(audit_id))
-    cli.ok("cert", "complete", str(audit_id), "--on", "2026-03-03")
+    cli.ok("cert", "complete", str(audit_id), "--on", "2023-03-03")
     err = cli.fails(
         1,
         "cert",
         "issue",
-        "ORG-2026",
+        "ORG-2023",
         "--issued-on",
-        "2026-12-01",
+        "2023-12-01",
         "--expires-on",
-        "2027-11-30",
+        "2024-11-30",
         "--certificate-no",
         "GC-2",
     )
@@ -197,29 +197,29 @@ def test_stale_audit_cannot_issue(cli: Cli) -> None:
 def test_suspend_reinstate_and_report(cli: Cli) -> None:
     audit_id = seed_cert(cli)
     cli.ok("cert", "start", str(audit_id))
-    cli.ok("cert", "complete", str(audit_id), "--on", "2026-03-03")
+    cli.ok("cert", "complete", str(audit_id), "--on", "2023-03-03")
     cli.ok(
         "cert",
         "issue",
-        "ORG-2026",
+        "ORG-2023",
         "--issued-on",
-        "2026-03-10",
+        "2023-03-10",
         "--expires-on",
-        "2027-03-09",
+        "2024-03-09",
         "--certificate-no",
         "GC-991",
     )
-    cli.fails(2, "cert", "suspend", "ORG-2026")
-    cli.ok("cert", "suspend", "ORG-2026", "--reason", "residue test pending")
+    cli.fails(2, "cert", "suspend", "ORG-2023")
+    cli.ok("cert", "suspend", "ORG-2023", "--reason", "residue test pending")
     # surveillance audit while suspended raises a critical
     audit2 = cli.ok(
         "cert",
         "audit",
-        "ORG-2026",
+        "ORG-2023",
         "--kind",
         "unannounced",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
         "--auditor",
         "Iris",
     )["audit"]
@@ -233,12 +233,12 @@ def test_suspend_reinstate_and_report(cli: Cli) -> None:
         "--description",
         "buffer zone sprayed",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )["finding"]
-    assert critical["due_on"] == "2026-06-08"  # critical: 7 days
-    err = cli.fails(1, "cert", "reinstate", "ORG-2026")
+    assert critical["due_on"] == "2023-06-08"  # critical: 7 days
+    err = cli.fails(1, "cert", "reinstate", "ORG-2023")
     assert "critical" in err["message"]
-    report = cli.ok("cert", "report", "--as-of", "2026-06-20")
+    report = cli.ok("cert", "report", "--as-of", "2023-06-20")
     assert len(report["overdue_actions"]) == 1
     assert report["overdue_actions"][0]["days_overdue"] == 12
     cli.ok(
@@ -248,16 +248,16 @@ def test_suspend_reinstate_and_report(cli: Cli) -> None:
         "--evidence",
         "buffer replanted, crew retrained",
         "--on",
-        "2026-06-15",
+        "2023-06-15",
     )
     cli.ok("cert", "verify", str(critical["id"]), actor="iris")
-    reinstated = cli.ok("cert", "reinstate", "ORG-2026")["certification"]
+    reinstated = cli.ok("cert", "reinstate", "ORG-2023")["certification"]
     assert reinstated["status"] == "certified"
-    report = cli.ok("cert", "report", "--as-of", "2027-02-01")
-    assert report["expiring_soon"] == ["ORG-2026"]
-    report = cli.ok("cert", "report", "--as-of", "2027-04-01")
-    assert report["expired_but_marked_certified"] == ["ORG-2026"]
-    findings = cli.ok("cert", "findings", "--cert", "ORG-2026")["findings"]
+    report = cli.ok("cert", "report", "--as-of", "2024-02-01")
+    assert report["expiring_soon"] == ["ORG-2023"]
+    report = cli.ok("cert", "report", "--as-of", "2024-04-01")
+    assert report["expired_but_marked_certified"] == ["ORG-2023"]
+    findings = cli.ok("cert", "findings", "--cert", "ORG-2023")["findings"]
     assert len(findings) == 1
 
 
@@ -289,7 +289,7 @@ def test_cert_guards(cli: Cli) -> None:
         "audit",
         "SUS-NORTH",
         "--on",
-        "2026-04-01",
+        "2023-04-01",
         "--auditor",
         "Jo",
     )["audit"]
@@ -299,7 +299,7 @@ def test_cert_guards(cli: Cli) -> None:
         "audit",
         "SUS-NORTH",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
         "--auditor",
         "Jo",
     )
@@ -312,7 +312,7 @@ def test_cert_guards(cli: Cli) -> None:
         "audit",
         "SUS-NORTH",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
         "--auditor",
         "Jo",
     )

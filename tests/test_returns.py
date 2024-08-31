@@ -16,7 +16,7 @@ def stocked(cli: Cli, cases: int = 100, code: str = "BOT1") -> None:
         "--name",
         "Estate Red",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ready",
         "--volume-l",
@@ -77,7 +77,7 @@ def shipped_order(
         price,
     )
     cli.ok("order", "confirm", "ORD1")
-    cli.ok("order", "ship", "ORD1", "--on", "2026-12-21")
+    cli.ok("order", "ship", "ORD1", "--on", "2023-12-21")
     if invoice:
         cli.ok(
             "invoice",
@@ -88,7 +88,7 @@ def shipped_order(
             "--tax-pct",
             tax,
             "--issued-on",
-            "2026-12-21",
+            "2023-12-21",
         )
 
 
@@ -104,7 +104,7 @@ def open_return(
         "--reason-kind",
         reason,
         "--on",
-        "2026-12-28",
+        "2023-12-28",
     )
     return cli.ok("return", "line", code, "--stock", "BOT1", "--cases", str(cases))[
         "return"
@@ -113,7 +113,7 @@ def open_return(
 
 def inspected_return(cli: Cli, condition: str = "resaleable", **kwargs) -> dict:
     open_return(cli, **kwargs)
-    cli.ok("return", "receive", "RET1", "--on", "2027-01-02")
+    cli.ok("return", "receive", "RET1", "--on", "2024-01-02")
     return cli.ok(
         "return",
         "inspect",
@@ -123,7 +123,7 @@ def inspected_return(cli: Cli, condition: str = "resaleable", **kwargs) -> dict:
         "--condition",
         condition,
         "--on",
-        "2027-01-03",
+        "2024-01-03",
     )["return"]
 
 
@@ -180,7 +180,7 @@ def test_resaleable_restocks_and_credit_applies(cli: Cli) -> None:
     assert ret["lines"][0]["disposition"] == "restocked"
     assert cli.ok("stock", "show", "BOT1")["stock"]["cases_on_hand"] == 85
     ret = cli.ok(
-        "return", "credit", "RET1", "--credit-code", "CN1", "--on", "2027-01-05"
+        "return", "credit", "RET1", "--credit-code", "CN1", "--on", "2024-01-05"
     )["return"]
     assert ret["status"] == "credited"
     note = ret["credit_notes"][0]
@@ -293,7 +293,7 @@ def test_partial_credits_and_double_credit_refused(cli: Cli) -> None:
 
 def test_paid_invoice_credit_is_refund_due(cli: Cli) -> None:
     shipped_order(cli)
-    cli.ok("invoice", "pay", "INV1", "--amount", "3888", "--on", "2027-01-01")
+    cli.ok("invoice", "pay", "INV1", "--amount", "3888", "--on", "2024-01-01")
     inspected_return(cli)
     ret = cli.ok("return", "credit", "RET1", "--credit-code", "CN1")["return"]
     note = ret["credit_notes"][0]
@@ -307,7 +307,7 @@ def test_paid_invoice_credit_is_refund_due(cli: Cli) -> None:
 def test_partially_paid_invoice_splits_credit(cli: Cli) -> None:
     shipped_order(cli)
     # Leave only $500 owed; a $972 credit applies $500, refunds $472.
-    cli.ok("invoice", "pay", "INV1", "--amount", "3388", "--on", "2027-01-01")
+    cli.ok("invoice", "pay", "INV1", "--amount", "3388", "--on", "2024-01-01")
     inspected_return(cli)
     ret = cli.ok("return", "credit", "RET1", "--credit-code", "CN1")["return"]
     note = ret["credit_notes"][0]
@@ -344,7 +344,7 @@ def test_lifecycle_guards(cli: Cli) -> None:
         "resaleable",
     )
     cli.fails(1, "return", "credit", "RET1", "--credit-code", "CN1")
-    cli.ok("return", "receive", "RET1", "--on", "2027-01-02")
+    cli.ok("return", "receive", "RET1", "--on", "2024-01-02")
     cli.fails(1, "return", "line", "RET1", "--stock", "BOT1", "--cases", "1")
     cli.fails(1, "return", "receive", "RET1")
     cli.ok(
@@ -401,7 +401,7 @@ def test_report_rates(cli: Cli) -> None:
     inspected_return(cli, cases=5)  # resaleable, restocked
     cli.ok("return", "credit", "RET1", "--credit-code", "CN1")
     open_return(cli, code="RET2", cases=5, reason="damaged")
-    cli.ok("return", "receive", "RET2", "--on", "2027-01-02")
+    cli.ok("return", "receive", "RET2", "--on", "2024-01-02")
     cli.ok(
         "return",
         "inspect",

@@ -21,13 +21,13 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
 def flags(**over: str) -> dict[str, str]:
     base = {
         "--vessel": "T1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--style": "digestivo",
         "--base": "grape-spirit",
         "--botanicals": "24",
         "--base-volume-l": "500",
         "--base-alcohol-pct": "40",
-        "--on": "2026-09-01",
+        "--on": "2023-09-01",
     }
     base.update(over)
     return base
@@ -51,7 +51,7 @@ def sweeten(cli: Cli, code: str = "AM1", **over: str) -> dict[str, Any]:
     base = {
         "--final-volume-l": "1000",
         "--sugar-g-l": "220",
-        "--on": "2026-10-15",
+        "--on": "2023-10-15",
     }
     base.update(over)
     argv = ["amaro", "sweeten", code]
@@ -64,7 +64,7 @@ def sweeten_fails(cli: Cli, code: str = "AM1", **over: str) -> None:
     base = {
         "--final-volume-l": "1000",
         "--sugar-g-l": "220",
-        "--on": "2026-10-15",
+        "--on": "2023-10-15",
     }
     base.update(over)
     argv = ["amaro", "sweeten", code]
@@ -79,7 +79,7 @@ def finish(cli: Cli, code: str = "AM1", **over: str) -> dict[str, Any]:
         "--sugar-g-l": "215",
         "--bitterness": "30",
         "--final-volume-l": "980",
-        "--on": "2026-12-01",
+        "--on": "2023-12-01",
     }
     base.update(over)
     argv = ["amaro", "finish", code]
@@ -94,7 +94,7 @@ def finish_fails(cli: Cli, code: str = "AM1", **over: str) -> None:
         "--sugar-g-l": "215",
         "--bitterness": "30",
         "--final-volume-l": "980",
-        "--on": "2026-12-01",
+        "--on": "2023-12-01",
     }
     base.update(over)
     argv = ["amaro", "finish", code]
@@ -118,7 +118,7 @@ def test_happy_path_digestivo(cli: Cli) -> None:
         "--colour",
         "7",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )["lot"]
     assert lot["latest_bitterness"] == "18"
     lot = sweeten(cli)["lot"]
@@ -160,12 +160,12 @@ def test_fernet_is_strong_and_barely_sweet(cli: Cli) -> None:
     sweeten_fails(
         cli,
         "FE1",
-        **{"--final-volume-l": "1000", "--sugar-g-l": "120", "--on": "2026-11-01"},
+        **{"--final-volume-l": "1000", "--sugar-g-l": "120", "--on": "2023-11-01"},
     )
     lot = sweeten(
         cli,
         "FE1",
-        **{"--final-volume-l": "1000", "--sugar-g-l": "30", "--on": "2026-11-01"},
+        **{"--final-volume-l": "1000", "--sugar-g-l": "30", "--on": "2023-11-01"},
     )["lot"]
     assert lot["predicted_alcohol_pct"] == "42"
 
@@ -173,14 +173,14 @@ def test_fernet_is_strong_and_barely_sweet(cli: Cli) -> None:
 def test_sweeten_gates(cli: Cli) -> None:
     start(cli)
     # Maceration calendar not earned.
-    sweeten_fails(cli, **{"--on": "2026-09-20"})
+    sweeten_fails(cli, **{"--on": "2023-09-20"})
     # Syrup only adds volume.
     sweeten_fails(cli, **{"--final-volume-l": "450"})
     # Sugar outside the style band.
     sweeten_fails(cli, **{"--sugar-g-l": "400"})
     # Dilution landing outside the alcohol band.
     sweeten_fails(cli, **{"--final-volume-l": "600"})
-    lot = sweeten(cli, **{"--on": "2026-09-20", "--override": "house recipe"})["lot"]
+    lot = sweeten(cli, **{"--on": "2023-09-20", "--override": "house recipe"})["lot"]
     assert lot["status"] == "resting"
     cli.fails(
         1,
@@ -196,7 +196,7 @@ def test_sweeten_gates(cli: Cli) -> None:
 
 def test_readings_flag_falls_and_heat(cli: Cli) -> None:
     start(cli)
-    cli.fails(2, "amaro", "read", "AM1", "--on", "2026-09-10")
+    cli.fails(2, "amaro", "read", "AM1", "--on", "2023-09-10")
     cli.ok(
         "amaro",
         "read",
@@ -206,9 +206,9 @@ def test_readings_flag_falls_and_heat(cli: Cli) -> None:
         "--temperature-c",
         "20",
         "--on",
-        "2026-09-15",
+        "2023-09-15",
     )
-    cli.fails(1, "amaro", "read", "AM1", "--bitterness", "22", "--on", "2026-09-15")
+    cli.fails(1, "amaro", "read", "AM1", "--bitterness", "22", "--on", "2023-09-15")
     lot = cli.ok(
         "amaro",
         "read",
@@ -218,12 +218,12 @@ def test_readings_flag_falls_and_heat(cli: Cli) -> None:
         "--temperature-c",
         "31",
         "--on",
-        "2026-09-29",
+        "2023-09-29",
     )["lot"]
     assert lot["bitterness_falls"] == 1
     assert lot["hot_readings"] == 1
     sweeten(cli)
-    cli.fails(1, "amaro", "read", "AM1", "--bitterness", "25", "--on", "2026-10-20")
+    cli.fails(1, "amaro", "read", "AM1", "--bitterness", "25", "--on", "2023-10-20")
 
 
 def test_finish_gates(cli: Cli) -> None:
@@ -243,7 +243,7 @@ def test_finish_gates(cli: Cli) -> None:
         "980",
     )
     sweeten(cli)
-    finish_fails(cli, **{"--on": "2026-11-01"})
+    finish_fails(cli, **{"--on": "2023-11-01"})
     finish_fails(cli, **{"--alcohol-pct": "28"})
     # More than half a point from the dilution prediction.
     finish_fails(cli, **{"--alcohol-pct": "21"})
@@ -272,7 +272,7 @@ def test_discard_list_kinds_report(cli: Cli) -> None:
     kinds = cli.ok("amaro", "kinds")
     assert kinds["styles"]["fernet"]["min_maceration_days"] == 45
     assert kinds["styles"]["aperitivo"]["alcohol_pct"] == ["11", "16"]
-    report = cli.ok("amaro", "report", "--as-of", "2026-12-15")
+    report = cli.ok("amaro", "report", "--as-of", "2023-12-15")
     assert report["finished"] == 1
     assert report["finished_by_style"]["digestivo"] == 1
     assert report["finished_volume_l"] == "980"

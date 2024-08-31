@@ -12,7 +12,7 @@ def seed(cli: Cli) -> None:
         "add",
         "COVER26",
         "--name",
-        "Cover crop 2026",
+        "Cover crop 2023",
         "--question",
         "Does clover cover lift yield without delaying ripening?",
         "--location",
@@ -22,7 +22,7 @@ def seed(cli: Cli) -> None:
         "--min-replicates",
         "3",
         "--starts-on",
-        "2026-03-01",
+        "2023-03-01",
     )
     cli.ok(
         "trial",
@@ -69,7 +69,7 @@ def seed(cli: Cli) -> None:
 
 
 def measure(
-    cli: Cli, plot: str, metric: str, value: str, on: str = "2026-09-15"
+    cli: Cli, plot: str, metric: str, value: str, on: str = "2023-09-15"
 ) -> dict:
     return cli.ok(
         "trial",
@@ -102,7 +102,7 @@ def test_design_gates(cli: Cli) -> None:
         "--min-replicates",
         "2",
         "--starts-on",
-        "2026-04-01",
+        "2023-04-01",
     )
     # One treatment is not a comparison.
     cli.ok(
@@ -181,7 +181,7 @@ def test_measurement_rules(cli: Cli) -> None:
         "--value",
         "22.5",
         "--on",
-        "2026-09-15",
+        "2023-09-15",
     )
     cli.ok("trial", "start", "COVER26")
     # Out-of-range and pre-start measurements are refused.
@@ -198,7 +198,7 @@ def test_measurement_rules(cli: Cli) -> None:
         "--value",
         "55",
         "--on",
-        "2026-09-15",
+        "2023-09-15",
     )
     cli.fails(
         2,
@@ -213,7 +213,7 @@ def test_measurement_rules(cli: Cli) -> None:
         "--value",
         "22.5",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     cli.fails(
         2,
@@ -228,7 +228,7 @@ def test_measurement_rules(cli: Cli) -> None:
         "--value",
         "22.5",
         "--on",
-        "2026-09-15",
+        "2023-09-15",
     )
     got = measure(cli, "B1", "brix", "22.5")
     assert got["measurement"]["value"] == "22.5"
@@ -248,7 +248,7 @@ def test_analysis_and_completion(cli: Cli) -> None:
         "--amount",
         "420",
         "--on",
-        "2026-03-05",
+        "2023-03-05",
     )
     for plot, value in (("B1", "2.0"), ("B2", "2.2"), ("B3", "2.1")):
         measure(cli, plot, "yield_kg_per_vine", value)
@@ -263,7 +263,7 @@ def test_analysis_and_completion(cli: Cli) -> None:
         "--conclusion",
         "Clover wins",
         "--on",
-        "2026-10-01",
+        "2023-10-01",
     )
     measure(cli, "C3", "yield_kg_per_vine", "2.5")
     for plot in ("B1", "B2", "B3"):
@@ -286,7 +286,7 @@ def test_analysis_and_completion(cli: Cli) -> None:
         "--conclusion",
         "Clover lifts yield 19% at equal ripeness; roll out",
         "--on",
-        "2026-10-01",
+        "2023-10-01",
     )["trial"]
     assert done["status"] == "completed"
     assert done["cost_total"] == "$420.00"
@@ -302,7 +302,7 @@ def test_analysis_and_completion(cli: Cli) -> None:
         "--amount",
         "10",
         "--on",
-        "2026-10-02",
+        "2023-10-02",
     )
     shown = cli.ok("trial", "show", "COVER26")
     assert len(shown["plots"]) == 6
@@ -320,12 +320,12 @@ def test_abandon_and_report(cli: Cli) -> None:
         "--reason",
         "Hail stripped the trial rows in June",
         "--on",
-        "2026-06-20",
+        "2023-06-20",
     )["trial"]
     assert abandoned["status"] == "abandoned"
     assert "Hail" in abandoned["conclusion"]
     cli.fails(
-        1, "trial", "abandon", "COVER26", "--reason", "Again", "--on", "2026-06-21"
+        1, "trial", "abandon", "COVER26", "--reason", "Again", "--on", "2023-06-21"
     )
     report = cli.ok("trial", "report")
     assert report["trials"] == 1

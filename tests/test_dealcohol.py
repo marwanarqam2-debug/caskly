@@ -19,7 +19,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--name",
         "Estate White",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ready",
         "--volume-l",
@@ -32,7 +32,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--name",
         "Young Must",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "must",
         "--volume-l",
@@ -49,7 +49,7 @@ def start(cli: Cli, code: str = "RO1", **over: str) -> dict[str, Any]:
         "--source-abv-pct": "12.5",
         "--target-abv-pct": "0.5",
         "--input-l": "2000",
-        "--on": "2027-01-10",
+        "--on": "2024-01-10",
     }
     flags.update(over)
     argv = ["dealcohol", "start", code]
@@ -82,7 +82,7 @@ def test_happy_path_reverse_osmosis(cli: Cli) -> None:
             "--stream-l",
             stream,
             "--on",
-            "2027-01-20",
+            "2024-01-20",
         )["run"]
     assert run["passes"] == 6
     assert run["points_removed"] == "12.1"
@@ -104,7 +104,7 @@ def test_happy_path_reverse_osmosis(cli: Cli) -> None:
         "--permeate-disposition",
         "distilled",
         "--on",
-        "2027-02-01",
+        "2024-02-01",
     )["run"]
     assert finished["status"] == "finished"
     assert finished["permeate_disposition"] == "distilled"
@@ -215,7 +215,7 @@ def test_pass_method_limits(cli: Cli) -> None:
         "--stream-l",
         "80",
         "--on",
-        "2027-01-20",
+        "2024-01-20",
     )
     # Alcohol does not climb across a pass.
     cli.fails(
@@ -230,7 +230,7 @@ def test_pass_method_limits(cli: Cli) -> None:
         "--stream-l",
         "80",
         "--on",
-        "2027-01-20",
+        "2024-01-20",
     )
     # Volume loss past the RO per-pass ceiling.
     cli.fails(
@@ -245,7 +245,7 @@ def test_pass_method_limits(cli: Cli) -> None:
         "--stream-l",
         "400",
         "--on",
-        "2027-01-20",
+        "2024-01-20",
     )
     # The stream must account for the volume lost.
     cli.fails(
@@ -260,7 +260,7 @@ def test_pass_method_limits(cli: Cli) -> None:
         "--stream-l",
         "10",
         "--on",
-        "2027-01-20",
+        "2024-01-20",
     )
     run = cli.ok(
         "dealcohol",
@@ -273,7 +273,7 @@ def test_pass_method_limits(cli: Cli) -> None:
         "--stream-l",
         "100",
         "--on",
-        "2027-01-20",
+        "2024-01-20",
     )["run"]
     assert run["current_abv_pct"] == "10.5"
     # Vacuum distillation may take what RO may not.
@@ -298,7 +298,7 @@ def test_pass_method_limits(cli: Cli) -> None:
         "--stream-l",
         "50",
         "--on",
-        "2027-01-20",
+        "2024-01-20",
     )["run"]
     assert run["points_removed"] == "5.5"
 
@@ -320,7 +320,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--permeate-disposition",
         "discarded",
         "--on",
-        "2027-02-01",
+        "2024-02-01",
     )
     for abv, volume, stream in (
         ("10.2", "1920", "80"),
@@ -340,7 +340,7 @@ def test_finish_gates(cli: Cli) -> None:
             "--stream-l",
             stream,
             "--on",
-            "2027-01-20",
+            "2024-01-20",
         )
     base = [
         "dealcohol",
@@ -355,14 +355,14 @@ def test_finish_gates(cli: Cli) -> None:
         "--permeate-disposition",
         "distilled",
         "--on",
-        "2027-02-01",
+        "2024-02-01",
     ]
     # 1.4% does not earn alcohol-free; label drift; achieved drift;
     # permeate unaccounted for.
     cli.fails(2, *base)
     cli.fails(2, *base[:6], "0.5", *base[7:], "--override", "sold as low-alcohol")
     cli.fails(2, *base[:4], "0.9", *base[5:], "--override", "sold as low-alcohol")
-    cli.fails(2, *base[:9], "--on", "2027-02-01", "--override", "sold as low-alcohol")
+    cli.fails(2, *base[:9], "--on", "2024-02-01", "--override", "sold as low-alcohol")
     finished = cli.ok(
         *base,
         "--override",
@@ -399,7 +399,7 @@ def test_spinning_cone_aroma_and_listing(cli: Cli) -> None:
             "--stream-l",
             stream,
             "--on",
-            "2027-01-20",
+            "2024-01-20",
         )
     base = [
         "dealcohol",
@@ -412,7 +412,7 @@ def test_spinning_cone_aroma_and_listing(cli: Cli) -> None:
         "--final-l",
         "865",
         "--on",
-        "2027-02-01",
+        "2024-02-01",
     ]
     cli.fails(2, *base)  # aroma recovery unrecorded
     cli.fails(2, *base, "--aroma-recovery-pct", "30")
@@ -423,7 +423,7 @@ def test_spinning_cone_aroma_and_listing(cli: Cli) -> None:
     assert kinds["claims"]["low_alcohol"] == "1.2"
     listed = cli.ok("dealcohol", "list", "--method", "spinning_cone")["runs"]
     assert [run["code"] for run in listed] == ["CONE1"]
-    report = cli.ok("dealcohol", "report", "--as-of", "2027-02-02")
+    report = cli.ok("dealcohol", "report", "--as-of", "2024-02-02")
     assert report["finished_by_claim"]["low_alcohol"] == 1
     assert report["finished_by_method"]["spinning_cone"] == 1
     cli.fails(1, "dealcohol", "discard", "CONE1", "--reason", "too late")

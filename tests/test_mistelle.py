@@ -22,14 +22,14 @@ def start(cli: Cli, code: str = "PI1", **over: str) -> dict[str, Any]:
         "--block": "NORTH",
         "--variety": "Chardonnay",
         "--vessel": "B1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--style": "pineau",
         "--must-volume-l": "350",
         "--must-brix": "22",
         "--spirit-kind": "cognac",
         "--spirit-volume-l": "150",
         "--spirit-abv-pct": "70",
-        "--on": "2026-09-15",
+        "--on": "2023-09-15",
     }
     flags.update(over)
     argv = ["mistelle", "start", code]
@@ -59,7 +59,7 @@ def test_happy_path_pineau(cli: Cli) -> None:
         "--volume-l",
         "495",
         "--on",
-        "2027-03-01",
+        "2024-03-01",
     )
     lot = cli.ok(
         "mistelle",
@@ -74,7 +74,7 @@ def test_happy_path_pineau(cli: Cli) -> None:
         "--final-volume-l",
         "490",
         "--on",
-        "2027-10-01",
+        "2024-10-01",
     )["lot"]
     assert lot["status"] == "finished"
     assert lot["months_ageing"] == 12
@@ -94,7 +94,7 @@ def test_spirit_pairing_and_floors(cli: Cli) -> None:
         "--vessel",
         "B1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "pineau",
         "--must-volume-l",
@@ -121,7 +121,7 @@ def test_spirit_pairing_and_floors(cli: Cli) -> None:
         "--vessel",
         "B1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "pineau",
         "--must-volume-l",
@@ -148,7 +148,7 @@ def test_spirit_pairing_and_floors(cli: Cli) -> None:
         "--vessel",
         "B1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "pineau",
         "--must-volume-l",
@@ -175,7 +175,7 @@ def test_spirit_pairing_and_floors(cli: Cli) -> None:
         "--vessel",
         "B1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "pineau",
         "--must-volume-l",
@@ -205,7 +205,7 @@ def test_blend_arithmetic_gates(cli: Cli) -> None:
         "--vessel",
         "B1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "pineau",
         "--must-volume-l",
@@ -232,7 +232,7 @@ def test_blend_arithmetic_gates(cli: Cli) -> None:
         "--vessel",
         "B1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "pineau",
         "--must-volume-l",
@@ -259,7 +259,7 @@ def test_blend_arithmetic_gates(cli: Cli) -> None:
         "--vessel",
         "B1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "floc",
         "--must-volume-l",
@@ -286,7 +286,7 @@ def test_blend_arithmetic_gates(cli: Cli) -> None:
         "--vessel",
         "B1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "pineau",
         "--must-volume-l",
@@ -339,7 +339,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--final-volume-l",
         "490",
         "--on",
-        "2027-03-01",
+        "2024-03-01",
     )
     # alcohol drifted too far from the mutage prediction (21)
     cli.fails(
@@ -356,7 +356,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--final-volume-l",
         "490",
         "--on",
-        "2027-10-01",
+        "2024-10-01",
     )
     # VA past ceiling
     cli.fails(
@@ -373,7 +373,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--final-volume-l",
         "490",
         "--on",
-        "2027-10-01",
+        "2024-10-01",
     )
     # final volume past the blend
     cli.fails(
@@ -390,7 +390,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--final-volume-l",
         "520",
         "--on",
-        "2027-10-01",
+        "2024-10-01",
     )
     lot = cli.ok(
         "mistelle",
@@ -407,7 +407,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--override",
         "barrel topped with must, recorded",
         "--on",
-        "2027-10-01",
+        "2024-10-01",
     )["lot"]
     assert lot["status"] == "finished"
     cli.fails(1, "mistelle", "discard", "PI1", "--reason", "too late")
@@ -419,13 +419,13 @@ def test_finish_gates(cli: Cli) -> None:
         "--abv-pct",
         "20",
         "--on",
-        "2027-11-01",
+        "2024-11-01",
     )
 
 
 def test_reading_flags_and_report(cli: Cli) -> None:
     start(cli)
-    cli.fails(2, "mistelle", "read", "PI1", "--on", "2026-10-01")
+    cli.fails(2, "mistelle", "read", "PI1", "--on", "2023-10-01")
     cli.fails(
         2,
         "mistelle",
@@ -434,7 +434,7 @@ def test_reading_flags_and_report(cli: Cli) -> None:
         "--abv-pct",
         "21",
         "--on",
-        "2026-09-01",
+        "2023-09-01",
     )
     lot = cli.ok(
         "mistelle",
@@ -445,11 +445,11 @@ def test_reading_flags_and_report(cli: Cli) -> None:
         "--temperature-c",
         "26",
         "--on",
-        "2027-06-01",
+        "2024-06-01",
     )["lot"]
     assert lot["acetic_readings"] == 1
     assert lot["hot_readings"] == 1
-    report = cli.ok("mistelle", "report", "--as-of", "2027-10-01")
+    report = cli.ok("mistelle", "report", "--as-of", "2024-10-01")
     assert report["ageing"] == 1
     assert len(report["calendar_earned"]) == 1
     lots = cli.ok("mistelle", "list", "--style", "pineau")["lots"]

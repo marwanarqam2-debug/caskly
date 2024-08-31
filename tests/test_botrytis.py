@@ -22,10 +22,10 @@ def start(cli: Cli, code: str = "NR1", **over: str) -> dict[str, Any]:
         "--block": "NORTH",
         "--variety": "Chardonnay",
         "--vessel": "T1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--style": "noble_rot",
         "--target-brix": "30",
-        "--on": "2026-09-01",
+        "--on": "2023-09-01",
     }
     flags.update(over)
     argv = ["botrytis", "start", code]
@@ -60,7 +60,7 @@ def test_happy_path_noble_rot(cli: Cli) -> None:
         "--humidity-pct",
         "85",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )
     cli.ok(
         "botrytis",
@@ -75,11 +75,11 @@ def test_happy_path_noble_rot(cli: Cli) -> None:
         "--humidity-pct",
         "80",
         "--on",
-        "2026-10-05",
+        "2023-10-05",
     )
-    pick(cli, "NR1", "2026-10-06")
-    pick(cli, "NR1", "2026-10-13")
-    lot = pick(cli, "NR1", "2026-10-20")["lot"]
+    pick(cli, "NR1", "2023-10-06")
+    pick(cli, "NR1", "2023-10-13")
+    lot = pick(cli, "NR1", "2023-10-20")["lot"]
     assert lot["passes"] == 3
     assert lot["picked_kg"] == "1200"
     assert lot["weighted_brix"] == "30"
@@ -93,7 +93,7 @@ def test_happy_path_noble_rot(cli: Cli) -> None:
         "--volume-l",
         "420",
         "--on",
-        "2026-10-21",
+        "2023-10-21",
     )["lot"]
     assert lot["status"] == "pressed"
     assert lot["press_yield_l_per_kg"] == "0.35"
@@ -110,7 +110,7 @@ def test_happy_path_noble_rot(cli: Cli) -> None:
         "--final-volume-l",
         "400",
         "--on",
-        "2027-03-01",
+        "2024-03-01",
     )["lot"]
     assert lot["status"] == "finished"
     assert lot["final_rs_g_l"] == "90"
@@ -129,7 +129,7 @@ def test_start_rules(cli: Cli) -> None:
         "--vessel",
         "T1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "noble_rot",
         "--target-brix",
@@ -148,7 +148,7 @@ def test_start_rules(cli: Cli) -> None:
         "--vessel",
         "T1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "sgn",
         "--target-brix",
@@ -167,7 +167,7 @@ def test_start_rules(cli: Cli) -> None:
         "--vessel",
         "T1",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "noble_rot",
         "--target-brix",
@@ -187,10 +187,10 @@ def test_reading_rules_and_grey_flags(cli: Cli) -> None:
         "--grey-pct",
         "30",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
     )
-    cli.fails(2, "botrytis", "read", "NR1", "--on", "2026-09-10")
-    cli.fails(2, "botrytis", "read", "NR1", "--brix", "25", "--on", "2026-08-01")
+    cli.fails(2, "botrytis", "read", "NR1", "--on", "2023-09-10")
+    cli.fails(2, "botrytis", "read", "NR1", "--brix", "25", "--on", "2023-08-01")
     cli.ok(
         "botrytis",
         "read",
@@ -200,7 +200,7 @@ def test_reading_rules_and_grey_flags(cli: Cli) -> None:
         "--brix",
         "28",
         "--on",
-        "2026-09-15",
+        "2023-09-15",
     )
     lot = cli.ok(
         "botrytis",
@@ -211,12 +211,12 @@ def test_reading_rules_and_grey_flags(cli: Cli) -> None:
         "--brix",
         "27",
         "--on",
-        "2026-09-22",
+        "2023-09-22",
     )["lot"]
     assert lot["grey_trouble_readings"] == 2
     assert lot["salvage_pick_advised"] is True
     assert lot["brix_fall_readings"] == 1
-    report = cli.ok("botrytis", "report", "--as-of", "2026-09-23")
+    report = cli.ok("botrytis", "report", "--as-of", "2023-09-23")
     assert len(report["salvage_pick_advised"]) == 1
 
 
@@ -234,7 +234,7 @@ def test_pass_noble_floor_and_late_harvest_mirror(cli: Cli) -> None:
         "--noble-pct",
         "40",
         "--on",
-        "2026-10-01",
+        "2023-10-01",
     )
     lot = cli.ok(
         "botrytis",
@@ -249,7 +249,7 @@ def test_pass_noble_floor_and_late_harvest_mirror(cli: Cli) -> None:
         "--override",
         "storm coming, salvage",
         "--on",
-        "2026-10-01",
+        "2023-10-01",
     )["lot"]
     assert lot["passes"] == 1
     start(cli, "LH1", **{"--style": "late_harvest", "--target-brix": "25"})
@@ -265,7 +265,7 @@ def test_pass_noble_floor_and_late_harvest_mirror(cli: Cli) -> None:
         "--noble-pct",
         "60",
         "--on",
-        "2026-10-02",
+        "2023-10-02",
     )
     lot = cli.ok(
         "botrytis",
@@ -278,14 +278,14 @@ def test_pass_noble_floor_and_late_harvest_mirror(cli: Cli) -> None:
         "--noble-pct",
         "10",
         "--on",
-        "2026-10-02",
+        "2023-10-02",
     )["lot"]
     assert lot["passes_earned"] is True
 
 
 def test_press_gates(cli: Cli) -> None:
     start(cli)
-    pick(cli, "NR1", "2026-10-06")
+    pick(cli, "NR1", "2023-10-06")
     # too few passes
     cli.fails(
         2,
@@ -297,10 +297,10 @@ def test_press_gates(cli: Cli) -> None:
         "--volume-l",
         "100",
         "--on",
-        "2026-10-07",
+        "2023-10-07",
     )
-    pick(cli, "NR1", "2026-10-13")
-    pick(cli, "NR1", "2026-10-20")
+    pick(cli, "NR1", "2023-10-13")
+    pick(cli, "NR1", "2023-10-20")
     # press Brix under floor
     cli.fails(
         2,
@@ -312,7 +312,7 @@ def test_press_gates(cli: Cli) -> None:
         "--volume-l",
         "400",
         "--on",
-        "2026-10-21",
+        "2023-10-21",
     )
     # yield past ceiling: 1200 kg picked, 600 L is 0.5 L/kg
     cli.fails(
@@ -325,7 +325,7 @@ def test_press_gates(cli: Cli) -> None:
         "--volume-l",
         "600",
         "--on",
-        "2026-10-21",
+        "2023-10-21",
     )
     lot = cli.ok(
         "botrytis",
@@ -338,15 +338,15 @@ def test_press_gates(cli: Cli) -> None:
         "--override",
         "part unrotted, declassified",
         "--on",
-        "2026-10-21",
+        "2023-10-21",
     )["lot"]
     assert lot["status"] == "pressed"
-    cli.fails(1, "botrytis", "read", "NR1", "--brix", "30", "--on", "2026-10-22")
+    cli.fails(1, "botrytis", "read", "NR1", "--brix", "30", "--on", "2023-10-22")
 
 
 def test_finish_gates_and_sugar_account(cli: Cli) -> None:
     start(cli)
-    for on in ("2026-10-06", "2026-10-13", "2026-10-20"):
+    for on in ("2023-10-06", "2023-10-13", "2023-10-20"):
         pick(cli, "NR1", on)
     cli.fails(
         1,
@@ -371,7 +371,7 @@ def test_finish_gates_and_sugar_account(cli: Cli) -> None:
         "--volume-l",
         "420",
         "--on",
-        "2026-10-21",
+        "2023-10-21",
     )
     # residual sugar under noble band
     cli.fails(
@@ -388,7 +388,7 @@ def test_finish_gates_and_sugar_account(cli: Cli) -> None:
         "--final-volume-l",
         "400",
         "--on",
-        "2027-03-01",
+        "2024-03-01",
     )
     # VA past ceiling
     cli.fails(
@@ -405,7 +405,7 @@ def test_finish_gates_and_sugar_account(cli: Cli) -> None:
         "--final-volume-l",
         "400",
         "--on",
-        "2027-03-01",
+        "2024-03-01",
     )
     # sugar account: 14.5% + 200 g/L far exceeds 30 Brix potential
     cli.fails(
@@ -422,7 +422,7 @@ def test_finish_gates_and_sugar_account(cli: Cli) -> None:
         "--final-volume-l",
         "400",
         "--on",
-        "2027-03-01",
+        "2024-03-01",
     )
     # final volume past pressed
     cli.fails(
@@ -439,7 +439,7 @@ def test_finish_gates_and_sugar_account(cli: Cli) -> None:
         "--final-volume-l",
         "500",
         "--on",
-        "2027-03-01",
+        "2024-03-01",
     )
     lot = cli.ok(
         "botrytis",
@@ -454,7 +454,7 @@ def test_finish_gates_and_sugar_account(cli: Cli) -> None:
         "--final-volume-l",
         "400",
         "--on",
-        "2027-03-01",
+        "2024-03-01",
     )["lot"]
     assert lot["status"] == "finished"
     cli.fails(1, "botrytis", "discard", "NR1", "--reason", "too late")

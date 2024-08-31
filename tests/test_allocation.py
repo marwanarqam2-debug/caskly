@@ -33,10 +33,10 @@ def offer(
         "--bottles": "60",
         "--price": "90",
         "--max-per-member": "24",
-        "--opens-on": "2026-03-01",
-        "--closes-on": "2026-03-14",
+        "--opens-on": "2023-03-01",
+        "--closes-on": "2023-03-14",
         "--claim-days": "14",
-        "--on": "2026-02-20",
+        "--on": "2023-02-20",
     }
     args.update({("--" + k.replace("_", "-")): v for k, v in over.items()})
     argv = ["allocation", "add", code]
@@ -52,7 +52,7 @@ def ask(
     tier: str,
     bottles: str,
     code: str = "ALLOC1",
-    on: str = "2026-03-05",
+    on: str = "2023-03-05",
     expect: int = 0,
 ) -> dict[str, Any]:
     argv = (
@@ -91,9 +91,9 @@ def test_requests_need_an_open_offer_inside_its_window(cli: Cli) -> None:
     err = ask(cli, "COL1", "collector", "12", expect=1)
     assert "requests need an open offer" in err["message"]
     cli.ok("allocation", "open", "ALLOC1")
-    err = ask(cli, "COL1", "collector", "12", on="2026-02-28", expect=2)
+    err = ask(cli, "COL1", "collector", "12", on="2023-02-28", expect=2)
     assert "outside the window" in err["message"]
-    err = ask(cli, "COL1", "collector", "12", on="2026-03-15", expect=2)
+    err = ask(cli, "COL1", "collector", "12", on="2023-03-15", expect=2)
     assert "outside the window" in err["message"]
     ask(cli, "COL1", "collector", "12")
     err = ask(cli, "COL1", "collector", "6", expect=2)
@@ -108,8 +108,8 @@ def test_oversubscribed_allocation_follows_the_weights(cli: Cli) -> None:
     ask(cli, "CLA1", "classic", "40")
     err = cli.fails(1, "allocation", "allocate", "ALLOC1")
     assert "allocation runs on a closed offer" in err["message"]
-    cli.ok("allocation", "close", "ALLOC1", "--on", "2026-03-14")
-    result = cli.ok("allocation", "allocate", "ALLOC1", "--on", "2026-03-15")
+    cli.ok("allocation", "close", "ALLOC1", "--on", "2023-03-14")
+    result = cli.ok("allocation", "allocate", "ALLOC1", "--on", "2023-03-15")
     shares = {r["customer_code"]: r["bottles_allocated"] for r in result["requests"]}
     assert shares == {"COL1": 24, "RES1": 24, "CLA1": 12}
     assert result["offer"]["bottles_committed"] == 60
@@ -117,7 +117,7 @@ def test_oversubscribed_allocation_follows_the_weights(cli: Cli) -> None:
     assert result["offer"]["oversubscription_pct"] == 100.0
     statuses = {r["customer_code"]: r["status"] for r in result["requests"]}
     assert statuses["CLA1"] == "partially_allocated"
-    assert result["requests"][0]["claim_by"] == "2026-03-29"
+    assert result["requests"][0]["claim_by"] == "2023-03-29"
 
 
 def test_claims_are_paid_in_full_before_fulfilment(cli: Cli) -> None:
@@ -125,7 +125,7 @@ def test_claims_are_paid_in_full_before_fulfilment(cli: Cli) -> None:
     cli.ok("allocation", "open", "ALLOC1")
     ask(cli, "COL1", "collector", "12")
     cli.ok("allocation", "close", "ALLOC1")
-    cli.ok("allocation", "allocate", "ALLOC1", "--on", "2026-03-15")
+    cli.ok("allocation", "allocate", "ALLOC1", "--on", "2023-03-15")
     err = cli.fails(1, "allocation", "fulfil", "ALLOC1", "--customer", "COL1")
     assert "payment in full" in err["message"]
     err = cli.fails(
@@ -138,7 +138,7 @@ def test_claims_are_paid_in_full_before_fulfilment(cli: Cli) -> None:
         "--amount",
         "1080.01",
         "--on",
-        "2026-03-20",
+        "2023-03-20",
     )
     assert "passes the" in err["message"]
     part = cli.ok(
@@ -150,7 +150,7 @@ def test_claims_are_paid_in_full_before_fulfilment(cli: Cli) -> None:
         "--amount",
         "500",
         "--on",
-        "2026-03-20",
+        "2023-03-20",
     )["request"]
     assert part["balance"] == "$580.00"
     assert part["status"] == "allocated"
@@ -163,7 +163,7 @@ def test_claims_are_paid_in_full_before_fulfilment(cli: Cli) -> None:
         "--amount",
         "580",
         "--on",
-        "2026-03-21",
+        "2023-03-21",
     )["request"]
     assert paid["status"] == "paid"
     done = cli.ok("allocation", "fulfil", "ALLOC1", "--customer", "COL1")
@@ -178,11 +178,11 @@ def test_expired_claims_feed_the_waitlist(cli: Cli) -> None:
     ask(cli, "COL1", "collector", "30")
     ask(cli, "CLA1", "classic", "30")
     cli.ok("allocation", "close", "ALLOC1")
-    first = cli.ok("allocation", "allocate", "ALLOC1", "--on", "2026-03-15")
+    first = cli.ok("allocation", "allocate", "ALLOC1", "--on", "2023-03-15")
     shares = {r["customer_code"]: r["bottles_allocated"] for r in first["requests"]}
     assert shares == {"COL1": 23, "CLA1": 7}  # 3:1 over 30, remainder up
     # The classic member part-pays, which holds the claim; the
-    # collector never pays and lapses after 2026-03-29.
+    # collector never pays and lapses after 2023-03-29.
     cli.ok(
         "allocation",
         "pay",
@@ -192,7 +192,7 @@ def test_expired_claims_feed_the_waitlist(cli: Cli) -> None:
         "--amount",
         "100",
         "--on",
-        "2026-03-20",
+        "2023-03-20",
     )
     err = cli.fails(
         2,
@@ -204,13 +204,13 @@ def test_expired_claims_feed_the_waitlist(cli: Cli) -> None:
         "--amount",
         "100",
         "--on",
-        "2026-03-30",
+        "2023-03-30",
     )
     assert "claim expired" in err["message"]
-    swept = cli.ok("allocation", "expire", "ALLOC1", "--on", "2026-03-30")
+    swept = cli.ok("allocation", "expire", "ALLOC1", "--on", "2023-03-30")
     assert swept["expired"] == 1
     assert swept["bottles_returned"] == 23
-    topped = cli.ok("allocation", "allocate", "ALLOC1", "--on", "2026-03-31")
+    topped = cli.ok("allocation", "allocate", "ALLOC1", "--on", "2023-03-31")
     shares = {
         r["customer_code"]: (r["bottles_allocated"], r["status"])
         for r in topped["requests"]
@@ -230,7 +230,7 @@ def test_decline_returns_bottles_and_cancel_honours_allocations(
     ask(cli, "RES1", "reserve", "20")
     ask(cli, "CLA1", "classic", "20")
     cli.ok("allocation", "close", "ALLOC1")
-    cli.ok("allocation", "allocate", "ALLOC1", "--on", "2026-03-15")
+    cli.ok("allocation", "allocate", "ALLOC1", "--on", "2023-03-15")
     err = cli.fails(
         1, "allocation", "cancel", "ALLOC1", "--reason", "changed our minds"
     )
@@ -245,7 +245,7 @@ def test_decline_returns_bottles_and_cancel_honours_allocations(
         "cellar full",
     )["offer"]
     assert declined["bottles_uncommitted"] == 13
-    topped = cli.ok("allocation", "allocate", "ALLOC1", "--on", "2026-03-16")
+    topped = cli.ok("allocation", "allocate", "ALLOC1", "--on", "2023-03-16")
     shares = {r["customer_code"]: r["bottles_allocated"] for r in topped["requests"]}
     assert shares["CLA1"] == 20
 
@@ -257,8 +257,8 @@ def test_report_counts_fill_by_tier(cli: Cli) -> None:
     ask(cli, "RES1", "reserve", "40")
     ask(cli, "CLA1", "classic", "40")
     cli.ok("allocation", "close", "ALLOC1")
-    cli.ok("allocation", "allocate", "ALLOC1", "--on", "2026-03-15")
-    report = cli.ok("allocation", "report", "--as-of", "2026-03-16")
+    cli.ok("allocation", "allocate", "ALLOC1", "--on", "2023-03-15")
+    report = cli.ok("allocation", "report", "--as-of", "2023-03-16")
     assert report["offers"] == 1
     assert report["closed"] == 1
     assert report["bottles_demanded"] == 120

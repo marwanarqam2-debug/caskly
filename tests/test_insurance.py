@@ -16,8 +16,8 @@ def policy(
     peril: str = "hail",
     limit: str = "100000",
     deductible: str = "5000",
-    starts: str = "2026-01-01",
-    ends: str = "2026-12-31",
+    starts: str = "2023-01-01",
+    ends: str = "2023-12-31",
 ) -> dict:
     return cli.ok(
         "insurance",
@@ -68,9 +68,9 @@ def claim(
     code: str = "CLM1",
     block: str = "NORTH",
     peril: str = "hail",
-    incident: str = "2026-06-10",
+    incident: str = "2023-06-10",
     claimed: str = "30000",
-    filed: str = "2026-06-15",
+    filed: str = "2023-06-15",
     policy_code: str = "POL1",
 ) -> dict:
     return cli.ok(
@@ -106,9 +106,9 @@ def test_policy_validation_and_cover_caps(cli: Cli) -> None:
         "--peril",
         "hail",
         "--starts",
-        "2026-12-31",
+        "2023-12-31",
         "--ends",
-        "2026-01-01",
+        "2023-01-01",
         "--premium",
         "100",
         "--limit",
@@ -125,9 +125,9 @@ def test_policy_validation_and_cover_caps(cli: Cli) -> None:
         "--peril",
         "hail",
         "--starts",
-        "2026-01-01",
+        "2023-01-01",
         "--ends",
-        "2026-12-31",
+        "2023-12-31",
         "--premium",
         "0",
         "--limit",
@@ -143,9 +143,9 @@ def test_policy_validation_and_cover_caps(cli: Cli) -> None:
         "--peril",
         "hail",
         "--starts",
-        "2026-01-01",
+        "2023-01-01",
         "--ends",
-        "2026-12-31",
+        "2023-12-31",
         "--premium",
         "100",
         "--deductible",
@@ -166,9 +166,9 @@ def test_policy_validation_and_cover_caps(cli: Cli) -> None:
         "--peril",
         "frost",
         "--starts",
-        "2026-01-01",
+        "2023-01-01",
         "--ends",
-        "2026-12-31",
+        "2023-12-31",
         "--premium",
         "100",
         "--limit",
@@ -291,8 +291,8 @@ def test_double_insurance_refused_but_other_peril_allowed(cli: Cli) -> None:
         "POL5",
         peril="hail",
         limit="50000",
-        starts="2027-01-01",
-        ends="2027-12-31",
+        starts="2024-01-01",
+        ends="2024-12-31",
     )
     cli.ok(
         "insurance",
@@ -342,13 +342,13 @@ def test_claim_filing_rules(cli: Cli) -> None:
         "--peril",
         "hail",
         "--incident-on",
-        "2026-06-10",
+        "2023-06-10",
         "--claimed-loss",
         "1000",
         "--description",
         "storm",
         "--on",
-        "2026-06-15",
+        "2023-06-15",
     )
     assert "draft" in err["message"]
     cli.ok(
@@ -380,11 +380,11 @@ def test_claim_filing_rules(cli: Cli) -> None:
         "--peril",
         "frost",
         "--incident-on",
-        "2026-06-10",
+        "2023-06-10",
         "--claimed-loss",
         "1000",
         "--on",
-        "2026-06-15",
+        "2023-06-15",
     )
     cli.fails(
         2,
@@ -392,11 +392,11 @@ def test_claim_filing_rules(cli: Cli) -> None:
         "--peril",
         "hail",
         "--incident-on",
-        "2025-12-31",
+        "2023-12-31",
         "--claimed-loss",
         "1000",
         "--on",
-        "2026-01-05",
+        "2023-01-05",
     )
     cli.fails(
         2,
@@ -404,11 +404,11 @@ def test_claim_filing_rules(cli: Cli) -> None:
         "--peril",
         "hail",
         "--incident-on",
-        "2026-06-10",
+        "2023-06-10",
         "--claimed-loss",
         "1000",
         "--on",
-        "2026-06-09",
+        "2023-06-09",
     )
     cli.fails(
         2,
@@ -422,13 +422,13 @@ def test_claim_filing_rules(cli: Cli) -> None:
         "--peril",
         "hail",
         "--incident-on",
-        "2026-06-10",
+        "2023-06-10",
         "--claimed-loss",
         "1000",
         "--description",
         "storm",
         "--on",
-        "2026-06-15",
+        "2023-06-15",
     )
     err = cli.fails(
         2,
@@ -436,11 +436,11 @@ def test_claim_filing_rules(cli: Cli) -> None:
         "--peril",
         "hail",
         "--incident-on",
-        "2026-06-10",
+        "2023-06-10",
         "--claimed-loss",
         "60001",
         "--on",
-        "2026-06-15",
+        "2023-06-15",
     )
     assert "insured value" in err["message"]
     # Filed more than ninety days after the term ends.
@@ -450,11 +450,11 @@ def test_claim_filing_rules(cli: Cli) -> None:
         "--peril",
         "hail",
         "--incident-on",
-        "2026-12-20",
+        "2023-12-20",
         "--claimed-loss",
         "1000",
         "--on",
-        "2027-04-15",
+        "2024-04-15",
     )
     assert "90 days" in err["message"]
     made = claim(cli)
@@ -473,13 +473,13 @@ def test_claim_filing_rules(cli: Cli) -> None:
         "--peril",
         "hail",
         "--incident-on",
-        "2026-06-10",
+        "2023-06-10",
         "--claimed-loss",
         "5000",
         "--description",
         "again",
         "--on",
-        "2026-06-16",
+        "2023-06-16",
     )
     assert "already covers" in err["message"]
 
@@ -537,7 +537,7 @@ def test_assess_approve_pay_flow(cli: Cli) -> None:
         "--amount",
         "23001",
         "--on",
-        "2026-07-01",
+        "2023-07-01",
     )
     cli.fails(
         2,
@@ -547,7 +547,7 @@ def test_assess_approve_pay_flow(cli: Cli) -> None:
         "--amount",
         "100",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )
     part = cli.ok(
         "insurance",
@@ -558,7 +558,7 @@ def test_assess_approve_pay_flow(cli: Cli) -> None:
         "--ref",
         "WIRE-1",
         "--on",
-        "2026-07-01",
+        "2023-07-01",
     )["claim"]
     assert part["status"] == "partially_paid"
     assert part["paid_cents"] == 1000000
@@ -571,7 +571,7 @@ def test_assess_approve_pay_flow(cli: Cli) -> None:
         "--method",
         "cheque",
         "--on",
-        "2026-07-20",
+        "2023-07-20",
     )["claim"]
     assert done["status"] == "paid"
     assert done["outstanding_cents"] == 0
@@ -584,7 +584,7 @@ def test_assess_approve_pay_flow(cli: Cli) -> None:
         "--amount",
         "1",
         "--on",
-        "2026-07-21",
+        "2023-07-21",
     )
     shown = cli.ok("insurance", "claim-show", "CLM1")["claim"]
     assert shown["policy"] == "POL1" and shown["block"] == "NORTH"
@@ -647,9 +647,9 @@ def test_aggregate_limit_caps_later_claims(cli: Cli) -> None:
         cli,
         code="CLM2",
         block="SOUTH",
-        incident="2026-07-01",
+        incident="2023-07-01",
         claimed="40000",
-        filed="2026-07-05",
+        filed="2023-07-05",
     )
     cli.ok(
         "insurance",
@@ -670,9 +670,9 @@ def test_aggregate_limit_caps_later_claims(cli: Cli) -> None:
     claim(
         cli,
         code="CLM3",
-        incident="2026-08-01",
+        incident="2023-08-01",
         claimed="10000",
-        filed="2026-08-05",
+        filed="2023-08-05",
     )
     cli.ok(
         "insurance",
@@ -693,11 +693,11 @@ def test_cancel_and_expire_sweep(cli: Cli) -> None:
     claim(cli)
     err = cli.fails(1, "insurance", "cancel", "POL1", "--reason", "sold the estate")
     assert "open claim" in err["message"]
-    swept = cli.ok("insurance", "expire-sweep", "--as-of", "2027-01-15")
+    swept = cli.ok("insurance", "expire-sweep", "--as-of", "2024-01-15")
     assert swept["expired"] == []
     assert swept["skipped"] == [{"code": "POL1", "open_claims": 1}]
     cli.ok("insurance", "claim-withdraw", "CLM1")
-    swept = cli.ok("insurance", "expire-sweep", "--as-of", "2027-01-15")
+    swept = cli.ok("insurance", "expire-sweep", "--as-of", "2024-01-15")
     assert swept["expired"] == ["POL1"]
     assert cli.ok("insurance", "show", "POL1")["policy"]["status"] == "expired"
     # Incident inside the term can still be claimed after expiry,
@@ -705,9 +705,9 @@ def test_cancel_and_expire_sweep(cli: Cli) -> None:
     late = claim(
         cli,
         code="CLM9",
-        incident="2026-12-20",
+        incident="2023-12-20",
         claimed="9000",
-        filed="2027-02-01",
+        filed="2024-02-01",
     )
     assert late["status"] == "filed"
     cli.fails(1, "insurance", "cancel", "POL1", "--reason", "x")
@@ -740,15 +740,15 @@ def test_report_totals(cli: Cli) -> None:
         "--amount",
         "23000",
         "--on",
-        "2026-07-01",
+        "2023-07-01",
     )
     claim(
         cli,
         code="CLM2",
         block="SOUTH",
-        incident="2026-07-02",
+        incident="2023-07-02",
         claimed="5000",
-        filed="2026-07-06",
+        filed="2023-07-06",
     )
     report = cli.ok("insurance", "report")
     assert report["policies"] == 1

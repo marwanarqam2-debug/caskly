@@ -19,13 +19,13 @@ def seed(cli: Cli) -> None:
     cli.ok(
         "contract",
         "add",
-        "HS-CAB-2026",
+        "HS-CAB-2023",
         "--grower",
         "HILLSIDE",
         "--variety",
         "Cabernet Sauvignon",
         "--season",
-        "2026",
+        "2023",
         "--target-kg",
         "10000",
         "--price-per-kg",
@@ -39,18 +39,18 @@ def seed(cli: Cli) -> None:
         "--tolerance-pct",
         "10",
         "--window-start",
-        "2026-09-01",
+        "2023-09-01",
         "--window-end",
-        "2026-10-15",
+        "2023-10-15",
     )
-    cli.ok("contract", "activate", "HS-CAB-2026")
+    cli.ok("contract", "activate", "HS-CAB-2023")
 
 
 def deliver(cli: Cli, on: str, net: str, brix: str | None = "24") -> int:
     argv = [
         "contract",
         "deliver",
-        "HS-CAB-2026",
+        "HS-CAB-2023",
         "--on",
         on,
         "--gross-kg",
@@ -65,13 +65,13 @@ def deliver(cli: Cli, on: str, net: str, brix: str | None = "24") -> int:
 
 def test_delivery_pricing_at_and_below_spec(cli: Cli) -> None:
     seed(cli)
-    first = deliver(cli, "2026-09-20", "4000", "24")
+    first = deliver(cli, "2023-09-20", "4000", "24")
     view = cli.ok("contract", "accept", str(first))["contract"]
     assert view["accepted_kg"] == "4000"
     assert view["payable"] == "$4,800.00"
     assert view["warnings"] == []
     # 1.0 Brix below spec at 100bp per tenth = 10% off: $1.08/kg
-    second = deliver(cli, "2026-09-27", "3000", "22")
+    second = deliver(cli, "2023-09-27", "3000", "22")
     view = cli.ok("contract", "accept", str(second))["contract"]
     assert any("discounted 10.00%" in w for w in view["warnings"])
     assert view["payable_cents"] == 480000 + 3000 * 108
@@ -85,13 +85,13 @@ def test_below_spec_without_discount_cannot_accept(cli: Cli) -> None:
     cli.ok(
         "contract",
         "add",
-        "ST-CH-2026",
+        "ST-CH-2023",
         "--grower",
         "STRICT",
         "--variety",
         "Chardonnay",
         "--season",
-        "2026",
+        "2023",
         "--target-kg",
         "5000",
         "--price-per-kg",
@@ -99,13 +99,13 @@ def test_below_spec_without_discount_cannot_accept(cli: Cli) -> None:
         "--min-brix",
         "21",
     )
-    cli.ok("contract", "activate", "ST-CH-2026")
+    cli.ok("contract", "activate", "ST-CH-2023")
     view = cli.ok(
         "contract",
         "deliver",
-        "ST-CH-2026",
+        "ST-CH-2023",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
         "--gross-kg",
         "3000",
         "--tare-kg",
@@ -130,9 +130,9 @@ def test_below_spec_without_discount_cannot_accept(cli: Cli) -> None:
 
 def test_over_delivery_ceiling_and_allow_over(cli: Cli) -> None:
     seed(cli)
-    first = deliver(cli, "2026-09-20", "10000")
+    first = deliver(cli, "2023-09-20", "10000")
     cli.ok("contract", "accept", str(first))
-    second = deliver(cli, "2026-09-25", "1500")
+    second = deliver(cli, "2023-09-25", "1500")
     err = cli.fails(1, "contract", "accept", str(second))
     assert "11000" in err["message"] and "allow-over" in err["message"]
     view = cli.ok("contract", "accept", str(second), "--allow-over")["contract"]
@@ -146,9 +146,9 @@ def test_window_and_weight_validation(cli: Cli) -> None:
         2,
         "contract",
         "deliver",
-        "HS-CAB-2026",
+        "HS-CAB-2023",
         "--on",
-        "2026-08-20",
+        "2023-08-20",
         "--gross-kg",
         "3000",
         "--tare-kg",
@@ -161,9 +161,9 @@ def test_window_and_weight_validation(cli: Cli) -> None:
         2,
         "contract",
         "deliver",
-        "HS-CAB-2026",
+        "HS-CAB-2023",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
         "--gross-kg",
         "3000",
         "--tare-kg",
@@ -175,9 +175,9 @@ def test_window_and_weight_validation(cli: Cli) -> None:
         2,
         "contract",
         "deliver",
-        "HS-CAB-2026",
+        "HS-CAB-2023",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
         "--gross-kg",
         "1000",
         "--tare-kg",
@@ -186,28 +186,28 @@ def test_window_and_weight_validation(cli: Cli) -> None:
         "24",
     )
     assert "tare must be less than gross" in err["message"]
-    no_brix = deliver(cli, "2026-09-21", "1000", None)
+    no_brix = deliver(cli, "2023-09-21", "1000", None)
     err = cli.fails(2, "contract", "accept", str(no_brix))
     assert "prices on Brix" in err["message"]
 
 
 def test_contract_lifecycle_guards(cli: Cli) -> None:
     seed(cli)
-    cli.fails(1, "contract", "activate", "HS-CAB-2026")
+    cli.fails(1, "contract", "activate", "HS-CAB-2023")
     err = cli.fails(1, "grower", "deactivate", "HILLSIDE")
     assert "active contracts" in err["message"]
-    first = deliver(cli, "2026-09-20", "2000")
+    first = deliver(cli, "2023-09-20", "2000")
     cli.ok("contract", "accept", str(first))
-    err = cli.fails(1, "contract", "cancel", "HS-CAB-2026")
+    err = cli.fails(1, "contract", "cancel", "HS-CAB-2023")
     assert "close it instead" in err["message"]
-    cli.ok("contract", "close", "HS-CAB-2026")
+    cli.ok("contract", "close", "HS-CAB-2023")
     cli.fails(
         1,
         "contract",
         "deliver",
-        "HS-CAB-2026",
+        "HS-CAB-2023",
         "--on",
-        "2026-09-22",
+        "2023-09-22",
         "--gross-kg",
         "3000",
         "--tare-kg",
@@ -226,7 +226,7 @@ def test_contract_lifecycle_guards(cli: Cli) -> None:
         "--variety",
         "Chardonnay",
         "--season",
-        "2027",
+        "2024",
         "--target-kg",
         "1000",
         "--price-per-kg",
@@ -250,7 +250,7 @@ def test_contract_validation(cli: Cli) -> None:
         "--variety",
         "Chardonnay",
         "--season",
-        "2026",
+        "2023",
         "--target-kg",
         "1000",
         "--price-per-kg",
@@ -271,7 +271,7 @@ def test_contract_validation(cli: Cli) -> None:
         "--variety",
         "Chardonnay",
         "--season",
-        "2026",
+        "2023",
         "--target-kg",
         "1000",
         "--price-per-kg",
@@ -284,42 +284,42 @@ def test_contract_validation(cli: Cli) -> None:
 
 def test_season_report_shortfall_and_payables(cli: Cli) -> None:
     seed(cli)
-    first = deliver(cli, "2026-09-20", "6000")
+    first = deliver(cli, "2023-09-20", "6000")
     cli.ok("contract", "accept", str(first))
     cli.ok("grower", "add", "RIVER", "--name", "Riverbend")
     cli.ok(
         "contract",
         "add",
-        "RB-CH-2026",
+        "RB-CH-2023",
         "--grower",
         "RIVER",
         "--variety",
         "Chardonnay",
         "--season",
-        "2026",
+        "2023",
         "--target-kg",
         "4000",
         "--price-per-kg",
         "0.80",
     )
-    cli.ok("contract", "activate", "RB-CH-2026")
+    cli.ok("contract", "activate", "RB-CH-2023")
     view = cli.ok(
         "contract",
         "deliver",
-        "RB-CH-2026",
+        "RB-CH-2023",
         "--on",
-        "2026-09-15",
+        "2023-09-15",
         "--gross-kg",
         "5000",
         "--tare-kg",
         "1000",
     )["contract"]
     cli.ok("contract", "accept", str(view["delivery_id"]))
-    report = cli.ok("contract", "report", "--season", "2026")
-    assert report["shortfalls"] == ["HS-CAB-2026"]
+    report = cli.ok("contract", "report", "--season", "2023")
+    assert report["shortfalls"] == ["HS-CAB-2023"]
     assert report["total_payable_cents"] == 6000 * 120 + 4000 * 80
     growers = {g["grower_code"]: g for g in report["by_grower"]}
     assert growers["HILLSIDE"]["payable"] == "$7,200.00"
     listing = cli.ok("contract", "list", "--grower", "RIVER")["contracts"]
-    assert [c["code"] for c in listing] == ["RB-CH-2026"]
+    assert [c["code"] for c in listing] == ["RB-CH-2023"]
     assert cli.ok("grower", "list")["growers"]

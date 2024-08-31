@@ -27,13 +27,13 @@ def seed(cli: Cli) -> None:
             ["lot", "add", "L26-CHA"],
             {
                 "name": "North Chardonnay",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": "white",
                 "variety": "Chardonnay",
                 "status": "ageing",
                 "volume_l": "2000",
                 "vessel": "T1",
-                "started_on": "2026-09-22",
+                "started_on": "2023-09-22",
             },
         )
     )
@@ -42,13 +42,13 @@ def seed(cli: Cli) -> None:
             ["lot", "add", "L26-BAR"],
             {
                 "name": "Barrel Chardonnay",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": "white",
                 "variety": "Chardonnay",
                 "status": "ageing",
                 "volume_l": "225",
                 "vessel": "B1",
-                "started_on": "2026-09-22",
+                "started_on": "2023-09-22",
             },
         )
     )
@@ -57,11 +57,11 @@ def seed(cli: Cli) -> None:
             ["lot", "add", "L26-MUST"],
             {
                 "name": "Fresh Must",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": "white",
                 "status": "must",
                 "volume_l": "500",
-                "started_on": "2026-09-22",
+                "started_on": "2023-09-22",
             },
         )
     )
@@ -72,7 +72,7 @@ def plan(cli: Cli, code: str = "LP1", **flags: str | None) -> dict[str, Any]:
         "lot": "L26-CHA",
         "lees_kind": "fine",
         "style": "sur_lie_white",
-        "planned_on": "2026-01-05",
+        "planned_on": "2023-01-05",
     }
     merged.update(flags)
     return cli.ok(*argv(["lees", "programme", "plan", code], merged))["programme"]
@@ -85,7 +85,7 @@ def plan_fails(
         "lot": "L26-CHA",
         "lees_kind": "fine",
         "style": "sur_lie_white",
-        "planned_on": "2026-01-05",
+        "planned_on": "2023-01-05",
     }
     merged.update(flags)
     return cli.fails(expected, *argv(["lees", "programme", "plan", code], merged))
@@ -96,7 +96,7 @@ def start(cli: Cli, code: str = "LP1", **flags: str | None) -> dict[str, Any]:
         "lees_volume_l": "80",
         "lees_depth_mm": "120",
         "free_so2_mg_l": "25",
-        "on": "2026-01-10",
+        "on": "2023-01-10",
     }
     merged.update(flags)
     return cli.ok(*argv(["lees", "programme", "start", code], merged))["programme"]
@@ -111,7 +111,7 @@ def stir(cli: Cli, code: str = "LS1", **flags: str | None) -> dict[str, Any]:
         "turbidity_ntu": "180",
         "temp_c": "13",
         "free_so2_mg_l": "22",
-        "on": "2026-01-24",
+        "on": "2023-01-24",
     }
     merged.update(flags)
     return cli.ok(*argv(["lees", "stirring", "add", code], merged))["stirring"]
@@ -165,7 +165,7 @@ def test_start_stir_schedule_and_pause(cli: Cli) -> None:
                 "method": "batonnage_rod",
                 "minutes": "10",
                 "aroma": "clean",
-                "on": "2026-01-10",
+                "on": "2023-01-10",
             },
         ),
     )
@@ -174,16 +174,16 @@ def test_start_stir_schedule_and_pause(cli: Cli) -> None:
         2,
         *argv(
             ["lees", "programme", "start", "LP1"],
-            {"lees_volume_l": "400", "on": "2026-01-10"},
+            {"lees_volume_l": "400", "on": "2023-01-10"},
         ),
     )
     view = start(cli)
     assert view["status"] == "active"
     assert view["initial_volume_l"] == "2000"
     assert view["lees_volume_pct"] == 4.0
-    assert view["next_stir_due_on"] == "2026-01-24"
+    assert view["next_stir_due_on"] == "2023-01-24"
     assert view["autolysis_slowed_by_so2"] is False
-    cli.fails(1, "lees", "programme", "start", "LP1", "--on", "2026-01-11")
+    cli.fails(1, "lees", "programme", "start", "LP1", "--on", "2023-01-11")
     # Barrel methods in a tank, implausible duration, undescribed
     # reductive aroma.
     cli.fails(
@@ -195,7 +195,7 @@ def test_start_stir_schedule_and_pause(cli: Cli) -> None:
                 "method": "barrel_roll",
                 "minutes": "10",
                 "aroma": "clean",
-                "on": "2026-01-24",
+                "on": "2023-01-24",
             },
         ),
     )
@@ -208,7 +208,7 @@ def test_start_stir_schedule_and_pause(cli: Cli) -> None:
                 "method": "batonnage_rod",
                 "minutes": "300",
                 "aroma": "clean",
-                "on": "2026-01-24",
+                "on": "2023-01-24",
             },
         ),
     )
@@ -221,19 +221,19 @@ def test_start_stir_schedule_and_pause(cli: Cli) -> None:
                 "method": "batonnage_rod",
                 "minutes": "10",
                 "aroma": "reductive",
-                "on": "2026-01-24",
+                "on": "2023-01-24",
             },
         ),
     )
     view = stir(cli)
     assert view["gap_days"] == 14
     assert view["overdue_gap"] is False
-    assert view["programme"]["next_stir_due_on"] == "2026-02-07"
+    assert view["programme"]["next_stir_due_on"] == "2023-02-07"
     # A late stirring flags the gap it left.
     late = stir(
         cli,
         "LS2",
-        on="2026-03-15",
+        on="2023-03-15",
         aroma="reductive",
         aroma_note="struck match, clears with air",
     )
@@ -249,7 +249,7 @@ def test_start_stir_schedule_and_pause(cli: Cli) -> None:
                 "method": "batonnage_rod",
                 "minutes": "10",
                 "aroma": "clean",
-                "on": "2026-03-01",
+                "on": "2023-03-01",
             },
         ),
     )
@@ -276,7 +276,7 @@ def test_start_stir_schedule_and_pause(cli: Cli) -> None:
                 "method": "batonnage_rod",
                 "minutes": "10",
                 "aroma": "clean",
-                "on": "2026-03-20",
+                "on": "2023-03-20",
             },
         ),
     )
@@ -284,7 +284,7 @@ def test_start_stir_schedule_and_pause(cli: Cli) -> None:
     assert resumed["status"] == "active"
     cli.fails(1, "lees", "programme", "resume", "LP1")
     overdue = cli.ok(
-        "lees", "programme", "list", "--overdue-only", "--as-of", "2026-04-01"
+        "lees", "programme", "list", "--overdue-only", "--as-of", "2023-04-01"
     )["programmes"]
     assert [p["code"] for p in overdue] == ["LP1"]
     assert overdue[0]["stir_overdue_days"] > 30
@@ -294,7 +294,7 @@ def test_assessment_risk_and_autolysis(cli: Cli) -> None:
     seed(cli)
     plan(cli)
     start(cli, free_so2_mg_l="60")
-    shown = cli.ok("lees", "programme", "show", "LP1", "--as-of", "2026-07-10")[
+    shown = cli.ok("lees", "programme", "show", "LP1", "--as-of", "2023-07-10")[
         "programme"
     ]
     assert shown["autolysis_slowed_by_so2"] is True
@@ -314,7 +314,7 @@ def test_assessment_risk_and_autolysis(cli: Cli) -> None:
                 "turbidity_ntu": "90",
                 "temp_c": "13",
                 "dissolved_o2_mg_l": "0.4",
-                "on": "2026-01-26",
+                "on": "2023-01-26",
             },
         )
     )["assessment"]
@@ -329,7 +329,7 @@ def test_assessment_risk_and_autolysis(cli: Cli) -> None:
                 "programme": "LP1",
                 "free_so2_mg_l": "24",
                 "reductive_score": "0",
-                "on": "2026-01-26",
+                "on": "2023-01-26",
             },
         ),
     )
@@ -342,7 +342,7 @@ def test_assessment_risk_and_autolysis(cli: Cli) -> None:
                 "free_so2_mg_l": "4",
                 "reductive_score": "5",
                 "temp_c": "21",
-                "on": "2026-04-01",
+                "on": "2023-04-01",
             },
         )
     )["assessment"]
@@ -357,7 +357,7 @@ def test_assessment_risk_and_autolysis(cli: Cli) -> None:
                 "free_so2_mg_l": "8",
                 "reductive_score": "1",
                 "temp_c": "13",
-                "on": "2026-02-20",
+                "on": "2023-02-20",
             },
         )
     )["assessment"]
@@ -388,7 +388,7 @@ def test_racking_accounting_and_completion(cli: Cli) -> None:
                 "programme": "LP1",
                 "recovered_l": "1990",
                 "lees_loss_l": "50",
-                "on": "2026-02-01",
+                "on": "2023-02-01",
             },
         ),
     )
@@ -400,7 +400,7 @@ def test_racking_accounting_and_completion(cli: Cli) -> None:
                 "programme": "LP1",
                 "recovered_l": "1400",
                 "lees_loss_l": "50",
-                "on": "2026-02-01",
+                "on": "2023-02-01",
             },
         ),
     )
@@ -412,7 +412,7 @@ def test_racking_accounting_and_completion(cli: Cli) -> None:
                 "programme": "LP1",
                 "recovered_l": "1920",
                 "lees_loss_l": "70",
-                "on": "2026-02-15",
+                "on": "2023-02-15",
             },
         ),
     )
@@ -424,7 +424,7 @@ def test_racking_accounting_and_completion(cli: Cli) -> None:
                 "recovered_l": "1950",
                 "lees_loss_l": "40",
                 "so2_added_mg_l": "10",
-                "on": "2026-03-01",
+                "on": "2023-03-01",
             },
         )
     )
@@ -443,7 +443,7 @@ def test_racking_accounting_and_completion(cli: Cli) -> None:
                 "recovered_l": "1900",
                 "lees_loss_l": "45",
                 "destination_vessel": "B1",
-                "on": "2026-10-15",
+                "on": "2023-10-15",
             },
         ),
     )
@@ -456,7 +456,7 @@ def test_racking_accounting_and_completion(cli: Cli) -> None:
                 "lees_loss_l": "45",
                 "destination_vessel": "T2",
                 "so2_added_mg_l": "15",
-                "on": "2026-10-15",
+                "on": "2023-10-15",
             },
         )
     )
@@ -483,7 +483,7 @@ def test_racking_accounting_and_completion(cli: Cli) -> None:
                 "method": "batonnage_rod",
                 "minutes": "10",
                 "aroma": "clean",
-                "on": "2026-10-20",
+                "on": "2023-10-20",
             },
         ),
     )
@@ -494,8 +494,8 @@ def test_abandon_and_report(cli: Cli) -> None:
     seed(cli)
     plan(cli)
     start(cli)
-    plan(cli, "LP2", lot="L26-BAR", style="barrel_fermented", planned_on="2026-01-05")
-    start(cli, "LP2", lees_volume_l="10", on="2026-01-10")
+    plan(cli, "LP2", lot="L26-BAR", style="barrel_fermented", planned_on="2023-01-05")
+    start(cli, "LP2", lees_volume_l="10", on="2023-01-10")
     stir(
         cli,
         "LSB1",
@@ -503,7 +503,7 @@ def test_abandon_and_report(cli: Cli) -> None:
         method="barrel_roll",
         minutes="5",
         aroma="clean",
-        on="2026-01-17",
+        on="2023-01-17",
     )
     # Pump-over in a barrel is refused.
     cli.fails(
@@ -515,7 +515,7 @@ def test_abandon_and_report(cli: Cli) -> None:
                 "method": "pump_over",
                 "minutes": "30",
                 "aroma": "clean",
-                "on": "2026-01-24",
+                "on": "2023-01-24",
             },
         ),
     )
@@ -527,13 +527,13 @@ def test_abandon_and_report(cli: Cli) -> None:
         "--reason",
         "barrel sold with wine",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )["programme"]
     assert abandoned["status"] == "abandoned"
     # Abandoning frees the lot for a new programme.
     again = plan(cli, "LP3", lot="L26-BAR", style="barrel_fermented")
     assert again["status"] == "planned"
-    report = cli.ok("lees", "report", "--as-of", "2026-05-01")
+    report = cli.ok("lees", "report", "--as-of", "2023-05-01")
     assert report["programmes"] == 3
     assert report["programmes_by_status"]["active"] == 1
     assert report["programmes_by_status"]["abandoned"] == 1
@@ -544,7 +544,7 @@ def test_abandon_and_report(cli: Cli) -> None:
     assert report["months_on_lees_distribution"]["3_to_6"] == 1
     assert report["stirrings_by_method"]["barrel_roll"] == 1
     assert report["total_lees_loss_l"] == "0"
-    shown = cli.ok("lees", "programme", "show", "LP1", "--as-of", "2026-05-01")
+    shown = cli.ok("lees", "programme", "show", "LP1", "--as-of", "2023-05-01")
     assert shown["programme"]["reductive_risk"] in (
         "watch",
         "reductive_risk",

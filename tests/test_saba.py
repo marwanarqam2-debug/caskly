@@ -23,12 +23,12 @@ def flags(**over: str) -> dict[str, str]:
         "--block": "NORTH",
         "--variety": "Chardonnay",
         "--vessel": "T1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--colour": "white",
         "--must-volume-l": "700",
         "--start-brix": "21",
         "--target-brix": "70",
-        "--on": "2026-09-20",
+        "--on": "2023-09-20",
     }
     base.update(over)
     return base
@@ -54,7 +54,7 @@ def finish_flags(**over: str) -> dict[str, str]:
         "--final-brix": "69",
         "--va-g-l": "0.2",
         "--final-volume-l": "205",
-        "--on": "2026-09-21",
+        "--on": "2023-09-21",
     }
     base.update(over)
     return base
@@ -91,7 +91,7 @@ def test_happy_path_white(cli: Cli) -> None:
         "--volume-l",
         "380",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )
     lot = cli.ok(
         "saba",
@@ -104,7 +104,7 @@ def test_happy_path_white(cli: Cli) -> None:
         "--volume-l",
         "235",
         "--on",
-        "2026-09-21",
+        "2023-09-21",
     )["lot"]
     assert lot["latest_brix"] == "62"
     assert lot["current_volume_l"] == "235"
@@ -165,15 +165,15 @@ def test_finish_gates(cli: Cli) -> None:
     assert lot["status"] == "finished"
     assert lot["override_reason"] == ("kettle skimmed for the kitchen, recorded")
     cli.fails(1, "saba", "discard", "SB1", "--reason", "too late")
-    cli.fails(1, "saba", "read", "SB1", "--brix", "70", "--on", "2026-09-22")
+    cli.fails(1, "saba", "read", "SB1", "--brix", "70", "--on", "2023-09-22")
 
 
 def test_reading_flags_and_duplicates(cli: Cli) -> None:
     start(cli)
-    cli.fails(2, "saba", "read", "SB1", "--on", "2026-09-20")
-    cli.fails(2, "saba", "read", "SB1", "--brix", "30", "--on", "2026-09-19")
+    cli.fails(2, "saba", "read", "SB1", "--on", "2023-09-20")
+    cli.fails(2, "saba", "read", "SB1", "--brix", "30", "--on", "2023-09-19")
     # Volume past the must that went in.
-    cli.fails(2, "saba", "read", "SB1", "--volume-l", "800", "--on", "2026-09-20")
+    cli.fails(2, "saba", "read", "SB1", "--volume-l", "800", "--on", "2023-09-20")
     cli.ok(
         "saba",
         "read",
@@ -183,9 +183,9 @@ def test_reading_flags_and_duplicates(cli: Cli) -> None:
         "--volume-l",
         "380",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )
-    cli.fails(1, "saba", "read", "SB1", "--brix", "41", "--on", "2026-09-20")
+    cli.fails(1, "saba", "read", "SB1", "--brix", "41", "--on", "2023-09-20")
     lot = cli.ok(
         "saba",
         "read",
@@ -197,7 +197,7 @@ def test_reading_flags_and_duplicates(cli: Cli) -> None:
         "--volume-l",
         "400",
         "--on",
-        "2026-09-21",
+        "2023-09-21",
     )["lot"]
     # Scorched, Brix falling and volume rising all flag.
     assert lot["scorch_readings"] == 1
@@ -212,13 +212,13 @@ def test_list_report_and_discard(cli: Cli) -> None:
         "SB2",
         **{"--variety": "Cabernet Sauvignon", "--colour": "red", "--vessel": "T2"},
     )
-    cli.ok("saba", "read", "SB2", "--temperature-c", "108", "--on", "2026-09-20")
+    cli.ok("saba", "read", "SB2", "--temperature-c", "108", "--on", "2023-09-20")
     finish(cli)
     lots = cli.ok("saba", "list", "--status", "cooking")["lots"]
     assert [lot["code"] for lot in lots] == ["SB2"]
     lots = cli.ok("saba", "list", "--colour", "white")["lots"]
     assert [lot["code"] for lot in lots] == ["SB1"]
-    report = cli.ok("saba", "report", "--as-of", "2026-09-22")
+    report = cli.ok("saba", "report", "--as-of", "2023-09-22")
     assert report["lots"] == 2
     assert report["finished"] == 1
     assert report["finished_by_colour"]["white"] == 1

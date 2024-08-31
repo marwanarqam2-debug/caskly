@@ -24,7 +24,7 @@ def seed_batch(cli: Cli, code: str = "NB-26-CAB", quantity: str = "1000") -> Non
         "--source-block",
         "NORTH",
         "--on",
-        "2026-07-01",
+        "2023-07-01",
     )
 
 
@@ -35,11 +35,11 @@ def test_grafted_batch_full_lifecycle(cli: Cli) -> None:
     assert shown["source_block_code"] == "NORTH"
     # grafted batches must calluse before planting out
     cli.fails(1, "nursery", "plant", "NB-26-CAB", "--struck", "800")
-    cli.ok("nursery", "calluse", "NB-26-CAB", "--on", "2026-07-20")
+    cli.ok("nursery", "calluse", "NB-26-CAB", "--on", "2023-07-20")
     # struck cannot exceed started
     cli.fails(2, "nursery", "plant", "NB-26-CAB", "--struck", "1001")
     planted = cli.ok(
-        "nursery", "plant", "NB-26-CAB", "--struck", "820", "--on", "2026-08-15"
+        "nursery", "plant", "NB-26-CAB", "--struck", "820", "--on", "2023-08-15"
     )["batch"]
     assert planted["take_pct"] == 82.0
     cli.ok("nursery", "grow", "NB-26-CAB")
@@ -67,7 +67,7 @@ def test_grafted_batch_full_lifecycle(cli: Cli) -> None:
         "--culled",
         "60",
         "--on",
-        "2027-06-01",
+        "2024-06-01",
     )["batch"]
     assert graded["graded_total"] == 760
     assert graded["remaining_total"] == 760
@@ -91,7 +91,7 @@ def test_grafted_batch_full_lifecycle(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2027-06-10",
+        "2024-06-10",
     )["batch"]
     assert part["status"] == "graded"
     assert part["remaining_first"] == 240
@@ -105,7 +105,7 @@ def test_grafted_batch_full_lifecycle(cli: Cli) -> None:
         "--destination",
         "Neighbour estate",
         "--on",
-        "2027-06-12",
+        "2024-06-12",
     )
     done = cli.ok(
         "nursery",
@@ -118,7 +118,7 @@ def test_grafted_batch_full_lifecycle(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2027-06-12",
+        "2024-06-12",
     )["batch"]
     assert done["status"] == "dispatched"
     assert done["remaining_total"] == 0
@@ -162,7 +162,7 @@ def test_own_rooted_skips_callusing_and_rootstock_rules(cli: Cli) -> None:
         "--quantity",
         "500",
         "--on",
-        "2026-07-01",
+        "2023-07-01",
     )
     cli.fails(1, "nursery", "calluse", "NB-CHA")
     planted = cli.ok("nursery", "plant", "NB-CHA", "--struck", "200")["batch"]
@@ -179,7 +179,7 @@ def test_dispatch_and_grading_guards(cli: Cli) -> None:
     )
     cli.ok("nursery", "calluse", "NB-26-CAB")
     cli.ok("nursery", "plant", "NB-26-CAB", "--struck", "900")
-    cli.ok("nursery", "grade", "NB-26-CAB", "--first", "800", "--on", "2027-06-01")
+    cli.ok("nursery", "grade", "NB-26-CAB", "--first", "800", "--on", "2024-06-01")
     # dispatch needs somewhere to go, and not before grading
     cli.fails(2, "nursery", "dispatch", "NB-26-CAB", "--quantity", "10")
     cli.fails(
@@ -192,7 +192,7 @@ def test_dispatch_and_grading_guards(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2027-05-01",
+        "2024-05-01",
     )
     cli.fails(2, "nursery", "show", "NOPE")
     cli.fails(
@@ -222,7 +222,7 @@ def test_fail_close_and_report(cli: Cli) -> None:
         "--quantity",
         "500",
         "--on",
-        "2026-07-02",
+        "2023-07-02",
     )
     cli.ok("nursery", "plant", "NB-CHA", "--struck", "450")
     cli.ok(

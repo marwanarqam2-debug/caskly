@@ -28,7 +28,7 @@ def add_feature(cli: Cli, code: str = "ER1", **extra: str) -> dict:
         "--area-ha",
         "0.8",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     ]
     for flag, value in extra.items():
         argv += [f"--{flag.replace('_', '-')}", value]
@@ -54,7 +54,7 @@ def assess(cli: Cli, code: str = "EA1", **extra: str) -> dict:
         "--p-factor",
         "0.6",
         "--on",
-        "2026-03-05",
+        "2023-03-05",
     ]
     for flag, value in extra.items():
         argv += [f"--{flag.replace('_', '-')}", value]
@@ -177,7 +177,7 @@ def test_rusle_maths_and_factor_domains(cli: Cli) -> None:
         "--p-factor",
         "0.6",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     highs = cli.ok("erosion", "feature", "list", "--min-risk", "high")
     assert [f["code"] for f in highs["features"]] == ["ER1"]
@@ -202,16 +202,16 @@ def test_works_and_evidence_gated_close(cli: Cli) -> None:
         "--budget",
         "2500",
         "--due",
-        "2026-04-01",
+        "2023-04-01",
         "--on",
-        "2026-03-10",
+        "2023-03-10",
     )["work"]
     assert work["budget"] == "$2,500.00"
-    report = cli.ok("erosion", "report", "--as-of", "2026-05-01")
+    report = cli.ok("erosion", "report", "--as-of", "2023-05-01")
     assert report["overdue_works"][0]["code"] == "EW1"
     assert report["unaddressed_high_risk"] == []
     done = cli.ok(
-        "erosion", "work", "done", "EW1", "--actual-cost", "2700", "--on", "2026-04-20"
+        "erosion", "work", "done", "EW1", "--actual-cost", "2700", "--on", "2023-04-20"
     )["work"]
     assert done["variance"] == "$200.00"
     cli.fails(1, "erosion", "work", "done", "EW1")
@@ -222,7 +222,7 @@ def test_works_and_evidence_gated_close(cli: Cli) -> None:
     ]
     assert moved["status"] == "remediated"
     # Reassess with cover crop in place: C drops, risk tolerable.
-    after = assess(cli, "EA2", c_factor="0.03", p_factor="0.5", on="2026-09-01")
+    after = assess(cli, "EA2", c_factor="0.03", p_factor="0.5", on="2023-09-01")
     assert after["soil_loss_t_ha_yr"] == "2.63"
     assert after["risk"] == "tolerable"
     closed = cli.ok("erosion", "feature", "status", "ER1", "--status", "closed")[
@@ -261,7 +261,7 @@ def test_close_override_and_report(cli: Cli) -> None:
     add_feature(cli)
     add_feature(cli, "ER2", kind="blocked_drain", area_ha="0.1")
     assess(cli)
-    report = cli.ok("erosion", "report", "--as-of", "2026-03-10")
+    report = cli.ok("erosion", "report", "--as-of", "2023-03-10")
     assert report["open_features"] == 2
     assert report["features_by_risk"] == {"high": 1, "unassessed": 1}
     assert report["estimated_annual_soil_loss_t"] == "16.8"
@@ -286,6 +286,6 @@ def test_close_override_and_report(cli: Cli) -> None:
         "feature"
     ]
     assert reopened["close_override"] == ""
-    code, out, _err = cli.run("erosion", "report", "--as-of", "2026-03-10")
+    code, out, _err = cli.run("erosion", "report", "--as-of", "2023-03-10")
     assert code == 0
     assert "open features" in out

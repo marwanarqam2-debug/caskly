@@ -23,7 +23,7 @@ def test_piece_pay_capped_by_pick_weight(cli: Cli) -> None:
         "--planting",
         "1",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
         "--kg",
         "1000",
         "--brix",
@@ -37,7 +37,7 @@ def test_piece_pay_capped_by_pick_weight(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
         "--start",
         "06:00",
         "--end",
@@ -84,7 +84,7 @@ def test_piece_pay_capped_by_pick_weight(cli: Cli) -> None:
         "pay",
         str(shift["id"]),
         "--on",
-        "2026-09-25",
+        "2023-09-25",
         "--reference",
         "PAY-101",
     )["shift"]
@@ -95,7 +95,7 @@ def test_piece_pay_capped_by_pick_weight(cli: Cli) -> None:
         "pay",
         str(shift["id"]),
         "--on",
-        "2026-09-26",
+        "2023-09-26",
         "--reference",
         "PAY-102",
     )
@@ -110,7 +110,7 @@ def test_mixed_pay_takes_the_greater(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-09-21",
+        "2023-09-21",
         "--start",
         "06:00",
         "--end",
@@ -160,7 +160,7 @@ def test_shift_guards(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-09-22",
+        "2023-09-22",
         "--start",
         "06:00",
         "--end",
@@ -178,7 +178,7 @@ def test_shift_guards(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-09-22",
+        "2023-09-22",
         "--start",
         "11:00",
         "--end",
@@ -197,7 +197,7 @@ def test_shift_guards(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-09-23",
+        "2023-09-23",
         "--start",
         "12:00",
         "--end",
@@ -213,7 +213,7 @@ def test_shift_guards(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-09-23",
+        "2023-09-23",
         "--start",
         "06:00",
         "--end",
@@ -234,7 +234,7 @@ def test_shift_guards(cli: Cli) -> None:
 
 def test_member_leave_and_report(cli: Cli) -> None:
     seed_crew(cli)
-    for day, kg in (("2026-09-20", "500"), ("2026-09-21", "700")):
+    for day, kg in (("2023-09-20", "500"), ("2023-09-21", "700")):
         shift = cli.ok(
             "crew",
             "shift",
@@ -254,7 +254,7 @@ def test_member_leave_and_report(cli: Cli) -> None:
         )["shift"]
         cli.ok("crew", "entry", str(shift["id"]), "--member", "Ana", "--kg", kg)
         cli.ok("crew", "close", str(shift["id"]))
-    report = cli.ok("crew", "report", "--season", "2026", "--min-hourly", "20")
+    report = cli.ok("crew", "report", "--season", "2023", "--min-hourly", "20")
     assert report["shifts"] == 2
     assert report["total_kg"] == "1200"
     assert report["total_gross"] == "$240.00"
@@ -267,7 +267,7 @@ def test_member_leave_and_report(cli: Cli) -> None:
     assert len(report["below_floor"]) == 2
     crew = cli.ok("crew", "show", "ALPHA")["crew"]
     ben_id = next(m["id"] for m in crew["members"] if m["name"] == "Ben")
-    cli.ok("crew", "leave", str(ben_id), "--on", "2026-10-01")
+    cli.ok("crew", "leave", str(ben_id), "--on", "2023-10-01")
     cli.fails(1, "crew", "leave", str(ben_id))
     listing = cli.ok("crew", "shifts", "--status", "closed")["shifts"]
     assert len(listing) == 2

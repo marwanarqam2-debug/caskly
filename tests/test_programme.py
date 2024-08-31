@@ -13,15 +13,15 @@ def _programme(cli: Cli, code: str = "PROG-26") -> dict:
         "--block",
         "NORTH",
         "--season",
-        "2026",
+        "2023",
         "--expected-harvest",
-        "2026-09-20",
+        "2023-09-20",
     )["programme"]
 
 
 def _step(cli: Cli, code: str = "PROG-26", **over: str) -> dict:
     args = {
-        "--on": "2026-04-10",
+        "--on": "2023-04-10",
         "--stage": "budburst",
         "--product": "SulfurFlow",
         "--active-ingredient": "sulfur",
@@ -40,15 +40,15 @@ def test_steps_clearance_and_rotation_warning(cli: Cli) -> None:
     prog = _step(cli)
     assert prog["step_count"] == 1
     step = prog["steps"][0]
-    assert step["clearance_on"] == "2026-04-17"
+    assert step["clearance_on"] == "2023-04-17"
     assert step["clears_harvest"] is True
     assert step["rate_l_per_ha"] == "3.5"
-    prog = _step(cli, **{"--on": "2026-05-01", "--stage": "shoot_growth"})
+    prog = _step(cli, **{"--on": "2023-05-01", "--stage": "shoot_growth"})
     assert any("rotate chemistry" in w for w in prog["warnings"])
     prog = _step(
         cli,
         **{
-            "--on": "2026-06-01",
+            "--on": "2023-06-01",
             "--stage": "flowering",
             "--product": "CopperGuard",
             "--active-ingredient": "copper hydroxide",
@@ -68,7 +68,7 @@ def test_step_withholding_must_clear_harvest(cli: Cli) -> None:
         "step",
         "PROG-26",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
         "--stage",
         "ripening",
         "--product",
@@ -83,7 +83,7 @@ def test_step_withholding_must_clear_harvest(cli: Cli) -> None:
         "step",
         "PROG-26",
         "--on",
-        "2026-10-01",
+        "2023-10-01",
         "--stage",
         "harvest",
         "--product",
@@ -99,9 +99,9 @@ def test_step_withholding_must_clear_harvest(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--season",
-        "2026",
+        "2023",
         "--expected-harvest",
-        "2027-09-20",
+        "2024-09-20",
     )
 
 
@@ -112,7 +112,7 @@ def test_activate_creates_planned_sprays_once(cli: Cli) -> None:
     _step(
         cli,
         **{
-            "--on": "2026-06-01",
+            "--on": "2023-06-01",
             "--stage": "flowering",
             "--product": "CopperGuard",
             "--active-ingredient": "copper hydroxide",
@@ -132,7 +132,7 @@ def test_activate_creates_planned_sprays_once(cli: Cli) -> None:
         "step",
         "PROG-26",
         "--on",
-        "2026-07-01",
+        "2023-07-01",
         "--stage",
         "fruit_set",
         "--product",
@@ -151,7 +151,7 @@ def test_activation_duplicate_rolls_back(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-04-10",
+        "2023-04-10",
         "--product",
         "SulfurFlow",
         "--withholding-days",
@@ -188,7 +188,7 @@ def test_duplicate_step_and_report(cli: Cli) -> None:
         "step",
         "PROG-26",
         "--on",
-        "2026-04-10",
+        "2023-04-10",
         "--stage",
         "budburst",
         "--product",
@@ -197,7 +197,7 @@ def test_duplicate_step_and_report(cli: Cli) -> None:
         "7",
     )
     cli.ok("programme", "activate", "PROG-26")
-    report = cli.ok("programme", "report", "--season", "2026")
+    report = cli.ok("programme", "report", "--season", "2023")
     assert report["programmes"][0]["sprays_by_status"] == {"planned": 1}
     assert report["blocks_without_active_programme"] == ["SOUTH"]
     cli.fails(2, "programme", "show", "NOPE")

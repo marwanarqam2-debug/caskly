@@ -35,7 +35,7 @@ def pick(cli: Cli, kg: str = "6000") -> int:
         "--planting",
         "1",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
         "--kg",
         kg,
     )
@@ -48,7 +48,7 @@ def load(
     pick_id: int,
     kg: str = "4000",
     start: str = "6",
-    on: str = "2026-09-20",
+    on: str = "2023-09-20",
 ) -> dict[str, Any]:
     return cli.ok(
         "pressing",
@@ -188,7 +188,7 @@ def test_load_guards(cli: Cli) -> None:
         "--fruit-kg",
         "1000",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
         "--start-hour",
         "7",
     )

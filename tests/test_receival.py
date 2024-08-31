@@ -21,7 +21,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "day-add",
         "DAY1",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
         "--capacity-t",
         "60",
         "--hourly-t",
@@ -109,7 +109,7 @@ def test_load_lifecycle_and_delay(cli: Cli) -> None:
         "--to",
         "arrived",
         "--at",
-        "2026-09-10T07:05:00",
+        "2023-09-10T07:05:00",
     )
     # Tare past gross is refused.
     cli.fails(
@@ -149,7 +149,7 @@ def test_load_lifecycle_and_delay(cli: Cli) -> None:
         "--to",
         "tipped",
         "--at",
-        "2026-09-10T11:35:00",
+        "2023-09-10T11:35:00",
     )
     assert out["booking"]["queue_delay_minutes"] == 270
     assert "long-queue-delay" in out["booking"]["flags"]
@@ -177,7 +177,7 @@ def test_report_forecast_by_block(cli: Cli) -> None:
             "--to",
             "arrived",
             "--at",
-            "2026-09-10T07:00:00",
+            "2023-09-10T07:00:00",
         )
         cli.ok(
             "receival",
@@ -199,9 +199,9 @@ def test_report_forecast_by_block(cli: Cli) -> None:
             "--to",
             "tipped",
             "--at",
-            "2026-09-10T08:00:00",
+            "2023-09-10T08:00:00",
         )
-    report = cli.ok("receival", "report", "--season", "2026")
+    report = cli.ok("receival", "report", "--season", "2023")
     assert report["net_t"] == "20"
     assert report["forecast_by_block"]["NORTH"]["variance_pct"] == 10.0
     assert report["forecast_by_block"]["SOUTH"]["variance_pct"] == -10.0

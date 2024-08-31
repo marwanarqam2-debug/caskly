@@ -26,7 +26,7 @@ def seed(cli: Cli) -> None:
         "--tolerance",
         "0.05",
         "--commissioned",
-        "2026-01-01",
+        "2023-01-01",
     )
     cli.ok(
         "calibration",
@@ -47,12 +47,12 @@ def seed(cli: Cli) -> None:
         "--tolerance",
         "20",
         "--commissioned",
-        "2026-01-01",
+        "2023-01-01",
     )
 
 
 def calibrate_ph(
-    cli: Cli, on: str = "2026-01-10", found: str = "0.02", left: str = "0.01"
+    cli: Cli, on: str = "2023-01-10", found: str = "0.02", left: str = "0.01"
 ) -> dict:
     return cli.ok(
         "calibration",
@@ -67,7 +67,7 @@ def calibrate_ph(
         "--technician",
         "LabTech Ltd",
         "--certificate",
-        "CAL-2026-01",
+        "CAL-2023-01",
         "--on",
         on,
     )
@@ -75,7 +75,7 @@ def calibrate_ph(
 
 def test_instrument_add_list_show_and_duplicates(cli: Cli) -> None:
     seed(cli)
-    shown = cli.ok("calibration", "instrument-show", "ph-01", "--as-of", "2026-01-05")[
+    shown = cli.ok("calibration", "instrument-show", "ph-01", "--as-of", "2023-01-05")[
         "instrument"
     ]
     assert shown["compliance"] == "never_calibrated"
@@ -90,7 +90,7 @@ def test_instrument_add_list_show_and_duplicates(cli: Cli) -> None:
             "--compliance",
             "never_calibrated",
             "--as-of",
-            "2026-01-05",
+            "2023-01-05",
         )["count"]
         == 2
     )
@@ -144,20 +144,20 @@ def test_calibration_result_is_derived(cli: Cli) -> None:
     seed(cli)
     passed = calibrate_ph(cli)
     assert passed["result"] == "pass"
-    assert passed["due_on"] == "2026-04-10"
+    assert passed["due_on"] == "2023-04-10"
     assert passed["instrument"]["compliance"] == "current"
     # As-found outside tolerance but adjusted back inside.
-    adjusted = calibrate_ph(cli, on="2026-04-05", found="0.12", left="-0.02")
+    adjusted = calibrate_ph(cli, on="2023-04-05", found="0.12", left="-0.02")
     assert adjusted["result"] == "adjusted"
     assert adjusted["instrument"]["status"] == "in_service"
     # As-left still outside: fail and quarantine.
-    failed = calibrate_ph(cli, on="2026-07-01", found="0.2", left="0.09")
+    failed = calibrate_ph(cli, on="2023-07-01", found="0.2", left="0.09")
     assert failed["result"] == "fail"
     assert failed["instrument"]["status"] == "quarantined"
     assert failed["instrument"]["compliance"] == "quarantined"
     assert failed["instrument"]["due_on"] is None
     # A later passing calibration is the way back.
-    back = calibrate_ph(cli, on="2026-07-03", found="0.09", left="0.01")
+    back = calibrate_ph(cli, on="2023-07-03", found="0.09", left="0.01")
     assert back["result"] == "adjusted"
     assert back["instrument"]["status"] == "in_service"
     listing = cli.ok("calibration", "calibrations", "--instrument", "PH-01")
@@ -183,9 +183,9 @@ def test_calibration_date_rules(cli: Cli) -> None:
         "--technician",
         "Tech",
         "--on",
-        "2025-12-31",
+        "2023-12-31",
     )
-    calibrate_ph(cli, on="2026-02-01")
+    calibrate_ph(cli, on="2023-02-01")
     cli.fails(
         2,
         "calibration",
@@ -200,7 +200,7 @@ def test_calibration_date_rules(cli: Cli) -> None:
         "--technician",
         "Tech",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )
 
 
@@ -219,9 +219,9 @@ def test_verification_checks_and_quarantine(cli: Cli) -> None:
         "--checked-by",
         "Ana",
         "--on",
-        "2026-01-05",
+        "2023-01-05",
     )
-    calibrate_ph(cli)  # due 2026-04-10
+    calibrate_ph(cli)  # due 2023-04-10
     good = cli.ok(
         "calibration",
         "check",
@@ -233,7 +233,7 @@ def test_verification_checks_and_quarantine(cli: Cli) -> None:
         "--checked-by",
         "Ana",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     assert good["check"]["within_tolerance"] is True
     assert good["check"]["deviation"] == "0.03"
@@ -249,7 +249,7 @@ def test_verification_checks_and_quarantine(cli: Cli) -> None:
         "--checked-by",
         "Ana",
         "--on",
-        "2026-02-15",
+        "2023-02-15",
     )
     assert bad["check"]["within_tolerance"] is False
     assert bad["instrument"]["status"] == "quarantined"
@@ -266,9 +266,9 @@ def test_verification_checks_and_quarantine(cli: Cli) -> None:
         "--checked-by",
         "Ana",
         "--on",
-        "2026-02-16",
+        "2023-02-16",
     )
-    calibrate_ph(cli, on="2026-02-20", found="0.2", left="0.01")
+    calibrate_ph(cli, on="2023-02-20", found="0.2", left="0.01")
     cli.ok(
         "calibration",
         "check",
@@ -280,7 +280,7 @@ def test_verification_checks_and_quarantine(cli: Cli) -> None:
         "--checked-by",
         "Ana",
         "--on",
-        "2026-02-21",
+        "2023-02-21",
     )
     assert cli.ok("calibration", "checks", "--instrument", "PH-01")["count"] == 3
     failed = cli.ok("calibration", "checks", "--failed-only")
@@ -290,12 +290,12 @@ def test_verification_checks_and_quarantine(cli: Cli) -> None:
 
 def test_overdue_and_due_soon(cli: Cli) -> None:
     seed(cli)
-    calibrate_ph(cli)  # due 2026-04-10
-    soon = cli.ok("calibration", "instrument-show", "PH-01", "--as-of", "2026-03-20")[
+    calibrate_ph(cli)  # due 2023-04-10
+    soon = cli.ok("calibration", "instrument-show", "PH-01", "--as-of", "2023-03-20")[
         "instrument"
     ]
     assert soon["compliance"] == "due_soon"
-    over = cli.ok("calibration", "instrument-show", "PH-01", "--as-of", "2026-04-25")[
+    over = cli.ok("calibration", "instrument-show", "PH-01", "--as-of", "2023-04-25")[
         "instrument"
     ]
     assert over["compliance"] == "overdue"
@@ -313,9 +313,9 @@ def test_overdue_and_due_soon(cli: Cli) -> None:
         "--checked-by",
         "Ana",
         "--on",
-        "2026-04-25",
+        "2023-04-25",
     )
-    attention = cli.ok("calibration", "overdue", "--as-of", "2026-04-25")
+    attention = cli.ok("calibration", "overdue", "--as-of", "2023-04-25")
     codes = [i["code"] for i in attention["instruments"]]
     assert codes[0] == "PH-01"  # most overdue first
     assert "SCALE-01" in codes  # never calibrated
@@ -342,7 +342,7 @@ def test_retired_instrument_is_closed(cli: Cli) -> None:
         "--technician",
         "Tech",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     cli.fails(
         1,
@@ -356,11 +356,11 @@ def test_retired_instrument_is_closed(cli: Cli) -> None:
         "--checked-by",
         "Ana",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     # History is kept, and retired kit leaves the attention list.
     assert cli.ok("calibration", "calibrations", "--instrument", "PH-01")["count"] == 1
-    attention = cli.ok("calibration", "overdue", "--as-of", "2027-01-01")
+    attention = cli.ok("calibration", "overdue", "--as-of", "2024-01-01")
     assert "PH-01" not in [i["code"] for i in attention["instruments"]]
 
 
@@ -380,7 +380,7 @@ def test_report_compliance(cli: Cli) -> None:
         "--technician",
         "Weights Co",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     )
     cli.ok(
         "calibration",
@@ -393,9 +393,9 @@ def test_report_compliance(cli: Cli) -> None:
         "--checked-by",
         "Ana",
         "--on",
-        "2026-01-20",
+        "2023-01-20",
     )
-    report = cli.ok("calibration", "report", "--as-of", "2026-02-01")
+    report = cli.ok("calibration", "report", "--as-of", "2023-02-01")
     assert report["instruments"] == 2
     assert report["active"] == 2
     assert report["current"] == 2
@@ -404,7 +404,7 @@ def test_report_compliance(cli: Cli) -> None:
     assert report["checks"] == 1
     assert report["check_pass_percent"] == 100.0
     assert report["by_kind"]["ph_meter"]["current"] == 1
-    later = cli.ok("calibration", "report", "--as-of", "2026-06-01")
+    later = cli.ok("calibration", "report", "--as-of", "2023-06-01")
     assert later["overdue"] == 1
     assert later["compliance_percent"] == 50.0
 

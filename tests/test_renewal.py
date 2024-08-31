@@ -23,8 +23,8 @@ def plan(cli: Cli, code: str = "REN1", expect: int = 0, **over: str) -> dict[str
     args = {
         "--block": "OLD",
         "--reason": "decline",
-        "--grub-year": "2027",
-        "--plant-year": "2029",
+        "--grub-year": "2024",
+        "--plant-year": "2024",
         "--first-crop-year": "2032",
         "--full-crop-year": "2034",
         "--first-crop-pct": "40",
@@ -64,13 +64,13 @@ def cost(
 
 def test_appraisal_arithmetic() -> None:
     # 1 ha numbers: capital 30k, old margin 2k declining 10%,
-    # mature 6k, first crop 2032 at 40%, full 2034.
+    # mature 6k, first crop 2022 at 40%, full 2024.
     result = appraisal(
         capital_cents=3_000_000,
-        grub_year=2027,
-        plant_year=2029,
-        first_crop_year=2032,
-        full_crop_year=2034,
+        grub_year=2017,
+        plant_year=2019,
+        first_crop_year=2022,
+        full_crop_year=2024,
         first_crop_pct=40,
         mature_margin_cents=600_000,
         old_margin_cents=200_000,
@@ -78,20 +78,20 @@ def test_appraisal_arithmetic() -> None:
         horizon_years=25,
     )
     years = {row["year"]: row for row in result["years"]}
-    assert years[2027]["renew_margin"] == "$0.00"
-    assert years[2032]["renew_margin"] == "$2,400.00"
-    assert years[2033]["renew_margin"] == "$4,200.00"  # 70% ramp midpoint
-    assert years[2034]["renew_margin"] == "$6,000.00"
-    assert years[2028]["keep_margin"] == "$1,800.00"
+    assert years[2017]["renew_margin"] == "$0.00"
+    assert years[2022]["renew_margin"] == "$2,400.00"
+    assert years[2023]["renew_margin"] == "$4,200.00"  # 70% ramp midpoint
+    assert years[2024]["renew_margin"] == "$6,000.00"
+    assert years[2018]["keep_margin"] == "$1,800.00"
     assert result["payback_year"] is not None
-    assert 2034 < result["payback_year"] < 2045
+    assert 2024 < result["payback_year"] < 2035
     # A fortune of capital against a healthy old block never pays.
     hopeless = appraisal(
         capital_cents=90_000_000,
-        grub_year=2027,
-        plant_year=2029,
-        first_crop_year=2032,
-        full_crop_year=2034,
+        grub_year=2017,
+        plant_year=2019,
+        first_crop_year=2022,
+        full_crop_year=2024,
         first_crop_pct=40,
         mature_margin_cents=600_000,
         old_margin_cents=550_000,
@@ -102,8 +102,8 @@ def test_appraisal_arithmetic() -> None:
 
 
 def test_stage_order_and_fallow_discipline(cli: Cli) -> None:
-    plan(cli, "BAD1", expect=2, plant_year="2027")  # no fallow at all
-    plan(cli, "BAD2", expect=2, first_crop_year="2029")  # crop at planting
+    plan(cli, "BAD1", expect=2, plant_year="2024")  # no fallow at all
+    plan(cli, "BAD2", expect=2, first_crop_year="2024")  # crop at planting
     plan(cli, "BAD3", expect=2, full_crop_year="2031")  # full before first
     out = plan(cli)
     assert out["plan"]["status"] == "draft"
@@ -159,11 +159,11 @@ def test_execution_stages_do_not_skip(cli: Cli) -> None:
     plan(cli)
     cost(cli, "vines", "30000")
     cli.ok("renewal", "approve", "REN1")
-    cli.fails(2, "renewal", "advance", "REN1", "--to", "planted", "--on", "2029-03-01")
+    cli.fails(2, "renewal", "advance", "REN1", "--to", "planted", "--on", "2024-03-01")
     for stage, on in (
-        ("grubbed", "2027-11-01"),
-        ("fallowed", "2028-06-01"),
-        ("planted", "2029-03-15"),
+        ("grubbed", "2024-11-01"),
+        ("fallowed", "2024-06-01"),
+        ("planted", "2024-03-15"),
         ("established", "2031-09-01"),
         ("complete", "2034-09-01"),
     ):
@@ -185,10 +185,10 @@ def test_abandon_and_report(cli: Cli) -> None:
         "--reason",
         "land sale",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )
     assert out["plan"]["status"] == "abandoned"
-    report = cli.ok("renewal", "report", "--as-of", "2026-12-15")
+    report = cli.ok("renewal", "report", "--as-of", "2023-12-15")
     assert report["plans"] == 1
     assert report["abandoned"] == 1
     assert report["capital_by_stage"]["grubbing"]["planned"] == "$8,000.00"

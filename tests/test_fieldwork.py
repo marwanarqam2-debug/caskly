@@ -16,7 +16,7 @@ def test_irrigation_depth_and_moisture_warning(cli: Cli) -> None:
         "--kind",
         "irrigation",
         "--on",
-        "2026-07-01",
+        "2023-07-01",
         "--water-l",
         "250000",
         "--method",
@@ -47,7 +47,7 @@ def test_irrigation_depth_and_moisture_warning(cli: Cli) -> None:
         "--kind",
         "irrigation",
         "--on",
-        "2026-07-15",
+        "2023-07-15",
         "--water-l",
         "100000",
         "--soil-moisture-before",
@@ -58,11 +58,11 @@ def test_irrigation_depth_and_moisture_warning(cli: Cli) -> None:
     assert dry["method"] == "drip"  # default
     assert len(dry["warnings"]) == 1
 
-    summary = cli.ok("work", "summary", "--season", "2026", "--as-of", "2026-07-25")
+    summary = cli.ok("work", "summary", "--season", "2023", "--as-of", "2023-07-25")
     assert summary["by_kind"][0]["kind"] == "irrigation"
     assert summary["by_kind"][0]["water_litres"] == "350000"
     block = summary["by_block"][0]
-    assert block["last_irrigation_on"] == "2026-07-15"
+    assert block["last_irrigation_on"] == "2023-07-15"
     assert block["days_since_irrigation"] == 10
     assert summary["total_cost"] == "$320.00"
 
@@ -80,7 +80,7 @@ def test_canopy_work_rows_and_duplicates(cli: Cli) -> None:
         "--kind",
         "pruning",
         "--on",
-        "2026-02-10",
+        "2023-02-10",
         "--crew-hours",
         "120",
         "--cost",
@@ -103,7 +103,7 @@ def test_canopy_work_rows_and_duplicates(cli: Cli) -> None:
         "--kind",
         "pruning",
         "--on",
-        "2026-02-10",
+        "2023-02-10",
     )
     assert dup["error"] == "conflict"
 
@@ -121,7 +121,7 @@ def test_canopy_work_rows_and_duplicates(cli: Cli) -> None:
         "--kind",
         "hedging",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
         "--row-start",
         "18",
         "--row-end",
@@ -138,7 +138,7 @@ def test_canopy_work_rows_and_duplicates(cli: Cli) -> None:
         "--kind",
         "hedging",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
         "--water-l",
         "1000",
     )
@@ -153,7 +153,7 @@ def test_canopy_work_rows_and_duplicates(cli: Cli) -> None:
         "--kind",
         "irrigation",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )
     assert err["error"] == "validation_error"
     # Planting 2 is Chardonnay rows 21-30; wrong-block check needs a
@@ -171,7 +171,7 @@ def test_canopy_work_rows_and_duplicates(cli: Cli) -> None:
         "--kind",
         "tying",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )
     assert err["error"] == "validation_error"
 
@@ -187,7 +187,7 @@ def test_void_excludes_from_summary(cli: Cli) -> None:
         "--kind",
         "leaf_removal",
         "--on",
-        "2026-06-20",
+        "2023-06-20",
         "--crew-hours",
         "40",
         "--cost",
@@ -202,7 +202,7 @@ def test_void_excludes_from_summary(cli: Cli) -> None:
     assert listed["work"] == []
     listed = cli.ok("work", "list", "--include-void")
     assert len(listed["work"]) == 1
-    summary = cli.ok("work", "summary", "--season", "2026")
+    summary = cli.ok("work", "summary", "--season", "2023")
     assert summary["by_kind"] == []
     assert summary["total_cost"] == "$0.00"
 
@@ -216,7 +216,7 @@ def test_void_excludes_from_summary(cli: Cli) -> None:
         "--kind",
         "leaf_removal",
         "--on",
-        "2026-06-20",
+        "2023-06-20",
         "--crew-hours",
         "38",
         "--cost",

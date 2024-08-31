@@ -36,7 +36,7 @@ def test_rack_with_loss_frees_source(cli: Cli) -> None:
         "--loss-l",
         "75",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )
     assert result["lot"]["volume_l"] == "2500"
     assert result["lot"]["vessel_code"] == "T2"
@@ -96,7 +96,7 @@ def test_topping_conserves_volume_and_warns(cli: Cli) -> None:
         "--volume-l",
         "6",
         "--on",
-        "2026-11-15",
+        "2023-11-15",
     )
     assert result["lot"]["volume_l"] == "225"
     assert result["source_lot"]["volume_l"] == "2569"
@@ -122,7 +122,7 @@ def test_topping_conserves_volume_and_warns(cli: Cli) -> None:
         "--name",
         "Chardonnay",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "white",
         "--status",
@@ -151,7 +151,7 @@ def test_topping_conserves_volume_and_warns(cli: Cli) -> None:
         "--name",
         "Old Cabernet",
         "--vintage",
-        "2025",
+        "2023",
         "--status",
         "ageing",
         "--volume-l",
@@ -176,7 +176,7 @@ def test_topping_conserves_volume_and_warns(cli: Cli) -> None:
         "--volume-l",
         "2",
     )
-    assert any("vintage 2025" in w for w in result["warnings"])
+    assert any("vintage 2023" in w for w in result["warnings"])
 
 
 def test_recorded_operations(cli: Cli) -> None:
@@ -188,7 +188,7 @@ def test_recorded_operations(cli: Cli) -> None:
         "L26-CAB-B1",
         "lees_stir",
         "--on",
-        "2026-11-10",
+        "2023-11-10",
     )
     assert (
         cli.fails(2, "ageing", "record", "--lot", "L26-CAB-B1", "oak")["error"]
@@ -225,17 +225,17 @@ def test_ageing_report_overdue_barrels(cli: Cli) -> None:
         "--reason",
         "evaporation",
     )
-    report = cli.ok("ageing", "report", "--as-of", "2026-12-01")
+    report = cli.ok("ageing", "report", "--as-of", "2023-12-01")
     barrel = next(e for e in report["lots"] if e["vessel_code"] == "B1")
     assert barrel["ullage_l"] == "9"
     assert barrel["ullage_pct"] == 4.0
-    # Started 2026-09-20, never topped: overdue at a 30-day interval.
+    # Started 2023-09-20, never topped: overdue at a 30-day interval.
     assert barrel["overdue"] is True
-    assert barrel["topping_due_on"] == "2026-10-20"
+    assert barrel["topping_due_on"] == "2023-10-20"
     tank = next(e for e in report["lots"] if e["vessel_code"] == "T1")
     assert tank["overdue"] is False  # tanks do not need topping
     assert report["overdue_count"] == 1
-    overdue = cli.ok("ageing", "report", "--as-of", "2026-12-01", "--overdue-only")
+    overdue = cli.ok("ageing", "report", "--as-of", "2023-12-01", "--overdue-only")
     assert [e["lot_code"] for e in overdue["lots"]] == ["L26-CAB-B1"]
     # Topping resets the clock.
     cli.ok(
@@ -248,9 +248,9 @@ def test_ageing_report_overdue_barrels(cli: Cli) -> None:
         "--volume-l",
         "9",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )
-    report = cli.ok("ageing", "report", "--as-of", "2026-12-15")
+    report = cli.ok("ageing", "report", "--as-of", "2023-12-15")
     assert report["overdue_count"] == 0
 
 

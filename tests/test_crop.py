@@ -9,8 +9,8 @@ def _estimate(cli: Cli, code: str = "EST-1", **over: str) -> dict:
     args = {
         "--block": "NORTH",
         "--planting": "1",
-        "--season": "2026",
-        "--on": "2026-08-01",
+        "--season": "2023",
+        "--on": "2023-08-01",
         "--vines-sampled": "120",
         "--bunches-per-vine": "18.5",
         "--bunch-weight-g": "140",
@@ -43,9 +43,9 @@ def test_low_sample_warns_and_block_scope(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--season",
-        "2026",
+        "2023",
         "--on",
-        "2026-07-15",
+        "2023-07-15",
         "--vines-sampled",
         "10",
         "--bunches-per-vine",
@@ -72,7 +72,7 @@ def test_confirm_supersedes_previous(cli: Cli) -> None:
     cli.seed_vineyard()
     _estimate(cli, "EST-1")
     cli.ok("estimate", "confirm", "EST-1")
-    _estimate(cli, "EST-2", **{"--on": "2026-08-20", "--bunch-weight-g": "150"})
+    _estimate(cli, "EST-2", **{"--on": "2023-08-20", "--bunch-weight-g": "150"})
     cli.ok("estimate", "confirm", "EST-2")
     assert cli.ok("estimate", "show", "EST-1")["estimate"]["status"] == "superseded"
     assert cli.ok("estimate", "show", "EST-2")["estimate"]["status"] == "confirmed"
@@ -92,11 +92,11 @@ def test_report_variance_against_actual_harvest(cli: Cli) -> None:
         "--planting",
         "1",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
         "--kg",
         "9000",
     )
-    report = cli.ok("estimate", "report", "--season", "2026")
+    report = cli.ok("estimate", "report", "--season", "2023")
     assert report["forecast_tonnes"] == "10.36"
     assert report["actual_tonnes"] == "9"
     assert report["variance_pct"] == -13.1
@@ -107,7 +107,7 @@ def test_report_variance_against_actual_harvest(cli: Cli) -> None:
 
 def test_report_flags_unestimated_blocks(cli: Cli) -> None:
     cli.seed_vineyard()
-    report = cli.ok("estimate", "report", "--season", "2026")
+    report = cli.ok("estimate", "report", "--season", "2023")
     assert report["blocks_without_confirmed_estimate"] == ["NORTH"]
     assert report["variance_pct"] is None
 
@@ -125,9 +125,9 @@ def test_validation_guards(cli: Cli) -> None:
         "--planting",
         "1",
         "--season",
-        "2026",
+        "2023",
         "--on",
-        "2026-08-01",
+        "2023-08-01",
         "--vines-sampled",
         "9999",
         "--bunches-per-vine",
@@ -144,9 +144,9 @@ def test_validation_guards(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--season",
-        "2026",
+        "2023",
         "--on",
-        "2025-08-01",
+        "2023-08-01",
         "--vines-sampled",
         "10",
         "--bunches-per-vine",
@@ -164,9 +164,9 @@ def test_validation_guards(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--season",
-        "2026",
+        "2023",
         "--on",
-        "2026-08-02",
+        "2023-08-02",
         "--vines-sampled",
         "10",
         "--bunches-per-vine",

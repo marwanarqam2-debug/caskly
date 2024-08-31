@@ -80,9 +80,9 @@ def test_planting_row_overlap_is_a_conflict(cli: Cli) -> None:
 
 def test_removed_planting_frees_its_rows(cli: Cli) -> None:
     cli.seed_vineyard()
-    cli.ok("planting", "status", "2", "removed", "--on", "2025-11-01")
+    cli.ok("planting", "status", "2", "removed", "--on", "2023-11-01")
     shown = cli.ok("planting", "show", "2")["planting"]
-    assert shown["removed_on"] == "2025-11-01"
+    assert shown["removed_on"] == "2023-11-01"
     cli.ok(
         "planting",
         "add",
@@ -97,7 +97,7 @@ def test_removed_planting_frees_its_rows(cli: Cli) -> None:
         "--vines",
         "2100",
         "--planted-on",
-        "2026-04-01",
+        "2023-04-01",
         "--status",
         "young",
     )
@@ -124,7 +124,7 @@ def test_block_status_rules(cli: Cli) -> None:
     # Producing vines block fallow/retired.
     err = cli.fails(1, "block", "status", "NORTH", "fallow")
     assert err["error"] == "illegal_transition"
-    cli.ok("planting", "status", "1", "removed", "--on", "2025-11-01")
+    cli.ok("planting", "status", "1", "removed", "--on", "2023-11-01")
     # Young planting remains, so fallow is allowed now.
     assert cli.ok("block", "status", "NORTH", "fallow")["block"]["status"] == "fallow"
     # No new planting in a fallow block.
@@ -143,10 +143,10 @@ def test_block_status_rules(cli: Cli) -> None:
         "--vines",
         "100",
         "--planted-on",
-        "2026-04-01",
+        "2023-04-01",
     )
     cli.ok("block", "status", "NORTH", "active")
-    cli.ok("planting", "status", "2", "removed", "--on", "2026-01-15")
+    cli.ok("planting", "status", "2", "removed", "--on", "2023-01-15")
     cli.ok("block", "status", "NORTH", "retired")
     cli.fails(1, "block", "status", "NORTH", "active")
     cli.fails(1, "block", "status", "NORTH", "retired")

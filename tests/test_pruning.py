@@ -24,7 +24,7 @@ def add_programme(cli: Cli, code: str = "PR1", **extra: str) -> dict:
         "--target-vines",
         "1000",
         "--season",
-        "2027",
+        "2024",
         "--budget",
         "9000",
     ]
@@ -52,7 +52,7 @@ def add_pass(cli: Cli, code: str = "PP1", **extra: str) -> dict:
         "--actual-cost",
         "1200",
         "--on",
-        "2026-12-10",
+        "2023-12-10",
     ]
     for flag, value in extra.items():
         argv += [f"--{flag.replace('_', '-')}", value]
@@ -78,7 +78,7 @@ def add_sample(cli: Cli, code: str = "PS1", **extra: str) -> dict:
         "--yield-kg-vine",
         "3",
         "--on",
-        "2026-12-12",
+        "2023-12-12",
     ]
     for flag, value in extra.items():
         argv += [f"--{flag.replace('_', '-')}", value]
@@ -94,8 +94,8 @@ def test_programme_defaults_and_uniqueness(cli: Cli) -> None:
     assert view["budget"] == "$9,000.00"
     assert view["completion_pct"] == 0.0
     assert view["vines_remaining"] == 1000
-    assert view["window_start"] == "2026-09-01"
-    assert view["window_end"] == "2027-05-31"
+    assert view["window_start"] == "2023-09-01"
+    assert view["window_end"] == "2024-05-31"
     assert view["latest_sample"] is None
     # One programme per planting per season, whatever the code.
     cli.fails(
@@ -111,7 +111,7 @@ def test_programme_defaults_and_uniqueness(cli: Cli) -> None:
         "--target-buds",
         "20",
         "--season",
-        "2027",
+        "2024",
     )
     # The code itself is unique too (case-insensitively).
     cli.fails(
@@ -127,7 +127,7 @@ def test_programme_defaults_and_uniqueness(cli: Cli) -> None:
         "--target-buds",
         "20",
         "--season",
-        "2027",
+        "2024",
     )
     # Target vines default to the whole planting (2000 Chardonnay).
     other = cli.ok(
@@ -142,12 +142,12 @@ def test_programme_defaults_and_uniqueness(cli: Cli) -> None:
         "--target-buds",
         "18",
         "--on",
-        "2026-11-20",
+        "2023-11-20",
     )["programme"]
     assert other["target_vines"] == 2000
     # Season defaults to the year of --on.
-    assert other["season_year"] == 2026
-    listed = cli.ok("pruning", "programme", "list", "--season", "2027")["programmes"]
+    assert other["season_year"] == 2023
+    listed = cli.ok("pruning", "programme", "list", "--season", "2024")["programmes"]
     assert [p["code"] for p in listed] == ["PR1"]
 
 
@@ -169,7 +169,7 @@ def test_programme_validation(cli: Cli) -> None:
         "--target-vines",
         "4001",
         "--season",
-        "2027",
+        "2024",
     )
     for buds in ("0", "201"):
         cli.fails(
@@ -185,7 +185,7 @@ def test_programme_validation(cli: Cli) -> None:
             "--target-buds",
             buds,
             "--season",
-            "2027",
+            "2024",
         )
     cli.fails(
         2,
@@ -200,7 +200,7 @@ def test_programme_validation(cli: Cli) -> None:
         "--target-buds",
         "24",
         "--season",
-        "2027",
+        "2024",
     )
     cli.fails(
         2,
@@ -230,12 +230,12 @@ def test_programme_validation(cli: Cli) -> None:
         "--target-buds",
         "24",
         "--season",
-        "2027",
+        "2024",
         "--budget",
         "-5",
     )
     # A removed planting cannot be pruned.
-    cli.ok("planting", "status", "2", "removed", "--on", "2026-10-01")
+    cli.ok("planting", "status", "2", "removed", "--on", "2023-10-01")
     cli.fails(
         1,
         "pruning",
@@ -249,7 +249,7 @@ def test_programme_validation(cli: Cli) -> None:
         "--target-buds",
         "18",
         "--season",
-        "2027",
+        "2024",
     )
     cli.fails(2, "pruning", "programme", "show", "NOPE")
 
@@ -279,7 +279,7 @@ def test_pass_arithmetic_and_auto_start(cli: Cli) -> None:
         crew_size="4",
         hours="7.5",
         actual_cost="1500",
-        on="2027-01-15",
+        on="2024-01-15",
     )
     # 600 / (4 x 7.5) = 20.0; $1,500 / 600 = $2.50 a vine.
     assert second["vines_per_crew_hour"] == 20.0
@@ -305,7 +305,7 @@ def test_pass_arithmetic_and_auto_start(cli: Cli) -> None:
         "--kind",
         "sucker_removal",
         "--on",
-        "2027-02-01",
+        "2024-02-01",
     )
     cli.fails(
         1,
@@ -329,8 +329,8 @@ def test_pass_arithmetic_and_auto_start(cli: Cli) -> None:
 def test_pass_refusals(cli: Cli) -> None:
     seed(cli)
     add_programme(cli)
-    # Outside the dormant window for season 2027 either side.
-    for on in ("2026-08-31", "2027-06-01"):
+    # Outside the dormant window for season 2024 either side.
+    for on in ("2023-08-31", "2024-06-01"):
         cli.fails(
             2,
             "pruning",
@@ -347,7 +347,7 @@ def test_pass_refusals(cli: Cli) -> None:
             on,
         )
     # The window edges themselves are inside.
-    add_pass(cli, "PP0", kind="pre_prune", vines_done="100", on="2026-09-01")
+    add_pass(cli, "PP0", kind="pre_prune", vines_done="100", on="2023-09-01")
     # Cutting passes need a vine count.
     cli.fails(
         2,
@@ -360,12 +360,12 @@ def test_pass_refusals(cli: Cli) -> None:
         "--kind",
         "final_prune",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )
     # Wound protection is fine after the pre-prune above...
-    add_pass(cli, "PPW", kind="wound_protection", vines_done="0", on="2026-09-02")
+    add_pass(cli, "PPW", kind="wound_protection", vines_done="0", on="2023-09-02")
     # ...but final-prune vines may not pass the 1000 target.
-    add_pass(cli, "PP1", vines_done="700", on="2026-12-10")
+    add_pass(cli, "PP1", vines_done="700", on="2023-12-10")
     cli.fails(
         1,
         "pruning",
@@ -379,9 +379,9 @@ def test_pass_refusals(cli: Cli) -> None:
         "--vines-done",
         "301",
         "--on",
-        "2027-01-10",
+        "2024-01-10",
     )
-    add_pass(cli, "PP2", vines_done="300", on="2027-05-31")
+    add_pass(cli, "PP2", vines_done="300", on="2024-05-31")
     cli.fails(
         2,
         "pruning",
@@ -393,7 +393,7 @@ def test_pass_refusals(cli: Cli) -> None:
         "--kind",
         "other",
         "--on",
-        "2027-01-10",
+        "2024-01-10",
     )
     cli.fails(
         1,
@@ -406,7 +406,7 @@ def test_pass_refusals(cli: Cli) -> None:
         "--kind",
         "other",
         "--on",
-        "2027-01-10",
+        "2024-01-10",
     )
 
 
@@ -427,7 +427,7 @@ def test_system_rules_and_wound_order(cli: Cli) -> None:
         "--vines-done",
         "500",
         "--on",
-        "2027-01-20",
+        "2024-01-20",
     )
     # Wound protection before any cut protects nothing.
     cli.fails(
@@ -441,7 +441,7 @@ def test_system_rules_and_wound_order(cli: Cli) -> None:
         "--kind",
         "wound_protection",
         "--on",
-        "2027-01-20",
+        "2024-01-20",
     )
     # Cane programmes tie down happily.
     add_programme(cli, "PR2", planting="2", system="cane")
@@ -457,7 +457,7 @@ def test_system_rules_and_wound_order(cli: Cli) -> None:
         "--vines-done",
         "800",
         "--on",
-        "2027-02-01",
+        "2024-02-01",
     )["pass"]
     assert tied["kind"] == "tying_down"
     # Tying down does not count toward final-prune completion.
@@ -516,7 +516,7 @@ def test_completion_gate_and_abandon(cli: Cli) -> None:
         "--vines-done",
         "10",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )
     cli.fails(
         1,
@@ -533,7 +533,7 @@ def test_completion_gate_and_abandon(cli: Cli) -> None:
         "--buds-retained",
         "20",
         "--on",
-        "2026-12-05",
+        "2023-12-05",
     )
     cli.fails(1, "pruning", "programme", "status", "PR2", "--status", "in_progress")
 
@@ -569,7 +569,7 @@ def test_sample_balance_arithmetic(cli: Cli) -> None:
         "--buds-retained",
         "24",
         "--on",
-        "2026-12-20",
+        "2023-12-20",
     )["sample"]
     assert small["ravaz_index"] is None
     assert small["ravaz_rating"] is None
@@ -577,7 +577,7 @@ def test_sample_balance_arithmetic(cli: Cli) -> None:
     assert small["undersized"] is True
     assert small["sample_adequacy"] == "undersized"
     # Exactly ten vines is adequate.
-    ten = add_sample(cli, "PS3", vines_sampled="10", on="2026-12-21")
+    ten = add_sample(cli, "PS3", vines_sampled="10", on="2023-12-21")
     assert ten["undersized"] is False
 
 
@@ -600,7 +600,7 @@ def test_balance_band_edges(cli: Cli) -> None:
             f"PS{index}",
             pruning_weight_kg_vine=weight,
             yield_kg_vine=yield_kg,
-            on=f"2026-12-{10 + index:02d}",
+            on=f"2023-12-{10 + index:02d}",
         )
         assert view["ravaz_index"] == ravaz, (weight, yield_kg)
         assert view["ravaz_rating"] == rating, (weight, yield_kg)
@@ -705,12 +705,12 @@ def test_report_behind_and_totals(cli: Cli) -> None:
         "--actual-cost",
         "500",
         "--on",
-        "2027-01-05",
+        "2024-01-05",
     )
     # Before 1 February nobody is behind yet.
-    early = cli.ok("pruning", "report", "--season", "2027", "--as-of", "2027-01-15")
+    early = cli.ok("pruning", "report", "--season", "2024", "--as-of", "2024-01-15")
     assert early["behind"] == []
-    report = cli.ok("pruning", "report", "--season", "2027", "--as-of", "2027-02-15")
+    report = cli.ok("pruning", "report", "--season", "2024", "--as-of", "2024-02-15")
     assert report["programmes"] == 2
     assert report["programmes_by_status"] == {"in_progress": 2}
     assert report["target_vines"] == 1500
@@ -727,6 +727,6 @@ def test_report_behind_and_totals(cli: Cli) -> None:
     # 50% is not.
     assert [p["code"] for p in report["behind"]] == ["PR1"]
     assert [p["code"] for p in report["programmes_without_sample"]] == ["PR2"]
-    other = cli.ok("pruning", "report", "--season", "2026", "--as-of", "2027-02-15")
+    other = cli.ok("pruning", "report", "--season", "2023", "--as-of", "2024-02-15")
     assert other["programmes"] == 0
     assert other["completion_pct"] is None

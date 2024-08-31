@@ -106,7 +106,7 @@ def day(
 
 
 def test_downy_rules_pure() -> None:
-    base = date(2026, 5, 1)
+    base = date(2023, 5, 1)
     # 10:10:24 boundaries are inclusive on both legs.
     assert primary_conditions(day(base, temp_min=100, rain=100))
     assert not primary_conditions(day(base, temp_min=99, rain=100))
@@ -128,7 +128,7 @@ def test_downy_rules_pure() -> None:
 
 
 def test_powdery_walk_pure() -> None:
-    start = date(2026, 6, 1)
+    start = date(2023, 6, 1)
     days = [day(start + timedelta(days=n)) for n in range(8)]
     walk = powdery_walk(days)
     # Trigger on the third qualifying day, then +20 to the cap.
@@ -155,115 +155,115 @@ def test_powdery_walk_pure() -> None:
 
 
 def test_incubation_pure() -> None:
-    infection = date(2026, 5, 1)
+    infection = date(2023, 5, 1)
     # Mean 15C on the infection day: 50 deci-DD/day, 20 days out.
     assert expected_symptoms_on(infection, day(infection, 100, 200), "downy") == date(
-        2026, 5, 21
+        2023, 5, 21
     )
     # A cold infection day projects at the floor rate, not never.
     assert expected_symptoms_on(infection, day(infection, 0, 100), "downy") == date(
-        2026, 5, 21
+        2023, 5, 21
     )
     # Ten mean-20C days accumulate exactly the downy threshold.
     days = [day(infection + timedelta(days=n), 150, 250) for n in range(1, 11)]
     status, progress, crossing = incubation_state(
-        infection, "downy", days, date(2026, 5, 11)
+        infection, "downy", days, date(2023, 5, 11)
     )
-    assert (status, progress, crossing) == ("symptoms-due", 1000, date(2026, 5, 11))
+    assert (status, progress, crossing) == ("symptoms-due", 1000, date(2023, 5, 11))
     # Fourteen days of grace, then expired on the fifteenth.
-    assert incubation_state(infection, "downy", days, date(2026, 5, 25))[0] == (
+    assert incubation_state(infection, "downy", days, date(2023, 5, 25))[0] == (
         "symptoms-due"
     )
-    assert incubation_state(infection, "downy", days, date(2026, 5, 26))[0] == "expired"
+    assert incubation_state(infection, "downy", days, date(2023, 5, 26))[0] == "expired"
     assert incubation_state(infection, "downy", [], infection)[0] == "forecast"
-    assert incubation_state(infection, "downy", [], date(2026, 5, 2))[0] == "incubating"
+    assert incubation_state(infection, "downy", [], date(2023, 5, 2))[0] == "incubating"
 
 
 def test_weather_record_and_errors(cli: Cli) -> None:
     seeded(cli)
-    view = primary_day(cli, "2026-05-01")
+    view = primary_day(cli, "2023-05-01")
     assert view["block_code"] == "NORTH"
     assert view["mean_temp_deci_c"] == 150
     assert view["primary_conditions"] is True
     assert view["rain_deci_mm"] == 100
-    err = cli.fails(1, *raw_weather("2026-05-01", **{"--rain-mm": "10"}))
+    err = cli.fails(1, *raw_weather("2023-05-01", **{"--rain-mm": "10"}))
     assert err["error"] == "conflict"
     # Max below min, impossible values, unknown block: exit 2.
-    cli.fails(2, *raw_weather("2026-05-02", **{"--temp-min": "20", "--temp-max": "10"}))
-    cli.fails(2, *raw_weather("2026-05-02", **{"--leaf-wetness-h": "24.1"}))
-    err = cli.fails(2, *raw_weather("2026-05-02", block="NOPE"))
+    cli.fails(2, *raw_weather("2023-05-02", **{"--temp-min": "20", "--temp-max": "10"}))
+    cli.fails(2, *raw_weather("2023-05-02", **{"--leaf-wetness-h": "24.1"}))
+    err = cli.fails(2, *raw_weather("2023-05-02", block="NOPE"))
     assert err["error"] == "not_found"
-    weather(cli, "2026-05-03")
+    weather(cli, "2023-05-03")
     listed = cli.ok(
         "mildew",
         "weather-list",
         "--block",
         "NORTH",
         "--from",
-        "2026-05-03",
+        "2023-05-03",
         "--to",
-        "2026-05-03",
+        "2023-05-03",
     )["weather"]
-    assert [row["observed_on"] for row in listed] == ["2026-05-03"]
+    assert [row["observed_on"] for row in listed] == ["2023-05-03"]
 
 
 def test_primary_lifecycle(cli: Cli) -> None:
     seeded(cli)
-    primary_day(cli, "2026-05-01")
-    result = assess(cli, "2026-05-01", "2026-05-01")
+    primary_day(cli, "2023-05-01")
+    result = assess(cli, "2023-05-01", "2023-05-01")
     event = result["created"][0]
-    assert event["code"] == "MIL-NORTH-20260501-DP"
+    assert event["code"] == "MIL-NORTH-20230501-DP"
     assert event["kind"] == "primary"
     assert event["status"] == "forecast"
-    assert event["expected_symptoms_on"] == "2026-05-21"
+    assert event["expected_symptoms_on"] == "2023-05-21"
     # Nothing to scout yet: confirming a forecast is illegal.
-    err = cli.fails(1, "mildew", "event-confirm", event["code"], "--on", "2026-05-01")
+    err = cli.fails(1, "mildew", "event-confirm", event["code"], "--on", "2023-05-01")
     assert err["error"] == "illegal_transition"
-    warm_days(cli, date(2026, 5, 2), 4)
-    result = assess(cli, "2026-05-02", "2026-05-05")
+    warm_days(cli, date(2023, 5, 2), 4)
+    result = assess(cli, "2023-05-02", "2023-05-05")
     assert result["created"] == []
     assert result["advanced"] == [
         {"code": event["code"], "from": "forecast", "to": "incubating"}
     ]
     assert result["open_events"][0]["incubation_progress_deci_dd"] == 400
     assert result["flags"] == ["incubating"]
-    warm_days(cli, date(2026, 5, 6), 6)
-    result = assess(cli, "2026-05-06", "2026-05-11")
+    warm_days(cli, date(2023, 5, 6), 6)
+    result = assess(cli, "2023-05-06", "2023-05-11")
     assert result["advanced"][0]["to"] == "symptoms-due"
-    shown = cli.ok("mildew", "event-show", event["code"], "--as-of", "2026-05-11")[
+    shown = cli.ok("mildew", "event-show", event["code"], "--as-of", "2023-05-11")[
         "event"
     ]
-    assert shown["symptoms_due_on"] == "2026-05-11"
+    assert shown["symptoms_due_on"] == "2023-05-11"
     assert shown["incubation_progress_deci_dd"] == 1000
     # A scout visit cannot predate the infection.
-    cli.fails(2, "mildew", "event-confirm", event["code"], "--on", "2026-04-30")
+    cli.fails(2, "mildew", "event-confirm", event["code"], "--on", "2023-04-30")
     confirmed = cli.ok(
         "mildew",
         "event-confirm",
         event["code"],
         "--on",
-        "2026-05-12",
+        "2023-05-12",
         "--notes",
         "oil spots, row 4",
     )["event"]
     assert confirmed["status"] == "confirmed"
-    assert confirmed["scouted_on"] == "2026-05-12"
-    cli.fails(1, "mildew", "event-confirm", event["code"], "--on", "2026-05-13")
-    cli.fails(1, "mildew", "event-refute", event["code"], "--on", "2026-05-13")
+    assert confirmed["scouted_on"] == "2023-05-12"
+    cli.fails(1, "mildew", "event-confirm", event["code"], "--on", "2023-05-13")
+    cli.fails(1, "mildew", "event-refute", event["code"], "--on", "2023-05-13")
 
 
 def test_unscouted_event_expires(cli: Cli) -> None:
     seeded(cli)
-    primary_day(cli, "2026-05-01")
-    warm_days(cli, date(2026, 5, 2), 10)
-    result = assess(cli, "2026-05-01", "2026-05-01", as_of="2026-05-25")
+    primary_day(cli, "2023-05-01")
+    warm_days(cli, date(2023, 5, 2), 10)
+    result = assess(cli, "2023-05-01", "2023-05-01", as_of="2023-05-25")
     assert result["created"][0]["status"] == "symptoms-due"
     code = result["created"][0]["code"]
-    result = assess(cli, "2026-05-01", "2026-05-01", as_of="2026-05-26")
+    result = assess(cli, "2023-05-01", "2023-05-01", as_of="2023-05-26")
     assert result["advanced"] == [
         {"code": code, "from": "symptoms-due", "to": "expired"}
     ]
-    cli.fails(1, "mildew", "event-confirm", code, "--on", "2026-05-26")
+    cli.fails(1, "mildew", "event-confirm", code, "--on", "2023-05-26")
 
 
 def test_secondary_needs_primary_and_coalesces(cli: Cli) -> None:
@@ -271,19 +271,19 @@ def test_secondary_needs_primary_and_coalesces(cli: Cli) -> None:
     cli.ok("block", "add", "SOUTH", "--name", "South Field", "--area-ha", "1.5")
     wet = {"temp_min": "16", "temp_max": "24", "wetness": "6", "rh": "95"}
     # Perfect secondary weather, but no primary yet: no inoculum.
-    weather(cli, "2026-05-01", block="SOUTH", **wet)
-    primary_day(cli, "2026-05-03", block="SOUTH")
-    weather(cli, "2026-05-04", block="SOUTH", **wet)  # same wet spell
-    weather(cli, "2026-05-06", block="SOUTH", **wet)
-    result = assess(cli, "2026-05-01", "2026-05-06", block="SOUTH")
+    weather(cli, "2023-05-01", block="SOUTH", **wet)
+    primary_day(cli, "2023-05-03", block="SOUTH")
+    weather(cli, "2023-05-04", block="SOUTH", **wet)  # same wet spell
+    weather(cli, "2023-05-06", block="SOUTH", **wet)
+    result = assess(cli, "2023-05-01", "2023-05-06", block="SOUTH")
     assert [(e["kind"], e["infection_on"]) for e in result["created"]] == [
-        ("primary", "2026-05-03"),
-        ("secondary", "2026-05-06"),
+        ("primary", "2023-05-03"),
+        ("secondary", "2023-05-06"),
     ]
     assert result["created"][0]["status"] == "incubating"
     assert result["created"][1]["status"] == "forecast"
     # Re-assessing the same range raises nothing twice.
-    assert assess(cli, "2026-05-01", "2026-05-06", block="SOUTH")["created"] == []
+    assert assess(cli, "2023-05-01", "2023-05-06", block="SOUTH")["created"] == []
 
 
 def test_powdery_index_and_event(cli: Cli) -> None:
@@ -291,30 +291,30 @@ def test_powdery_index_and_event(cli: Cli) -> None:
     for offset in range(5):
         weather(
             cli,
-            (date(2026, 6, 1) + timedelta(days=offset)).isoformat(),
+            (date(2023, 6, 1) + timedelta(days=offset)).isoformat(),
             temp_min="18",
             temp_max="28",
             rh="70",
             warm="6",
         )
-    index = cli.ok("mildew", "index", "--block", "NORTH", "--as-of", "2026-06-03")
+    index = cli.ok("mildew", "index", "--block", "NORTH", "--as-of", "2023-06-03")
     assert index["index"] == 20
     assert index["triggered"] is True
     assert index["band"] == "low"
-    result = assess(cli, "2026-06-01", "2026-06-05")
+    result = assess(cli, "2023-06-01", "2023-06-05")
     event = result["created"][0]
     assert event["disease"] == "powdery"
     assert event["kind"] == "index"
     assert event["risk_index"] == 60
-    assert event["infection_on"] == "2026-06-05"
+    assert event["infection_on"] == "2023-06-05"
     # Mean 23C, 130 deci-DD/day against 700: six days out.
-    assert event["expected_symptoms_on"] == "2026-06-11"
+    assert event["expected_symptoms_on"] == "2023-06-11"
     assert result["powdery_index"] == 60
     assert result["flags"] == ["powdery-high"]
     # One day over 35C and the index is gone.
-    hot = weather(cli, "2026-06-06", temp_min="25", temp_max="35.1", rh="70", warm="6")
+    hot = weather(cli, "2023-06-06", temp_min="25", temp_max="35.1", rh="70", warm="6")
     assert hot["powdery_qualifying"] is False
-    index = cli.ok("mildew", "index", "--block", "NORTH", "--as-of", "2026-06-06")
+    index = cli.ok("mildew", "index", "--block", "NORTH", "--as-of", "2023-06-06")
     assert index["index"] == 0
     assert index["triggered"] is False
     assert index["qualifying_days_to_trigger"] == 3
@@ -322,35 +322,35 @@ def test_powdery_index_and_event(cli: Cli) -> None:
 
 def test_refuted_primary_allows_a_new_one(cli: Cli) -> None:
     seeded(cli)
-    primary_day(cli, "2026-05-01")
-    weather(cli, "2026-05-02")
-    result = assess(cli, "2026-05-01", "2026-05-02")
+    primary_day(cli, "2023-05-01")
+    weather(cli, "2023-05-02")
+    result = assess(cli, "2023-05-01", "2023-05-02")
     code = result["created"][0]["code"]
     assert result["created"][0]["status"] == "incubating"
-    refuted = cli.ok("mildew", "event-refute", code, "--on", "2026-05-03")["event"]
+    refuted = cli.ok("mildew", "event-refute", code, "--on", "2023-05-03")["event"]
     assert refuted["status"] == "refuted"
-    primary_day(cli, "2026-05-10")
-    result = assess(cli, "2026-05-10", "2026-05-10")
+    primary_day(cli, "2023-05-10")
+    result = assess(cli, "2023-05-10", "2023-05-10")
     assert result["created"][0]["kind"] == "primary"
-    assert result["created"][0]["code"] == "MIL-NORTH-20260510-DP"
+    assert result["created"][0]["code"] == "MIL-NORTH-20230510-DP"
     events = cli.ok("mildew", "events", "--disease", "downy")["events"]
     assert [event["status"] for event in events] == ["refuted", "forecast"]
 
 
 def test_report_flags_and_season(cli: Cli) -> None:
     seeded(cli)
-    primary_day(cli, "2026-05-01")
+    primary_day(cli, "2023-05-01")
     for offset in range(5):
         weather(
             cli,
-            (date(2026, 5, 2) + timedelta(days=offset)).isoformat(),
+            (date(2023, 5, 2) + timedelta(days=offset)).isoformat(),
             temp_min="18",
             temp_max="28",
             rh="70",
             warm="6",
         )
-    assess(cli, "2026-05-01", "2026-05-06")
-    report = cli.ok("mildew", "report", "--as-of", "2026-05-06")
+    assess(cli, "2023-05-01", "2023-05-06")
+    report = cli.ok("mildew", "report", "--as-of", "2023-05-06")
     assert report["flagged_blocks"] == ["NORTH"]
     block = report["blocks"][0]
     assert block["powdery_index"] == 60
@@ -372,11 +372,11 @@ def test_filters_kinds_and_assess_errors(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--from",
-        "2026-06-01",
+        "2023-06-01",
         "--to",
-        "2026-06-30",
+        "2023-06-30",
     )
-    primary_day(cli, "2026-05-01")
+    primary_day(cli, "2023-05-01")
     cli.fails(
         2,
         "mildew",
@@ -384,11 +384,11 @@ def test_filters_kinds_and_assess_errors(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--from",
-        "2026-05-02",
+        "2023-05-02",
         "--to",
-        "2026-05-01",
+        "2023-05-01",
     )
-    assess(cli, "2026-05-01", "2026-05-01")
+    assess(cli, "2023-05-01", "2023-05-01")
     forecasts = cli.ok("mildew", "events", "--status", "forecast")["events"]
     assert [event["kind"] for event in forecasts] == ["primary"]
     assert cli.ok("mildew", "events", "--disease", "powdery")["events"] == []

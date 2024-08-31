@@ -21,14 +21,14 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
 def flags(**over: str) -> dict[str, str]:
     base = {
         "--vessel": "T1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--purpose": "colour",
         "--must-volume-l": "800",
         "--temperature-c": "8",
         "--free-so2-mg-l": "40",
         "--ph": "3.5",
         "--brix": "24",
-        "--on": "2026-09-01",
+        "--on": "2023-09-01",
     }
     base.update(over)
     return base
@@ -58,7 +58,7 @@ def readings(cli: Cli, code: str = "CS1") -> None:
         "--anthocyanin-mg-l",
         "200",
         "--on",
-        "2026-09-02",
+        "2023-09-02",
     )
     cli.ok(
         "coldsoak",
@@ -71,7 +71,7 @@ def readings(cli: Cli, code: str = "CS1") -> None:
         "--va-g-l",
         "0.3",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
 
 
@@ -79,7 +79,7 @@ def inoculate(cli: Cli, code: str = "CS1", **over: str) -> dict[str, Any]:
     base = {
         "--temperature-c": "19",
         "--yeast": "rc212",
-        "--on": "2026-09-06",
+        "--on": "2023-09-06",
     }
     base.update(over)
     argv = ["coldsoak", "inoculate", code]
@@ -92,7 +92,7 @@ def inoculate_fails(cli: Cli, code: str = "CS1", **over: str) -> None:
     base = {
         "--temperature-c": "19",
         "--yeast": "rc212",
-        "--on": "2026-09-06",
+        "--on": "2023-09-06",
     }
     base.update(over)
     argv = ["coldsoak", "inoculate", code]
@@ -106,7 +106,7 @@ def finish(cli: Cli, code: str = "CS1", **over: str) -> dict[str, Any]:
         "--brix": "21",
         "--va-g-l": "0.4",
         "--final-volume-l": "790",
-        "--on": "2026-09-08",
+        "--on": "2023-09-08",
     }
     base.update(over)
     argv = ["coldsoak", "finish", code]
@@ -120,7 +120,7 @@ def finish_fails(cli: Cli, code: str = "CS1", **over: str) -> None:
         "--brix": "21",
         "--va-g-l": "0.4",
         "--final-volume-l": "790",
-        "--on": "2026-09-08",
+        "--on": "2023-09-08",
     }
     base.update(over)
     argv = ["coldsoak", "finish", code]
@@ -165,7 +165,7 @@ def test_inoculate_gates(cli: Cli) -> None:
     inoculate_fails(cli)
     readings(cli)
     # Colour calendar not yet earned.
-    inoculate_fails(cli, **{"--on": "2026-09-03"})
+    inoculate_fails(cli, **{"--on": "2023-09-03"})
     # Pitched cold.
     inoculate_fails(cli, **{"--temperature-c": "13"})
     lot = inoculate(cli)["lot"]
@@ -193,7 +193,7 @@ def test_warm_and_acetic_soak_needs_override(cli: Cli) -> None:
         "--anthocyanin-mg-l",
         "200",
         "--on",
-        "2026-09-02",
+        "2023-09-02",
     )
     lot = cli.ok(
         "coldsoak",
@@ -206,7 +206,7 @@ def test_warm_and_acetic_soak_needs_override(cli: Cli) -> None:
         "--va-g-l",
         "0.8",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )["lot"]
     assert lot["warm_readings"] == 2
     inoculate_fails(cli)
@@ -223,7 +223,7 @@ def test_colour_must_be_gained(cli: Cli) -> None:
         "--anthocyanin-mg-l",
         "300",
         "--on",
-        "2026-09-02",
+        "2023-09-02",
     )
     cli.ok(
         "coldsoak",
@@ -232,15 +232,15 @@ def test_colour_must_be_gained(cli: Cli) -> None:
         "--anthocyanin-mg-l",
         "310",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     inoculate_fails(cli)
 
 
 def test_aroma_soak_is_shorter(cli: Cli) -> None:
     start(cli, "AR1", **{"--vessel": "T2", "--purpose": "aroma"})
-    cli.ok("coldsoak", "read", "AR1", "--temperature-c", "7", "--on", "2026-09-02")
-    lot = inoculate(cli, "AR1", **{"--on": "2026-09-03", "--yeast": "qa23"})["lot"]
+    cli.ok("coldsoak", "read", "AR1", "--temperature-c", "7", "--on", "2023-09-02")
+    lot = inoculate(cli, "AR1", **{"--on": "2023-09-03", "--yeast": "qa23"})["lot"]
     assert lot["status"] == "inoculated"
     assert lot["days_soaking"] == 2
 
@@ -264,7 +264,7 @@ def test_finish_gates(cli: Cli) -> None:
     # Yeast has barely eaten.
     finish_fails(cli, **{"--brix": "23.5"})
     # Handover window missed.
-    finish_fails(cli, **{"--on": "2026-09-20"})
+    finish_fails(cli, **{"--on": "2023-09-20"})
     finish_fails(cli, **{"--va-g-l": "1.2"})
     finish_fails(cli, **{"--final-volume-l": "850"})
     finish_fails(cli, **{"--final-volume-l": "700"})
@@ -275,15 +275,15 @@ def test_finish_gates(cli: Cli) -> None:
 
 def test_readings_and_discard(cli: Cli) -> None:
     start(cli)
-    cli.fails(2, "coldsoak", "read", "CS1", "--on", "2026-09-02")
-    cli.ok("coldsoak", "read", "CS1", "--temperature-c", "8", "--on", "2026-09-02")
+    cli.fails(2, "coldsoak", "read", "CS1", "--on", "2023-09-02")
+    cli.ok("coldsoak", "read", "CS1", "--temperature-c", "8", "--on", "2023-09-02")
     cli.fails(
-        1, "coldsoak", "read", "CS1", "--temperature-c", "8", "--on", "2026-09-02"
+        1, "coldsoak", "read", "CS1", "--temperature-c", "8", "--on", "2023-09-02"
     )
     lot = cli.ok("coldsoak", "discard", "CS1", "--reason", "wild ferment")["lot"]
     assert lot["status"] == "discarded"
     cli.fails(
-        1, "coldsoak", "read", "CS1", "--temperature-c", "8", "--on", "2026-09-03"
+        1, "coldsoak", "read", "CS1", "--temperature-c", "8", "--on", "2023-09-03"
     )
 
 
@@ -298,7 +298,7 @@ def test_list_kinds_report(cli: Cli) -> None:
     kinds = cli.ok("coldsoak", "kinds")
     assert kinds["purposes"]["colour"]["soak_days"] == [3, 10]
     assert kinds["molecular_so2_mg_l"] == ["0.4", "1"]
-    report = cli.ok("coldsoak", "report", "--as-of", "2026-09-10")
+    report = cli.ok("coldsoak", "report", "--as-of", "2023-09-10")
     assert report["finished"] == 1
     assert report["finished_by_purpose"]["colour"] == 1
     assert report["finished_volume_l"] == "790"

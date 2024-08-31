@@ -18,7 +18,7 @@ def observe(
     count: str = "300",
     sampled: str = "200",
     damaged: str = "14",
-    on: str = "2026-09-01",
+    on: str = "2023-09-01",
     **extra: str,
 ) -> dict:
     argv = [
@@ -52,12 +52,12 @@ def test_observation_incidence_severity_and_loss(cli: Cli) -> None:
     assert view["estimated_loss_kg"] == "560"
     assert view["estimated_loss_value"] == "$672.00"
     assert view["covered"] is False
-    calm = observe(cli, "OBS2", count="0", damaged="0", on="2026-09-02")
+    calm = observe(cli, "OBS2", count="0", damaged="0", on="2023-09-02")
     assert calm["severity"] == "none"
     assert calm["estimated_loss_kg"] is None
-    low = observe(cli, "OBS3", count="5", damaged="2", on="2026-09-03")
+    low = observe(cli, "OBS3", count="5", damaged="2", on="2023-09-03")
     assert low["severity"] == "low"
-    severe = observe(cli, "OBS4", damaged="30", on="2026-09-04")
+    severe = observe(cli, "OBS4", damaged="30", on="2023-09-04")
     assert severe["severity"] == "severe"
     highs = cli.ok("wildlife", "observe", "list", "--min-severity", "high")
     assert [o["code"] for o in highs["observations"]] == ["OBS4", "OBS1"]
@@ -83,7 +83,7 @@ def test_observation_validation(cli: Cli) -> None:
         "--damaged",
         "51",
         "--on",
-        "2026-09-01",
+        "2023-09-01",
     )
     # Damage with no animals seen needs an explanation.
     cli.fails(
@@ -103,7 +103,7 @@ def test_observation_validation(cli: Cli) -> None:
         "--damaged",
         "4",
         "--on",
-        "2026-09-01",
+        "2023-09-01",
     )
     night = observe(
         cli,
@@ -132,7 +132,7 @@ def test_observation_validation(cli: Cli) -> None:
         "--damaged",
         "0",
         "--on",
-        "2026-09-01",
+        "2023-09-01",
     )
     voided = cli.ok("wildlife", "observe", "void", "OBS9", "--reason", "wrong block")[
         "observation"
@@ -160,9 +160,9 @@ def test_deterrent_deployment_overlap_and_service(cli: Cli) -> None:
         "--service-interval-days",
         "30",
         "--on",
-        "2026-08-01",
+        "2023-08-01",
     )["deterrent"]
-    assert view["service_due_on"] == "2026-08-31"
+    assert view["service_due_on"] == "2023-08-31"
     assert view["cost"] == "$450.00"
     deployed = cli.ok(
         "wildlife",
@@ -171,7 +171,7 @@ def test_deterrent_deployment_overlap_and_service(cli: Cli) -> None:
         "--block",
         "NORTH",
         "--on",
-        "2026-08-15",
+        "2023-08-15",
     )["deterrent"]
     assert deployed["deployed_on_block"] == "NORTH"
     # Same unit cannot cover two blocks at once.
@@ -183,28 +183,28 @@ def test_deterrent_deployment_overlap_and_service(cli: Cli) -> None:
         "--block",
         "SOUTH",
         "--on",
-        "2026-08-20",
+        "2023-08-20",
     )
     assert overlap["error"] == "conflict"
     # Retiring while deployed is refused.
     cli.fails(1, "wildlife", "deterrent", "retire", "CANNON1", "--reason", "broken")
     # Cover is visible on observations inside the deployment window.
-    covered = observe(cli, damaged="4", on="2026-09-01")
+    covered = observe(cli, damaged="4", on="2023-09-01")
     assert covered["covered"] is True
     assert covered["deterrent_cover"][0]["code"] == "CANNON1"
-    before = observe(cli, "OBS0", damaged="20", on="2026-08-01")
+    before = observe(cli, "OBS0", damaged="20", on="2023-08-01")
     assert before["covered"] is False
-    ended = cli.ok("wildlife", "undeploy", "CANNON1", "--on", "2026-09-10")
+    ended = cli.ok("wildlife", "undeploy", "CANNON1", "--on", "2023-09-10")
     assert ended["deterrent"]["deployed_on_block"] is None
-    cli.fails(1, "wildlife", "undeploy", "CANNON1", "--on", "2026-09-11")
+    cli.fails(1, "wildlife", "undeploy", "CANNON1", "--on", "2023-09-11")
     # Now it can move south, and service resets the due date.
-    cli.ok("wildlife", "deploy", "CANNON1", "--block", "SOUTH", "--on", "2026-09-12")
+    cli.ok("wildlife", "deploy", "CANNON1", "--block", "SOUTH", "--on", "2023-09-12")
     serviced = cli.ok(
-        "wildlife", "deterrent", "service", "CANNON1", "--on", "2026-09-12"
+        "wildlife", "deterrent", "service", "CANNON1", "--on", "2023-09-12"
     )["deterrent"]
-    assert serviced["service_due_on"] == "2026-10-12"
+    assert serviced["service_due_on"] == "2023-10-12"
     overdue = cli.ok(
-        "wildlife", "deterrent", "show", "CANNON1", "--as-of", "2026-11-01"
+        "wildlife", "deterrent", "show", "CANNON1", "--as-of", "2023-11-01"
     )["deterrent"]
     assert overdue["service_overdue"] is True
 
@@ -226,7 +226,7 @@ def test_lethal_actions_need_permit(cli: Cli) -> None:
         "--removed",
         "12",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     assert "permit" in refused["message"]
     action = cli.ok(
@@ -241,13 +241,13 @@ def test_lethal_actions_need_permit(cli: Cli) -> None:
         "--species",
         "rabbit",
         "--permit-ref",
-        "PERMIT-2026-118",
+        "PERMIT-2023-118",
         "--removed",
         "12",
         "--cost",
         "180",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )["action"]
     assert action["animals_removed"] == 12
     assert action["cost"] == "$180.00"
@@ -261,7 +261,7 @@ def test_lethal_actions_need_permit(cli: Cli) -> None:
         "--kind",
         "fence_repair",
         "--on",
-        "2026-09-06",
+        "2023-09-06",
     )["action"]
     assert fence["permit_ref"] == ""
     cli.fails(
@@ -277,7 +277,7 @@ def test_lethal_actions_need_permit(cli: Cli) -> None:
         "--removed",
         "3",
         "--on",
-        "2026-09-06",
+        "2023-09-06",
     )
     listed = cli.ok("wildlife", "action", "list", "--kind", "trapping")
     assert [a["code"] for a in listed["actions"]] == ["ACT1"]
@@ -295,14 +295,14 @@ def test_report_alerts_cover_and_unprotected(cli: Cli) -> None:
         "--service-interval-days",
         "30",
         "--on",
-        "2026-08-01",
+        "2023-08-01",
     )
-    cli.ok("wildlife", "deploy", "CANNON1", "--block", "NORTH", "--on", "2026-08-15")
+    cli.ok("wildlife", "deploy", "CANNON1", "--block", "NORTH", "--on", "2023-08-15")
     observe(
-        cli, "OBS1", damaged="20", on="2026-08-01", expected_yield_kg="8000"
+        cli, "OBS1", damaged="20", on="2023-08-01", expected_yield_kg="8000"
     )  # uncovered, 10%
     observe(
-        cli, "OBS2", damaged="4", on="2026-09-01", expected_yield_kg="8000"
+        cli, "OBS2", damaged="4", on="2023-09-01", expected_yield_kg="8000"
     )  # covered, 2%
     observe(
         cli,
@@ -312,9 +312,9 @@ def test_report_alerts_cover_and_unprotected(cli: Cli) -> None:
         count="6",
         sampled="100",
         damaged="8",
-        on="2026-09-02",
+        on="2023-09-02",
     )  # 8%, no cover
-    report = cli.ok("wildlife", "report", "--as-of", "2026-09-15")
+    report = cli.ok("wildlife", "report", "--as-of", "2023-09-15")
     assert report["observations"] == 3
     assert [a["code"] for a in report["alerts"]] == ["OBS3", "OBS1"]
     species = {s["species"]: s for s in report["species"]}

@@ -22,7 +22,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--name",
         "Riesling",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "white",
         "--vessel",
@@ -30,7 +30,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--volume-l",
         "4000",
         "--started-on",
-        "2026-09-20",
+        "2023-09-20",
     )
     return c
 
@@ -57,7 +57,7 @@ def run(
         "--initial-ntu",
         ntu,
         "--on",
-        "2026-09-21",
+        "2023-09-21",
     ]
     if enzyme is not None:
         argv += ["--enzyme-g-per-hl", enzyme]

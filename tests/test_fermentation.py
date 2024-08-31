@@ -21,7 +21,7 @@ def fermenting_lot(cli: Cli) -> None:
         "--juice-l",
         "2800",
         "--on",
-        "2026-09-20",
+        "2023-09-20",
     )
     cli.ok("lot", "status", "L26-CAB", "fermenting")
 
@@ -37,7 +37,7 @@ def test_lab_reading_validation_and_warnings(cli: Cli) -> None:
     fermenting_lot(cli)
     result = reading(
         cli,
-        "2026-09-21",
+        "2023-09-21",
         "24.5",
         ph="3.55",
         ta="6.2",
@@ -50,7 +50,7 @@ def test_lab_reading_validation_and_warnings(cli: Cli) -> None:
     assert any("volatile acidity" in w for w in result["warnings"])
     assert any("free SO2 exceeds" in w for w in result["warnings"])
     # No measurement at all is unusable input.
-    err = cli.fails(2, "lab", "add", "--lot", "L26-CAB", "--on", "2026-09-22")
+    err = cli.fails(2, "lab", "add", "--lot", "L26-CAB", "--on", "2023-09-22")
     assert err["error"] == "validation_error"
     # Before the lot started.
     err = cli.fails(
@@ -60,7 +60,7 @@ def test_lab_reading_validation_and_warnings(cli: Cli) -> None:
         "--lot",
         "L26-CAB",
         "--on",
-        "2026-09-01",
+        "2023-09-01",
         "--brix",
         "24",
     )
@@ -68,13 +68,13 @@ def test_lab_reading_validation_and_warnings(cli: Cli) -> None:
     rows = cli.ok("lab", "list", "--lot", "L26-CAB")["readings"]
     assert len(rows) == 1
     latest = cli.ok("lab", "latest", "--lot", "L26-CAB")["latest"]
-    assert latest[0]["reading"]["taken_on"] == "2026-09-21"
+    assert latest[0]["reading"]["taken_on"] == "2023-09-21"
 
 
 def test_active_then_dry_ferment(cli: Cli) -> None:
     fermenting_lot(cli)
-    reading(cli, "2026-09-21", "24.5", ph="3.55", temp_c="24")
-    reading(cli, "2026-09-25", "14.0")
+    reading(cli, "2023-09-21", "24.5", ph="3.55", temp_c="24")
+    reading(cli, "2023-09-25", "14.0")
     report = cli.ok("ferment", "--lot", "L26-CAB")["ferments"][0]
     assert report["assessment"] == "active"
     assert report["brix_drop"] == "10.5"
@@ -82,7 +82,7 @@ def test_active_then_dry_ferment(cli: Cli) -> None:
     assert report["brix_drop_per_day"] == 2.625
     reading(
         cli,
-        "2026-10-02",
+        "2023-10-02",
         "0.2",
         ph="3.65",
         free_so2="30",
@@ -98,16 +98,16 @@ def test_active_then_dry_ferment(cli: Cli) -> None:
 
 def test_stuck_ferment_detection(cli: Cli) -> None:
     fermenting_lot(cli)
-    reading(cli, "2026-09-21", "24.5")
-    reading(cli, "2026-09-28", "8.0")
-    reading(cli, "2026-10-02", "7.9")
+    reading(cli, "2023-09-21", "24.5")
+    reading(cli, "2023-09-28", "8.0")
+    reading(cli, "2023-10-02", "7.9")
     report = cli.ok("ferment", "--lot", "L26-CAB")["ferments"][0]
     assert report["assessment"].startswith("stuck")
 
 
 def test_so2_dose_calculator(cli: Cli) -> None:
     fermenting_lot(cli)
-    reading(cli, "2026-10-02", "0.2", ph="3.4", free_so2="10")
+    reading(cli, "2023-10-02", "0.2", ph="3.4", free_so2="10")
     dose = cli.ok("lab", "so2", "--lot", "L26-CAB", "--target-free", "35")
     assert dose["current_free_so2_mg_l"] == 10
     assert dose["deficit_mg_l"] == 25
@@ -133,7 +133,7 @@ def test_additions_amount_and_dose_rate(cli: Cli) -> None:
         "--dose-g-per-hl",
         "25",
         "--on",
-        "2026-09-21",
+        "2023-09-21",
     )["addition"]
     # 25 g/hL over 28 hL = 700 g.
     assert yeast["amount_g"] == "700"
@@ -198,17 +198,17 @@ def test_malolactic_lifecycle(cli: Cli) -> None:
         "--strain",
         "VP41",
         "--on",
-        "2026-10-05",
+        "2023-10-05",
     )["malolactic"]
     assert started["status"] == "in_progress"
     assert started["strain"] == "VP41"
     cli.ok("mlf", "set", "--lot", "L26-CAB", "blocked", "--notes", "cold cellar")
     cli.ok("mlf", "set", "--lot", "L26-CAB", "in_progress")
-    done = cli.ok("mlf", "set", "--lot", "L26-CAB", "complete", "--on", "2026-11-20")[
+    done = cli.ok("mlf", "set", "--lot", "L26-CAB", "complete", "--on", "2023-11-20")[
         "malolactic"
     ]
-    assert done["completed_on"] == "2026-11-20"
-    assert done["started_on"] == "2026-10-05"
+    assert done["completed_on"] == "2023-11-20"
+    assert done["started_on"] == "2023-10-05"
     report = cli.ok("ferment", "--lot", "L26-CAB")["ferments"][0]
     assert report["malolactic"]["status"] == "complete"
     assert report["assessment"] == "no Brix readings yet"

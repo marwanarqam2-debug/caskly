@@ -127,14 +127,14 @@ def test_require_helpers() -> None:
 
 
 def test_parse_date() -> None:
-    assert parse_date("2026-12-24") == date(2026, 12, 24)
-    for bad in ("24-12-2026", "2026-13-01", "today", ""):
+    assert parse_date("2023-12-24") == date(2023, 12, 24)
+    for bad in ("24-12-2023", "2023-13-01", "today", ""):
         with pytest.raises(ValidationError):
             parse_date(bad)
 
 
 def test_on_date_defaults_to_today() -> None:
-    assert on_date(argparse.Namespace(on="2026-01-15")) == date(2026, 1, 15)
+    assert on_date(argparse.Namespace(on="2023-01-15")) == date(2023, 1, 15)
     assert on_date(argparse.Namespace(on=None)) == date.today()
     assert on_date(argparse.Namespace()) == date.today()
 

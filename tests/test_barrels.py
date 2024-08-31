@@ -17,7 +17,7 @@ def lot(
         "--name",
         "Estate Red",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         status,
         "--volume-l",
@@ -69,7 +69,7 @@ def filled(cli: Cli) -> dict:
         "--volume-l",
         "225",
         "--on",
-        "2025-01-01",
+        "2023-01-01",
     )["barrel"]
 
 
@@ -85,12 +85,12 @@ def test_oak_impact_bands() -> None:
 
 def test_add_and_depreciation(cli: Cli) -> None:
     cli.ok("init")
-    view = barrel(cli, purchased="2025-01-01")
+    view = barrel(cli, purchased="2023-01-01")
     assert view["status"] == "new"
     assert view["capacity_l"] == "225"
     assert view["cost"] == "$1,000.00"
     assert view["oak_impact"] == "unused"
-    shown = cli.ok("barrel", "show", "BBL1", "--as-of", "2027-01-01")["barrel"]
+    shown = cli.ok("barrel", "show", "BBL1", "--as-of", "2024-01-01")["barrel"]
     # Two of five life years gone: $400 written down, $600 book.
     assert shown["age_years"] == 2.0
     assert shown["book_value"] == "$600.00"
@@ -143,7 +143,7 @@ def test_fill_rules(cli: Cli) -> None:
         "--volume-l",
         "225",
         "--on",
-        "2025-01-01",
+        "2023-01-01",
     )["barrel"]
     assert view["status"] == "filled"
     assert view["fill_count"] == 1
@@ -167,7 +167,7 @@ def test_empty_angel_share_and_sanitation_gate(cli: Cli) -> None:
         "--recovered-l",
         "226",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
     view = cli.ok(
         "barrel",
@@ -176,7 +176,7 @@ def test_empty_angel_share_and_sanitation_gate(cli: Cli) -> None:
         "--recovered-l",
         "216",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )["barrel"]
     assert view["status"] == "empty_dirty"
     fill = view["fills"][0]
@@ -197,7 +197,7 @@ def test_empty_angel_share_and_sanitation_gate(cli: Cli) -> None:
         "--method",
         "steam",
         "--on",
-        "2025-12-31",
+        "2023-12-31",
     )
     view = cli.ok(
         "barrel",
@@ -206,10 +206,10 @@ def test_empty_angel_share_and_sanitation_gate(cli: Cli) -> None:
         "--method",
         "steam",
         "--on",
-        "2026-01-02",
+        "2023-01-02",
     )["barrel"]
     assert view["status"] == "empty_clean"
-    assert view["last_sanitised_on"] == "2026-01-02"
+    assert view["last_sanitised_on"] == "2023-01-02"
     view = cli.ok(
         "barrel",
         "fill",
@@ -219,7 +219,7 @@ def test_empty_angel_share_and_sanitation_gate(cli: Cli) -> None:
         "--volume-l",
         "220",
         "--on",
-        "2026-01-03",
+        "2023-01-03",
     )["barrel"]
     assert view["status"] == "filled"
     assert view["fill_count"] == 2
@@ -234,7 +234,7 @@ def test_high_loss_warns(cli: Cli) -> None:
         "--recovered-l",
         "180",
         "--on",
-        "2025-07-01",
+        "2023-07-01",
     )["barrel"]
     # 20% in half a year annualises far above the warning level.
     assert view["fills"][0]["angel_share_pct_per_year"] > 5
@@ -257,7 +257,7 @@ def test_lot_overfill_warning(cli: Cli) -> None:
 
 def test_repair_cycle_returns_dirty(cli: Cli) -> None:
     filled(cli)
-    cli.ok("barrel", "empty", "BBL1", "--recovered-l", "220", "--on", "2025-06-01")
+    cli.ok("barrel", "empty", "BBL1", "--recovered-l", "220", "--on", "2023-06-01")
     view = cli.ok(
         "barrel",
         "repair",
@@ -265,7 +265,7 @@ def test_repair_cycle_returns_dirty(cli: Cli) -> None:
         "--description",
         "replace broken stave",
         "--on",
-        "2025-06-05",
+        "2023-06-05",
     )["barrel"]
     assert view["status"] == "repair"
     cli.fails(1, "barrel", "fill", "BBL1", "--lot", "RED26", "--volume-l", "225")
@@ -277,7 +277,7 @@ def test_repair_cycle_returns_dirty(cli: Cli) -> None:
         "--cost",
         "120",
         "--on",
-        "2025-06-01",
+        "2023-06-01",
     )
     view = cli.ok(
         "barrel",
@@ -286,13 +286,13 @@ def test_repair_cycle_returns_dirty(cli: Cli) -> None:
         "--cost",
         "120",
         "--on",
-        "2025-06-20",
+        "2023-06-20",
     )["barrel"]
     assert view["status"] == "empty_dirty"  # cooper returns it dirty
     assert view["repair_cost"] == "$120.00"
-    assert view["repairs"][0]["completed_on"] == "2025-06-20"
+    assert view["repairs"][0]["completed_on"] == "2023-06-20"
     cli.fails(1, "barrel", "repair-done", "BBL1")
-    cli.ok("barrel", "sanitise", "BBL1", "--method", "ozone", "--on", "2025-06-21")
+    cli.ok("barrel", "sanitise", "BBL1", "--method", "ozone", "--on", "2023-06-21")
     view = cli.ok(
         "barrel",
         "fill",
@@ -302,7 +302,7 @@ def test_repair_cycle_returns_dirty(cli: Cli) -> None:
         "--volume-l",
         "225",
         "--on",
-        "2025-06-22",
+        "2023-06-22",
     )["barrel"]
     assert view["status"] == "filled"
 
@@ -320,7 +320,7 @@ def test_retire_with_salvage(cli: Cli) -> None:
         "--salvage",
         "80",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )["barrel"]
     assert view["status"] == "retired"
     assert view["salvage"] == "$80.00"
@@ -389,7 +389,7 @@ def test_list_filters(cli: Cli) -> None:
 
 
 def test_report(cli: Cli) -> None:
-    filled(cli)  # BBL1 french medium_plus, filled 2025-01-01
+    filled(cli)  # BBL1 french medium_plus, filled 2023-01-01
     barrel(cli, "BBL2", oak="american", toast="heavy", cost="600")
     barrel(cli, "BBL3", oak="hungarian", toast="light", cost="800")
     cli.ok(
@@ -401,7 +401,7 @@ def test_report(cli: Cli) -> None:
         "--volume-l",
         "225",
         "--on",
-        "2025-01-01",
+        "2023-01-01",
     )
     cli.ok(
         "barrel",
@@ -410,7 +410,7 @@ def test_report(cli: Cli) -> None:
         "--recovered-l",
         "216",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
     cli.ok(
         "barrel",
@@ -421,9 +421,9 @@ def test_report(cli: Cli) -> None:
         "--salvage",
         "50",
         "--on",
-        "2025-12-01",
+        "2023-12-01",
     )
-    report = cli.ok("barrel", "report", "--as-of", "2026-03-01")
+    report = cli.ok("barrel", "report", "--as-of", "2023-03-01")
     assert report["barrels"] == 3
     assert report["by_status"]["filled"]["barrels"] == 1
     assert report["by_status"]["empty_dirty"]["barrels"] == 1
@@ -434,7 +434,7 @@ def test_report(cli: Cli) -> None:
     assert report["by_oak_impact"]["unused"] == 1
     assert report["fills_distribution"]["1"] == 2
     assert report["fills_distribution"]["0"] == 1
-    # BBL2 dirty since 2026-01-01: 59 days at 2026-03-01, overdue.
+    # BBL2 dirty since 2023-01-01: 59 days at 2023-03-01, overdue.
     assert report["sanitation_overdue"] == [{"code": "BBL2", "dirty_days": 59}]
     totals = report["totals"]
     assert totals["cost"] == "$2,400.00"

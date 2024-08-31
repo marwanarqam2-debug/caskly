@@ -28,7 +28,7 @@ def _seed(cli: Cli) -> None:
             "--storage-limit-days",
             limit,
             "--on",
-            "2026-09-01",
+            "2023-09-01",
         )
     cli.ok(
         "pomace",
@@ -42,7 +42,7 @@ def _seed(cli: Cli) -> None:
     cli.ok("pomace", "buyer-add", "OILCO", "--name", "Oil Co")
 
 
-def _receive_marc(cli: Cli, code: str = "MARC-1", on: str = "2026-09-01") -> dict:
+def _receive_marc(cli: Cli, code: str = "MARC-1", on: str = "2023-09-01") -> dict:
     return cli.ok(
         "pomace",
         "batch-receive",
@@ -50,7 +50,7 @@ def _receive_marc(cli: Cli, code: str = "MARC-1", on: str = "2026-09-01") -> dic
         "--stream",
         "MARC",
         "--source-ref",
-        "CRUSH-2026-014",
+        "CRUSH-2023-014",
         "--quantity-kg",
         "1800",
         "--crush-tonnes",
@@ -95,10 +95,10 @@ def _process(
 
 def _process_marc(cli: Cli) -> tuple[dict, dict]:
     compost = _process(
-        cli, "MARC-1", "compost", "1000", "600", "350", "120", "2026-09-03"
+        cli, "MARC-1", "compost", "1000", "600", "350", "120", "2023-09-03"
     )
     feed = _process(
-        cli, "MARC-1", "animal_feed", "800", "500", "300", "80", "2026-09-04"
+        cli, "MARC-1", "animal_feed", "800", "500", "300", "80", "2023-09-04"
     )
     return compost, feed
 
@@ -108,17 +108,17 @@ def test_stream_batch_and_expected_yield(cli: Cli) -> None:
     batch = _receive_marc(cli)
     assert batch["status"] == "received"
     assert batch["stream"] == "MARC"
-    assert batch["source_ref"] == "CRUSH-2026-014"
+    assert batch["source_ref"] == "CRUSH-2023-014"
     # 10 t crushed at an expected 180 kg/t is exactly the 1,800 kg in.
     assert batch["expected_kg"] == "1800"
     assert batch["received_vs_expected_pct"] == 100.0
     assert batch["moisture_pct"] == "55"
-    assert batch["expires_on"] == "2026-09-06"
+    assert batch["expires_on"] == "2023-09-06"
     assert batch["spoiled"] is False
     assert batch["spoilage_risk"] is True  # five days out, inside seven
     streams = {
         s["code"]: s
-        for s in cli.ok("pomace", "stream-list", "--on", "2026-09-01")["streams"]
+        for s in cli.ok("pomace", "stream-list", "--on", "2023-09-01")["streams"]
     }
     assert streams["MARC"]["expected_yield_pct"] == 18.0
     assert streams["MARC"]["remaining_raw_kg"] == "1800"
@@ -148,7 +148,7 @@ def test_stream_batch_and_expected_yield(cli: Cli) -> None:
         "--quantity-kg",
         "10",
         "--on",
-        "2026-09-01",
+        "2023-09-01",
     )
     cli.fails(
         1,
@@ -162,10 +162,10 @@ def test_stream_batch_and_expected_yield(cli: Cli) -> None:
         "--quantity-kg",
         "10",
         "--on",
-        "2026-09-01",
+        "2023-09-01",
     )
     # A retired stream takes no new batches, and cannot retire twice.
-    cli.ok("pomace", "stream-status", "LEES", "retired", "--on", "2026-09-01")
+    cli.ok("pomace", "stream-status", "LEES", "retired", "--on", "2023-09-01")
     cli.fails(1, "pomace", "stream-status", "LEES", "retired")
     err = cli.fails(
         1,
@@ -179,7 +179,7 @@ def test_stream_batch_and_expected_yield(cli: Cli) -> None:
         "--quantity-kg",
         "100",
         "--on",
-        "2026-09-01",
+        "2023-09-01",
     )
     assert err["error"] == "illegal_transition"
     retired = cli.ok("pomace", "stream-list", "--status", "retired")
@@ -206,7 +206,7 @@ def test_processing_mass_balance_and_lifecycle(cli: Cli) -> None:
         "--loss-kg",
         "400",
         "--on",
-        "2026-09-03",
+        "2023-09-03",
     )
     assert err["error"] == "validation_error"
     assert cli.ok("pomace", "process-list")["count"] == 0
@@ -225,7 +225,7 @@ def test_processing_mass_balance_and_lifecycle(cli: Cli) -> None:
         "--output-kg",
         "900",
         "--on",
-        "2026-09-03",
+        "2023-09-03",
     )
     assert err["error"] == "insufficient_quantity"
     # A run cannot predate the batch, and litre products need litres.
@@ -243,7 +243,7 @@ def test_processing_mass_balance_and_lifecycle(cli: Cli) -> None:
         "--output-kg",
         "5",
         "--on",
-        "2026-08-31",
+        "2023-08-31",
     )
     cli.fails(
         2,
@@ -259,7 +259,7 @@ def test_processing_mass_balance_and_lifecycle(cli: Cli) -> None:
         "--output-kg",
         "9",
         "--on",
-        "2026-09-03",
+        "2023-09-03",
     )
     compost, feed = _process_marc(cli)
     run = compost["run"]
@@ -271,7 +271,7 @@ def test_processing_mass_balance_and_lifecycle(cli: Cli) -> None:
     assert compost["batch"]["status"] == "processing"
     assert compost["batch"]["remaining_raw_kg"] == "800"
     # Feed is perishable: it inherits the five-day stream limit.
-    assert feed["run"]["expires_on"] == "2026-09-09"
+    assert feed["run"]["expires_on"] == "2023-09-09"
     assert feed["batch"]["status"] == "processed"
     assert feed["batch"]["remaining_raw_kg"] == "0"
     assert feed["batch"]["output_kg"] == "1100"
@@ -291,14 +291,14 @@ def test_processing_mass_balance_and_lifecycle(cli: Cli) -> None:
         "--output-kg",
         "1",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     runs = cli.ok(
-        "pomace", "process-list", "--product", "compost", "--on", "2026-09-05"
+        "pomace", "process-list", "--product", "compost", "--on", "2023-09-05"
     )
     assert runs["count"] == 1
     batches = cli.ok(
-        "pomace", "batch-list", "--status", "processed", "--on", "2026-09-05"
+        "pomace", "batch-list", "--status", "processed", "--on", "2023-09-05"
     )
     assert batches["count"] == 1
 
@@ -312,20 +312,20 @@ def test_spoilage_blocks_processing_and_disposal(cli: Cli) -> None:
         "--stream",
         "LEES",
         "--source-ref",
-        "RACK-2026-003",
+        "RACK-2023-003",
         "--quantity-kg",
         "500",
         "--crush-tonnes",
         "10",
         "--on",
-        "2026-09-01",
+        "2023-09-01",
     )
     # On the expiry date itself the batch is still usable...
-    batch = cli.ok("pomace", "batch-list", "--on", "2026-09-04")["batches"][0]
-    assert batch["expires_on"] == "2026-09-04"
+    batch = cli.ok("pomace", "batch-list", "--on", "2023-09-04")["batches"][0]
+    assert batch["expires_on"] == "2023-09-04"
     assert batch["spoiled"] is False
     # ...the day after, it is spoiled and cannot be processed.
-    spoiled = cli.ok("pomace", "batch-list", "--spoiled", "--on", "2026-09-05")
+    spoiled = cli.ok("pomace", "batch-list", "--spoiled", "--on", "2023-09-05")
     assert spoiled["count"] == 1
     assert spoiled["batches"][0]["code"] == "LEES-1"
     err = cli.fails(
@@ -342,7 +342,7 @@ def test_spoilage_blocks_processing_and_disposal(cli: Cli) -> None:
         "--output-kg",
         "40",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     assert err["error"] == "illegal_transition"
     # Disposal is the way out, with reason, method, cost, compliance.
@@ -362,7 +362,7 @@ def test_spoilage_blocks_processing_and_disposal(cli: Cli) -> None:
         "--compliance-note",
         "waste transfer note WTN-114",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     assert result["disposal"]["quantity_kg"] == "500"
     assert result["disposal"]["compliance_note"] == "waste transfer note WTN-114"
@@ -382,7 +382,7 @@ def test_spoilage_blocks_processing_and_disposal(cli: Cli) -> None:
         "--method",
         "landfill",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     cli.fails(
         2,
@@ -399,7 +399,7 @@ def test_spoilage_blocks_processing_and_disposal(cli: Cli) -> None:
         "--method",
         "landfill",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
     disposals = cli.ok("pomace", "disposal-list", "--reason", "spoiled")
     assert disposals["count"] == 1
@@ -420,9 +420,9 @@ def _contract(cli: Cli) -> None:
         "--min-lot",
         "100",
         "--ends-on",
-        "2026-12-31",
+        "2023-12-31",
         "--on",
-        "2026-09-01",
+        "2023-09-01",
     )
 
 
@@ -445,12 +445,12 @@ def test_contract_sale_fifo_and_payments(cli: Cli) -> None:
         "--contract",
         "FEED-26",
         "--on",
-        "2026-09-02",
+        "2023-09-02",
     )
     assert err["error"] == "insufficient_quantity"
     _, feed = _process_marc(cli)
     # A second, later feed run so FIFO order is observable.
-    _receive_marc(cli, code="MARC-2", on="2026-09-02")
+    _receive_marc(cli, code="MARC-2", on="2023-09-02")
     second = cli.ok(
         "pomace",
         "process-add",
@@ -468,7 +468,7 @@ def test_contract_sale_fifo_and_payments(cli: Cli) -> None:
         "--cost",
         "40",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )["run"]
     # Below the contract minimum lot, wrong buyer, and a price
     # alongside a contract are all unusable input.
@@ -486,7 +486,7 @@ def test_contract_sale_fifo_and_payments(cli: Cli) -> None:
         "--contract",
         "FEED-26",
         "--on",
-        "2026-09-06",
+        "2023-09-06",
     )
     cli.fails(
         2,
@@ -502,7 +502,7 @@ def test_contract_sale_fifo_and_payments(cli: Cli) -> None:
         "--contract",
         "FEED-26",
         "--on",
-        "2026-09-06",
+        "2023-09-06",
     )
     cli.fails(
         2,
@@ -520,7 +520,7 @@ def test_contract_sale_fifo_and_payments(cli: Cli) -> None:
         "--price-per-unit",
         "0.50",
         "--on",
-        "2026-09-06",
+        "2023-09-06",
     )
     # 600 kg at the contract $0.40/kg: all 500 kg of run one, then
     # 100 kg of run two, oldest first.
@@ -537,12 +537,12 @@ def test_contract_sale_fifo_and_payments(cli: Cli) -> None:
         "--contract",
         "FEED-26",
         "--on",
-        "2026-09-06",
+        "2023-09-06",
     )["sale"]
     assert sale["amount"] == "$240.00"
     assert sale["price_per_unit"] == "$0.40"
     assert sale["payment_status"] == "unpaid"
-    assert sale["due_on"] == "2026-10-06"
+    assert sale["due_on"] == "2023-10-06"
     assert [(a["run_id"], a["quantity"]) for a in sale["allocations"]] == [
         (feed["run"]["id"], "500"),
         (second["id"], "100"),
@@ -551,7 +551,7 @@ def test_contract_sale_fifo_and_payments(cli: Cli) -> None:
     # Partial then full payment; overpayment and paying a settled
     # sale are refused.
     cli.fails(
-        2, "pomace", "sale-pay", "SALE-1", "--amount", "240.01", "--on", "2026-09-07"
+        2, "pomace", "sale-pay", "SALE-1", "--amount", "240.01", "--on", "2023-09-07"
     )
     paid = cli.ok(
         "pomace",
@@ -564,19 +564,19 @@ def test_contract_sale_fifo_and_payments(cli: Cli) -> None:
         "--reference",
         "TXN-1",
         "--on",
-        "2026-09-07",
+        "2023-09-07",
     )["sale"]
     assert paid["payment_status"] == "partial"
     assert paid["balance"] == "$150.00"
-    unpaid = cli.ok("pomace", "sale-list", "--unpaid", "--on", "2026-10-07")
+    unpaid = cli.ok("pomace", "sale-list", "--unpaid", "--on", "2023-10-07")
     assert unpaid["count"] == 1
     assert unpaid["sales"][0]["overdue"] is True
     paid = cli.ok(
-        "pomace", "sale-pay", "SALE-1", "--amount", "150", "--on", "2026-10-08"
+        "pomace", "sale-pay", "SALE-1", "--amount", "150", "--on", "2023-10-08"
     )["sale"]
     assert paid["payment_status"] == "paid"
     assert paid["overdue"] is False
-    cli.fails(1, "pomace", "sale-pay", "SALE-1", "--amount", "1", "--on", "2026-10-09")
+    cli.fails(1, "pomace", "sale-pay", "SALE-1", "--amount", "1", "--on", "2023-10-09")
     buyers = {b["code"]: b for b in cli.ok("pomace", "buyer-list")["buyers"]}
     assert buyers["FEEDCO"]["invoiced"] == "$240.00"
     assert buyers["FEEDCO"]["outstanding"] == "$0.00"
@@ -588,9 +588,9 @@ def test_spoiled_processed_stock_cannot_be_sold(cli: Cli) -> None:
     _seed(cli)
     _receive_marc(cli)
     _, feed = _process_marc(cli)
-    # Feed run expires 2026-09-09; on the 10th its stock is spoiled
+    # Feed run expires 2023-09-09; on the 10th its stock is spoiled
     # and a sale against it is refused as insufficient saleable stock.
-    run = cli.ok("pomace", "process-list", "--on", "2026-09-10")["runs"][1]
+    run = cli.ok("pomace", "process-list", "--on", "2023-09-10")["runs"][1]
     assert run["expired"] is True
     err = cli.fails(
         1,
@@ -606,7 +606,7 @@ def test_spoiled_processed_stock_cannot_be_sold(cli: Cli) -> None:
         "--price-per-unit",
         "0.40",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
     )
     assert err["error"] == "insufficient_quantity"
     assert "spoiled" in err["message"]
@@ -624,7 +624,7 @@ def test_spoiled_processed_stock_cannot_be_sold(cli: Cli) -> None:
         "--price-per-unit",
         "0.10",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
     )["sale"]
     assert sale["amount"] == "$60.00"
     # Dispose of the spoiled feed run; with compost sold and feed
@@ -645,7 +645,7 @@ def test_spoiled_processed_stock_cannot_be_sold(cli: Cli) -> None:
         "--compliance-note",
         "not for animal consumption after expiry",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
     )
     assert result["disposal"]["product"] == "animal_feed"
     assert result["batch"]["status"] == "sold"
@@ -660,7 +660,7 @@ def test_seed_oil_by_the_litre(cli: Cli) -> None:
         "--stream",
         "SEEDS",
         "--source-ref",
-        "CRUSH-2026-014",
+        "CRUSH-2023-014",
         "--quantity-kg",
         "400",
         "--crush-tonnes",
@@ -668,7 +668,7 @@ def test_seed_oil_by_the_litre(cli: Cli) -> None:
         "--moisture-pct",
         "12",
         "--on",
-        "2026-09-02",
+        "2023-09-02",
     )
     run = cli.ok(
         "pomace",
@@ -691,7 +691,7 @@ def test_seed_oil_by_the_litre(cli: Cli) -> None:
         "--cost",
         "200",
         "--on",
-        "2026-09-10",
+        "2023-09-10",
     )["run"]
     assert run["unit"] == "l"
     assert run["output"] == "40"
@@ -713,10 +713,10 @@ def test_seed_oil_by_the_litre(cli: Cli) -> None:
         "--due-days",
         "14",
         "--on",
-        "2026-09-12",
+        "2023-09-12",
     )["sale"]
     assert sale["amount"] == "$306.00"
-    assert sale["due_on"] == "2026-09-26"
+    assert sale["due_on"] == "2023-09-26"
     assert sale["allocations"][0]["quantity"] == "25.5"
     # Only 14.5 L remain; asking for more is insufficient.
     cli.fails(
@@ -733,7 +733,7 @@ def test_seed_oil_by_the_litre(cli: Cli) -> None:
         "--price-per-unit",
         "12",
         "--on",
-        "2026-09-12",
+        "2023-09-12",
     )
 
 
@@ -755,9 +755,9 @@ def test_report_stock_yields_and_margin(cli: Cli) -> None:
         "--contract",
         "FEED-26",
         "--on",
-        "2026-09-05",
+        "2023-09-05",
     )
-    cli.ok("pomace", "sale-pay", "SALE-1", "--amount", "30", "--on", "2026-09-06")
+    cli.ok("pomace", "sale-pay", "SALE-1", "--amount", "30", "--on", "2023-09-06")
     cli.ok(
         "pomace",
         "batch-receive",
@@ -765,13 +765,13 @@ def test_report_stock_yields_and_margin(cli: Cli) -> None:
         "--stream",
         "LEES",
         "--source-ref",
-        "RACK-2026-003",
+        "RACK-2023-003",
         "--quantity-kg",
         "500",
         "--on",
-        "2026-09-03",
+        "2023-09-03",
     )
-    report = cli.ok("pomace", "report", "--on", "2026-09-05")
+    report = cli.ok("pomace", "report", "--on", "2023-09-05")
     products = {p["product"]: p for p in report["products"]}
     assert products["compost"]["on_hand"] == "600"
     assert products["animal_feed"]["produced"] == "500"
@@ -809,9 +809,9 @@ def test_report_stock_yields_and_margin(cli: Cli) -> None:
         "--cost",
         "25",
         "--on",
-        "2026-09-08",
+        "2023-09-08",
     )
-    report = cli.ok("pomace", "report", "--on", "2026-09-08")
+    report = cli.ok("pomace", "report", "--on", "2023-09-08")
     assert report["disposals"] == 1
     assert report["disposal_kg"] == "500"
     assert report["disposals_by_reason"]["spoiled"]["cost"] == "$25.00"

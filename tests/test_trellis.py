@@ -61,7 +61,7 @@ def inspect(cli: Cli, code: str = "TI1", **extra: str) -> dict:
         "--anchors-failed",
         "1",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     ]
     for flag, value in extra.items():
         argv += [f"--{flag.replace('_', '-')}", value]
@@ -80,7 +80,7 @@ def test_system_derived_figures(cli: Cli) -> None:
     assert view["replacement_overdue"] is False
     assert view["condition"] is None
     assert view["inspection_stale"] is True
-    shown = cli.ok("trellis", "system", "show", "TR-N", "--as-of", "2026-06-01")
+    shown = cli.ok("trellis", "system", "show", "TR-N", "--as-of", "2023-06-01")
     assert shown["system"]["age_years"] == 11.3
     assert shown["system"]["remaining_life_years"] > 13
 
@@ -183,13 +183,13 @@ def test_inspection_condition_and_validation(cli: Cli) -> None:
     assert view["condition"] == "poor"
     assert view["failures_total"] == 11
     assert view["needs_repair"] is True
-    system = cli.ok("trellis", "system", "show", "TR-N", "--as-of", "2026-06-02")[
+    system = cli.ok("trellis", "system", "show", "TR-N", "--as-of", "2023-06-02")[
         "system"
     ]
     assert system["condition"] == "poor"
     assert system["inspection_stale"] is False
     poor = cli.ok(
-        "trellis", "system", "list", "--condition", "poor", "--as-of", "2026-06-02"
+        "trellis", "system", "list", "--condition", "poor", "--as-of", "2023-06-02"
     )
     assert [s["code"] for s in poor["systems"]] == ["TR-N"]
     # Failed cannot exceed checked; empty inspection refused;
@@ -227,7 +227,7 @@ def test_inspection_condition_and_validation(cli: Cli) -> None:
         posts_failed="0",
         wires_sagging="0",
         anchors_failed="0",
-        on="2026-07-01",
+        on="2023-07-01",
     )
     assert sound["condition"] == "sound"
     assert sound["needs_repair"] is False
@@ -256,9 +256,9 @@ def test_repair_lifecycle_and_evidence_rules(cli: Cli) -> None:
         "--inspection",
         "TI1",
         "--due",
-        "2026-08-01",
+        "2023-08-01",
         "--on",
-        "2026-06-05",
+        "2023-06-05",
     )["repair"]
     assert repair["budget"] == "$360.00"
     assert repair["status"] == "planned"
@@ -285,7 +285,7 @@ def test_repair_lifecycle_and_evidence_rules(cli: Cli) -> None:
     # Retiring is blocked while a repair is planned.
     cli.fails(1, "trellis", "system", "retire", "TR-N", "--reason", "replant")
     done = cli.ok(
-        "trellis", "repair", "done", "RP1", "--actual-cost", "400", "--on", "2026-07-01"
+        "trellis", "repair", "done", "RP1", "--actual-cost", "400", "--on", "2023-07-01"
     )["repair"]
     assert done["actual_cost"] == "$400.00"
     assert done["variance"] == "$40.00"
@@ -305,12 +305,12 @@ def test_repair_lifecycle_and_evidence_rules(cli: Cli) -> None:
         "--unit-cost",
         "12",
         "--due",
-        "2026-06-20",
+        "2023-06-20",
         "--on",
-        "2026-06-05",
+        "2023-06-05",
     )["repair"]
     assert planned["budget"] == "$240.00"
-    report = cli.ok("trellis", "report", "--as-of", "2026-07-15")
+    report = cli.ok("trellis", "report", "--as-of", "2023-07-15")
     assert report["overdue_repairs"][0]["code"] == "RP2"
     assert report["planned_repair_budget"] == "$240.00"
     assert report["repair_spend"] == "$400.00"
@@ -362,13 +362,13 @@ def test_report_overdue_replacement_and_stale(cli: Cli) -> None:
         "--on",
         "2000-03-01",
     )
-    report = cli.ok("trellis", "report", "--as-of", "2026-01-01")
+    report = cli.ok("trellis", "report", "--as-of", "2023-01-01")
     assert report["active_systems"] == 1
     assert report["systems_by_condition"] == {"uninspected": 1}
     assert report["replacement_overdue"][0]["code"] == "OLD1"
     assert report["inspection_stale"][0]["code"] == "OLD1"
     assert report["total_wire_km"] == "4"
     # Human rendering works too.
-    code, out, _err = cli.run("trellis", "report", "--as-of", "2026-01-01")
+    code, out, _err = cli.run("trellis", "report", "--as-of", "2023-01-01")
     assert code == 0
     assert "active systems" in out

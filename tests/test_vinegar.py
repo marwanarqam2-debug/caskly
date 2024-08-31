@@ -32,7 +32,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--name",
         "North Chardonnay",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "white",
         "--variety",
@@ -44,7 +44,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--vessel",
         "T1",
         "--started-on",
-        "2026-09-20",
+        "2023-09-20",
     )
     return c
 
@@ -74,7 +74,7 @@ def setup(cli: Cli) -> None:
         "--generation",
         "3",
         "--on",
-        "2026-09-01",
+        "2023-09-01",
     )
 
 
@@ -86,7 +86,7 @@ def start(cli: Cli, code: str = "VIN1", **over: str) -> dict[str, Any]:
         "--volume-l": "200",
         "--starting-abv-pct": "12",
         "--target-acidity": "6",
-        "--on": "2026-10-01",
+        "--on": "2023-10-01",
     }
     flags.update(over)
     argv = ["vinegar", "start", code]
@@ -254,7 +254,7 @@ def test_acidity_climb_and_efficiency(cli: Cli) -> None:
         "--residual-alcohol-pct",
         "8",
         "--on",
-        "2026-10-15",
+        "2023-10-15",
     )["batch"]
     assert view["current_acidity_g_100ml"] == "3"
     # 3 of 12.34 theory = 24.3%.
@@ -269,7 +269,7 @@ def test_acidity_climb_and_efficiency(cli: Cli) -> None:
         "--residual-alcohol-pct",
         "1",
         "--on",
-        "2026-11-15",
+        "2023-11-15",
     )["batch"]
     assert view["target_reached"] is True
     assert view["over_oxidation_risk"] is False
@@ -278,7 +278,7 @@ def test_acidity_climb_and_efficiency(cli: Cli) -> None:
 def test_falling_acidity_refused(cli: Cli) -> None:
     setup(cli)
     start(cli)
-    cli.ok("vinegar", "read", "VIN1", "--acidity", "5", "--on", "2026-10-15")
+    cli.ok("vinegar", "read", "VIN1", "--acidity", "5", "--on", "2023-10-15")
     err = cli.fails(
         2,
         "vinegar",
@@ -287,7 +287,7 @@ def test_falling_acidity_refused(cli: Cli) -> None:
         "--acidity",
         "4.5",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )
     assert "do not un-make acid" in str(err)
 
@@ -304,7 +304,7 @@ def test_over_oxidation_risk_flag(cli: Cli) -> None:
         "--residual-alcohol-pct",
         "0.3",
         "--on",
-        "2026-11-01",
+        "2023-11-01",
     )["batch"]
     assert view["over_oxidation_risk"] is True
 
@@ -321,16 +321,16 @@ def finished(cli: Cli) -> None:
         "--residual-alcohol-pct",
         "0.8",
         "--on",
-        "2026-11-15",
+        "2023-11-15",
     )
-    cli.ok("vinegar", "age", "VIN1", "--on", "2026-11-16")
+    cli.ok("vinegar", "age", "VIN1", "--on", "2023-11-16")
 
 
 def test_age_short_of_target_needs_override(cli: Cli) -> None:
     setup(cli)
     start(cli)
-    cli.ok("vinegar", "read", "VIN1", "--acidity", "5", "--on", "2026-11-01")
-    err = cli.fails(2, "vinegar", "age", "VIN1", "--on", "2026-11-02")
+    cli.ok("vinegar", "read", "VIN1", "--acidity", "5", "--on", "2023-11-01")
+    err = cli.fails(2, "vinegar", "age", "VIN1", "--on", "2023-11-02")
     assert "ageing short of target" in str(err)
 
 
@@ -359,9 +359,9 @@ def test_infuse_only_after_acetification(cli: Cli) -> None:
         "--residual-alcohol-pct",
         "0.8",
         "--on",
-        "2026-11-15",
+        "2023-11-15",
     )
-    cli.ok("vinegar", "age", "VIN1", "--on", "2026-11-16")
+    cli.ok("vinegar", "age", "VIN1", "--on", "2023-11-16")
     view = cli.ok(
         "vinegar",
         "infuse",
@@ -373,14 +373,14 @@ def test_infuse_only_after_acetification(cli: Cli) -> None:
         "--steep-days",
         "14",
         "--on",
-        "2026-11-20",
+        "2023-11-20",
     )["batch"]
     assert view["infusions"][0]["ingredient"] == "tarragon"
 
 
 def test_bottle_ageing_minimum_and_dilution(cli: Cli) -> None:
     finished(cli)
-    err = cli.fails(2, "vinegar", "bottle", "VIN1", "--on", "2026-12-01")
+    err = cli.fails(2, "vinegar", "bottle", "VIN1", "--on", "2023-12-01")
     assert "ages at least 90 days" in str(err)
     # 200 L at 7 diluted to 6: diluent = 200*(7-6)/6 = 33.333 L.
     view = cli.ok(
@@ -390,7 +390,7 @@ def test_bottle_ageing_minimum_and_dilution(cli: Cli) -> None:
         "--bottled-acidity",
         "6",
         "--on",
-        "2027-02-20",
+        "2024-02-20",
     )["batch"]
     assert view["status"] == "bottled"
     assert view["bottled_acidity_g_100ml"] == "6"
@@ -407,14 +407,14 @@ def test_dilution_below_floor_refused(cli: Cli) -> None:
         "--bottled-acidity",
         "3.5",
         "--on",
-        "2027-02-20",
+        "2024-02-20",
     )
     assert "not vinegar" in str(err)
 
 
 def test_report_and_kinds(cli: Cli) -> None:
     finished(cli)
-    report = cli.ok("vinegar", "report", "--as-of", "2026-12-01")
+    report = cli.ok("vinegar", "report", "--as-of", "2023-12-01")
     assert report["ageing"] == 1
     assert report["acetators"][0]["occupied_l"] == "200"
     kinds = cli.ok("vinegar", "kinds")

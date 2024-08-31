@@ -39,7 +39,7 @@ def add_asset(cli: Cli, code: str = "WM1", **flags: str | None) -> dict[str, Any
         "coverage_ha": "2.5",
         "rated_lift_c": "2.5",
         "fuel": "diesel",
-        "last_serviced": "2026-09-01",
+        "last_serviced": "2023-09-01",
     }
     merged.update(flags)
     return cli.ok(*argv(["frostguard", "asset", "add", code], merged))["asset"]
@@ -54,7 +54,7 @@ def add_event(cli: Cli, code: str = "FE1", **flags: str | None) -> dict[str, Any
         "dew_point_c": "-4",
         "inversion_c": "3.5",
         "minutes_below_zero": "300",
-        "on": "2026-04-10",
+        "on": "2023-04-10",
     }
     merged.update(flags)
     return cli.ok(*argv(["frostguard", "event", "add", code], merged))["event"]
@@ -99,7 +99,7 @@ def test_wind_machine_asset_view(cli: Cli) -> None:
     assert asset["rated_lift_c"] == "2.5"
     assert asset["fuel_type"] == "diesel"
     assert asset["application_rate_mm_h"] is None
-    assert asset["service_due_on"] == "2027-09-01"
+    assert asset["service_due_on"] == "2024-09-01"
     assert asset["service_status"] == "ok"
     assert asset["service_overdue"] is False
     assert asset["age_years"] == 7
@@ -312,8 +312,8 @@ def test_asset_unknown_block_and_retired_block(cli: Cli) -> None:
 
 def test_service_due_states(cli: Cli) -> None:
     seed(cli)
-    add_asset(cli, "WM1", last_serviced="2025-01-15")
-    add_asset(cli, "HT1", kind="heater", coverage_ha="1", last_serviced="2026-01-10")
+    add_asset(cli, "WM1", last_serviced="2023-01-15")
+    add_asset(cli, "HT1", kind="heater", coverage_ha="1", last_serviced="2023-01-10")
     add_asset(
         cli,
         "CD1",
@@ -325,7 +325,7 @@ def test_service_due_states(cli: Cli) -> None:
     )
     assets = {
         item["code"]: item
-        for item in cli.ok("frostguard", "asset", "list", "--as-of", "2026-12-20")[
+        for item in cli.ok("frostguard", "asset", "list", "--as-of", "2023-12-20")[
             "assets"
         ]
     }
@@ -335,20 +335,20 @@ def test_service_due_states(cli: Cli) -> None:
     assert assets["CD1"]["service_status"] == "unknown"
     assert assets["CD1"]["service_overdue"] is True
     overdue = cli.ok(
-        "frostguard", "asset", "list", "--service-overdue", "--as-of", "2026-12-20"
+        "frostguard", "asset", "list", "--service-overdue", "--as-of", "2023-12-20"
     )["assets"]
     assert {item["code"] for item in overdue} == {"WM1", "CD1"}
 
 
 def test_service_records_and_clears_overdue(cli: Cli) -> None:
     seed(cli)
-    add_asset(cli, last_serviced="2025-01-15")
+    add_asset(cli, last_serviced="2023-01-15")
     err = cli.fails(2, "frostguard", "asset", "service", "WM1", "--on", "2024-12-01")
     assert "cannot predate" in err["message"]
-    asset = cli.ok("frostguard", "asset", "service", "WM1", "--on", "2026-12-01")[
+    asset = cli.ok("frostguard", "asset", "service", "WM1", "--on", "2023-12-01")[
         "asset"
     ]
-    assert asset["last_serviced_on"] == "2026-12-01"
+    assert asset["last_serviced_on"] == "2023-12-01"
     assert asset["service_status"] == "ok"
 
 
@@ -363,14 +363,14 @@ def test_retire_is_terminal(cli: Cli) -> None:
         "--reason",
         "gearbox gone",
         "--on",
-        "2026-12-01",
+        "2023-12-01",
     )["asset"]
     assert asset["status"] == "retired"
     assert asset["service_status"] == "retired"
     assert asset["service_overdue"] is False
     err = cli.fails(1, "frostguard", "asset", "retire", "WM1", "--reason", "again")
     assert err["error"] == "illegal_transition"
-    err = cli.fails(1, "frostguard", "asset", "service", "WM1", "--on", "2026-12-02")
+    err = cli.fails(1, "frostguard", "asset", "service", "WM1", "--on", "2023-12-02")
     assert err["error"] == "illegal_transition"
 
 
@@ -393,12 +393,12 @@ def test_asset_list_filters_and_show(cli: Cli) -> None:
 def test_event_severity_bands_budburst(cli: Cli) -> None:
     seed(cli)
     cases = [
-        ("2026-04-01", "-3.5", "critical"),
-        ("2026-04-02", "-2.5", "severe"),
-        ("2026-04-03", "-2.2", "severe"),
-        ("2026-04-04", "-2.0", "moderate"),
-        ("2026-04-05", "-1.0", "mild"),
-        ("2026-04-06", "0.5", "none"),
+        ("2023-04-01", "-3.5", "critical"),
+        ("2023-04-02", "-2.5", "severe"),
+        ("2023-04-03", "-2.2", "severe"),
+        ("2023-04-04", "-2.0", "moderate"),
+        ("2023-04-05", "-1.0", "mild"),
+        ("2023-04-06", "0.5", "none"),
     ]
     for index, (on, actual, severity) in enumerate(cases):
         event = add_event(
@@ -417,12 +417,12 @@ def test_event_severity_bands_budburst(cli: Cli) -> None:
 def test_severity_depends_on_stage(cli: Cli) -> None:
     seed(cli)
     dormant = add_event(
-        cli, "FED", stage="dormant", on="2026-01-10", actual_min_c="-2.8"
+        cli, "FED", stage="dormant", on="2023-01-10", actual_min_c="-2.8"
     )
     assert dormant["severity"] == "mild"
     assert dormant["critical_temp_c"] == "-15"
     flowering = add_event(
-        cli, "FEF", stage="flowering", on="2026-05-10", actual_min_c="-2.8"
+        cli, "FEF", stage="flowering", on="2023-05-10", actual_min_c="-2.8"
     )
     assert flowering["severity"] == "critical"
     assert flowering["critical_temp_c"] == "-1.1"
@@ -478,7 +478,7 @@ def test_event_duplicate_block_night(cli: Cli) -> None:
                 "block": "NORTH",
                 "stage": "budburst",
                 "forecast_min_c": "-2",
-                "on": "2026-04-10",
+                "on": "2023-04-10",
             },
         ),
     )
@@ -499,7 +499,7 @@ def test_event_dew_point_and_minutes_contradictions(cli: Cli) -> None:
                 "forecast_min_c": "-3",
                 "actual_min_c": "-2",
                 "dew_point_c": "-1",
-                "on": "2026-04-10",
+                "on": "2023-04-10",
             },
         ),
     )
@@ -514,7 +514,7 @@ def test_event_dew_point_and_minutes_contradictions(cli: Cli) -> None:
                 "forecast_min_c": "-3",
                 "actual_min_c": "1",
                 "minutes_below_zero": "60",
-                "on": "2026-04-10",
+                "on": "2023-04-10",
             },
         ),
     )
@@ -529,7 +529,7 @@ def test_event_dew_point_and_minutes_contradictions(cli: Cli) -> None:
                 "forecast_min_c": "-3",
                 "actual_min_c": "-2",
                 "minutes_below_zero": "0",
-                "on": "2026-04-10",
+                "on": "2023-04-10",
             },
         ),
     )
@@ -569,7 +569,7 @@ def test_void_event_and_replace(cli: Cli) -> None:
     err = cli.fails(1, "frostguard", "event", "void", "FE1", "--reason", "again")
     assert err["error"] == "illegal_transition"
     replacement = add_event(cli, "FE2")
-    assert replacement["event_on"] == "2026-04-10"
+    assert replacement["event_on"] == "2023-04-10"
     listed = cli.ok("frostguard", "event", "list")["events"]
     assert [item["code"] for item in listed] == ["FE2"]
     with_void = cli.ok("frostguard", "event", "list", "--include-void")["events"]
@@ -579,14 +579,14 @@ def test_void_event_and_replace(cli: Cli) -> None:
 def test_event_list_filters(cli: Cli) -> None:
     seed(cli)
     add_event(cli)
-    add_event(cli, "FE2", block="SOUTH", on="2026-04-11", actual_min_c="-0.5")
+    add_event(cli, "FE2", block="SOUTH", on="2023-04-11", actual_min_c="-0.5")
     severe = cli.ok("frostguard", "event", "list", "--severity", "severe")["events"]
     assert [item["code"] for item in severe] == ["FE1"]
     unprotected = cli.ok("frostguard", "event", "list", "--unprotected")["events"]
     assert len(unprotected) == 2
-    year = cli.ok("frostguard", "event", "list", "--year", "2026")["events"]
+    year = cli.ok("frostguard", "event", "list", "--year", "2023")["events"]
     assert len(year) == 2
-    assert cli.ok("frostguard", "event", "list", "--year", "2025")["events"] == []
+    assert cli.ok("frostguard", "event", "list", "--year", "2023")["events"] == []
 
 
 # -- runs ------------------------------------------------------------
@@ -848,7 +848,7 @@ def test_sprinkler_rate_table_gate(cli: Cli) -> None:
     )
     assert result["run"]["application_rate_mm_h"] == "2.4"
     # A milder night on the same system needs no override.
-    add_event(cli, "FE2", block="SOUTH", on="2026-04-12", actual_min_c="-1.5")
+    add_event(cli, "FE2", block="SOUTH", on="2023-04-12", actual_min_c="-1.5")
     mild = cli.ok(*argv(["frostguard", "run", "add", "FR2"], {**base, "event": "FE2"}))
     assert mild["run"]["code"] == "FR2"
 
@@ -974,7 +974,7 @@ def test_run_list_filters(cli: Cli) -> None:
     add_asset(cli)
     add_sprinkler(cli)
     add_event(cli)
-    add_event(cli, "FE2", block="SOUTH", on="2026-04-11", actual_min_c="-3")
+    add_event(cli, "FE2", block="SOUTH", on="2023-04-11", actual_min_c="-3")
     add_run(cli)
     cli.ok(
         *argv(
@@ -1005,7 +1005,7 @@ def add_damage(cli: Cli, code: str = "FD1", **flags: str | None) -> dict[str, An
         "buds_sampled": "400",
         "buds_damaged": "80",
         "yield_loss_pct": "12",
-        "on": "2026-04-13",
+        "on": "2023-04-13",
     }
     merged.update(flags)
     return cli.ok(*argv(["frostguard", "damage", "add", code], merged))["damage"]
@@ -1029,9 +1029,9 @@ def test_damage_derivation_and_band(cli: Cli) -> None:
 def test_damage_bands(cli: Cli) -> None:
     seed(cli)
     cases = [
-        ("2026-04-10", "10", "negligible"),
-        ("2026-04-11", "40", "light"),
-        ("2026-04-12", "140", "severe"),
+        ("2023-04-10", "10", "negligible"),
+        ("2023-04-11", "40", "light"),
+        ("2023-04-12", "140", "severe"),
     ]
     for index, (on, damaged, band) in enumerate(cases):
         add_event(cli, f"FE{index}", on=on)
@@ -1041,7 +1041,7 @@ def test_damage_bands(cli: Cli) -> None:
             event=f"FE{index}",
             buds_damaged=damaged,
             yield_loss_pct=None,
-            on="2026-04-15",
+            on="2023-04-15",
         )
         assert damage["band"] == band
         assert damage["event_protected"] is False
@@ -1059,7 +1059,7 @@ def test_damage_yield_loss_capped_by_bud_damage(cli: Cli) -> None:
                 "buds_sampled": "400",
                 "buds_damaged": "80",
                 "yield_loss_pct": "25",
-                "on": "2026-04-13",
+                "on": "2023-04-13",
             },
         ),
     )
@@ -1074,19 +1074,19 @@ def test_damage_count_and_date_rules(cli: Cli) -> None:
         2,
         *argv(
             ["frostguard", "damage", "add", "FD1"],
-            {**base, "buds_damaged": "401", "on": "2026-04-13"},
+            {**base, "buds_damaged": "401", "on": "2023-04-13"},
         ),
     )
     assert "cannot exceed" in err["message"]
     err = cli.fails(
-        2, *argv(["frostguard", "damage", "add", "FD1"], {**base, "on": "2026-04-10"})
+        2, *argv(["frostguard", "damage", "add", "FD1"], {**base, "on": "2023-04-10"})
     )
     assert "show the kill" in err["message"]
     err = cli.fails(
         2,
         *argv(
             ["frostguard", "damage", "add", "FD1"],
-            {**base, "block": "SOUTH", "on": "2026-04-13"},
+            {**base, "block": "SOUTH", "on": "2023-04-13"},
         ),
     )
     assert "where the frost was" in err["message"]
@@ -1097,7 +1097,7 @@ def test_damage_supersede(cli: Cli) -> None:
     add_event(cli)
     add_damage(cli)
     fresh = add_damage(
-        cli, "FD2", buds_damaged="120", yield_loss_pct="18", on="2026-04-16"
+        cli, "FD2", buds_damaged="120", yield_loss_pct="18", on="2023-04-16"
     )
     assert fresh["status"] == "live"
     assert fresh["damage_pct"] == "30"
@@ -1118,9 +1118,9 @@ def test_damage_supersede(cli: Cli) -> None:
 def test_block_frost_state(cli: Cli) -> None:
     seed(cli)
     add_asset(cli)
-    add_asset(cli, "HT1", kind="heater", coverage_ha="1", last_serviced="2025-01-01")
+    add_asset(cli, "HT1", kind="heater", coverage_ha="1", last_serviced="2023-01-01")
     add_event(cli)
-    state = cli.ok("frostguard", "block", "--block", "NORTH", "--as-of", "2026-12-20")
+    state = cli.ok("frostguard", "block", "--block", "NORTH", "--as-of", "2023-12-20")
     assert state["assets_active"] == 2
     assert state["protection_capacity_ha"] == "3.5"
     assert state["capacity_pct_of_block"] == 100.0
@@ -1152,7 +1152,7 @@ def test_kinds_reference(cli: Cli) -> None:
 def test_report_aggregates(cli: Cli) -> None:
     seed(cli)
     add_asset(cli)
-    add_sprinkler(cli, last_serviced="2025-02-01")
+    add_sprinkler(cli, last_serviced="2023-02-01")
     # Protected severe night on NORTH, unprotected critical on SOUTH.
     add_event(cli)
     add_run(cli)
@@ -1161,7 +1161,7 @@ def test_report_aggregates(cli: Cli) -> None:
         cli,
         "FE2",
         block="SOUTH",
-        on="2026-04-11",
+        on="2023-04-11",
         actual_min_c="-4",
         forecast_min_c="-3.5",
     )
@@ -1171,9 +1171,9 @@ def test_report_aggregates(cli: Cli) -> None:
         event="FE2",
         buds_damaged="200",
         yield_loss_pct="30",
-        on="2026-04-14",
+        on="2023-04-14",
     )
-    report = cli.ok("frostguard", "report", "--year", "2026", "--as-of", "2026-12-20")
+    report = cli.ok("frostguard", "report", "--year", "2023", "--as-of", "2023-12-20")
     assert report["events"] == 2
     assert report["events_by_severity"]["severe"] == 1
     assert report["events_by_severity"]["critical"] == 1
@@ -1194,8 +1194,8 @@ def test_report_aggregates(cli: Cli) -> None:
 
 def test_report_year_filter_and_empty(cli: Cli) -> None:
     seed(cli)
-    add_event(cli, on="2025-04-10")
-    report = cli.ok("frostguard", "report", "--year", "2026")
+    add_event(cli, on="2023-04-10")
+    report = cli.ok("frostguard", "report", "--year", "2023")
     assert report["events"] == 0
     assert report["runs"] == 0
     assert report["cost_per_protected_ha"] is None

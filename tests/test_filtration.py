@@ -32,7 +32,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--name",
         "North Chardonnay",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "white",
         "--variety",
@@ -44,7 +44,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--vessel",
         "T1",
         "--started-on",
-        "2026-09-20",
+        "2023-09-20",
     )
     return c
 
@@ -87,7 +87,7 @@ def plan(cli: Cli, code: str = "RUN1", **over: str) -> dict[str, Any]:
         "--lot": "L26-CHA",
         "--media": "MEM045",
         "--purpose": "sterile_bottling",
-        "--on": "2026-11-01",
+        "--on": "2023-11-01",
     }
     flags.update(over)
     argv = ["filtration", "run", "plan", code]
@@ -98,7 +98,7 @@ def plan(cli: Cli, code: str = "RUN1", **over: str) -> dict[str, Any]:
 
 
 def start(cli: Cli, code: str = "RUN1", **over: str) -> dict[str, Any]:
-    flags = {"--pre-ntu": "8.5", "--start-dp-bar": "0.8", "--on": "2026-11-02"}
+    flags = {"--pre-ntu": "8.5", "--start-dp-bar": "0.8", "--on": "2023-11-02"}
     flags.update(over)
     argv = ["filtration", "run", "start", code]
     for flag, value in flags.items():
@@ -117,7 +117,7 @@ def complete(cli: Cli, code: str = "RUN1", **over: str) -> dict[str, Any]:
         "--integrity-kind": "bubble_point",
         "--integrity-result": "pass",
         "--actual-cost": "180",
-        "--on": "2026-11-02",
+        "--on": "2023-11-02",
     }
     flags.update(over)
     argv = ["filtration", "run", "complete", code]
@@ -314,7 +314,7 @@ def test_filterability_verdicts_and_prefiltration(cli: Cli) -> None:
             "--second-half-sec",
             second,
             "--on",
-            "2026-10-30",
+            "2023-10-30",
         )
         assert out["test"]["verdict"] == verdict
         assert out["test"]["recommended_prefiltration"] == prefilter
@@ -508,7 +508,7 @@ def test_run_lifecycle_and_derivations(cli: Cli) -> None:
         "--start-dp-bar",
         "0.8",
         "--on",
-        "2026-10-31",
+        "2023-10-31",
     )
     # Opening pressure already past the rating is refused.
     cli.fails(
@@ -749,7 +749,7 @@ def test_abort_records_partial_work_and_loss(cli: Cli) -> None:
         "--end-dp-bar",
         "3.4",
         "--on",
-        "2026-11-02",
+        "2023-11-02",
     )
     assert out["run"]["status"] == "aborted"
     lot = cli.ok("filtration", "lot", "--lot", "L26-CHA")
@@ -789,12 +789,12 @@ def test_clarity_bands_and_state_progression(cli: Cli) -> None:
     assert out["run"]["clarity"] == "hazy"
     assert out["filtration_state"] == "filtered_hazy"
     plan(
-        cli, "RUN2", **{"--media": "PAD15", "--purpose": "polish", "--on": "2026-11-03"}
+        cli, "RUN2", **{"--media": "PAD15", "--purpose": "polish", "--on": "2023-11-03"}
     )
     start(
         cli,
         "RUN2",
-        **{"--pre-ntu": "3.2", "--start-dp-bar": "0.4", "--on": "2026-11-03"},
+        **{"--pre-ntu": "3.2", "--start-dp-bar": "0.4", "--on": "2023-11-03"},
     )
     out = complete(
         cli,
@@ -807,7 +807,7 @@ def test_clarity_bands_and_state_progression(cli: Cli) -> None:
             "--integrity-kind": "",
             "--integrity-result": "",
             "--actual-cost": "55",
-            "--on": "2026-11-03",
+            "--on": "2023-11-03",
         },
     )
     assert out["run"]["clarity"] == "clear"
@@ -842,7 +842,7 @@ def test_bottled_lot_cannot_be_filtered(cli: Cli) -> None:
         "--name",
         "Bottled",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "white",
         "--status",
@@ -893,7 +893,7 @@ def test_kinds_and_report(cli: Cli) -> None:
         "--name",
         "Red",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "red",
         "--status",
@@ -904,7 +904,7 @@ def test_kinds_and_report(cli: Cli) -> None:
     plan(cli)
     start(cli)
     complete(cli)
-    report = cli.ok("filtration", "report", "--as-of", "2026-11-05")
+    report = cli.ok("filtration", "report", "--as-of", "2023-11-05")
     assert report["lots_considered"] == 2
     assert report["lots_by_state"] == {
         "sterile_filtered": 1,

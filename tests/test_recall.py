@@ -16,7 +16,7 @@ def seed(cli: Cli) -> None:
         "--name",
         "Estate Red",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ready",
         "--volume-l",
@@ -59,10 +59,10 @@ def seed(cli: Cli) -> None:
         cli.ok("order", "confirm", code)
 
     order("ORD1", "REST1", "20")
-    cli.ok("order", "ship", "ORD1", "--on", "2026-12-21")
+    cli.ok("order", "ship", "ORD1", "--on", "2023-12-21")
     order("ORD2", "SHOP1", "10")
-    cli.ok("order", "ship", "ORD2", "--on", "2026-12-22")
-    cli.ok("order", "deliver", "ORD2", "--on", "2026-12-23")
+    cli.ok("order", "ship", "ORD2", "--on", "2023-12-22")
+    cli.ok("order", "deliver", "ORD2", "--on", "2023-12-23")
     order("ORD3", "BAR1", "5")  # confirmed only: reserved, not shipped
 
 
@@ -80,9 +80,9 @@ def open_recall(cli: Cli, code: str = "REC1", severity: str = "class_ii") -> dic
         "--description",
         "Glass fragments found in two bottles",
         "--regulator-ref",
-        "FSA-2026-114",
+        "FSA-2023-114",
         "--on",
-        "2026-12-28",
+        "2023-12-28",
     )["recall"]
 
 
@@ -111,7 +111,7 @@ def test_open_traces_shipped_customers_only(cli: Cli) -> None:
         "--description",
         "again",
         "--on",
-        "2026-12-29",
+        "2023-12-29",
     )
     assert "already has live recall" in err["message"]
     cli.fails(
@@ -160,7 +160,7 @@ def test_notify_acknowledge_recover_writeoff(cli: Cli) -> None:
         "--cases",
         "5",
         "--on",
-        "2026-12-29",
+        "2023-12-29",
     )
     assert "not been notified" in err["message"]
     cli.fails(
@@ -171,9 +171,9 @@ def test_notify_acknowledge_recover_writeoff(cli: Cli) -> None:
         "--customer",
         "BAR1",
         "--on",
-        "2026-12-29",
+        "2023-12-29",
     )
-    cli.fails(2, "recall", "notify", "REC1", "--on", "2026-12-29")
+    cli.fails(2, "recall", "notify", "REC1", "--on", "2023-12-29")
     cli.fails(
         2,
         "recall",
@@ -182,7 +182,7 @@ def test_notify_acknowledge_recover_writeoff(cli: Cli) -> None:
         "--customer",
         "REST1",
         "--on",
-        "2026-12-27",
+        "2023-12-27",
     )
     sent = cli.ok(
         "recall",
@@ -193,7 +193,7 @@ def test_notify_acknowledge_recover_writeoff(cli: Cli) -> None:
         "--method",
         "phone",
         "--on",
-        "2026-12-29",
+        "2023-12-29",
     )
     assert sent["notified_now"] == ["REST1"]
     cli.fails(
@@ -204,7 +204,7 @@ def test_notify_acknowledge_recover_writeoff(cli: Cli) -> None:
         "--customer",
         "REST1",
         "--on",
-        "2026-12-30",
+        "2023-12-30",
     )
     # Acknowledge needs a notice first and happens once.
     cli.fails(
@@ -215,7 +215,7 @@ def test_notify_acknowledge_recover_writeoff(cli: Cli) -> None:
         "--customer",
         "SHOP1",
         "--on",
-        "2026-12-30",
+        "2023-12-30",
     )
     cli.fails(
         2,
@@ -225,7 +225,7 @@ def test_notify_acknowledge_recover_writeoff(cli: Cli) -> None:
         "--customer",
         "REST1",
         "--on",
-        "2026-12-28",
+        "2023-12-28",
     )
     acked = cli.ok(
         "recall",
@@ -234,10 +234,10 @@ def test_notify_acknowledge_recover_writeoff(cli: Cli) -> None:
         "--customer",
         "REST1",
         "--on",
-        "2026-12-30",
+        "2023-12-30",
     )["recall"]
     party = {a["customer"]: a for a in acked["affected"]}["REST1"]
-    assert party["acknowledged_on"] == "2026-12-30"
+    assert party["acknowledged_on"] == "2023-12-30"
     cli.fails(
         1,
         "recall",
@@ -246,7 +246,7 @@ def test_notify_acknowledge_recover_writeoff(cli: Cli) -> None:
         "--customer",
         "REST1",
         "--on",
-        "2026-12-31",
+        "2023-12-31",
     )
     # Recoveries are capped at what the customer was shipped.
     cli.fails(
@@ -259,7 +259,7 @@ def test_notify_acknowledge_recover_writeoff(cli: Cli) -> None:
         "--cases",
         "21",
         "--on",
-        "2027-01-03",
+        "2024-01-03",
     )
     got = cli.ok(
         "recall",
@@ -272,7 +272,7 @@ def test_notify_acknowledge_recover_writeoff(cli: Cli) -> None:
         "--condition",
         "sealed",
         "--on",
-        "2027-01-03",
+        "2024-01-03",
     )["recall"]
     assert got["cases_recovered"] == 17
     assert got["cases_outstanding"] == 13
@@ -303,7 +303,7 @@ def test_notify_acknowledge_recover_writeoff(cli: Cli) -> None:
     assert written["cases_written_off"] == 3
     assert written["cases_outstanding"] == 10
     # Notify-all skips the already-notified customer.
-    sent = cli.ok("recall", "notify", "REC1", "--all", "--on", "2027-01-04")
+    sent = cli.ok("recall", "notify", "REC1", "--all", "--on", "2024-01-04")
     assert sent["notified_now"] == ["SHOP1"]
     assert sent["recall"]["customers_notified"] == 2
 
@@ -312,10 +312,10 @@ def test_close_requires_full_accounting(cli: Cli) -> None:
     seed(cli)
     open_recall(cli)
     cli.ok("recall", "contain", "REC1", "--cases", "65")
-    err = cli.fails(1, "recall", "close", "REC1", "--on", "2027-01-05")
+    err = cli.fails(1, "recall", "close", "REC1", "--on", "2024-01-05")
     assert "not yet notified" in err["message"]
-    cli.ok("recall", "notify", "REC1", "--all", "--on", "2026-12-29")
-    err = cli.fails(1, "recall", "close", "REC1", "--on", "2027-01-05")
+    cli.ok("recall", "notify", "REC1", "--all", "--on", "2023-12-29")
+    err = cli.fails(1, "recall", "close", "REC1", "--on", "2024-01-05")
     assert "30 shipped case(s)" in err["message"]
     cli.ok(
         "recall",
@@ -326,7 +326,7 @@ def test_close_requires_full_accounting(cli: Cli) -> None:
         "--cases",
         "20",
         "--on",
-        "2027-01-03",
+        "2024-01-03",
     )
     cli.ok(
         "recall",
@@ -337,9 +337,9 @@ def test_close_requires_full_accounting(cli: Cli) -> None:
         "--cases",
         "10",
         "--on",
-        "2027-01-04",
+        "2024-01-04",
     )
-    err = cli.fails(1, "recall", "close", "REC1", "--on", "2027-01-05")
+    err = cli.fails(1, "recall", "close", "REC1", "--on", "2024-01-05")
     assert "quarantined" in err["message"]
     disposed = cli.ok("recall", "dispose", "REC1", "--disposition", "destroyed")[
         "recall"
@@ -359,7 +359,7 @@ def test_close_requires_full_accounting(cli: Cli) -> None:
         "--ref",
         "INV-F1",
         "--on",
-        "2027-01-04",
+        "2024-01-04",
     )
     cli.ok(
         "recall",
@@ -370,12 +370,12 @@ def test_close_requires_full_accounting(cli: Cli) -> None:
         "--amount",
         "1200.50",
         "--on",
-        "2027-01-05",
+        "2024-01-05",
     )
     cli.fails(2, "recall", "cost", "REC1", "--kind", "freight", "--amount", "0")
-    closed = cli.ok("recall", "close", "REC1", "--on", "2027-01-06")["recall"]
+    closed = cli.ok("recall", "close", "REC1", "--on", "2024-01-06")["recall"]
     assert closed["status"] == "closed"
-    assert closed["closed_on"] == "2027-01-06"
+    assert closed["closed_on"] == "2024-01-06"
     assert closed["recovery_percent"] == 100.0
     assert closed["costs_cents"] == 205050
     assert len(closed["cost_ledger"]) == 2
@@ -417,7 +417,7 @@ def test_cancel_false_alarm_restores_stock(cli: Cli) -> None:
 def test_cancel_refused_after_recovery(cli: Cli) -> None:
     seed(cli)
     open_recall(cli)
-    cli.ok("recall", "notify", "REC1", "--all", "--on", "2026-12-29")
+    cli.ok("recall", "notify", "REC1", "--all", "--on", "2023-12-29")
     cli.ok(
         "recall",
         "recover",
@@ -427,7 +427,7 @@ def test_cancel_refused_after_recovery(cli: Cli) -> None:
         "--cases",
         "2",
         "--on",
-        "2027-01-02",
+        "2024-01-02",
     )
     err = cli.fails(1, "recall", "cancel", "REC1", "--reason", "oops")
     assert "close it properly" in err["message"]
@@ -450,7 +450,7 @@ def test_release_disposition_returns_stock(cli: Cli) -> None:
 def test_list_and_report(cli: Cli) -> None:
     seed(cli)
     open_recall(cli)
-    cli.ok("recall", "notify", "REC1", "--all", "--on", "2026-12-29")
+    cli.ok("recall", "notify", "REC1", "--all", "--on", "2023-12-29")
     cli.ok(
         "recall",
         "recover",
@@ -460,7 +460,7 @@ def test_list_and_report(cli: Cli) -> None:
         "--cases",
         "15",
         "--on",
-        "2027-01-03",
+        "2024-01-03",
     )
     cli.ok(
         "recall",
@@ -471,7 +471,7 @@ def test_list_and_report(cli: Cli) -> None:
         "--amount",
         "300",
         "--on",
-        "2026-12-30",
+        "2023-12-30",
     )
     listed = cli.ok("recall", "list", "--status", "open")
     assert [r["code"] for r in listed["recalls"]] == ["REC1"]

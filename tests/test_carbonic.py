@@ -32,7 +32,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--name",
         "Gamay whole bunch",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "red",
         "--variety",
@@ -44,7 +44,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--vessel",
         "T1",
         "--started-on",
-        "2026-09-20",
+        "2023-09-20",
     )
     return c
 
@@ -87,7 +87,7 @@ def start(cli: Cli, code: str = "CM1", **over: str) -> dict[str, Any]:
         "--fruit-kg": "2000",
         "--starting-brix": "22",
         "--malic-before-g-l": "4",
-        "--on": "2026-09-25",
+        "--on": "2023-09-25",
     }
     flags.update(over)
     argv = ["carbonic", "start", code]
@@ -102,7 +102,7 @@ def test_full_carbonic_happy_path(cli: Cli) -> None:
     assert batch["status"] == "sealed"
     assert batch["potential_abv_pct"] == "12.1"
     assert batch["min_sealed_days"] == 7
-    assert batch["predicted_press_on"] == "2026-10-02"
+    assert batch["predicted_press_on"] == "2023-10-02"
     read = cli.ok(
         "carbonic",
         "read",
@@ -116,7 +116,7 @@ def test_full_carbonic_happy_path(cli: Cli) -> None:
         "--juice-brix",
         "18",
         "--on",
-        "2026-09-29",
+        "2023-09-29",
     )["batch"]
     assert read["brix_consumed"] == "4"
     assert read["intracellular_abv_pct"] == "2.2"
@@ -129,7 +129,7 @@ def test_full_carbonic_happy_path(cli: Cli) -> None:
         "--press-volume-l",
         "1200",
         "--on",
-        "2026-10-03",
+        "2023-10-03",
     )["batch"]
     assert pressed["status"] == "pressed"
     assert pressed["days_sealed"] == 8
@@ -145,7 +145,7 @@ def test_full_carbonic_happy_path(cli: Cli) -> None:
         "--malic-after-g-l",
         "2.2",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )["batch"]
     assert finished["status"] == "finished"
     assert finished["malic_degraded_pct"] == 45.0
@@ -344,9 +344,9 @@ def test_reading_rules_and_flags(cli: Cli) -> None:
         "--juice-brix",
         "19",
         "--on",
-        "2026-09-28",
+        "2023-09-28",
     )
-    report = cli.ok("carbonic", "report", "--as-of", "2026-09-28")
+    report = cli.ok("carbonic", "report", "--as-of", "2023-09-28")
     assert [b["code"] for b in report["oxidation_risk"]] == ["CM1"]
     assert [b["code"] for b in report["stalled"]] == ["CM1"]
     # Integrity and Brix do not climb back up.
@@ -358,7 +358,7 @@ def test_reading_rules_and_flags(cli: Cli) -> None:
         "--berry-integrity-pct",
         "90",
         "--on",
-        "2026-09-29",
+        "2023-09-29",
     )
     cli.fails(
         2,
@@ -368,7 +368,7 @@ def test_reading_rules_and_flags(cli: Cli) -> None:
         "--juice-brix",
         "21",
         "--on",
-        "2026-09-29",
+        "2023-09-29",
     )
     # Duplicate reading date conflicts; empty reading is unusable.
     cli.fails(
@@ -379,9 +379,9 @@ def test_reading_rules_and_flags(cli: Cli) -> None:
         "--co2-pct",
         "90",
         "--on",
-        "2026-09-28",
+        "2023-09-28",
     )
-    cli.fails(2, "carbonic", "read", "CM1", "--on", "2026-09-29")
+    cli.fails(2, "carbonic", "read", "CM1", "--on", "2023-09-29")
     # Cooking flag past 35 C.
     hot = cli.ok(
         "carbonic",
@@ -392,7 +392,7 @@ def test_reading_rules_and_flags(cli: Cli) -> None:
         "--co2-pct",
         "97",
         "--on",
-        "2026-09-30",
+        "2023-09-30",
     )["batch"]
     assert hot["cooking"] is True
     assert hot["oxidation_risk"] is False
@@ -410,7 +410,7 @@ def test_press_gates(cli: Cli) -> None:
         "--press-volume-l",
         "1200",
         "--on",
-        "2026-09-28",
+        "2023-09-28",
     )
     cli.ok(
         "carbonic",
@@ -419,7 +419,7 @@ def test_press_gates(cli: Cli) -> None:
         "--co2-pct",
         "80",
         "--on",
-        "2026-10-01",
+        "2023-10-01",
     )
     # Blanket under 90% CO2 needs an override even when old enough.
     cli.fails(
@@ -430,7 +430,7 @@ def test_press_gates(cli: Cli) -> None:
         "--press-volume-l",
         "1200",
         "--on",
-        "2026-10-03",
+        "2023-10-03",
     )
     # Yield past the physical ceiling is refused outright.
     cli.fails(
@@ -443,7 +443,7 @@ def test_press_gates(cli: Cli) -> None:
         "--override",
         "air leak accepted",
         "--on",
-        "2026-10-03",
+        "2023-10-03",
     )
     pressed = cli.ok(
         "carbonic",
@@ -454,11 +454,11 @@ def test_press_gates(cli: Cli) -> None:
         "--override",
         "air leak accepted, fruit sound",
         "--on",
-        "2026-10-03",
+        "2023-10-03",
     )["batch"]
     assert pressed["status"] == "pressed"
     # Readings and re-pressing belong to the sealed phase.
-    cli.fails(1, "carbonic", "read", "CM1", "--co2-pct", "99", "--on", "2026-10-04")
+    cli.fails(1, "carbonic", "read", "CM1", "--co2-pct", "99", "--on", "2023-10-04")
     cli.fails(
         1,
         "carbonic",
@@ -467,7 +467,7 @@ def test_press_gates(cli: Cli) -> None:
         "--press-volume-l",
         "10",
         "--on",
-        "2026-10-04",
+        "2023-10-04",
     )
 
 
@@ -482,7 +482,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--final-abv-pct",
         "11",
         "--on",
-        "2026-10-03",
+        "2023-10-03",
     )
     cli.ok(
         "carbonic",
@@ -491,7 +491,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--press-volume-l",
         "1200",
         "--on",
-        "2026-10-03",
+        "2023-10-03",
     )
     # Alcohol past the sugar's potential.
     cli.fails(
@@ -502,7 +502,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--final-abv-pct",
         "14",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )
     # Sweet finish without an override.
     cli.fails(
@@ -515,7 +515,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--residual-sugar-g-l",
         "25",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )
     # Malic acid does not rise.
     cli.fails(
@@ -528,7 +528,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--malic-after-g-l",
         "5",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )
     finished = cli.ok(
         "carbonic",
@@ -541,7 +541,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--override",
         "nouveau left off-dry on purpose",
         "--on",
-        "2026-10-20",
+        "2023-10-20",
     )["batch"]
     assert finished["status"] == "finished"
     cli.fails(1, "carbonic", "discard", "CM1", "--reason", "too late")
@@ -568,18 +568,18 @@ def test_semi_carbonic_and_listing(cli: Cli) -> None:
         "--starting-brix",
         "21",
         "--on",
-        "2026-09-25",
+        "2023-09-25",
     )["batch"]
     assert batch["min_sealed_days"] == 5
     listed = cli.ok(
-        "carbonic", "list", "--method", "semi_carbonic", "--as-of", "2026-10-01"
+        "carbonic", "list", "--method", "semi_carbonic", "--as-of", "2023-10-01"
     )["batches"]
     assert [b["code"] for b in listed] == ["CM-SEMI"]
     assert listed[0]["ready_to_press"] is True
     kinds = cli.ok("carbonic", "kinds")
     assert kinds["anaerobic_co2_pct"] == 90
     assert kinds["whole_bunch_range_pct"]["full_carbonic"] == [90, 100]
-    report = cli.ok("carbonic", "report", "--as-of", "2026-10-01")
+    report = cli.ok("carbonic", "report", "--as-of", "2023-10-01")
     assert report["sealed"] == 1
     assert [b["code"] for b in report["ready_to_press"]] == ["CM-SEMI"]
     # Duplicate batch code conflicts.

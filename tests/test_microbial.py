@@ -35,13 +35,13 @@ def seed(cli: Cli) -> None:
             ["lot", "add", "L26-CHA"],
             {
                 "name": "North Chardonnay",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": "white",
                 "variety": "Chardonnay",
                 "status": "ageing",
                 "volume_l": "2000",
                 "vessel": "T1",
-                "started_on": "2026-09-20",
+                "started_on": "2023-09-20",
             },
         )
     )
@@ -59,7 +59,7 @@ def add_lot(
             ["lot", "add", code],
             {
                 "name": f"Lot {code}",
-                "vintage": "2026",
+                "vintage": "2023",
                 "style": style,
                 "status": status,
                 "volume_l": volume,
@@ -75,7 +75,7 @@ def argv_for(code: str, *switches: str, **flags: str | None) -> list[str]:
         "method": "pcr",
         "context": "ageing",
         "cfu_per_ml": "50",
-        "on": "2026-11-01",
+        "on": "2023-11-01",
     }
     merged.update(flags)
     return argv(["microbial", "test", "add", code], merged) + list(switches)
@@ -91,7 +91,7 @@ def treatment_argv(code: str, **flags: str | None) -> list[str]:
         "kind": "chitosan",
         "organism": "brettanomyces",
         "dose_g_hl": "5",
-        "on": "2026-11-06",
+        "on": "2023-11-06",
     }
     merged.update(flags)
     return argv(["microbial", "treatment", "plan", code], merged)
@@ -130,7 +130,7 @@ def test_brett_verdict_bands(cli: Cli) -> None:
         ("MT6", "1001", "spoilage_risk", "spoilage_risk"),
     ]
     for index, (code, cfu, verdict, state) in enumerate(cases):
-        result = record(cli, code, cfu_per_ml=cfu, on=f"2026-11-{index + 1:02d}")
+        result = record(cli, code, cfu_per_ml=cfu, on=f"2023-11-{index + 1:02d}")
         assert result["test"]["verdict"] == verdict
         assert result["state"] == state
 
@@ -156,7 +156,7 @@ def test_verdict_bands_differ_per_organism(cli: Cli) -> None:
             code,
             organism=organism,
             cfu_per_ml=cfu,
-            on=f"2026-11-{index + 1:02d}",
+            on=f"2023-11-{index + 1:02d}",
         )
         assert result["test"]["verdict"] == verdict
 
@@ -191,7 +191,7 @@ def test_qualitative_results(cli: Cli) -> None:
             "--not-detected",
             method="atp_swab",
             cfu_per_ml=None,
-            on="2026-11-02",
+            on="2023-11-02",
         )
     )
     assert result["test"]["verdict"] == "not_detected"
@@ -209,7 +209,7 @@ def test_contradictory_results_refused(cli: Cli) -> None:
     assert "needs a result" in err["message"]
     # Consistent flag plus count is accepted.
     record(cli, "MT1", "--detected")
-    record(cli, "MT2", "--not-detected", cfu_per_ml="0", on="2026-11-02")
+    record(cli, "MT2", "--not-detected", cfu_per_ml="0", on="2023-11-02")
 
 
 def test_atp_swab_gives_no_count(cli: Cli) -> None:
@@ -239,7 +239,7 @@ def test_sugar_escalates_refermenters(cli: Cli) -> None:
         organism="zygosaccharomyces",
         cfu_per_ml="1",
         residual_sugar_g_l="13",
-        on="2026-11-02",
+        on="2023-11-02",
     )
     assert result["test"]["verdict"] == "spoilage_risk"
     # Dry wine (2.0 g/L is not above the line) does not escalate.
@@ -249,11 +249,11 @@ def test_sugar_escalates_refermenters(cli: Cli) -> None:
         organism="zygosaccharomyces",
         cfu_per_ml="1",
         residual_sugar_g_l="2",
-        on="2026-11-03",
+        on="2023-11-03",
     )
     assert result["test"]["verdict"] == "established"
     # Sugar does not escalate Brett: it is not a refermenter.
-    result = record(cli, "MT4", residual_sugar_g_l="13", on="2026-11-04")
+    result = record(cli, "MT4", residual_sugar_g_l="13", on="2023-11-04")
     assert result["test"]["verdict"] == "low"
 
 
@@ -279,7 +279,7 @@ def test_phenol_taint_flags_regardless_of_count(cli: Cli) -> None:
         "MT2",
         cfu_per_ml="0",
         ethylphenol_ug_l="399",
-        on="2026-11-02",
+        on="2023-11-02",
     )
     assert result["test"]["phenolic_taint"] is False
     assert result["test"]["verdict"] == "not_detected"
@@ -297,7 +297,7 @@ def test_acetic_acid_escalates_acetobacter(cli: Cli) -> None:
         "MT2",
         organism="acetobacter",
         acetic_acid_g_l="0.89",
-        on="2026-11-02",
+        on="2023-11-02",
     )
     assert result["test"]["verdict"] == "low"
 
@@ -336,7 +336,7 @@ def test_duplicate_code_conflicts(cli: Cli) -> None:
 def test_void_test_rederives_state(cli: Cli) -> None:
     seed(cli)
     record(cli, "MT1", cfu_per_ml="5000")
-    record(cli, "MT2", cfu_per_ml="0", on="2026-11-02")
+    record(cli, "MT2", cfu_per_ml="0", on="2023-11-02")
     result = cli.ok("microbial", "test", "void", "MT2", "--reason", "sample swapped")
     assert result["test"]["status"] == "void"
     assert result["state"] == "spoilage_risk"
@@ -382,7 +382,7 @@ def test_test_list_filters(cli: Cli) -> None:
         method="culture_plate",
         context="pre_blend",
         cfu_per_ml="0",
-        on="2026-11-02",
+        on="2023-11-02",
     )
     spoilage = cli.ok("microbial", "test", "list", "--verdict", "spoilage_risk")[
         "tests"
@@ -730,7 +730,7 @@ def test_spoilage_treatment_needs_second_approver(cli: Cli) -> None:
     record(cli, "MT1", cfu_per_ml="5000")
     treatment = plan(cli, "MX1")
     assert treatment["second_approver_required"] is True
-    err = cli.fails(1, "microbial", "treatment", "approve", "MX1", "--on", "2026-11-06")
+    err = cli.fails(1, "microbial", "treatment", "approve", "MX1", "--on", "2023-11-06")
     assert "someone other" in err["message"]
     approved = cli.ok(
         "microbial",
@@ -738,7 +738,7 @@ def test_spoilage_treatment_needs_second_approver(cli: Cli) -> None:
         "approve",
         "MX1",
         "--on",
-        "2026-11-06",
+        "2023-11-06",
         actor="winemaker",
     )["treatment"]
     assert approved["approved_by"] == "winemaker"
@@ -750,12 +750,12 @@ def test_lifecycle_wrong_state_refusals(cli: Cli) -> None:
     plan(cli, "MX1")
     err = cli.fails(1, "microbial", "treatment", "done", "MX1")
     assert "not approved" in err["message"]
-    cli.fails(2, "microbial", "treatment", "approve", "MX1", "--on", "2026-11-01")
-    cli.ok("microbial", "treatment", "approve", "MX1", "--on", "2026-11-06")
-    err = cli.fails(1, "microbial", "treatment", "approve", "MX1", "--on", "2026-11-07")
+    cli.fails(2, "microbial", "treatment", "approve", "MX1", "--on", "2023-11-01")
+    cli.ok("microbial", "treatment", "approve", "MX1", "--on", "2023-11-06")
+    err = cli.fails(1, "microbial", "treatment", "approve", "MX1", "--on", "2023-11-07")
     assert err["error"] == "illegal_transition"
-    cli.fails(2, "microbial", "treatment", "done", "MX1", "--on", "2026-11-05")
-    cli.ok("microbial", "treatment", "done", "MX1", "--on", "2026-11-08")
+    cli.fails(2, "microbial", "treatment", "done", "MX1", "--on", "2023-11-05")
+    cli.ok("microbial", "treatment", "done", "MX1", "--on", "2023-11-08")
     err = cli.fails(
         1, "microbial", "treatment", "cancel", "MX1", "--reason", "too late"
     )
@@ -771,7 +771,7 @@ def test_cancel_from_planned_and_approved(cli: Cli) -> None:
     )["treatment"]
     assert cancelled["status"] == "cancelled"
     plan(cli, "MX2")
-    cli.ok("microbial", "treatment", "approve", "MX2", "--on", "2026-11-06")
+    cli.ok("microbial", "treatment", "approve", "MX2", "--on", "2023-11-06")
     cancelled = cli.ok(
         "microbial", "treatment", "cancel", "MX2", "--reason", "tank moved"
     )["treatment"]
@@ -788,10 +788,10 @@ def test_done_with_verifying_retest_clears(cli: Cli) -> None:
         "approve",
         "MX1",
         "--on",
-        "2026-11-06",
+        "2023-11-06",
         actor="winemaker",
     )
-    record(cli, "MT2", cfu_per_ml="0", on="2026-11-12")
+    record(cli, "MT2", cfu_per_ml="0", on="2023-11-12")
     result = cli.ok(
         "microbial",
         "treatment",
@@ -802,7 +802,7 @@ def test_done_with_verifying_retest_clears(cli: Cli) -> None:
         "--actual-cost",
         "38.50",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )
     treatment = result["treatment"]
     assert treatment["status"] == "done"
@@ -825,10 +825,10 @@ def test_partial_log_reduction(cli: Cli) -> None:
         "approve",
         "MX1",
         "--on",
-        "2026-11-06",
+        "2023-11-06",
         actor="winemaker",
     )
-    record(cli, "MT2", cfu_per_ml="50", on="2026-11-12")
+    record(cli, "MT2", cfu_per_ml="50", on="2023-11-12")
     treatment = cli.ok(
         "microbial",
         "treatment",
@@ -837,7 +837,7 @@ def test_partial_log_reduction(cli: Cli) -> None:
         "--result-test",
         "MT2",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )["treatment"]
     assert treatment["log10_reduction"] == 2.0
     assert treatment["cleared"] is False
@@ -847,12 +847,12 @@ def test_partial_log_reduction(cli: Cli) -> None:
 def test_result_test_rules(cli: Cli) -> None:
     seed(cli)
     add_lot(cli, "L26-OTH", status="ageing")
-    record(cli, "MT1", cfu_per_ml="500", on="2026-11-01")
-    record(cli, "MT0", cfu_per_ml="600", on="2026-10-20")
-    record(cli, "MTX", lot="L26-OTH", cfu_per_ml="0", on="2026-11-10")
-    record(cli, "MTA", organism="acetobacter", cfu_per_ml="0", on="2026-11-10")
+    record(cli, "MT1", cfu_per_ml="500", on="2023-11-01")
+    record(cli, "MT0", cfu_per_ml="600", on="2023-10-20")
+    record(cli, "MTX", lot="L26-OTH", cfu_per_ml="0", on="2023-11-10")
+    record(cli, "MTA", organism="acetobacter", cfu_per_ml="0", on="2023-11-10")
     plan(cli, "MX1")
-    cli.ok("microbial", "treatment", "approve", "MX1", "--on", "2026-11-06")
+    cli.ok("microbial", "treatment", "approve", "MX1", "--on", "2023-11-06")
     for result_code in ("MT1", "MT0", "MTX", "MTA"):
         cli.fails(
             2,
@@ -863,9 +863,9 @@ def test_result_test_rules(cli: Cli) -> None:
             "--result-test",
             result_code,
             "--on",
-            "2026-11-12",
+            "2023-11-12",
         )
-    record(cli, "MT2", cfu_per_ml="0", on="2026-11-10")
+    record(cli, "MT2", cfu_per_ml="0", on="2023-11-10")
     cli.ok("microbial", "test", "void", "MT2", "--reason", "contaminated plate")
     err = cli.fails(
         1,
@@ -876,7 +876,7 @@ def test_result_test_rules(cli: Cli) -> None:
         "--result-test",
         "MT2",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )
     assert err["error"] == "illegal_transition"
 
@@ -885,13 +885,13 @@ def test_done_without_retest_is_treated_unverified(cli: Cli) -> None:
     seed(cli)
     record(cli, "MT1", cfu_per_ml="500")
     plan(cli, "MX1", budget="40")
-    cli.ok("microbial", "treatment", "approve", "MX1", "--on", "2026-11-06")
-    result = cli.ok("microbial", "treatment", "done", "MX1", "--on", "2026-11-08")
+    cli.ok("microbial", "treatment", "approve", "MX1", "--on", "2023-11-06")
+    result = cli.ok("microbial", "treatment", "done", "MX1", "--on", "2023-11-08")
     assert result["state"] == "treated_unverified"
     assert result["treatment"]["cleared"] is None
     assert result["treatment"]["actual_cost"] == "$40.00"
     # A fresh retest settles the state again.
-    settled = record(cli, "MT2", cfu_per_ml="0", on="2026-11-15")
+    settled = record(cli, "MT2", cfu_per_ml="0", on="2023-11-15")
     assert settled["state"] == "clean"
 
 
@@ -899,7 +899,7 @@ def test_actual_product_override(cli: Cli) -> None:
     seed(cli)
     record(cli, "MT1", cfu_per_ml="500")
     plan(cli, "MX1")
-    cli.ok("microbial", "treatment", "approve", "MX1", "--on", "2026-11-06")
+    cli.ok("microbial", "treatment", "approve", "MX1", "--on", "2023-11-06")
     treatment = cli.ok(
         "microbial",
         "treatment",
@@ -908,7 +908,7 @@ def test_actual_product_override(cli: Cli) -> None:
         "--actual-product-g",
         "95",
         "--on",
-        "2026-11-08",
+        "2023-11-08",
     )["treatment"]
     assert treatment["actual_product_g"] == "95"
 
@@ -916,7 +916,7 @@ def test_actual_product_override(cli: Cli) -> None:
 def test_due_before_planned_refused(cli: Cli) -> None:
     seed(cli)
     record(cli, "MT1", cfu_per_ml="500")
-    cli.fails(2, *treatment_argv("MX1", due="2026-11-01"))
+    cli.fails(2, *treatment_argv("MX1", due="2023-11-01"))
 
 
 def test_treatment_list_filters(cli: Cli) -> None:
@@ -952,10 +952,10 @@ def test_lot_view_aggregates(cli: Cli) -> None:
         "approve",
         "MX1",
         "--on",
-        "2026-11-06",
+        "2023-11-06",
         actor="winemaker",
     )
-    record(cli, "MT3", cfu_per_ml="0", on="2026-11-12")
+    record(cli, "MT3", cfu_per_ml="0", on="2023-11-12")
     cli.ok(
         "microbial",
         "treatment",
@@ -966,7 +966,7 @@ def test_lot_view_aggregates(cli: Cli) -> None:
         "--actual-cost",
         "30",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )
     view = cli.ok("microbial", "lot", "--lot", "L26-CHA")
     assert view["state"] == "clean"
@@ -1009,9 +1009,9 @@ def test_report_rollup(cli: Cli) -> None:
     record(cli, "MT2", lot="L26-CLN", cfu_per_ml="0")
     add_lot(cli, "L26-NEW", status="ready")
     add_lot(cli, "L26-MUST", status="must")
-    plan(cli, "MX1", budget="40", due="2026-11-10")
-    plan(cli, "MX2", due="2026-11-20")
-    report = cli.ok("microbial", "report", "--as-of", "2026-11-15")
+    plan(cli, "MX1", budget="40", due="2023-11-10")
+    plan(cli, "MX2", due="2023-11-20")
+    report = cli.ok("microbial", "report", "--as-of", "2023-11-15")
     assert report["lots_considered"] == 4
     assert report["lots_by_state"]["spoilage_risk"] == 1
     assert report["lots_by_state"]["clean"] == 1
@@ -1042,10 +1042,10 @@ def test_report_history_and_spend(cli: Cli) -> None:
         "approve",
         "MX1",
         "--on",
-        "2026-11-06",
+        "2023-11-06",
         actor="winemaker",
     )
-    record(cli, "MT2", cfu_per_ml="0", on="2026-11-12")
+    record(cli, "MT2", cfu_per_ml="0", on="2023-11-12")
     cli.ok(
         "microbial",
         "treatment",
@@ -1056,9 +1056,9 @@ def test_report_history_and_spend(cli: Cli) -> None:
         "--actual-cost",
         "30",
         "--on",
-        "2026-11-12",
+        "2023-11-12",
     )
-    report = cli.ok("microbial", "report", "--as-of", "2026-11-15")
+    report = cli.ok("microbial", "report", "--as-of", "2023-11-15")
     assert report["treatments_done"] == 1
     assert report["treatment_history"][0]["code"] == "MX1"
     assert [item["code"] for item in report["cleared_treatments"]] == ["MX1"]
@@ -1081,7 +1081,7 @@ def test_audit_trail(cli: Cli) -> None:
     seed(cli)
     record(cli, "MT1", cfu_per_ml="500")
     plan(cli, "MX1")
-    cli.ok("microbial", "treatment", "approve", "MX1", "--on", "2026-11-06")
+    cli.ok("microbial", "treatment", "approve", "MX1", "--on", "2023-11-06")
     audit = cli.ok("audit", "--entity", "microbial_treatments")["audit"]
     actions = [entry["action"] for entry in audit]
     assert actions == [

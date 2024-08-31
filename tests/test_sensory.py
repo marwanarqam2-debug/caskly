@@ -14,7 +14,7 @@ def seed_lots(cli: Cli) -> None:
         "--name",
         "North Cabernet",
         "--vintage",
-        "2026",
+        "2023",
         "--variety",
         "Cabernet Sauvignon",
     )
@@ -25,7 +25,7 @@ def seed_lots(cli: Cli) -> None:
         "--name",
         "North Chardonnay",
         "--vintage",
-        "2026",
+        "2023",
         "--variety",
         "Chardonnay",
         "--style",
@@ -68,7 +68,7 @@ def score(
 def test_blind_panel_lifecycle_and_consensus(cli: Cli) -> None:
     seed_lots(cli)
     session = cli.ok(
-        "sensory", "add", "PANEL-1", "--on", "2026-11-01", "--purpose", "release"
+        "sensory", "add", "PANEL-1", "--on", "2023-11-01", "--purpose", "release"
     )["session"]
     assert session["status"] == "planned"
     assert session["min_tasters"] == 3
@@ -171,7 +171,7 @@ def test_faults_drive_recommendation(cli: Cli) -> None:
         "add",
         "FAULTS",
         "--on",
-        "2026-11-02",
+        "2023-11-02",
         "--purpose",
         "quality",
         "--min-tasters",
@@ -264,8 +264,8 @@ def test_faults_drive_recommendation(cli: Cli) -> None:
 def test_report_calibration_and_lot_history(cli: Cli) -> None:
     seed_lots(cli)
     for code, day, parts in (
-        ("EARLY", "2026-06-01", (10, 20, 28, 10)),  # 68
-        ("LATE", "2026-12-01", (13, 27, 36, 13)),  # 89
+        ("EARLY", "2023-06-01", (10, 20, 28, 10)),  # 68
+        ("LATE", "2023-12-01", (13, 27, 36, 13)),  # 89
     ):
         cli.ok("sensory", "add", code, "--on", day, "--min-tasters", "2")
         cli.ok("sensory", "sample", code, "--lot", "L26-CAB")
@@ -290,14 +290,14 @@ def test_report_calibration_and_lot_history(cli: Cli) -> None:
 
 def test_session_guards(cli: Cli) -> None:
     seed_lots(cli)
-    cli.ok("sensory", "add", "EMPTY", "--on", "2026-11-03")
+    cli.ok("sensory", "add", "EMPTY", "--on", "2023-11-03")
     err = cli.fails(1, "sensory", "open", "EMPTY")
     assert "no samples" in err["message"]
-    cli.fails(1, "sensory", "add", "empty", "--on", "2026-11-04")
+    cli.fails(1, "sensory", "add", "empty", "--on", "2023-11-04")
     cli.ok("sensory", "cancel", "EMPTY")
     cli.fails(1, "sensory", "open", "EMPTY")
     cli.fails(2, "sensory", "show", "NOPE")
-    cli.ok("sensory", "add", "SCORED", "--on", "2026-11-05", "--min-tasters", "1")
+    cli.ok("sensory", "add", "SCORED", "--on", "2023-11-05", "--min-tasters", "1")
     cli.ok("sensory", "sample", "SCORED", "--lot", "L26-CAB")
     cli.ok("sensory", "open", "SCORED")
     score(cli, "SCORED", "S1", "Ana", (12, 25, 34, 12))

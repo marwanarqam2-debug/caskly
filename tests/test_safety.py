@@ -80,33 +80,33 @@ def test_incompatible_storage_refused_and_overridden(cli: Cli) -> None:
         "METHS",
         "flammable",
         location="Shed",
-        override="segregated bund, reviewed 2026-01",
+        override="segregated bund, reviewed 2023-01",
     )
     assert meths["incompatible_with"] == ["PEROXIDE"]
     assert any("incompatible" in w for w in meths["warnings"])
-    report = cli.ok("safety", "report", "--as-of", "2026-02-01")
+    report = cli.ok("safety", "report", "--as-of", "2023-02-01")
     assert report["incompatible_pairs"] == [["METHS", "PEROXIDE"]]
 
 
 def test_sds_expiry_and_renewal(cli: Cli) -> None:
     seed(cli)
     chem = add_chemical(cli, "SULFUR", "toxic", sds_on="2020-06-01", review="60")
-    assert chem["sds_due_on"] == "2025-06-01"
-    shown = cli.ok("chemical", "show", "SULFUR", "--as-of", "2025-07-01")["chemical"]
+    assert chem["sds_due_on"] == "2023-06-01"
+    shown = cli.ok("chemical", "show", "SULFUR", "--as-of", "2023-07-01")["chemical"]
     assert shown["sds_expired"] is True
     assert any("expired" in w for w in shown["warnings"])
-    soon = cli.ok("chemical", "show", "SULFUR", "--as-of", "2025-05-01")["chemical"]
+    soon = cli.ok("chemical", "show", "SULFUR", "--as-of", "2023-05-01")["chemical"]
     assert soon["sds_expired"] is False
     assert any("review due" in w for w in soon["warnings"])
     # Backdating a renewal refuses; a fresh SDS clears the flag.
     cli.fails(2, "chemical", "sds", "SULFUR", "--on", "2019-01-01")
-    renewed = cli.ok("chemical", "sds", "SULFUR", "--on", "2025-07-02")["chemical"]
+    renewed = cli.ok("chemical", "sds", "SULFUR", "--on", "2023-07-02")["chemical"]
     assert renewed["sds_due_on"] == "2030-07-02"
-    report = cli.ok("safety", "report", "--as-of", "2025-07-03")
+    report = cli.ok("safety", "report", "--as-of", "2023-07-03")
     assert report["sds_expired"] == []
     # Month-end clamping: 31 Jan + 1 month lands on 28 Feb.
-    clamped = add_chemical(cli, "CLAMP", "none", sds_on="2026-01-31", review="1")
-    assert clamped["sds_due_on"] == "2026-02-28"
+    clamped = add_chemical(cli, "CLAMP", "none", sds_on="2023-01-31", review="1")
+    assert clamped["sds_due_on"] == "2023-02-28"
 
 
 def test_incident_rules(cli: Cli) -> None:
@@ -123,7 +123,7 @@ def test_incident_rules(cli: Cli) -> None:
         "--description",
         "Drum tipped",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     # Lost days only on injuries.
     cli.fails(
@@ -138,7 +138,7 @@ def test_incident_rules(cli: Cli) -> None:
         "--lost-days",
         "2",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     spill = cli.ok(
         "incident",
@@ -155,7 +155,7 @@ def test_incident_rules(cli: Cli) -> None:
         "--description",
         "Drum tipped, 20 L contained",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )["incident"]
     assert spill["status"] == "reported"
     assert spill["chemical_code"] == "CAUSTIC"
@@ -180,7 +180,7 @@ def test_serious_incident_flow_and_actions(cli: Cli) -> None:
         "--lost-days",
         "5",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )["incident"]
     assert incident["lost_time"] is True
     # Serious incidents cannot close straight from reported.
@@ -192,7 +192,7 @@ def test_serious_incident_flow_and_actions(cli: Cli) -> None:
         "--root-cause",
         "No glove",
         "--on",
-        "2026-02-02",
+        "2023-02-02",
     )
     investigating = cli.ok("incident", "investigate", "INC-9")["incident"]
     assert investigating["status"] == "investigating"
@@ -206,11 +206,11 @@ def test_serious_incident_flow_and_actions(cli: Cli) -> None:
         "--owner",
         "safety-lead",
         "--on",
-        "2026-02-03",
+        "2023-02-03",
     )["incident"]
     assert with_action["status"] == "actions_open"
     action = with_action["actions"][0]
-    assert action["due_on"] == "2026-02-17"
+    assert action["due_on"] == "2023-02-17"
     # Open actions block closing.
     cli.fails(
         1,
@@ -220,7 +220,7 @@ def test_serious_incident_flow_and_actions(cli: Cli) -> None:
         "--root-cause",
         "No glove issued",
         "--on",
-        "2026-02-10",
+        "2023-02-10",
     )
     done = cli.ok(
         "incident",
@@ -231,7 +231,7 @@ def test_serious_incident_flow_and_actions(cli: Cli) -> None:
         "--evidence",
         "Gloves issued, sign-off sheet filed",
         "--on",
-        "2026-02-12",
+        "2023-02-12",
     )["incident"]
     assert done["actions"][0]["status"] == "done"
     # The completer (default actor marwan) cannot verify their own work.
@@ -243,7 +243,7 @@ def test_serious_incident_flow_and_actions(cli: Cli) -> None:
         "--action",
         str(action["id"]),
         "--on",
-        "2026-02-13",
+        "2023-02-13",
         actor="auditor",
     )["incident"]
     assert verified["actions"][0]["status"] == "verified"
@@ -256,7 +256,7 @@ def test_serious_incident_flow_and_actions(cli: Cli) -> None:
         "--lost-days",
         "6",
         "--on",
-        "2026-02-14",
+        "2023-02-14",
     )["incident"]
     assert closed["status"] == "closed"
     assert closed["lost_time_days"] == 6
@@ -268,7 +268,7 @@ def test_serious_incident_flow_and_actions(cli: Cli) -> None:
         "--root-cause",
         "again",
         "--on",
-        "2026-02-15",
+        "2023-02-15",
     )
 
 
@@ -285,7 +285,7 @@ def test_minor_incident_closes_directly(cli: Cli) -> None:
         "--description",
         "Hose across walkway",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     closed = cli.ok(
         "incident",
@@ -294,7 +294,7 @@ def test_minor_incident_closes_directly(cli: Cli) -> None:
         "--root-cause",
         "Hose left after washdown",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )["incident"]
     assert closed["status"] == "closed"
 
@@ -315,7 +315,7 @@ def test_safety_report(cli: Cli) -> None:
         "--lost-days",
         "3",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     )
     cli.ok(
         "incident",
@@ -326,7 +326,7 @@ def test_safety_report(cli: Cli) -> None:
         "--owner",
         "ops",
         "--due",
-        "2026-01-20",
+        "2023-01-20",
     )
     cli.ok(
         "incident",
@@ -339,15 +339,15 @@ def test_safety_report(cli: Cli) -> None:
         "--description",
         "Ladder wobble",
         "--on",
-        "2026-01-25",
+        "2023-01-25",
     )
-    report = cli.ok("safety", "report", "--as-of", "2026-02-01")
+    report = cli.ok("safety", "report", "--as-of", "2023-02-01")
     assert report["sds_expired"] == ["OLD"]
     assert report["by_kind"]["injury"] == 1
     assert report["by_kind"]["near_miss"] == 1
     assert report["lost_time_incidents"] == 1
     assert report["lost_time_days"] == 3
-    assert report["last_lost_time_on"] == "2026-01-10"
+    assert report["last_lost_time_on"] == "2023-01-10"
     assert report["days_since_lost_time"] == 22
     assert len(report["overdue_actions"]) == 1
     assert report["overdue_actions"][0]["days_overdue"] == 12
@@ -374,7 +374,7 @@ def test_archive_after_incidents_closed(cli: Cli) -> None:
         "--description",
         "Small drip",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     cli.ok(
         "incident",
@@ -383,7 +383,7 @@ def test_archive_after_incidents_closed(cli: Cli) -> None:
         "--root-cause",
         "Worn drum tap",
         "--on",
-        "2026-02-02",
+        "2023-02-02",
     )
     archived = cli.ok("chemical", "archive", "CAUSTIC")["chemical"]
     assert archived["status"] == "archived"

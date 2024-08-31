@@ -76,7 +76,7 @@ def rates(cli: Cli) -> None:
             "--market",
             "EU",
             "--year",
-            "2026",
+            "2023",
             "--material",
             material,
             "--fee-per-kg",
@@ -151,9 +151,9 @@ def test_spec_lifecycle_and_declaration(cli: Cli) -> None:
         "--market",
         "EU",
         "--period-start",
-        "2026-01-01",
+        "2023-01-01",
         "--period-end",
-        "2026-03-31",
+        "2023-03-31",
         "--units",
         "10000",
     )
@@ -167,9 +167,9 @@ def test_spec_lifecycle_and_declaration(cli: Cli) -> None:
         "--market",
         "EU",
         "--period-start",
-        "2026-01-01",
+        "2023-01-01",
         "--period-end",
-        "2026-03-31",
+        "2023-03-31",
         "--units",
         "10000",
     )
@@ -191,9 +191,9 @@ def test_spec_lifecycle_and_declaration(cli: Cli) -> None:
         "--market",
         "EU",
         "--period-start",
-        "2026-03-01",
+        "2023-03-01",
         "--period-end",
-        "2026-06-30",
+        "2023-06-30",
         "--units",
         "100",
     )
@@ -208,9 +208,9 @@ def test_spec_lifecycle_and_declaration(cli: Cli) -> None:
         "--market",
         "EU",
         "--period-start",
-        "2026-12-01",
+        "2023-12-01",
         "--period-end",
-        "2027-01-31",
+        "2024-01-31",
         "--units",
         "100",
     )
@@ -233,7 +233,7 @@ def test_lightweighting_compare_and_report(cli: Cli) -> None:
         "--market",
         "EU",
         "--year",
-        "2026",
+        "2023",
         "--units",
         "100000",
     )
@@ -249,7 +249,7 @@ def test_lightweighting_compare_and_report(cli: Cli) -> None:
         "--market",
         "EU",
         "--year",
-        "2026",
+        "2023",
         "--material",
         "glass",
         "--fee-per-kg",
@@ -264,13 +264,13 @@ def test_lightweighting_compare_and_report(cli: Cli) -> None:
         "--market",
         "EU",
         "--period-start",
-        "2026-01-01",
+        "2023-01-01",
         "--period-end",
-        "2026-12-31",
+        "2023-12-31",
         "--units",
         "100000",
     )
-    report = cli.ok("packaging", "report", "--market", "UK", "--year", "2026")
+    report = cli.ok("packaging", "report", "--market", "UK", "--year", "2023")
     assert report["units_declared"] == 100000
     assert report["grams_per_unit_declared"] == "500"
     assert report["by_market"]["EU"]["materials"]["glass"]["weight_kg"] == "42000"

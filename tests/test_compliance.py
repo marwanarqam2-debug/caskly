@@ -7,7 +7,7 @@ from test_sales import draft_order, stocked, trade_customer
 
 
 def december_books(cli: Cli) -> None:
-    """100 cases bottled, 20 shipped to trade, all in Dec 2026."""
+    """100 cases bottled, 20 shipped to trade, all in Dec 2023."""
     stocked(cli, cases=100)
     # stocked() completes without --on, so date the run via a second
     # explicit completion is impossible; instead rely on ship dates
@@ -15,7 +15,7 @@ def december_books(cli: Cli) -> None:
     trade_customer(cli)
     draft_order(cli)
     cli.ok("order", "confirm", "ORD1")
-    cli.ok("order", "ship", "ORD1", "--on", "2026-12-21")
+    cli.ok("order", "ship", "ORD1", "--on", "2023-12-21")
 
 
 def test_compute_snapshots_dispatch_and_duty(cli: Cli) -> None:
@@ -25,9 +25,9 @@ def test_compute_snapshots_dispatch_and_duty(cli: Cli) -> None:
         "add",
         "DEC26",
         "--from",
-        "2026-12-01",
+        "2023-12-01",
         "--to",
-        "2026-12-31",
+        "2023-12-31",
         "--duty-rate",
         "2.50",
     )["return"]
@@ -35,7 +35,7 @@ def test_compute_snapshots_dispatch_and_duty(cli: Cli) -> None:
     assert added["computed"] is False
 
     # Filing before computing is refused.
-    err = cli.fails(2, "compliance", "file", "DEC26", "--on", "2027-01-05")
+    err = cli.fails(2, "compliance", "file", "DEC26", "--on", "2024-01-05")
     assert err["error"] == "validation_error"
 
     computed = cli.ok("compliance", "compute", "DEC26")["return"]
@@ -55,12 +55,12 @@ def test_compute_snapshots_dispatch_and_duty(cli: Cli) -> None:
         "file",
         "DEC26",
         "--on",
-        "2027-01-05",
+        "2024-01-05",
         "--reference",
-        "EXC-2026-12",
+        "EXC-2023-12",
     )["return"]
     assert filed["status"] == "filed"
-    assert filed["reference"] == "EXC-2026-12"
+    assert filed["reference"] == "EXC-2023-12"
 
     # A filed return is frozen.
     err = cli.fails(1, "compliance", "compute", "DEC26")
@@ -79,7 +79,7 @@ def test_compute_snapshots_dispatch_and_duty(cli: Cli) -> None:
 
     accepted = cli.ok("compliance", "decide", "DEC26", "accepted")["return"]
     assert accepted["status"] == "accepted"
-    summary = cli.ok("compliance", "summary", "--year", "2026")
+    summary = cli.ok("compliance", "summary", "--year", "2023")
     assert summary["returns_by_status"]["accepted"] == 1
     assert summary["duty_estimate_filed"] == "$450.00"
     cats = {c["category"]: c for c in summary["filed_categories"]}
@@ -95,9 +95,9 @@ def test_overlap_kind_and_period_guards(cli: Cli) -> None:
         "add",
         "BAD1",
         "--from",
-        "2026-12-01",
+        "2023-12-01",
         "--to",
-        "2027-01-09",
+        "2024-01-09",
     )
     assert err["error"] == "validation_error"
     err = cli.fails(
@@ -108,9 +108,9 @@ def test_overlap_kind_and_period_guards(cli: Cli) -> None:
         "--kind",
         "custom",
         "--from",
-        "2026-12-31",
+        "2023-12-31",
         "--to",
-        "2026-12-01",
+        "2023-12-01",
     )
     assert err["error"] == "validation_error"
 
@@ -119,9 +119,9 @@ def test_overlap_kind_and_period_guards(cli: Cli) -> None:
         "add",
         "DEC26",
         "--from",
-        "2026-12-01",
+        "2023-12-01",
         "--to",
-        "2026-12-31",
+        "2023-12-31",
     )
     err = cli.fails(
         1,
@@ -131,9 +131,9 @@ def test_overlap_kind_and_period_guards(cli: Cli) -> None:
         "--kind",
         "custom",
         "--from",
-        "2026-12-15",
+        "2023-12-15",
         "--to",
-        "2027-01-15",
+        "2024-01-15",
     )
     assert err["error"] == "conflict"
     dup = cli.fails(
@@ -142,9 +142,9 @@ def test_overlap_kind_and_period_guards(cli: Cli) -> None:
         "add",
         "dec26",
         "--from",
-        "2027-02-01",
+        "2024-02-01",
         "--to",
-        "2027-02-28",
+        "2024-02-28",
     )
     assert dup["error"] == "conflict"
     # Adjacent periods are fine.
@@ -153,11 +153,11 @@ def test_overlap_kind_and_period_guards(cli: Cli) -> None:
         "add",
         "JAN27",
         "--from",
-        "2027-01-01",
+        "2024-01-01",
         "--to",
-        "2027-01-31",
+        "2024-01-31",
     )
-    listed = cli.ok("compliance", "list", "--year", "2026")
+    listed = cli.ok("compliance", "list", "--year", "2023")
     assert [r["code"] for r in listed["returns"]] == ["DEC26"]
 
 
@@ -168,9 +168,9 @@ def test_declared_variance_gate_and_rejection_cycle(cli: Cli) -> None:
         "add",
         "DEC26",
         "--from",
-        "2026-12-01",
+        "2023-12-01",
         "--to",
-        "2026-12-31",
+        "2023-12-31",
     )
     # Declare before compute: no line yet.
     err = cli.fails(
@@ -207,16 +207,16 @@ def test_declared_variance_gate_and_rejection_cycle(cli: Cli) -> None:
     assert line["declared_litres"] == "170"
 
     # >5% variance blocks filing until acknowledged; early filing too.
-    err = cli.fails(2, "compliance", "file", "DEC26", "--on", "2026-12-20")
+    err = cli.fails(2, "compliance", "file", "DEC26", "--on", "2023-12-20")
     assert err["error"] == "validation_error"
-    err = cli.fails(1, "compliance", "file", "DEC26", "--on", "2027-01-05")
+    err = cli.fails(1, "compliance", "file", "DEC26", "--on", "2024-01-05")
     assert err["error"] == "conflict"
     cli.ok(
         "compliance",
         "file",
         "DEC26",
         "--on",
-        "2027-01-05",
+        "2024-01-05",
         "--acknowledge-variance",
     )
 
@@ -228,9 +228,9 @@ def test_declared_variance_gate_and_rejection_cycle(cli: Cli) -> None:
         "add",
         "DEC26R",
         "--from",
-        "2026-12-01",
+        "2023-12-01",
         "--to",
-        "2026-12-31",
+        "2023-12-31",
     )
     err = cli.fails(1, "compliance", "decide", "DEC26", "draft")
     assert err["error"] == "conflict"

@@ -39,7 +39,7 @@ def start(cli: Cli, code: str = "KB1", expect: int = 0, **over: str) -> dict[str
         "--vessel T1 --tea black --claim soft --style balanced"
         " --volume-l 800 --sugar-g-l 70 --tea-g-l 6 --starter-volume-l 100"
         " --starter-ph 3.2 --initial-ph 4 --scoby-generation 5"
-        " --on 2026-01-05"
+        " --on 2023-01-05"
     )
     return call(cli, ["kombucha", "start", code], base, expect, over)
 
@@ -49,7 +49,7 @@ def reading(
 ) -> dict[str, Any]:
     base = (
         "--ph 3.2 --ta-g-l 5.5 --residual-sugar-g-l 25 --alcohol-pct 0.2"
-        " --temperature-c 24 --on 2026-01-12"
+        " --temperature-c 24 --on 2023-01-12"
     )
     return call(cli, ["kombucha", "read", code], base, expect, over)
 
@@ -59,7 +59,7 @@ def flavour(
 ) -> dict[str, Any]:
     base = (
         "--kind fruit --name raspberry --volume-l 40 --sugar-g-l 100"
-        " --pellicle hotel --on 2026-01-13"
+        " --pellicle hotel --on 2023-01-13"
     )
     return call(cli, ["kombucha", "flavour", code], base, expect, over)
 
@@ -70,7 +70,7 @@ def condition(
     base = (
         "--package glass-bottle --method natural --carbonation petillant"
         " --target-co2-vol 1.8 --priming-sugar-g-l 4 --temperature-c 20"
-        " --on 2026-01-16"
+        " --on 2023-01-16"
     )
     return call(cli, ["kombucha", "condition", code], base, expect, over)
 
@@ -79,7 +79,7 @@ def finish(cli: Cli, code: str = "KB1", expect: int = 0, **over: str) -> dict[st
     base = (
         "--storage ambient --ph 3 --ta-g-l 6.5 --residual-sugar-g-l 12"
         " --alcohol-pct 0.45 --co2-vol 1.7 --final-volume-l 830"
-        " --on 2026-01-24"
+        " --on 2023-01-24"
     )
     return call(cli, ["kombucha", "finish", code], base, expect, over)
 
@@ -87,7 +87,7 @@ def finish(cli: Cli, code: str = "KB1", expect: int = 0, **over: str) -> dict[st
 def stabilise(
     cli: Cli, code: str = "KB1", expect: int = 0, **over: str
 ) -> dict[str, Any]:
-    base = "--method pasteurised --temperature-c 65 --minutes 10 --on 2026-01-23"
+    base = "--method pasteurised --temperature-c 65 --minutes 10 --on 2023-01-23"
     return call(cli, ["kombucha", "stabilise", code], base, expect, over)
 
 
@@ -101,7 +101,7 @@ def to_flavouring(cli: Cli, code: str = "KB1", **start_over: str) -> dict[str, A
         ta_g_l="3",
         residual_sugar_g_l="45",
         alcohol_pct="0.1",
-        on="2026-01-08",
+        on="2023-01-08",
     )
     reading(cli, code)
     flavour(cli, code)
@@ -113,7 +113,7 @@ def to_flavouring(cli: Cli, code: str = "KB1", **start_over: str) -> dict[str, A
         residual_sugar_g_l="18",
         alcohol_pct="0.25",
         temperature_c="22",
-        on="2026-01-15",
+        on="2023-01-15",
     )
 
 
@@ -128,7 +128,7 @@ def test_happy_path_soft(cli: Cli) -> None:
         ta_g_l="3",
         residual_sugar_g_l="45",
         alcohol_pct="0.1",
-        on="2026-01-08",
+        on="2023-01-08",
     )
     read = reading(cli)["lot"]
     assert read["sugar_consumed_pct"] == 59
@@ -144,7 +144,7 @@ def test_happy_path_soft(cli: Cli) -> None:
         residual_sugar_g_l="18",
         alcohol_pct="0.25",
         temperature_c="22",
-        on="2026-01-15",
+        on="2023-01-15",
     )
     conditioned = condition(cli)["lot"]
     assert conditioned["status"] == "conditioning"
@@ -201,9 +201,9 @@ def test_reading_rules(cli: Cli) -> None:
         ta_g_l="3",
         residual_sugar_g_l="45",
         alcohol_pct="0.45",
-        on="2026-01-08",
+        on="2023-01-08",
     )
-    reading(cli, expect=1, on="2026-01-08", alcohol_pct="0.45")
+    reading(cli, expect=1, on="2023-01-08", alcohol_pct="0.45")
     # Acidification moves one way: pH, acidity, sugar, alcohol.
     reading(cli, expect=2, ph="4")
     reading(cli, expect=2, ta_g_l="1")
@@ -221,7 +221,7 @@ def test_reading_rules(cli: Cli) -> None:
         ta_g_l="5",
         residual_sugar_g_l="20",
         alcohol_pct="0.3",
-        on="2026-01-14",
+        on="2023-01-14",
         override="topped up with fresh sweet tea",
     )["lot"]
     assert explained["latest_ph"] == "3.7"
@@ -236,13 +236,13 @@ def test_flavour_gates(cli: Cli) -> None:
         ta_g_l="3",
         residual_sugar_g_l="40",
         alcohol_pct="0.1",
-        on="2026-01-08",
+        on="2023-01-08",
     )
     # Not yet safely acid; an override does not make it so.
-    flavour(cli, expect=2, on="2026-01-10")
-    flavour(cli, expect=2, on="2026-01-10", override="tastes tart enough")
-    reading(cli)  # 2026-01-12, pH 3.2
-    flavour(cli, expect=2, on="2026-01-20")  # stale reading
+    flavour(cli, expect=2, on="2023-01-10")
+    flavour(cli, expect=2, on="2023-01-10", override="tastes tart enough")
+    reading(cli)  # 2023-01-12, pH 3.2
+    flavour(cli, expect=2, on="2023-01-20")  # stale reading
     # The addition seasons: at most a fifth of the lot, and named.
     flavour(cli, expect=2, volume_l="200")
     flavour(cli, expect=2, name="")
@@ -250,12 +250,12 @@ def test_flavour_gates(cli: Cli) -> None:
     flavoured = flavour(cli)["lot"]
     assert flavoured["flavour_name"] == "raspberry"
     assert flavoured["pellicle"] == "hotel"
-    flavour(cli, expect=1, on="2026-01-14")  # flavouring happens once
+    flavour(cli, expect=1, on="2023-01-14")  # flavouring happens once
 
 
 def test_condition_arithmetic_and_safety(cli: Cli) -> None:
     to_flavouring(cli)
-    condition(cli, expect=2, on="2026-01-14")  # flavouring must marry
+    condition(cli, expect=2, on="2023-01-14")  # flavouring must marry
     # The dose must predict the target carbonation.
     condition(cli, expect=2, priming_sugar_g_l="8")
     condition(cli, expect=2, target_co2_vol="2.5", carbonation="sparkling")
@@ -288,7 +288,7 @@ def test_condition_arithmetic_and_safety(cli: Cli) -> None:
     condition(cli, expect=2, method="force")
     conditioned = condition(cli)["lot"]
     assert conditioned["package"] == "glass-bottle"
-    condition(cli, expect=1, on="2026-01-17")  # conditioning seals once
+    condition(cli, expect=1, on="2023-01-17")  # conditioning seals once
 
 
 def test_stabilise_and_force_carbonation(cli: Cli) -> None:
@@ -302,7 +302,7 @@ def test_stabilise_and_force_carbonation(cli: Cli) -> None:
         temperature_c="",
         minutes="",
         sorbate_mg_l="150",
-        on="2026-01-08",
+        on="2023-01-08",
     )
     reading(cli, "KB2")
     flavour(
@@ -321,10 +321,10 @@ def test_stabilise_and_force_carbonation(cli: Cli) -> None:
         ta_g_l="6",
         residual_sugar_g_l="15",
         alcohol_pct="0.3",
-        on="2026-01-15",
+        on="2023-01-15",
     )
     # Each method is judged on its own scale.
-    stabilise(cli, "KB2", expect=2, temperature_c="60", on="2026-01-16")
+    stabilise(cli, "KB2", expect=2, temperature_c="60", on="2023-01-16")
     stabilise(
         cli,
         "KB2",
@@ -333,7 +333,7 @@ def test_stabilise_and_force_carbonation(cli: Cli) -> None:
         temperature_c="",
         minutes="",
         pore_micron="0.65",
-        on="2026-01-16",
+        on="2023-01-16",
     )
     stabilise(
         cli,
@@ -343,7 +343,7 @@ def test_stabilise_and_force_carbonation(cli: Cli) -> None:
         temperature_c="",
         minutes="",
         sorbate_mg_l="250",
-        on="2026-01-16",
+        on="2023-01-16",
     )
     stabilised = stabilise(
         cli,
@@ -352,7 +352,7 @@ def test_stabilise_and_force_carbonation(cli: Cli) -> None:
         temperature_c="",
         minutes="",
         sorbate_mg_l="150",
-        on="2026-01-16",
+        on="2023-01-16",
     )["lot"]
     assert stabilised["stabiliser"] == "sorbate"
     stabilise(
@@ -363,7 +363,7 @@ def test_stabilise_and_force_carbonation(cli: Cli) -> None:
         temperature_c="",
         minutes="",
         sorbate_mg_l="100",
-        on="2026-01-17",
+        on="2023-01-17",
     )
     # A stabilised lot cannot carbonate naturally; force it instead.
     condition(cli, "KB2", expect=2)
@@ -383,7 +383,7 @@ def test_stabilise_and_force_carbonation(cli: Cli) -> None:
         alcohol_pct="0.3",
         co2_vol="2.3",
         final_volume_l="790",
-        on="2026-01-18",
+        on="2023-01-18",
     )["lot"]
     assert done["status"] == "finished"
     assert done["storage"] == "ambient"  # stabilised, so ambient is safe
@@ -394,7 +394,7 @@ def test_finish_gates(cli: Cli) -> None:
     condition(cli)
     stabilise(cli)
     # Too young, not safely acid, sugar outside the style band.
-    finish(cli, expect=2, on="2026-01-20")
+    finish(cli, expect=2, on="2023-01-20")
     finish(cli, expect=2, ph="3.8")
     finish(cli, expect=2, residual_sugar_g_l="25")
     # The label claim and the priming prediction both bind.
@@ -445,7 +445,7 @@ def test_hard_kombucha(cli: Cli) -> None:
         ta_g_l="6.5",
         residual_sugar_g_l="15",
         alcohol_pct="4.2",
-        on="2026-01-15",
+        on="2023-01-15",
     )
     conditioned = condition(
         cli,
@@ -495,7 +495,7 @@ def test_residual_sugar_sealing(cli: Cli) -> None:
         ta_g_l="6",
         residual_sugar_g_l="30",
         alcohol_pct="0.25",
-        on="2026-01-15",
+        on="2023-01-15",
     )
     dose = {"priming_sugar_g_l": "2", "target_co2_vol": "1.3"}
     # Sealing that live in glass is refused, override or not.
@@ -540,7 +540,7 @@ def test_discard_list_kinds_report(cli: Cli) -> None:
     assert kinds["packages"]["glass-bottle"]["co2_vol_cap"] == "3.5"
     assert kinds["priming"]["g_per_co2_vol"] == 4
     assert kinds["min_pasteurisation_units"] == "30"
-    report = cli.ok("kombucha", "report", "--as-of", "2026-02-10")
+    report = cli.ok("kombucha", "report", "--as-of", "2023-02-10")
     assert report["lots"] == 3
     assert report["finished"] == 1
     assert report["discarded"] == 1

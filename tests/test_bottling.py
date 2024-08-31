@@ -15,7 +15,7 @@ def ready_lot(cli: Cli, volume_l: str = "1000") -> None:
         "--name",
         "Estate Red",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ready",
         "--volume-l",
@@ -45,7 +45,7 @@ def planned_run(cli: Cli, planned: str = "1200") -> None:
         "--cost",
         "2400.00",
         "--planned-on",
-        "2026-12-20",
+        "2023-12-20",
     )
 
 
@@ -56,7 +56,7 @@ def test_complete_run_packs_cases_and_costs(cli: Cli) -> None:
     assert run["planned_volume_l"] == "900"
     assert run["status"] == "planned"
 
-    cli.ok("bottling", "start", "BOT1", "--on", "2026-12-20")
+    cli.ok("bottling", "start", "BOT1", "--on", "2023-12-20")
     qc = cli.ok(
         "bottling",
         "qc",
@@ -80,7 +80,7 @@ def test_complete_run_packs_cases_and_costs(cli: Cli) -> None:
         "--loss-l",
         "10",
         "--on",
-        "2026-12-20",
+        "2023-12-20",
     )
     run = result["run"]
     assert run["status"] == "completed"
@@ -243,7 +243,7 @@ def test_run_validation_and_states(cli: Cli) -> None:
         "--name",
         "Ageing",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ageing",
         "--volume-l",

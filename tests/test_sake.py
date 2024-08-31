@@ -21,7 +21,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
 def flags(**over: str) -> dict[str, str]:
     base = {
         "--vessel": "T1",
-        "--vintage": "2026",
+        "--vintage": "2023",
         "--grade": "junmai",
         "--style": "balanced",
         "--seimaibuai-pct": "65",
@@ -29,7 +29,7 @@ def flags(**over: str) -> dict[str, str]:
         "--koji-rice-kg": "100",
         "--moto-rice-kg": "35",
         "--water-l": "600",
-        "--on": "2026-01-05",
+        "--on": "2023-01-05",
     }
     base.update(over)
     return base
@@ -59,7 +59,7 @@ def build(cli: Cli, code: str = "SA1") -> dict[str, Any]:
         "--rice-kg",
         "75",
         "--on",
-        "2026-01-19",
+        "2023-01-19",
     )
     cli.ok(
         "sake",
@@ -70,7 +70,7 @@ def build(cli: Cli, code: str = "SA1") -> dict[str, Any]:
         "--rice-kg",
         "155",
         "--on",
-        "2026-01-21",
+        "2023-01-21",
     )
     return cli.ok(
         "sake",
@@ -81,7 +81,7 @@ def build(cli: Cli, code: str = "SA1") -> dict[str, Any]:
         "--rice-kg",
         "235",
         "--on",
-        "2026-01-22",
+        "2023-01-22",
     )
 
 
@@ -91,7 +91,7 @@ def press(cli: Cli, code: str = "SA1", **over: str) -> dict[str, Any]:
         "--volume-l": "1100",
         "--kasu-kg": "125",
         "--genshu-alcohol-pct": "18",
-        "--on": "2026-02-15",
+        "--on": "2023-02-15",
     }
     base.update(over)
     argv = ["sake", "press", code]
@@ -106,7 +106,7 @@ def press_fails(cli: Cli, code: str = "SA1", **over: str) -> None:
         "--volume-l": "1100",
         "--kasu-kg": "125",
         "--genshu-alcohol-pct": "18",
-        "--on": "2026-02-15",
+        "--on": "2023-02-15",
     }
     base.update(over)
     argv = ["sake", "press", code]
@@ -122,7 +122,7 @@ def finish(cli: Cli, code: str = "SA1", **over: str) -> dict[str, Any]:
         "--smv": "0",
         "--acidity": "1.5",
         "--final-volume-l": "1300",
-        "--on": "2026-03-01",
+        "--on": "2023-03-01",
     }
     base.update(over)
     argv = ["sake", "finish", code]
@@ -138,7 +138,7 @@ def finish_fails(cli: Cli, code: str = "SA1", **over: str) -> None:
         "--smv": "0",
         "--acidity": "1.5",
         "--final-volume-l": "1300",
-        "--on": "2026-03-01",
+        "--on": "2023-03-01",
     }
     base.update(over)
     argv = ["sake", "finish", code]
@@ -164,7 +164,7 @@ def test_happy_path_junmai(cli: Cli) -> None:
         "--baume",
         "3",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )["lot"]
     assert read["hot_readings"] == 0
     pressed = press(cli)["lot"]
@@ -177,7 +177,7 @@ def test_happy_path_junmai(cli: Cli) -> None:
         "--target-alcohol-pct",
         "15",
         "--on",
-        "2026-02-20",
+        "2023-02-20",
     )["lot"]
     # 1100 L at 18% spread to 15% is 1320 L; water makes up 220 L.
     assert diluted["diluted_volume_l"] == "1320"
@@ -220,7 +220,7 @@ def test_build_order_and_shares(cli: Cli) -> None:
         "--rice-kg",
         "155",
         "--on",
-        "2026-01-19",
+        "2023-01-19",
     )
     # Each stage carries its declared share of the rice.
     cli.fails(
@@ -233,7 +233,7 @@ def test_build_order_and_shares(cli: Cli) -> None:
         "--rice-kg",
         "150",
         "--on",
-        "2026-01-19",
+        "2023-01-19",
     )
     cli.ok(
         "sake",
@@ -244,7 +244,7 @@ def test_build_order_and_shares(cli: Cli) -> None:
         "--rice-kg",
         "75",
         "--on",
-        "2026-01-19",
+        "2023-01-19",
     )
     # The odori rest: nakazoe waits two days after hatsuzoe.
     cli.fails(
@@ -257,7 +257,7 @@ def test_build_order_and_shares(cli: Cli) -> None:
         "--rice-kg",
         "155",
         "--on",
-        "2026-01-20",
+        "2023-01-20",
     )
     cli.ok(
         "sake",
@@ -268,7 +268,7 @@ def test_build_order_and_shares(cli: Cli) -> None:
         "--rice-kg",
         "155",
         "--on",
-        "2026-01-21",
+        "2023-01-21",
     )
     # Tomezoe closes the account exactly.
     cli.fails(
@@ -281,7 +281,7 @@ def test_build_order_and_shares(cli: Cli) -> None:
         "--rice-kg",
         "230",
         "--on",
-        "2026-01-22",
+        "2023-01-22",
     )
     built = cli.ok(
         "sake",
@@ -292,7 +292,7 @@ def test_build_order_and_shares(cli: Cli) -> None:
         "--rice-kg",
         "235",
         "--on",
-        "2026-01-22",
+        "2023-01-22",
     )["lot"]
     assert built["rice_in_mash_pct"] == 100
     # No fourth addition.
@@ -306,7 +306,7 @@ def test_build_order_and_shares(cli: Cli) -> None:
         "--rice-kg",
         "10",
         "--on",
-        "2026-01-23",
+        "2023-01-23",
     )
 
 
@@ -327,12 +327,12 @@ def test_press_gates(cli: Cli) -> None:
         "--genshu-alcohol-pct",
         "18",
         "--on",
-        "2026-02-15",
+        "2023-02-15",
     )
     build(cli)
     # Too young for the grade, impossible yield, kasu out of band,
     # genshu out of band.
-    press_fails(cli, **{"--on": "2026-01-20"})
+    press_fails(cli, **{"--on": "2023-01-20"})
     press_fails(cli, **{"--volume-l": "1600"})
     press_fails(cli, **{"--volume-l": "600"})
     press_fails(cli, **{"--kasu-kg": "250"})
@@ -365,7 +365,7 @@ def test_dilute_rules(cli: Cli) -> None:
         "--target-alcohol-pct",
         "15",
         "--on",
-        "2026-02-10",
+        "2023-02-10",
     )
     press(cli)
     # Drinking strength band, and dilution never raises alcohol.
@@ -377,7 +377,7 @@ def test_dilute_rules(cli: Cli) -> None:
         "--target-alcohol-pct",
         "10",
         "--on",
-        "2026-02-20",
+        "2023-02-20",
     )
     cli.fails(
         2,
@@ -387,7 +387,7 @@ def test_dilute_rules(cli: Cli) -> None:
         "--target-alcohol-pct",
         "18",
         "--on",
-        "2026-02-20",
+        "2023-02-20",
     )
     cli.ok(
         "sake",
@@ -396,7 +396,7 @@ def test_dilute_rules(cli: Cli) -> None:
         "--target-alcohol-pct",
         "15",
         "--on",
-        "2026-02-20",
+        "2023-02-20",
     )
     # Strength is decided once.
     cli.fails(
@@ -407,7 +407,7 @@ def test_dilute_rules(cli: Cli) -> None:
         "--target-alcohol-pct",
         "14",
         "--on",
-        "2026-02-21",
+        "2023-02-21",
     )
 
 
@@ -422,7 +422,7 @@ def test_finish_gates(cli: Cli) -> None:
         "--target-alcohol-pct",
         "15",
         "--on",
-        "2026-02-20",
+        "2023-02-20",
     )
     # Alcohol drift, SMV outside the style band, acidity out of
     # band, and volume from nowhere.
@@ -447,7 +447,7 @@ def test_genshu_finish_and_hot_readings(cli: Cli) -> None:
         "--temperature-c",
         "13",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )["lot"]
     assert read["hot_readings"] == 1
     cli.fails(
@@ -458,10 +458,10 @@ def test_genshu_finish_and_hot_readings(cli: Cli) -> None:
         "--temperature-c",
         "9",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     # Daiginjo needs its thirty days.
-    press_fails(cli, **{"--on": "2026-01-25"})
+    press_fails(cli, **{"--on": "2023-01-25"})
     press(cli, **{"--method": "fune"})
     # Undiluted genshu finishes at genshu strength.
     done = finish(
@@ -497,7 +497,7 @@ def test_discard_list_kinds_report(cli: Cli) -> None:
         "--target-alcohol-pct",
         "15",
         "--on",
-        "2026-02-20",
+        "2023-02-20",
     )
     finish(cli)
     listed = cli.ok("sake", "list", "--grade", "junmai")["lots"]
@@ -506,7 +506,7 @@ def test_discard_list_kinds_report(cli: Cli) -> None:
     assert kinds["grades"]["daiginjo"]["seimaibuai_ceiling_pct"] == 50
     assert kinds["grades"]["junmai"]["added_alcohol_allowed"] is False
     assert kinds["stages"]["tomezoe"]["rice_share_pct"] == [40, 55]
-    report = cli.ok("sake", "report", "--as-of", "2026-03-05")
+    report = cli.ok("sake", "report", "--as-of", "2023-03-05")
     assert report["lots"] == 2
     assert report["finished"] == 1
     assert report["finished_by_grade"]["junmai"] == 1

@@ -29,7 +29,7 @@ def seed(cli: Cli) -> None:
         "--employment",
         "seasonal",
         "--started",
-        "2025-09-01",
+        "2023-09-01",
     )
     cli.ok(
         "training",
@@ -105,7 +105,7 @@ def record(
 
 def test_staff_and_qualification_registration(cli: Cli) -> None:
     seed(cli)
-    shown = cli.ok("training", "staff-show", "ana", "--as-of", "2026-01-01")["staff"]
+    shown = cli.ok("training", "staff-show", "ana", "--as-of", "2023-01-01")["staff"]
     assert shown["name"] == "Ana Ruiz"
     assert shown["qualifications"] == []
     staff = cli.ok("training", "staff", "--role", "vineyard")["staff"]
@@ -165,10 +165,10 @@ def test_staff_and_qualification_registration(cli: Cli) -> None:
 def test_record_derives_expiry_and_supersedes(cli: Cli) -> None:
     seed(cli)
     first = record(cli)
-    assert first["expires_on"] == "2027-04-01"
+    assert first["expires_on"] == "2024-04-01"
     assert first["state"] == "current"
-    renewal = record(cli, completed="2026-06-01", certificate="CERT-2")
-    assert renewal["expires_on"] == "2029-05-31"
+    renewal = record(cli, completed="2023-06-01", certificate="CERT-2")
+    assert renewal["expires_on"] == "2024-05-31"
     records = cli.ok("training", "records", "--staff", "ANA")["records"]
     assert [(r["id"], r["status"]) for r in records] == [
         (first["id"], "superseded"),
@@ -184,7 +184,7 @@ def test_record_derives_expiry_and_supersedes(cli: Cli) -> None:
         "--provider",
         "AgriTrain",
         "--completed",
-        "2026-01-01",
+        "2023-01-01",
     )
     assert "predate" in err["message"]
     # Certificate numbers are unique across the register.
@@ -197,7 +197,7 @@ def test_record_derives_expiry_and_supersedes(cli: Cli) -> None:
         "--provider",
         "AgriTrain",
         "--completed",
-        "2025-10-01",
+        "2023-10-01",
         "--certificate-no",
         "cert-2",
     )
@@ -212,7 +212,7 @@ def test_record_derives_expiry_and_supersedes(cli: Cli) -> None:
         "--provider",
         "AgriTrain",
         "--completed",
-        "2025-01-01",
+        "2023-01-01",
     )
     assert "before the staff member started" in err["message"]
     # Lifetime qualifications never expire.
@@ -261,7 +261,7 @@ def test_verify_once_and_never_by_holder(cli: Cli) -> None:
 def test_revoke_does_not_revive_superseded(cli: Cli) -> None:
     seed(cli)
     record(cli)
-    renewal = record(cli, completed="2026-06-01", certificate="CERT-2")
+    renewal = record(cli, completed="2023-06-01", certificate="CERT-2")
     revoked = cli.ok(
         "training",
         "record-revoke",
@@ -270,7 +270,7 @@ def test_revoke_does_not_revive_superseded(cli: Cli) -> None:
         "assessment withdrawn by provider",
     )["record"]
     assert revoked["state"] == "revoked"
-    check = cli.ok("training", "check", "ANA", "SPRAY", "--as-of", "2026-06-02")
+    check = cli.ok("training", "check", "ANA", "SPRAY", "--as-of", "2023-06-02")
     assert check["qualified"] is False
     assert "no current" in check["reason"]
     err = cli.fails(
@@ -283,38 +283,38 @@ def test_revoke_does_not_revive_superseded(cli: Cli) -> None:
     )
     assert "only a current record" in err["message"]
     # Retraining after revocation works and becomes current.
-    again = record(cli, completed="2026-07-01", certificate="CERT-3")
+    again = record(cli, completed="2023-07-01", certificate="CERT-3")
     assert again["status"] == "current"
-    check = cli.ok("training", "check", "ANA", "SPRAY", "--as-of", "2026-07-02")
+    check = cli.ok("training", "check", "ANA", "SPRAY", "--as-of", "2023-07-02")
     assert check["qualified"] is True
 
 
 def test_competency_check_states(cli: Cli) -> None:
     seed(cli)
-    record(cli)  # expires 2027-04-01, warning from 2027-01-01
-    check = cli.ok("training", "check", "ANA", "SPRAY", "--as-of", "2026-01-01")
+    record(cli)  # expires 2024-04-01, warning from 2024-01-01
+    check = cli.ok("training", "check", "ANA", "SPRAY", "--as-of", "2023-01-01")
     assert check["qualified"] is True
-    assert check["reason"] == "current until 2027-04-01"
-    check = cli.ok("training", "check", "ANA", "SPRAY", "--as-of", "2027-02-01")
+    assert check["reason"] == "current until 2024-04-01"
+    check = cli.ok("training", "check", "ANA", "SPRAY", "--as-of", "2024-02-01")
     assert check["qualified"] is True
     assert "warning window" in check["reason"]
-    check = cli.ok("training", "check", "ANA", "SPRAY", "--as-of", "2027-04-02")
+    check = cli.ok("training", "check", "ANA", "SPRAY", "--as-of", "2024-04-02")
     assert check["qualified"] is False
-    assert "expired on 2027-04-01" in check["reason"]
+    assert "expired on 2024-04-01" in check["reason"]
     check = cli.ok("training", "check", "ANA", "SPRAY", "--as-of", "2024-03-01")
     assert check["qualified"] is False
     assert "not completed until" in check["reason"]
-    check = cli.ok("training", "check", "BEN", "SPRAY", "--as-of", "2026-01-01")
+    check = cli.ok("training", "check", "BEN", "SPRAY", "--as-of", "2023-01-01")
     assert check["qualified"] is False
     assert check["record"] is None
 
 
 def test_leaving_freezes_records(cli: Cli) -> None:
     seed(cli)
-    record(cli, staff="BEN", completed="2025-10-01", certificate="CERT-B")
-    left = cli.ok("training", "staff-leave", "BEN", "--on", "2026-02-01")["staff"]
+    record(cli, staff="BEN", completed="2023-10-01", certificate="CERT-B")
+    left = cli.ok("training", "staff-leave", "BEN", "--on", "2023-02-01")["staff"]
     assert left["status"] == "left"
-    assert left["left_on"] == "2026-02-01"
+    assert left["left_on"] == "2023-02-01"
     err = cli.fails(
         1,
         "training",
@@ -324,13 +324,13 @@ def test_leaving_freezes_records(cli: Cli) -> None:
         "--provider",
         "AgriTrain",
         "--completed",
-        "2026-03-01",
+        "2023-03-01",
     )
     assert "left on" in err["message"]
-    check = cli.ok("training", "check", "BEN", "SPRAY", "--as-of", "2026-01-15")
+    check = cli.ok("training", "check", "BEN", "SPRAY", "--as-of", "2023-01-15")
     assert check["qualified"] is False
     assert "left on" in check["reason"]
-    err = cli.fails(1, "training", "staff-leave", "BEN", "--on", "2026-03-01")
+    err = cli.fails(1, "training", "staff-leave", "BEN", "--on", "2023-03-01")
     assert "already left" in err["message"]
     # The name is free again once the person has left.
     cli.ok(
@@ -342,24 +342,24 @@ def test_leaving_freezes_records(cli: Cli) -> None:
         "--role",
         "vineyard",
         "--started",
-        "2026-04-01",
+        "2023-04-01",
     )
 
 
 def test_expiring_and_report_with_gaps(cli: Cli) -> None:
     seed(cli)
-    record(cli)  # ANA spray, expires 2027-04-01
+    record(cli)  # ANA spray, expires 2024-04-01
     record(cli, staff="CID", qual="FORK", completed="2023-06-01", certificate="F-1")
     expiring = cli.ok(
-        "training", "expiring", "--within-days", "400", "--as-of", "2026-06-01"
+        "training", "expiring", "--within-days", "400", "--as-of", "2023-06-01"
     )
     assert [r["staff"] for r in expiring["records"]] == ["ANA"]
     assert expiring["already_expired"] == 0
     expiring = cli.ok(
-        "training", "expiring", "--within-days", "0", "--as-of", "2029-01-01"
+        "training", "expiring", "--within-days", "0", "--as-of", "2024-01-01"
     )
     assert expiring["already_expired"] == 2
-    report = cli.ok("training", "report", "--as-of", "2026-06-01")
+    report = cli.ok("training", "report", "--as-of", "2023-06-01")
     assert report["active_staff"] == 3
     assert report["current_records"] == 2
     assert report["in_date"] == 2
@@ -370,8 +370,8 @@ def test_expiring_and_report_with_gaps(cli: Cli) -> None:
         {"staff": "BEN", "qualification": "SPRAY", "problem": "not held"}
     ]
     assert report["by_category"]["spray_operator"]["holders"] == 1
-    report = cli.ok("training", "report", "--as-of", "2027-05-01")
+    report = cli.ok("training", "report", "--as-of", "2024-05-01")
     assert report["expired"] == 1
     gaps = {(g["staff"], g["problem"]) for g in report["requirement_gaps"]}
-    assert ("ANA", "expired 2027-04-01") in gaps
+    assert ("ANA", "expired 2024-04-01") in gaps
     assert ("BEN", "not held") in gaps

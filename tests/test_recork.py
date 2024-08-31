@@ -29,7 +29,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--estimate",
         "85",
         "--release-not-before",
-        "2026-01-01",
+        "2023-01-01",
         "--on",
         "2017-06-01",
     )
@@ -48,7 +48,7 @@ def make_recork_due(cli: Cli) -> None:
         "--ullage-mm",
         "18",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
 
 
@@ -58,8 +58,8 @@ def book(cli: Cli, code: str = "RC1", expect: int = 0, **over: str) -> dict[str,
         "--bottles": "60",
         "--provider": "Clinic Co",
         "--quoted-per-bottle": "12",
-        "--promised-on": "2026-03-15",
-        "--on": "2026-02-05",
+        "--promised-on": "2023-03-15",
+        "--on": "2023-02-05",
     }
     args.update({("--" + k.replace("_", "-")): v for k, v in over.items()})
     argv = ["recork", "book", code]
@@ -93,7 +93,7 @@ def test_booking_requires_recork_due_verdict(cli: Cli) -> None:
 def test_certify_gates(cli: Cli) -> None:
     make_recork_due(cli)
     book(cli)
-    cli.ok("recork", "start", "RC1", "--on", "2026-02-10")
+    cli.ok("recork", "start", "RC1", "--on", "2023-02-10")
     base = [
         "recork",
         "certify",
@@ -111,7 +111,7 @@ def test_certify_gates(cli: Cli) -> None:
         "--actual",
         "760",
         "--on",
-        "2026-02-20",
+        "2023-02-20",
     ]
     err = cli.fails(2, *base[:5], "--condemned", "2", *base[7:])
     assert "account for" in err["message"]
@@ -136,7 +136,7 @@ def test_certify_gates(cli: Cli) -> None:
 def test_return_clears_verdict_and_unblocks_release(cli: Cli) -> None:
     make_recork_due(cli)
     book(cli)
-    cli.ok("recork", "start", "RC1", "--on", "2026-02-10")
+    cli.ok("recork", "start", "RC1", "--on", "2023-02-10")
     cli.ok(
         "recork",
         "certify",
@@ -154,7 +154,7 @@ def test_return_clears_verdict_and_unblocks_release(cli: Cli) -> None:
         "--actual",
         "760",
         "--on",
-        "2026-02-20",
+        "2023-02-20",
     )
     # Still blocked until the bottles are home.
     cli.fails(
@@ -169,12 +169,12 @@ def test_return_clears_verdict_and_unblocks_release(cli: Cli) -> None:
         "--channel",
         "club",
         "--on",
-        "2026-02-21",
+        "2023-02-21",
     )
-    clinic = cli.ok("recork", "return", "RC1", "--on", "2026-02-25")["clinic"]
+    clinic = cli.ok("recork", "return", "RC1", "--on", "2023-02-25")["clinic"]
     assert clinic["status"] == "returned"
     assert clinic["balance"] == "$760.00"
-    holding = cli.ok("library", "show", "LIB1", "--as-of", "2026-02-26")["holding"]
+    holding = cli.ok("library", "show", "LIB1", "--as-of", "2023-02-26")["holding"]
     assert holding["bottles_on_hand"] == 117  # 3 condemned left the count
     assert holding["last_verdict"] == "sound"
     released = cli.ok(
@@ -188,7 +188,7 @@ def test_return_clears_verdict_and_unblocks_release(cli: Cli) -> None:
         "--channel",
         "club",
         "--on",
-        "2026-02-26",
+        "2023-02-26",
     )["holding"]
     assert released["bottles_on_hand"] == 111
 
@@ -203,11 +203,11 @@ def test_pay_close_cancel_and_report(cli: Cli) -> None:
         "--reason",
         "provider double-booked",
         "--on",
-        "2026-02-06",
+        "2023-02-06",
     )["clinic"]
     assert view["status"] == "cancelled"
     book(cli, "RC2")
-    cli.ok("recork", "start", "RC2", "--on", "2026-02-10")
+    cli.ok("recork", "start", "RC2", "--on", "2023-02-10")
     cli.ok(
         "recork",
         "certify",
@@ -223,10 +223,10 @@ def test_pay_close_cancel_and_report(cli: Cli) -> None:
         "--actual",
         "720",
         "--on",
-        "2026-02-20",
+        "2023-02-20",
     )
-    cli.ok("recork", "return", "RC2", "--on", "2026-02-25")
-    err = cli.fails(2, "recork", "close", "RC2", "--on", "2026-02-26")
+    cli.ok("recork", "return", "RC2", "--on", "2023-02-25")
+    err = cli.fails(2, "recork", "close", "RC2", "--on", "2023-02-26")
     assert "still owed" in err["message"]
     err = cli.fails(
         2,
@@ -238,7 +238,7 @@ def test_pay_close_cancel_and_report(cli: Cli) -> None:
         "--reference",
         "INV1",
         "--on",
-        "2026-02-26",
+        "2023-02-26",
     )
     assert "passes the balance" in err["message"]
     cli.ok(
@@ -250,11 +250,11 @@ def test_pay_close_cancel_and_report(cli: Cli) -> None:
         "--reference",
         "INV1",
         "--on",
-        "2026-02-26",
+        "2023-02-26",
     )
-    view = cli.ok("recork", "close", "RC2", "--on", "2026-02-27")["clinic"]
+    view = cli.ok("recork", "close", "RC2", "--on", "2023-02-27")["clinic"]
     assert view["status"] == "closed"
-    report = cli.ok("recork", "report", "--as-of", "2026-03-01")
+    report = cli.ok("recork", "report", "--as-of", "2023-03-01")
     assert report["clinics"] == 2
     assert report["bottles_recorked"] == 60
     assert report["balance_owed"] == "$0.00"

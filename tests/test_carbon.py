@@ -76,7 +76,7 @@ def test_year_scopes_and_intensity(cli: Cli) -> None:
         "--bottles-produced",
         "5000",
         "--on",
-        "2025-01-15",
+        "2023-01-15",
     )["carbon_year"]
     assert closed["status"] == "closed"
     assert closed["kg_per_bottle"] == "1.35"
@@ -122,7 +122,7 @@ def test_year_guards(cli: Cli) -> None:
         "--bottles-produced",
         "100",
         "--on",
-        "2025-01-10",
+        "2023-01-10",
     )
     # Closed years are frozen.
     cli.fails(
@@ -151,7 +151,7 @@ def test_credits_retire_once_and_never_below_zero(cli: Cli) -> None:
         "--bottles-produced",
         "5000",
         "--on",
-        "2025-01-15",
+        "2023-01-15",
     )
     credit = cli.ok(
         "carbon",
@@ -170,7 +170,7 @@ def test_credits_retire_once_and_never_below_zero(cli: Cli) -> None:
         "--cost",
         "250.00",
         "--on",
-        "2025-02-01",
+        "2023-02-01",
     )["credit"]
     assert credit["available_kg_co2e"] == "10000"
     # Same registry serial cannot be bought twice.
@@ -206,7 +206,7 @@ def test_credits_retire_once_and_never_below_zero(cli: Cli) -> None:
     assert retired["credit"]["available_kg_co2e"] == "3250"
     assert retired["credit"]["status"] == "purchased"
     # The remainder cannot retire against a second year.
-    cli.ok("carbon", "year-add", "FY25", "--year", "2025")
+    cli.ok("carbon", "year-add", "FY25", "--year", "2023")
     cli.ok(
         "carbon",
         "entry-add",
@@ -217,7 +217,7 @@ def test_credits_retire_once_and_never_below_zero(cli: Cli) -> None:
         "--quantity",
         "100",
         "--on",
-        "2025-03-01",
+        "2023-03-01",
     )
     # ... nor against an open year at all.
     cli.fails(1, "carbon", "credit-retire", "CR1", "--year", "FY25", "--kg", "10")
@@ -228,7 +228,7 @@ def test_credits_retire_once_and_never_below_zero(cli: Cli) -> None:
         "--bottles-produced",
         "1000",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )
     cli.fails(1, "carbon", "credit-retire", "CR1", "--year", "FY25", "--kg", "10")
 
@@ -242,7 +242,7 @@ def test_credit_vintage_and_availability(cli: Cli) -> None:
         "--bottles-produced",
         "5000",
         "--on",
-        "2025-01-15",
+        "2023-01-15",
     )
     cli.ok(
         "carbon",
@@ -253,13 +253,13 @@ def test_credit_vintage_and_availability(cli: Cli) -> None:
         "--serial",
         "GS-9",
         "--vintage-year",
-        "2026",
+        "2023",
         "--kg",
         "100",
         "--cost",
         "10",
         "--on",
-        "2025-02-01",
+        "2023-02-01",
     )
     cli.fails(
         2,
@@ -286,7 +286,7 @@ def test_credit_vintage_and_availability(cli: Cli) -> None:
         "--cost",
         "10",
         "--on",
-        "2025-02-01",
+        "2023-02-01",
     )
     cli.fails(
         1,
@@ -325,7 +325,7 @@ def test_target_progress_uses_gross(cli: Cli) -> None:
         "--bottles-produced",
         "5000",
         "--on",
-        "2025-01-15",
+        "2023-01-15",
     )
     report = cli.ok(
         "carbon",
@@ -341,7 +341,7 @@ def test_target_progress_uses_gross(cli: Cli) -> None:
     assert target["baseline_gross_kg"] == "6750"
     assert target["goal_gross_kg"] == "4725"
     assert target["on_track"] is False  # latest closed is the baseline
-    cli.ok("carbon", "year-add", "FY25", "--year", "2025")
+    cli.ok("carbon", "year-add", "FY25", "--year", "2023")
     cli.ok(
         "carbon",
         "entry-add",
@@ -352,7 +352,7 @@ def test_target_progress_uses_gross(cli: Cli) -> None:
         "--quantity",
         "10000",
         "--on",
-        "2025-06-01",
+        "2023-06-01",
     )
     cli.ok(
         "carbon",
@@ -361,7 +361,7 @@ def test_target_progress_uses_gross(cli: Cli) -> None:
         "--bottles-produced",
         "6000",
         "--on",
-        "2026-01-15",
+        "2023-01-15",
     )
     report = cli.ok("carbon", "report")
     assert report["target"]["latest_gross_kg"] == "110"

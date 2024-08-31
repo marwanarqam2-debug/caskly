@@ -29,7 +29,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--mrl",
         "0.02",
         "--effective-from",
-        "2025-01-01",
+        "2023-01-01",
         "--source",
         "EU register",
     )
@@ -46,7 +46,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--mrl",
         "0.01",
         "--effective-from",
-        "2026-06-01",
+        "2023-06-01",
     )
     c.ok(
         "residue",
@@ -61,13 +61,13 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--mrl",
         "0.05",
         "--effective-from",
-        "2025-01-01",
+        "2023-01-01",
     )
     return c
 
 
 def sample(
-    cli: Cli, code: str = "SMP1", on: str = "2026-03-01", **over: str
+    cli: Cli, code: str = "SMP1", on: str = "2023-03-01", **over: str
 ) -> dict[str, Any]:
     args = {
         "--commodity": "grapes",
@@ -90,7 +90,7 @@ def result(
     measured: str | None = "0.015",
     lod: str = "0.005",
     loq: str = "0.01",
-    on: str = "2026-03-10",
+    on: str = "2023-03-10",
     expect: int = 0,
 ) -> dict[str, Any]:
     argv = [
@@ -125,7 +125,7 @@ def test_verdict_arithmetic_is_honest() -> None:
 
 def test_same_sample_passes_one_market_fails_another(cli: Cli) -> None:
     sample(cli)
-    cli.ok("residue", "receive", "SMP1", "--on", "2026-03-03")
+    cli.ok("residue", "receive", "SMP1", "--on", "2023-03-03")
     out = result(cli)
     assert out["sample"]["status"] == "reported"
     assert out["result"]["measured_mg_kg"] == "0.015"
@@ -137,8 +137,8 @@ def test_same_sample_passes_one_market_fails_another(cli: Cli) -> None:
     assert eu["lines"][0]["of_mrl_pct"] == 75.0
     # A later sample is judged against the tightened limit and fails
     # the EU while still passing the US.
-    sample(cli, "SMP2", on="2026-07-01")
-    result(cli, "SMP2", on="2026-07-10")
+    sample(cli, "SMP2", on="2023-07-01")
+    result(cli, "SMP2", on="2023-07-10")
     eu2 = cli.ok("residue", "assess", "SMP2", "--market", "EU")
     assert eu2["overall"] == "non-compliant"
     assert eu2["lines"][0]["verdict"] == "fail"
@@ -173,7 +173,7 @@ def test_uncovered_analyte_and_empty_sample(cli: Cli) -> None:
     eu = cli.ok("residue", "assess", "SMP1", "--market", "EU")
     assert eu["overall"] == "inconclusive"
     assert eu["lines"][0]["verdict"] == "no-limit"
-    report = cli.ok("residue", "report", "--as-of", "2026-03-15")
+    report = cli.ok("residue", "report", "--as-of", "2023-03-15")
     assert report["uncovered_results"] == [{"sample": "SMP1", "analyte": "glyphosate"}]
     assert report["failures"] == []
 
@@ -190,18 +190,18 @@ def test_result_validation_and_duplicates(cli: Cli) -> None:
     # One result per analyte per sample; a retest is a new sample.
     result(cli, expect=1)
     # Reported before sampled is rejected.
-    sample(cli, "SMP2", on="2026-03-05")
-    result(cli, "SMP2", on="2026-03-01", expect=2)
+    sample(cli, "SMP2", on="2023-03-05")
+    result(cli, "SMP2", on="2023-03-01", expect=2)
 
 
 def test_sample_lifecycle_and_void(cli: Cli) -> None:
     sample(cli)
-    cli.ok("residue", "void", "SMP1", "--reason", "broken vial", "--on", "2026-03-02")
+    cli.ok("residue", "void", "SMP1", "--reason", "broken vial", "--on", "2023-03-02")
     result(cli, expect=1)
     sample(cli, "SMP2")
     result(cli, "SMP2")
     # A reported sample cannot be voided away.
-    cli.fails(1, "residue", "void", "SMP2", "--reason", "oops", "--on", "2026-03-11")
+    cli.fails(1, "residue", "void", "SMP2", "--reason", "oops", "--on", "2023-03-11")
     # Orphan samples and duplicate codes are refused.
     cli.fails(
         2,
@@ -213,7 +213,7 @@ def test_sample_lifecycle_and_void(cli: Cli) -> None:
         "--lab",
         "AgriLab",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )
     cli.fails(
         1,
@@ -227,7 +227,7 @@ def test_sample_lifecycle_and_void(cli: Cli) -> None:
         "--lab",
         "AgriLab",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )
     cli.fails(
         1,
@@ -243,7 +243,7 @@ def test_sample_lifecycle_and_void(cli: Cli) -> None:
         "--mrl",
         "0.02",
         "--effective-from",
-        "2025-01-01",
+        "2023-01-01",
     )
     cli.fails(
         2,
@@ -259,15 +259,15 @@ def test_sample_lifecycle_and_void(cli: Cli) -> None:
         "--mrl",
         "0",
         "--effective-from",
-        "2025-01-01",
+        "2023-01-01",
     )
 
 
 def test_report_flags_stale_and_failures(cli: Cli) -> None:
-    sample(cli, "OLD1", on="2026-01-01")
-    sample(cli, "SMP9", on="2026-07-01")
-    result(cli, "SMP9", measured="0.04", on="2026-07-10")
-    report = cli.ok("residue", "report", "--as-of", "2026-07-15")
+    sample(cli, "OLD1", on="2023-01-01")
+    sample(cli, "SMP9", on="2023-07-01")
+    result(cli, "SMP9", measured="0.04", on="2023-07-10")
+    report = cli.ok("residue", "report", "--as-of", "2023-07-15")
     assert report["samples"] == 2
     assert report["submitted"] == 1 and report["reported"] == 1
     assert [f["code"] for f in report["flagged"]] == ["OLD1"]

@@ -43,7 +43,7 @@ def quote(cli: Cli, code: str = "WO1", expect: int = 0, **over: str) -> dict[str
         "--quoted": "180",
         "--promised-days": "21",
         "--warranty-months": "12",
-        "--on": "2026-01-05",
+        "--on": "2023-01-05",
     }
     args.update({("--" + k.replace("_", "-")): v for k, v in over.items()})
     argv = ["cooperage", "quote", code]
@@ -64,25 +64,25 @@ def test_quote_approve_ship_return_pay_close(cli: Cli) -> None:
     assert order["quoted"] == "$180.00"
     # Approval ceiling: at most 50% over the quote ($270).
     err = cli.fails(
-        2, "cooperage", "approve", "WO1", "--approved", "300", "--on", "2026-01-06"
+        2, "cooperage", "approve", "WO1", "--approved", "300", "--on", "2023-01-06"
     )
     assert "passes the ceiling" in err["message"]
-    cli.ok("cooperage", "approve", "WO1", "--approved", "220", "--on", "2026-01-06")
-    cli.ok("cooperage", "ship", "WO1", "--on", "2026-01-07")
+    cli.ok("cooperage", "approve", "WO1", "--approved", "220", "--on", "2023-01-06")
+    cli.ok("cooperage", "ship", "WO1", "--on", "2023-01-07")
     assert barrel_status(cli)["status"] == "repair"
-    listed = cli.ok("cooperage", "list", "--as-of", "2026-01-20")["orders"][0]
+    listed = cli.ok("cooperage", "list", "--as-of", "2023-01-20")["orders"][0]
     assert listed["days_at_cooper"] == 13
     assert listed["late_by_days"] == 0
     # Returned late (31 days against 21 promised), under ceiling.
     order = cli.ok(
-        "cooperage", "return", "WO1", "--actual", "205", "--on", "2026-02-07"
+        "cooperage", "return", "WO1", "--actual", "205", "--on", "2023-02-07"
     )["order"]
     assert order["turnaround_days"] == 31
     assert order["late_by_days"] == 10
     assert "late-return" in order["flags"]
     assert order["variance_vs_approved"] == "-$15.00"
     assert order["balance"] == "$205.00"
-    assert order["warranty_until"] == "2027-02-07"
+    assert order["warranty_until"] == "2024-02-07"
     barrel = barrel_status(cli)
     assert barrel["status"] == "empty_dirty"  # not sanitised
     assert barrel["toast"] == "medium_plus"  # re-toast applied
@@ -99,7 +99,7 @@ def test_quote_approve_ship_return_pay_close(cli: Cli) -> None:
         "--reference",
         "PAY-1",
         "--on",
-        "2026-02-08",
+        "2023-02-08",
     )
     assert "passes the balance" in err["message"]
     cli.ok(
@@ -111,7 +111,7 @@ def test_quote_approve_ship_return_pay_close(cli: Cli) -> None:
         "--reference",
         "PAY-1",
         "--on",
-        "2026-02-08",
+        "2023-02-08",
     )
     order = cli.ok(
         "cooperage",
@@ -122,20 +122,20 @@ def test_quote_approve_ship_return_pay_close(cli: Cli) -> None:
         "--reference",
         "PAY-2",
         "--on",
-        "2026-02-09",
+        "2023-02-09",
     )["order"]
     assert order["balance"] == "$0.00"
     assert order["paid"] == "$205.00"
-    closed = cli.ok("cooperage", "close", "WO1", "--on", "2026-02-09")["order"]
+    closed = cli.ok("cooperage", "close", "WO1", "--on", "2023-02-09")["order"]
     assert closed["status"] == "closed"
 
 
 def test_actual_over_ceiling_needs_override(cli: Cli) -> None:
     quote(cli, work="leak_repair", new_toast="")
-    cli.ok("cooperage", "approve", "WO1", "--approved", "200", "--on", "2026-01-06")
-    cli.ok("cooperage", "ship", "WO1", "--on", "2026-01-07")
+    cli.ok("cooperage", "approve", "WO1", "--approved", "200", "--on", "2023-01-06")
+    cli.ok("cooperage", "ship", "WO1", "--on", "2023-01-07")
     err = cli.fails(
-        2, "cooperage", "return", "WO1", "--actual", "260", "--on", "2026-01-20"
+        2, "cooperage", "return", "WO1", "--actual", "260", "--on", "2023-01-20"
     )
     assert "passes the approved ceiling" in err["message"]
     order = cli.ok(
@@ -145,7 +145,7 @@ def test_actual_over_ceiling_needs_override(cli: Cli) -> None:
         "--actual",
         "260",
         "--on",
-        "2026-01-20",
+        "2023-01-20",
         "--sanitised",
         "--override",
         "two staves replaced beyond the quote",
@@ -193,7 +193,7 @@ def test_filled_barrel_cannot_travel(cli: Cli) -> None:
         "--name",
         "Estate Red",
         "--vintage",
-        "2026",
+        "2023",
         "--status",
         "ageing",
         "--volume-l",
@@ -212,14 +212,14 @@ def test_cancel_and_report(cli: Cli) -> None:
     assert cancelled["status"] == "cancelled"
     # The barrel is free for a fresh order after cancellation.
     quote(cli, code="WO2")
-    cli.ok("cooperage", "approve", "WO2", "--approved", "180", "--on", "2026-01-06")
-    cli.ok("cooperage", "ship", "WO2", "--on", "2026-01-07")
+    cli.ok("cooperage", "approve", "WO2", "--approved", "180", "--on", "2023-01-06")
+    cli.ok("cooperage", "ship", "WO2", "--on", "2023-01-07")
     err = cli.fails(1, "cooperage", "cancel", "WO2", "--reason", "changed mind")
     assert err["error"] == "illegal_transition"
     kinds = cli.ok("cooperage", "kinds")
     assert "retoasting" in kinds["work_kinds"]
     assert kinds["approval_headroom_pct"] == 50
-    report = cli.ok("cooperage", "report", "--as-of", "2026-03-01")
+    report = cli.ok("cooperage", "report", "--as-of", "2023-03-01")
     assert report["orders"] == 2
     assert report["cancelled"] == 1
     assert report["at_cooper"] == 1
@@ -235,8 +235,8 @@ def test_add_months_clamps_to_actual_month_end() -> None:
 
     # 31st into a shorter month clamps to that month's last day,
     # which in a leap February is the 29th, not a blanket 28th.
-    assert _add_months(date(2028, 1, 31), 1) == date(2028, 2, 29)
-    assert _add_months(date(2027, 1, 31), 1) == date(2027, 2, 28)
-    assert _add_months(date(2026, 3, 31), 1) == date(2026, 4, 30)
-    assert _add_months(date(2026, 1, 15), 13) == date(2027, 2, 15)
-    assert _add_months(date(2026, 12, 31), 2) == date(2027, 2, 28)
+    assert _add_months(date(2024, 1, 31), 1) == date(2024, 2, 29)
+    assert _add_months(date(2024, 1, 31), 1) == date(2024, 2, 28)
+    assert _add_months(date(2023, 3, 31), 1) == date(2023, 4, 30)
+    assert _add_months(date(2023, 1, 15), 13) == date(2024, 2, 15)
+    assert _add_months(date(2023, 12, 31), 2) == date(2024, 2, 28)

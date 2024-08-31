@@ -33,7 +33,7 @@ def seed(cli: Cli) -> None:
         "--product",
         "CELLAR-TOUR",
         "--date",
-        "2026-06-01",
+        "2023-06-01",
         "--start-time",
         "11:00",
         "--guide",
@@ -53,7 +53,7 @@ def book(cli: Cli, party: int, name: str = "Guest", **extra: str) -> dict:
         "--party-size",
         str(party),
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     ]
     for key, value in extra.items():
         argv += [f"--{key.replace('_', '-')}", value]
@@ -87,7 +87,7 @@ def test_product_and_session_rules(cli: Cli) -> None:
         "--product",
         "CELLAR-TOUR",
         "--date",
-        "2026-06-01",
+        "2023-06-01",
         "--start-time",
         "11:00",
     )
@@ -100,7 +100,7 @@ def test_product_and_session_rules(cli: Cli) -> None:
         "--product",
         "CELLAR-TOUR",
         "--date",
-        "2026-06-02",
+        "2023-06-02",
         "--start-time",
         "25:00",
     )
@@ -129,7 +129,7 @@ def test_capacity_waitlist_and_promotion(cli: Cli) -> None:
         "--party-size",
         "4",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     )
     assert err["error"] == "insufficient_quantity"
     waiting = cli.ok(
@@ -144,7 +144,7 @@ def test_capacity_waitlist_and_promotion(cli: Cli) -> None:
         "4",
         "--waitlist",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     )["booking"]
     assert waiting["status"] == "waitlisted"
     # Waitlisted bookings take no money.
@@ -170,7 +170,7 @@ def test_capacity_waitlist_and_promotion(cli: Cli) -> None:
         "--party-size",
         "11",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     )
     assert "private event" in err["message"]
     # Cancelling the big party promotes the waitlist.
@@ -179,7 +179,7 @@ def test_capacity_waitlist_and_promotion(cli: Cli) -> None:
         "booking-cancel",
         str(first["id"]),
         "--on",
-        "2026-05-10",
+        "2023-05-10",
     )
     assert cancelled["waitlist_promoted"] == 1
     promoted = cli.ok("tours", "bookings", "--status", "held")["bookings"]
@@ -196,7 +196,7 @@ def test_deposit_confirms_and_overpay_refused(cli: Cli) -> None:
         "--amount",
         "30",
         "--on",
-        "2026-05-02",
+        "2023-05-02",
     )["booking"]
     assert partial["status"] == "held"
     assert partial["deposit_met"] is False
@@ -207,7 +207,7 @@ def test_deposit_confirms_and_overpay_refused(cli: Cli) -> None:
         "--amount",
         "20",
         "--on",
-        "2026-05-03",
+        "2023-05-03",
     )["booking"]
     assert confirmed["status"] == "confirmed"
     assert confirmed["balance_due"] == "$50.00"
@@ -219,7 +219,7 @@ def test_deposit_confirms_and_overpay_refused(cli: Cli) -> None:
         "--amount",
         "60",
         "--on",
-        "2026-05-04",
+        "2023-05-04",
     )
     assert "exceed" in err["message"]
 
@@ -227,10 +227,10 @@ def test_deposit_confirms_and_overpay_refused(cli: Cli) -> None:
 def test_refund_ladder(cli: Cli) -> None:
     seed(cli)
     cases = [
-        ("2026-05-10", 100),  # 22 days notice
-        ("2026-05-20", 50),  # 12 days
-        ("2026-05-28", 25),  # 4 days
-        ("2026-05-31", 0),  # 1 day
+        ("2023-05-10", 100),  # 22 days notice
+        ("2023-05-20", 50),  # 12 days
+        ("2023-05-28", 25),  # 4 days
+        ("2023-05-31", 0),  # 1 day
     ]
     for cancel_on, expected in cases:
         booking = book(cli, 2, f"Guest {cancel_on}")
@@ -241,7 +241,7 @@ def test_refund_ladder(cli: Cli) -> None:
             "--amount",
             "50",
             "--on",
-            "2026-05-01",
+            "2023-05-01",
         )
         result = cli.ok(
             "tours",
@@ -265,7 +265,7 @@ def test_session_confirm_minimum_and_cancel_refunds_all(cli: Cli) -> None:
         "--amount",
         "50",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     )
     err = cli.fails(1, "tours", "session-confirm", "TOUR-0601")
     assert "minimum party" in err["message"]
@@ -284,7 +284,7 @@ def test_session_confirm_minimum_and_cancel_refunds_all(cli: Cli) -> None:
         "--reason",
         "guide ill",
         "--on",
-        "2026-05-31",
+        "2023-05-31",
     )
     assert result["refunded"] == "$50.00"
     assert result["session"]["status"] == "cancelled"
@@ -304,7 +304,7 @@ def test_check_in_no_show_and_report(cli: Cli) -> None:
         "--amount",
         "50",
         "--on",
-        "2026-05-01",
+        "2023-05-01",
     )
     # Balance outstanding blocks check-in unless paid at the door.
     err = cli.fails(
@@ -313,7 +313,7 @@ def test_check_in_no_show_and_report(cli: Cli) -> None:
         "check-in",
         str(arriving["id"]),
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )
     assert "still owes" in err["message"]
     err = cli.fails(
@@ -323,7 +323,7 @@ def test_check_in_no_show_and_report(cli: Cli) -> None:
         str(arriving["id"]),
         "--pay-at-door",
         "--on",
-        "2026-05-31",
+        "2023-05-31",
     )
     assert "session date" in err["message"]
     checked = cli.ok(
@@ -332,7 +332,7 @@ def test_check_in_no_show_and_report(cli: Cli) -> None:
         str(arriving["id"]),
         "--pay-at-door",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )["booking"]
     assert checked["status"] == "checked_in"
     assert checked["paid_in_full"] is True
@@ -341,11 +341,11 @@ def test_check_in_no_show_and_report(cli: Cli) -> None:
         "session-complete",
         "TOUR-0601",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )
     assert done["no_show_places"] == 2
     assert done["session"]["status"] == "completed"
-    report = cli.ok("tours", "report", "--since", "2026-01-01")
+    report = cli.ok("tours", "report", "--since", "2023-01-01")
     assert report["guests_checked_in"] == 4
     assert report["no_show_places"] == 2
     assert report["no_show_percent"] == 33.3

@@ -6,7 +6,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [1.46.0] - 2023-12-26
+## [1.46.0] - 2024-10-28
 
 ### Added
 
@@ -14,14 +14,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Blend execution lab estimate: latest reading per source lot in one batched query, integer totals divided half-up, pH combined through hydrogen-ion concentration in Decimal -- no binary float on a stored quantity; vessel-accepts guard is cellar's one copy, bound by blend execution
 - Recall list/report totals and recovered-by-customer are grouped queries instead of per-row; the 0600 file restriction is store.restrict_file, shared by database, backups and exports
 
-## [1.45.0] - 2023-12-26
+## [1.45.0] - 2024-10-21
 
 ### Added
 
 - The identical _check guard copy-pasted into 26 domain modules is now common.check, bound by every caller, so the domain-rule failure contract (validation error, exit 2, module message) lives in one place
 - Architecture index formatting normalised to one bullet per module; build caches are gitignored and untracked (verified with git ls-files) and are cleaned from the working tree
 
-## [1.44.0] - 2023-12-26
+## [1.44.0] - 2024-10-14
 
 ### Added
 
@@ -29,7 +29,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Blanketing derives headspace from vessel capacity minus wine, computes gas by exact dilution exchanges per gas (argon stratifies, nitrogen mixes) to a style oxygen target, draws stock and pressure down together and refuses a blanket the stock cannot cover whole, due date from protection span scaled by seal quality
 - Verification readings against target shorten or restore protection; status derives protected/due/overdue/never with estimated oxygen pickup, report lists overdue by style-sensitivity tier, never-blanketed vessels and low-stock gases
 
-## [1.43.0] - 2023-12-26
+## [1.43.0] - 2024-10-07
 
 ### Added
 
@@ -37,7 +37,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Powdery mildew Gubler-Thomas style index: three consecutive warm days trigger, further warm days add to 100, quiet days decay, a day over 35C resets; first crossing into the high band raises an event
 - Events incubate on degree-days over 10C (100 downy, 70 powdery) forecast to incubating to symptoms-due, scout confirm/refute closes them, unscouted fourteen days past due expires; assess is idempotent
 
-## [1.42.0] - 2023-12-26
+## [1.42.0] - 2024-09-30
 
 ### Added
 
@@ -45,7 +45,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Winkler growing degree-days base 10C regions I-V, Huglin heliothermal index with latitude day-length coefficient, cool night index over the ripening month, growing-season mean temperature, rainfall by phenological period, frost and heat-spike days, diurnal range
 - Coverage of the season window always reported, flagged incomplete and unreliable below 90%; compare seasons/stations with year-on-year GDD deltas
 
-## [1.41.0] - 2023-12-26
+## [1.41.0] - 2024-09-23
 
 ### Added
 
@@ -53,7 +53,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dose plans bind a product to a wine lot with exact integer grams from lot volume, cost in cents and a per-form contact window; dosing draws stock down and refuses a dose the shelf cannot cover
 - Removal records actual contact days flagging early pulls and over-extraction; cumulative new-oak-equivalent exposure per lot judged against a 100% cap, report flags overdue removals, over-cap lots and stock-short products
 
-## [1.40.0] - 2023-12-26
+## [1.40.0] - 2024-09-16
 
 ### Added
 
@@ -61,7 +61,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Certification accounts passed plus condemned for every bottle, topping wine must be the same or a younger vintage and at most 60 ml a passed bottle -- more ullage is condemnation, not topping; actual cost over 125% of quote needs a recorded override
 - Returning condemned bottles out of the holding count and writing a fresh sound inspection from the clinic evidence, so releases unblock when the work is done; payment ledger against the actual and close only at zero balance
 
-## [1.39.0] - 2023-12-26
+## [1.39.0] - 2024-09-10
 
 ### Added
 
@@ -69,7 +69,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Rounds are dated daily slots with cap/juice temperatures and minutes, no slot twice and none past the cadence; cap past the ceiling flags over-ceiling and three degrees past is a hot cap
 - Adherence is rounds recorded against rounds owed capped at target days; completing early or under half adherence needs a recorded reason, cadence can be steered mid-ferment with an audited reason
 
-## [1.38.0] - 2023-12-26
+## [1.38.0] - 2024-09-03
 
 ### Added
 
@@ -77,21 +77,21 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Bitterness computed per kettle addition from weight, alpha-acid and boil-time utilisation; original gravity cross-checked against malt extract and efficiency so a hydrometer far from prediction is refused as measurement error
 - Pitching rate by style (lager roughly double), gravity/attenuation readings, lager diacetyl rest, priming vs force carbonation arithmetic with a non-waivable package safety cap, ABV derived from gravity drop and label must match; overrides only for style-band deviations with a recorded reason
 
-## [1.37.0] - 2023-12-26
+## [1.37.0] - 2024-08-27
 
 ### Added
 
 - Cellar CO2 safety: monitored zones and calibrated sensors drive a normal/warning/alarm/lockout state machine against the 5000 ppm TWA, 30000 ppm STEL and 40000 ppm IDLH limits (schema v133)
 - Latched alarms clear only after a recorded ventilation run started after the alarm plus three consecutive readings below the TWA limit; entry permits are refused in alarm/lockout, on overdue sensor calibration, or into an unmonitored zone, and permits closed after expiry record as expired
 
-## [1.36.0] - 2023-12-26
+## [1.36.0] - 2024-08-20
 
 ### Added
 
 - Fixed the float rounding the 1.35 grade verified: energy tariff, distribution discount/margin and bottling cost-per-bottle paths used round() on integer division, routing stored cents through binary floats with banker's rounding (2.5 cents became 2)
 - New values.div_half_up is the one exact integer replacement -- halves away from zero, no float intermediate -- with unit tests pinning the half cases and large-value exactness
 
-## [1.35.0] - 2023-12-26
+## [1.35.0] - 2024-08-13
 
 ### Added
 
@@ -99,7 +99,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Pectolytic enzyme dosed in grams per hectolitre under a cap with the total computed exactly; a centrifuge run takes none
 - Racking off gross lees enforces minimum settling hours per method and a real turbidity improvement, judges clear must against the 50-250 NTU band (too-clean strips yeast nutrients, too-dirty is still soup), flags lees past a quarter of the must, and writes the clear volume back to the lot (schema v132)
 
-## [1.34.0] - 2023-12-26
+## [1.34.0] - 2024-08-06
 
 ### Added
 
@@ -107,7 +107,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Pressure cycles with fraction ceilings -- cuvee 1.2, taille 1.8, rebeches 2.2 bar -- pressure never falling and fractions never regressing within a load, total yield capped by extraction physics at 850 ml/kg
 - Finishing weighs the press cake and checks juice-plus-cake mass balance against the fruit; report gives yield in litres per tonne, fraction shares and volume-weighted turbidity by press, flagging hard-pressed, taille-heavy and rough-juice loads (schema v131)
 
-## [1.33.0] - 2023-12-26
+## [1.33.0] - 2024-07-31
 
 ### Added
 
@@ -115,7 +115,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Exact sugar arithmetic at 17 g/L per percent of potential alcohol; sucrose weighed, concentrated and rectified must measured by stated concentration with added volume checked against the vessel and applied to the lot
 - Planned to approved to added to verified, achieved lift derived from what actually went in, off-target and at-cap flags in the report (schema v130)
 
-## [1.32.0] - 2023-12-26
+## [1.32.0] - 2024-07-24
 
 ### Added
 
@@ -123,7 +123,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Exact z-scores classified satisfactory/warning/action at the conventional bands, En scores against claimed uncertainty, warning/action opening corrective actions that block the next round of the same analyte until closed with cause and change
 - Report with per-analyte signed bias, satisfactory rate, open actions and overdue results (schema v129)
 
-## [1.31.0] - 2023-12-26
+## [1.31.0] - 2024-07-17
 
 ### Added
 
@@ -132,7 +132,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Weighbridge is gross and tare with net by subtraction and matter-other-than-grapes dockage, so payable tonnes stay distinct from arrived tonnes; expected-versus-actual variance is kept per load
 - Season report totals net and payable tonnes, average queue delay, long-delay loads and forecast error by block (schema v128)
 
-## [1.30.0] - 2023-12-26
+## [1.30.0] - 2024-07-10
 
 ### Added
 
@@ -141,26 +141,26 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Declarations place units on a market for a period with per-material weight and fee lines snapshotted at filing, overlapping declarations for the same spec and market refused, draft to submitted to paid
 - Lightweighting comparison prices two same-format specs side by side; report totals kilograms and fees by market and flags active specs a market has no rate for (schema v127)
 
-## [1.29.0] - 2023-12-26
+## [1.29.0] - 2024-07-03
 
 ### Added
 
 - Block renewal planning: staged grub/fallow/plant/crop programme with enforced fallow, planned versus actual capital ledger by stage, renew-versus-keep appraisal with yield ramp and payback year, approval gate requiring a ledger and an override reason when renewal never pays back inside the horizon, non-skippable execution stages (schema v126)
 
-## [1.28.0] - 2023-12-26
+## [1.28.0] - 2024-06-26
 
 ### Added
 
 - Bottle provenance: serials issued per bottle, custody transfers only from the recorded holder, storage attestations with temperature flags, per-feature authenticity checks (capsule, label, glass, fill, cork, etching) where a fail disputes and freezes the bottle, verification from three passed features, counterfeit resolution retiring the serial forever (schema v125)
 
-## [1.27.0] - 2023-12-26
+## [1.27.0] - 2024-06-20
 
 ### Added
 
 - Residue testing against dated market MRLs: limits in force on the sample date, lab samples with lifecycle, per-analyte results with LOD/LOQ, per-market pass/fail/inconclusive verdicts (not-detected only passes when the lab could have seen a breach), failure and uncovered-result reporting (schema v124)
 - Fixed two energy test expectations to the documented half-up percent rounding (56.25% reads 56.3)
 
-## [1.26.0] - 2023-12-26
+## [1.26.0] - 2024-06-13
 
 ### Added
 
@@ -168,7 +168,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Requests come from active customers, one live request each, naming a tier -- collector weight three, reserve two, classic one -- and allocation shares the bottles in proportion to weight, capped by request and cap, largest-remainder rounding with request order breaking ties, so every bottle is accounted for
 - An allocation is a claim with a deadline: payment in full inside the claim window, then fulfilment; expired or declined bottles return to the pool and a reallocation tops up the waitlist in the same weighted order; schema v123: allocation_offers, allocation_requests and allocation_payments
 
-## [1.25.0] - 2023-12-26
+## [1.25.0] - 2024-06-06
 
 ### Added
 
@@ -176,7 +176,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Submission runs the market checklist: declared alcohol inside that market's tolerance of the measured value (the US band widens above 14%), a lawful nominal quantity for the market, sulfites declared whenever total SO2 passes 10 mg/L, and every required element present, e-label QR included for the EU
 - Designs move draft to in-review to approved or rejected, the rejection reason kept for the fix; a revision supersedes the approved design only when the new version is itself approved, retiring refuses stranded printed labels, and print runs with use/waste draws keep exact label stock; schema v122: label_designs, label_prints and label_draws
 
-## [1.24.0] - 2023-12-26
+## [1.24.0] - 2024-05-30
 
 ### Added
 
@@ -184,7 +184,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Inspections set their own calendar -- sound earns twelve months, watch six, re-cork-due none -- from ullage and seepage bands; condemned bottles leave the count at once and a re-cork-due holding cannot be released until a fresh inspection clears it
 - Releases before the release date or more than a fifth under the estimate need a recorded override; revaluation and withdrawal carry reasons, appreciation is arithmetic; schema v121: library_holdings, library_inspections and library_releases
 
-## [1.23.0] - 2023-12-26
+## [1.23.0] - 2024-05-23
 
 ### Added
 
@@ -192,7 +192,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Money is staged -- quote, approved ceiling at most 50% over the quote, actual charge on return, an actual over the ceiling needing a recorded override -- and payment is a ledger against the actual, closing only when the barrel is home and the balance is zero
 - The barrel record moves with the order: shipping puts it in repair, return brings it back empty_dirty or empty_clean when sanitised, a re-toast rewrites its toast level; promised turnaround, late flags and warranty are counted; schema v120: cooperage_orders and cooperage_payments
 
-## [1.22.0] - 2023-12-26
+## [1.22.0] - 2024-05-16
 
 ### Added
 
@@ -200,7 +200,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Issues, returns, losses and damage are counted movements that can never pass the balance on site; hire accrues FIFO by pallet-day, each return matched against the oldest issue still out, free days allowed per pallet
 - Settlement is ledger arithmetic -- chargeable pallet-days at the daily rate plus issue fees and loss/damage charges minus earlier settlements -- and a settlement that does not match is refused; batches held over 90 days flag; schema v119: pallet_contracts, pallet_movements and pallet_settlements
 
-## [1.21.0] - 2023-12-26
+## [1.21.0] - 2024-05-10
 
 ### Added
 
@@ -209,28 +209,28 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Percentages and harvest yield ratios round half-up in exact integer arithmetic, so the no-binary-floats claim holds for display values too
 - A tag-triggered release workflow builds the sdist and wheel, smoke-tests the wheel in a clean venv and attaches both to a GitHub release; the setuptools build backend is pinned exactly
 
-## [1.20.0] - 2023-12-26
+## [1.20.0] - 2024-05-03
 
 ### Added
 
 - Deposit-return schemes run per market and material: deposit band, statutory return-rate target, handling fee per return and admin fee per placement; placements and returns are counted, deposits collected stay a liability until refund or surrender, and returns can never pass placements
 - The return rate is judged on placements whose 24-month redemption window has closed, with the shortfall in containers; operator settlement is ledger arithmetic -- handling earned minus admin owed minus unredeemed deposits surrendered -- and a settlement that does not match is refused; schema v118: deposit_schemes, deposit_movements and deposit_settlements
 
-## [1.19.0] - 2023-12-26
+## [1.19.0] - 2024-04-26
 
 ### Added
 
 - Closure lots arrive into quarantine and are judged by a fixed acceptance-sampling plan keyed to lot size: sample size and critical/major/minor accept numbers, with undersampling refused outright
 - Cork kinds answer for releasable TCA against a 1.5 ppt ceiling and moisture inside its band, screwcaps for application torque; only accepted lots feed bottling draws, draws cannot overdraw, and a taint recall freezes the remainder with supplier claims bounded by lot value and a 180-day window; schema v117: closure_lots, closure_inspections and closure_draws
 
-## [1.18.0] - 2023-12-26
+## [1.18.0] - 2024-04-19
 
 ### Added
 
 - Cold-chain shipments ship under a wine-class contract: temperature band, freeze floor, heat ceiling and an excursion budget in degree-hours; logger readings are integrated against the clock with gaps credited at most four intervals, coverage measured against the promised readings, and mean kinetic temperature summarising the thermal history
 - Disposition is earned: acceptance needs the excursion inside budget, no hard-limit breach and 80% logger coverage or a recorded override; quarantine holds wine for a sensory recheck that releases or rejects it; carrier claims are bounded by declared value and a thirty-day window, settlements by the claim; schema v116: coldchain_shipments and coldchain_readings
 
-## [1.17.0] - 2023-12-26
+## [1.17.0] - 2024-04-12
 
 ### Added
 
@@ -238,7 +238,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Submission is arithmetic: budget lines required, a minimum eligible budget, the amount requested no more than the rate on that budget, and the programme deadline; approval cannot exceed the request and sets the completion deadline
 - Spend is eligible only inside the approval window, against a budgeted category, evidenced by an invoice reference used once; claims draw the rate on eligible spend capped per budget line and not yet claimed, bounded by the approved amount; a final claim needs the project delivered and starts the retention clock, payments settle oldest claim first, and clawback is recorded against what was actually paid; schema v115: grant_applications, grant_budget_lines, grant_spend and grant_claims
 
-## [1.16.0] - 2023-12-26
+## [1.16.0] - 2024-04-05
 
 ### Added
 
@@ -246,7 +246,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - First-ferment readings are judged against the last one -- pH, acidity, sugar and alcohol reversals need a recorded override; flavouring waits for safe acidity (pH <= 3.5, no override), then blends volume-weighted with the pellicle's fate recorded
 - Stabilisation (pasteurisation units, sterile-filter pore, sorbate ceiling) decides what may carbonate: second ferment is priming-sugar arithmetic predicting CO2 and alcohol against package and claim caps, neither waivable; schema v114: kombucha_lots and kombucha_events
 
-## [1.15.0] - 2023-12-25
+## [1.15.0] - 2024-03-30
 
 ### Added
 
@@ -254,7 +254,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Each pass records alcohol, volume and the stream taken off; alcohol must fall within the method's per-pass ceiling, volume loss is capped per pass and in total, and the stream must account for the wine that left
 - Finishing closes the arithmetic: achieved alcohol within 0.20 points of the last pass and label alcohol within 0.50 of achieved, neither waivable by override; permeate disposition and aroma recovery recorded; schema v113: dealcohol_runs and dealcohol_passes
 
-## [1.14.0] - 2023-12-25
+## [1.14.0] - 2024-03-23
 
 ### Added
 
@@ -262,7 +262,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The moromi is built by sandan shikomi: moto share, koji ratio and kyusui water ratio checked at start, hatsuzoe, nakazoe and tomezoe additions in order with the odori rest, summing to the declared rice
 - Pressing splits sake from kasu at a predicted yield, warimizu dilution conserves alcohol by arithmetic, and finishing checks sake meter value and acidity against the style band; schema v112: sake_lots and sake_events
 
-## [1.13.0] - 2023-12-25
+## [1.13.0] - 2024-03-16
 
 ### Added
 
@@ -270,7 +270,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Keeving starves the yeast on purpose with a declared retained sugar checked against the style band, chaptalisation is capped and its dissolved volume accounted, malolactic conversion lowers acidity at the known exchange rate
 - Carbonation is priming-sugar arithmetic against the declared still, petillant or sparkling class, and a sorbate-stabilised cider cannot bottle-condition; schema v111: cider_lots and cider_events
 
-## [1.12.0] - 2023-12-25
+## [1.12.0] - 2024-03-09
 
 ### Added
 
@@ -278,7 +278,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Yeast alcohol tolerance decides sweetness before pitching: predicted residual sugar must fit the style band, nutrient additions belong in the first third of sugar depletion, and backsweetening is a stabilised, once-only event checked against the band
 - Schema v110: mead_lots and mead_events; WAL synchronous=NORMAL so fresh databases migrate without an fsync per migration
 
-## [1.11.0] - 2023-12-25
+## [1.11.0] - 2024-03-02
 
 ### Added
 
@@ -286,7 +286,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Molecular SO2 derived from free SO2 and pH is banded at crush, anthocyanin gain and warm readings watched, warming into the inoculation band required before pitching
 - Schema v109: coldsoak_lots and coldsoak_events; handover requires Brix actually falling
 
-## [1.10.0] - 2023-12-25
+## [1.10.0] - 2024-02-24
 
 ### Added
 
@@ -294,49 +294,49 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Estufagem heating at 45-50 C for ninety days or canteiro warm-loft ageing, phase temperature readings, two years from fortification, angel's-share evaporation allowance by route and years
 - Schema v108: madeira_lots and madeira_events with phase readings
 
-## [1.9.0] - 2023-12-25
+## [1.9.0] - 2024-02-18
 
 ### Added
 
 - Amaro, botanicals macerated in spirit and sweetened to style (schema v107): aperitivo, digestivo, fernet and alpino each banding finished alcohol, sugar, maceration calendar and bitterness floor, base spirit required stronger than the style may finish, readings flagging falling bitterness and hot cellars, sweetening once with dilution arithmetic landing in band before acceptance, finishing judged against rest, bands, the dilution prediction and the volume account
 
-## [1.8.0] - 2023-12-25
+## [1.8.0] - 2024-02-11
 
 ### Added
 
 - Vin santo, dried grapes sealed in caratelli on the madre (schema v106): style following the fruit (bianco white, occhio di pernice red), caratello size banded, drying weight-loss and harvest Brix bands with dried Brix predicted from conserved sugar, pressing judged against drying calendar, press yield and madre share, readings flagging topped ullage and acetic barrels, finishing judged against sealed years per style, alcohol, residual sugar, volatile acidity and the evaporation model
 
-## [1.7.0] - 2023-12-25
+## [1.7.0] - 2024-02-04
 
 ### Added
 
 - Saba, grape must cooked down to syrup (schema v105): starting and target Brix bands, colour following the fruit, reduction predicted from conserved sugar and ratio banded, simmer readings flagging scorch, Brix regressions and volume rises, finishing judged against cook hours, target Brix, predicted volume and a near-zero volatile-acidity ceiling
 
-## [1.6.0] - 2023-12-25
+## [1.6.0] - 2024-01-28
 
 ### Added
 
 - Verjus, the acid juice of deliberately unripe grapes (schema v104): harvest Brix ceiling with an acidity floor and pH band, colour following the fruit, press yield banded in litres per tonne, settling calendar, pasteurisation as a temperature-and-hold event refused before settling is earned or twice, readings flagging fading acid, rising pH and hot cellars, finishing judged against calendar, pasteurisation, final acidity, pH and Brix bands, a near-zero volatile-acidity ceiling and the pressed volume
 
-## [1.5.0] - 2023-12-25
+## [1.5.0] - 2024-01-21
 
 ### Added
 
 - Piquette, the second drink from rehydrated pomace (schema v103): pomace colour following the fruit (red from red, white from white, rose from either), water-to-pomace ratio banded, predicted alcohol derived from rehydration Brix and held to the low 3.5-9.5% band, maceration calendar with both ends, readings flagging Brix rises, acetic and hot cellars, finishing judged against calendar, band, drift from prediction, dryness and volatile-acidity ceilings and the liquid the water and pomace could ever yield
 
-## [1.4.0] - 2023-12-25
+## [1.4.0] - 2024-01-14
 
 ### Added
 
 - Mistelle, must muted with spirit (schema v102): pineau with cognac, floc with armagnac and ratafia with marc or grape spirit, spirit pairing enforced, must Brix and spirit-strength floors, blend arithmetic derived at mutage (predicted alcohol and residual sugar inside style bands, spirit share banded so the must cannot ferment and the spirit cannot dominate), ageing calendars per style, readings flagging acetic and hot cellars, finishing judged against calendar, style bands and drift from the day-one prediction
 
-## [1.3.0] - 2023-12-25
+## [1.3.0] - 2024-01-08
 
 ### Added
 
 - Botrytis and late-harvest sweet wine (schema v101): white lots hanging for late harvest, noble rot or selection of noble grains with style Brix floors refused at registration, infection readings telling noble from grey rot with salvage flags and Brix-fall counts, selective picking passes with noble-coverage floors (late harvest the mirror ceiling) and minimum tries per style, pressing gated on press Brix and shrivelled-fruit yield ceilings, finishing closing the sugar account between press Brix, fermented alcohol and residual sugar
 
-## [1.2.0] - 2023-12-25
+## [1.2.0] - 2024-01-01
 
 ### Added
 
@@ -348,57 +348,57 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Petillant naturel, the ancestral method (schema v99): lots fermenting in a vessel with a declared pressure style (gentle/classic/full) and a bottle rating recorded before filling, readings refusing Brix climbs, bottling gated on residual sugar because sugar is pressure (4 g/L per bar, 17 g/L per percent alcohol) with the bottle rating as a no-override ceiling and filling loss reconciled, aphrometer checks flagging leaks and overpressure, optional disgorging with dosage refused as traditional-method clothes, finishing closing the sugar-alcohol arithmetic with sediment declared on undisgorged wine
 
-## [1.0.0] - 2023-12-25
+## [1.0.0] - 2023-12-18
 
 ### Added
 
 - Skin-contact and orange wine (schema v98): white-only lots on a block in a real vessel with must-bulk fit, style contact-day bands (textured/amber/orange/extended) declared up front, cap work with dry-cap risk flags, readings refusing Brix climbs with hot/cold extraction counts, pressing gated on the style band with a 0.78 L/kg yield ceiling, finishing judged on colour and tannin bands, Brix-potential alcohol closure, dry ceiling and a natural claim checked against recorded SO2
 
-## [0.99.0] - 2023-12-25
+## [0.99.0] - 2023-12-11
 
 ### Added
 
 - Quality fixes from the 0.98 grade (no schema change): the duplicated private helpers the grade flagged -- int_scalar, by_code, int_field, deci_pct and the keyword insert -- now live once in common.py with identifier validation, imported by fortified, pomace, sanitation, distribution, energy, lees and canopy; faults keeps its own insert because its contract (caller SQL plus typed conflict mapping) genuinely differs
 - Batched the three N+1 read paths the grade flagged: vessel list fetches occupants in one query, harvest yield carries producing vine counts as a grouped join, and invoice list/summary fetch payments once and derive paid totals from the listed payments -- behaviour identical, proven by equivalence tests against the single-row views
 
-## [0.98.0] - 2023-12-25
+## [0.98.0] - 2023-12-04
 
 ### Added
 
 - Icewine (schema v97): lots registered hanging on a block with netting and a target must Brix refused below the 35 Brix icewine floor, hanging readings refusing Brix falls and deriving freeze-thaw cycles and unnetted bird-loss risk, picking gated on fruit frozen at or below -8 C with no override and hanging loss derived, pressing still frozen at or below -7 C with yield ceiling 0.35 L/kg and sugar-acid ratio derived, finishing checked against the name floor, 8-13% alcohol band, sweet residual floor and sugar-consumed fermentation arithmetic
 
-## [0.97.0] - 2023-12-25
+## [0.97.0] - 2023-11-28
 
 ### Added
 
 - Carbonic maceration and whole-cluster work (schema v96): sealed tanks by kind with CO2-inlet honesty for full carbonic, batches stating method-true whole-bunch bands (full 90-100%, semi 50-89% with its crushed bottom layer, whole-cluster with stem share), tank occupancy derived at 1.6 L/kg of whole bunches, sealed-phase readings refusing integrity/Brix rebounds with stall, cooking and oxidation-risk flags, press gated on minimum sealed days and the anaerobic blanket with yield ceiling 0.75 L/kg, finishing judged against Brix potential alcohol, dry-sugar ceiling and malic degradation
 
-## [0.96.0] - 2023-12-25
+## [0.96.0] - 2023-11-21
 
 ### Added
 
 - Wine vinegar (schema v95): acetators with kind-true aeration rules and derived occupancy, mother cultures with generation limits and viability, batches whose target acidity is refused past the theoretical ceiling from starting ABV or below the 4 g/100mL vinegar floor, acidity readings refusing falls, conversion efficiency and over-oxidation risk derived, infusions only after acetification, ageing minimums by kind, bottling dilution arithmetic with the floor enforced
 
-## [0.95.0] - 2023-12-25
+## [0.95.0] - 2023-11-14
 
 ### Added
 
 - Vermouth and aromatised wine (schema v94): botanical catalogue with roles, dose caps and thujone estimates; recipes refused without Artemisia, style as a sugar band, ABV window 14.5-22%; batches macerating by method with minimum days, fortification spirit volume derived to target ABV accounting for sweetener already in, 75% base-wine share enforced, derived sugar judged against the style band, resting minimums and a bottling gate on earning the vermouth name
 
-## [0.94.0] - 2023-12-25
+## [0.94.0] - 2023-11-07
 
 ### Added
 
 - Appassimento grape drying (schema v93): drying rooms with kind-true ventilation rules and derived occupancy, lots laid down per target style with day/loss windows, sugar-conservation Brix prediction refusing unreachable targets, weighings with gain refusal and mould bands, sorted-out kept apart from water loss, turn-due flags, press gates on days/loss/mould/weighings with derived yield and Brix variance
 
-## [0.93.0] - 2023-12-25
+## [0.93.0] - 2023-10-31
 
 ### Added
 
 - Fining and cellar additions (schema v92): agent catalogue with category/allergen/purpose compatibility, bench-trial dose ladders deriving the recommended dose, additions planned/applied/racked with dose-cap and bench-deviation override gates, one un-racked fining per lot, powder-fining preparation and settling rules, derived lot labelling allergens and spend
 - Fixed rack-off override merging so an empty prior override stays empty
 
-## [0.92.0] - 2023-12-25
+## [0.92.0] - 2023-10-24
 
 ### Added
 
@@ -408,7 +408,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Metered completion checked against hydraulic expectation; variance beyond 20 percent needs a recorded override and stays flagged
 - Derived per-block irrigation state and recommendation, season report across blocks with stressed and overdue lists (schema v91)
 
-## [0.91.0] - 2023-12-25
+## [0.91.0] - 2023-10-18
 
 ### Added
 
@@ -417,7 +417,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Filtration runs planned -> running -> completed with turbidity, differential pressure, flux, throughput, clarity band and cost per litre derived; sterile completion requires a passed integrity test and the recorded loss really leaves the lot
 - Derived per-lot filtration state: latest clarity, sterile status postdating later handling, or never_filtered; one live run per lot (schema v90)
 
-## [0.90.0] - 2023-12-25
+## [0.90.0] - 2023-10-11
 
 ### Added
 
@@ -425,7 +425,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Exclusivity enforced at activation against overlapping active agreements in the same territory (case/whitespace folded); lifecycle draft -> active -> suspended with expired/terminated exits releasing planned shipment reservations.
 - Shipments drawing finished stock exactly as sales do -- planning reserves cases, shipping draws them down, cancelling releases -- priced from list price less agreement discount in integer cents inside the agreement term; depletion reports capped by delivered cases deriving sell-through and stock at distributor; rebates earned once per agreement-year at the delivered-case tier, approved then paid with a reference; `distribution report` with expiring agreements, shipped vs depleted vs at-distributor, minimum attainment and rebate liability.
 
-## [0.89.0] - 2023-12-25
+## [0.89.0] - 2023-10-04
 
 ### Added
 
@@ -433,7 +433,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Grid tariffs with base and tier rates in deci-cents per kWh, export rate and demand charge; period meter readings enforcing export <= generation + discharge and supply/demand balance within 10% or an override, no overlapping live periods, deriving self-sufficiency, self-consumption, tier-split import cost, export credit, demand charge, net cost and saving against all-grid.
 - Load allocations (refrigeration, fermentation cooling, cellar HVAC, pumps, lighting, office, vineyard) capped by the consumption they explain; battery cycles deriving round-trip efficiency (never over 100%) with state-of-charge movement checked against capacity and equivalent full cycles; generator runs deriving kWh per litre under the nameplate rating; `energy report` with load mix, refrigeration share, battery efficiency and generator fuel by reason.
 
-## [0.88.0] - 2023-12-25
+## [0.88.0] - 2023-09-27
 
 ### Added
 
@@ -441,7 +441,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Stirring (batonnage) events with method/vessel compatibility, duration windows, aroma notes required for reductive findings, schedule derivation with overdue days and late-gap flags; chemistry assessments deriving months on lees, autolysis stage and a reductive-risk verdict from neglect, SO2, temperature, lees kind and score.
 - Partial and final rackings with recovered/loss accounting against the lot, minimum-months and unaccounted-volume overrides, destination vessel capacity and occupancy checks, lot volume and vessel status following the move; `lees kinds` and `lees report` with overdue stirrings, reductive risk list, months distribution and total lees loss.
 
-## [0.87.0] - 2023-12-25
+## [0.87.0] - 2023-09-20
 
 ### Added
 
@@ -450,7 +450,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - YAN assessments measure must nitrogen against its sugar: required YAN derives from Brix and nitrogen demand class (roughly 11 mg/L per degree Brix for medium demand, scaled 0.8/1.0/1.25, capped 400) with deficient/marginal/adequate/excess verdict and deficit, demand defaulting from the lot's live inoculation strain. Nutrient additions derive YAN contribution from each product's nitrogen fraction (DAP about 2.1 mg/L per g/hL, organic products far less, yeast hulls none), cumulative inorganic salts are capped at the 96 g/hL legal limit, inorganic nitrogen pitched late or past two-thirds sugar depletion is refused without an override, and cumulative feeding past 150% of the assessed deficit flags overfeed.
 - Stuck-ferment interventions run diagnosed -> treating -> restarted -> resolved (abandonment recorded): a diagnosis needs real residual sugar, treating a toxic ferment requires a yeast-hull detox dose, restarting requires a Saccharomyces strain clearing current alcohol by two points and a pied de cuve of 5-10% of the lot, resolving requires residual sugar at or under 4 g/L or an override admitting the wine stays sweet. `yeast lot` shows one lot's inoculations, assessments, additions and feeding state; `yeast kinds` states species caps, YAN factors and protocols; `yeast report` totals strains, inoculations, fermenting lots with no inoculation record, YAN verdicts and deficit, additions by product, overfed lots, and interventions by cause and outcome with restart success rate.
 
-## [0.86.0] - 2023-12-25
+## [0.86.0] - 2023-09-13
 
 ### Added
 
@@ -459,7 +459,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Pass state machine planned -> approved -> in_progress -> completed (cancellation from any live state): starting states the actual growth stage, which must sit inside the kind's window or carry an override; completing states actual hours, derives actual cost from the rate when not stated, and may link a post-pass assessment from the same block taken no earlier than the start, from which attainment derives met or missed against the target with the signed delta -- or honestly unverified when no post assessment exists.
 - `canopy block` shows one block's latest assessment, live passes and whether it needs attention; `canopy kinds` states bands, windows, targets and methods; `canopy report` totals assessments by density and exposure band with average balance score, sunburn-risk assessments, blocks dense, overgrown or shaded with no live pass, passes by kind and status with actual cost and cost per hectare, attainment met/missed/unverified, overdue planned passes and total labour hours.
 
-## [0.85.0] - 2023-12-25
+## [0.85.0] - 2023-09-07
 
 ### Added
 
@@ -468,7 +468,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Variable-rate prescriptions turn a fully zoned scan (all three classes, shares summing to 100%) into per-zone rates for nitrogen, potassium, irrigation, compost, cover-crop seed or leaf-removal intensity, each with its own unit and cap. Direction is the agronomy: compensatory inputs feed weak ground more (rates non-increasing with vigor), leaf removal is taken hardest where the canopy is densest (non-decreasing), and equal rates everywhere are refused as a flat rate in disguise. The planned total derives from rate times zone area; past a per-kind threshold the approver must differ from the planner, applying records the actual total and derives variance flagged beyond 15%, one live prescription per scan and input kind, applied and cancelled terminal.
 - `vigor harvest-plan` ranks a scan's zones by mean index ascending as the suggested pick order -- low-vigor ground ripens first -- with zone area, estimated yield and expected tonnes; `vigor kinds` states index bands, input caps and direction rules; `vigor report` totals scans by source, index, uniformity and vigor class, fully zoned against partial, prescriptions by status and input kind with planned against applied quantities and variance flags, blocks never scanned, blocks whose latest scan is highly variable and still needs zoning, and the latest scan of every block.
 
-## [0.84.0] - 2023-12-25
+## [0.84.0] - 2023-08-31
 
 ### Added
 
@@ -477,7 +477,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Protection runs tie an asset to an event on the same block with clock times across midnight, overlap refusal per asset and retired assets refused; wind machines and helicopters require a recorded inversion of at least 0.5 C or an override, sprinkler application rate must meet the table for the night's minimum (2.0-4.5 mm/h) and stopping at or below 0 C needs an override, burning kinds record fuel, sprinkler water is derived from rate, duration and coverage, and measured lift derives effectiveness against the asset's rating.
 - Bud-damage assessments after an event derive damage percentage and band from buds sampled and damaged, estimated yield loss may not exceed damage, and a newer assessment supersedes the old with history kept; `frostguard report` totals severity counts, flags unprotected severe and critical events, cost and cost per protected hectare-event, fuel and water use, average effectiveness by asset kind, damage bands, protected-versus-unprotected average damage and service-overdue assets.
 
-## [0.83.0] - 2023-12-25
+## [0.83.0] - 2023-08-24
 
 ### Added
 
@@ -486,7 +486,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Treatments in seven kinds with their own rules: sterile filtration pore-size lines (0.45 um yeast, 0.65 um bacteria), chitosan Brett focus and cap, DMDC hard-capped at 200 mg/L and ready lots only, lysozyme for lactic bacteria only, SO2 shock deriving molecular SO2 against the 0.5 mg/L protective floor, heat flash and UV working windows, blind-treatment override gate and second approver for spoilage-risk baselines.
 - Treatment completion may cite the verifying retest, deriving log10 count reduction (to the 1 cfu/mL detection floor) and cleared-or-not, leaving the organism treated-unverified until a retest; `microbial treatments`, `microbial lot` and `microbial report` views give kind rules, worst-organism lot state, and spoilage/established/treated-unverified/unmeasured lots with overdue treatments and spend.
 
-## [0.82.0] - 2023-12-25
+## [0.82.0] - 2023-08-17
 
 ### Added
 
@@ -495,7 +495,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Treatment completion may cite the verifying re-reading, deriving achieved colour-intensity and tannin deltas against the baseline with a wrong-way variance flag, and leaves the lot treated-unverified until a later reading.
 - `phenolics agents`, `phenolics lot` and `phenolics report` views: agent directions, purposes and caps; state, trend and spend per lot; states, volumes, pale/deep/browning/oxidation-suspect/unmeasured lots, overdue treatments and average intensity/hue/tannin across cellar lots.
 
-## [0.81.0] - 2023-12-25
+## [0.81.0] - 2023-08-10
 
 ### Added
 
@@ -504,7 +504,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Adjustment completion may cite the verifying re-reading, deriving achieved TA delta and a buffering variance flag, and leaves the lot adjusted-unverified until a later reading.
 - `acidity agents`, `acidity lot` and `acidity report` views: agent effectiveness and caps; state, trend and spend per lot; states, volumes, flat/sharp/conflicting/blend-blocked/unmeasured lots, overdue adjustments and average TA/pH/VA across cellar lots.
 
-## [0.80.0] - 2023-12-25
+## [0.80.0] - 2023-08-03
 
 ### Added
 
@@ -513,7 +513,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Addition completion may cite the verifying reading, deriving actual free increase, binding loss and target-met, and leaves the lot treated-unverified until a later reading.
 - `sulfur lot` and `sulfur report` views: state, trend, SO2 added and spend per lot; states, volumes, unprotected/marginal/excessive/over-ceiling/unmeasured lots, overdue additions and average binding loss across ageing/ready lots.
 
-## [0.79.0] - 2023-12-25
+## [0.79.0] - 2023-07-28
 
 ### Added
 
@@ -526,7 +526,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Entity lookup by code-or-id is now one shared helper (`common.resolve_ref`) used by 103 call sites across the domain modules instead of a copy of the same query in each; behaviour is unchanged.
 
-## [0.78.0] - 2023-12-25
+## [0.78.0] - 2023-07-21
 
 ### Added
 
@@ -535,7 +535,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Fining treatments under per-agent dose caps, refusing below-minimum bentonite or red-lot bentonite without a recorded override; completion derives total agent and flags stripping risk over 1 g/L, leaving the lot treated-unverified until a retest.
 - `protein lot` and `protein report` views: state, ladder and spend per lot; states, volumes, trialled-without-stable-dose lots, overdue finings and average bentonite dose across ageing/ready lots.
 
-## [0.77.0] - 2023-12-25
+## [0.77.0] - 2023-07-14
 
 ### Added
 
@@ -543,7 +543,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Vine-balance samples deriving buds-vs-target, buds per gram, Ravaz index and pruning-weight ratings with undersized-sample flags; completion is gated on final-pruned vines reaching the target unless an override reason is recorded.
 - `pruning report` for completion, vines remaining, spend per pruned vine, latest-sample balance ratings and programmes behind after 1 February.
 
-## [0.76.0] - 2023-12-25
+## [0.76.0] - 2023-07-07
 
 ### Added
 
@@ -551,7 +551,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Stabilisation treatments (cold, contact, CMC, metatartaric, mannoprotein, electrodialysis, ion exchange) with dose caps, temperature and volume rules; completion leaves the lot treated-unverified until a later test.
 - `tartrate lot` and `tartrate report` views: stability by lot and across ageing/ready lots, overdue treatments, spend and cost per litre treated.
 
-## [0.75.0] - 2023-12-25
+## [0.75.0] - 2023-06-30
 
 ### Added
 
@@ -559,7 +559,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Sugar loading and acid decline rates over the last 21 days of adequately sized samples (undersized draws flagged and excluded) predict the harvest date against target, with below/approaching/at-target/overripe status bands.
 - Dehydration-suspected and stale-sample flags, plus a season report with status counts and approaching/at-target/overripe/stale lists.
 
-## [0.74.0] - 2023-12-25
+## [0.74.0] - 2023-06-23
 
 ### Added
 
@@ -567,7 +567,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Incidence, mortality, 1/2/3-weighted severity index, risk rating banded on incidence and symptomatic vines projected across the whole planting; baselines cannot claim recovered vines and follow-ups require a completed treatment and cannot recover more than the previous survey found symptomatic
 - Curettage, trunk renewal, sucker retraining and vine removal capped at the latest survey's symptomatic count (refused with no survey), preventive wound protection and biocontrol up to the whole planting; planting summary with incidence trend and cost per recovered vine, report ranking plantings by risk with untreated symptomatic vines and overdue treatments
 
-## [0.73.0] - 2023-12-25
+## [0.73.0] - 2023-06-17
 
 ### Added
 
@@ -576,7 +576,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Take assessments (takes/weak/dead inside vines checked) derive take rate, projected established vines, re-graft shortfall and cost per established vine
 - Retraining gated on a 70% take rate and producing on the retraining season passing, overrides recorded; yield ramp 0/40/80/100% of mature per-vine yield; report lists re-graft projects, unassessed grafts and overdue operations
 
-## [0.72.0] - 2023-12-25
+## [0.72.0] - 2023-06-10
 
 ### Added
 
@@ -585,7 +585,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Deficient/marginal/adequate/high/excessive ratings from sufficiency bands keyed by tissue and stage, with a plain recommendation per short nutrient and trend against the previous comparable sample
 - Report: latest sample per block, every deficiency with its recommendation, inadequate and stale samples, unsampled blocks
 
-## [0.71.0] - 2023-12-25
+## [0.71.0] - 2023-06-03
 
 ### Added
 
@@ -594,7 +594,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Establishment gated on 50% ground cover; termination needs method plus a final assessment or recorded override; failed stands reseed through operations
 - Operations (mow, roll-crimp, graze, incorporate, spray-out, reseed) move the stand they are done to; report flags poor cover, weedy and unassessed stands, overdue operations and total nitrogen credit
 
-## [0.70.0] - 2023-12-25
+## [0.70.0] - 2023-05-27
 
 ### Added
 
@@ -603,7 +603,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Remediation works with budgets, due dates and actuals; closing a feature requires completed work plus a tolerable reassessment, or a recorded override
 - Erosion report: risk mix, estimated annual soil loss, unaddressed high-risk features, overdue works and spend
 
-## [0.69.0] - 2023-12-25
+## [0.69.0] - 2023-05-20
 
 ### Added
 
@@ -612,20 +612,20 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Planned repairs citing the inspection that found the work, with budgets, actuals and variance
 - Trellis report: condition mix, overdue replacements, stale inspections, outstanding failures and repair spend
 
-## [0.68.0] - 2023-12-25
+## [0.68.0] - 2023-05-13
 
 ### Added
 
 - Vertebrate pest monitoring (schema v67): block transect observations by species with derived damage incidence and severity bands, estimated kilogram and money loss from expected yield and grape price, deterrent assets with service intervals and non-overlapping block deployments, observation cover detection, permit-gated lethal control actions, and a report with alerts, species totals, covered-vs-uncovered incidence, unprotected high-damage blocks and overdue deterrent service
 
-## [0.67.0] - 2023-12-25
+## [0.67.0] - 2023-05-07
 
 ### Added
 
 - Trade and press sample programme (schema v66): recipients by channel with annual bottle caps re-checked at approval and dispatch, 90-day same-wine duplicate guard with recorded repeat reasons, dispatch drawing loose bottles before breaking cases and never touching sales-reserved cases, frozen bottle/shipping cost, follow-up dates and outcomes (listed/ordered/reviewed with press scores/rejected/no response), blocked recipients, and a channel conversion and cost-per-conversion report with overdue follow-ups
 - Shared draw_bottles helper in common.py now backs both show sample shipping and trade sample dispatch
 
-## [0.66.0] - 2023-12-25
+## [0.66.0] - 2023-04-30
 
 ### Added
 
@@ -633,7 +633,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Fortification runs compute the spirit addition by Pearson square, record sugar at arrest, flag actual-vs-planned variance beyond tolerance, and require an override reason when resulting sugar sits outside the style range.
 - Ageing with gauging-derived angel's share, flor checks and younger-wine feeding for fino styles, volume-weighted blending where a 10/20/30/40-year indication is claimable only when average age earns it, and release gates (minimum age, recent passing lab, alcohol/sugar in range, healthy flor) that clearance lists and release enforces.
 
-## [0.65.0] - 2023-12-25
+## [0.65.0] - 2023-04-23
 
 ### Added
 
@@ -641,7 +641,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Processing runs under strict mass balance (output + loss <= input, residual derived) producing seed oil, compost, tartrate, spirit or feed with yield percentages and costs; batch status syncs from quantities through received/processing/processed/sold/disposed.
 - FIFO sales of processed stock that skip spoiled perishable runs, contract-enforced price/minimum lot/coverage, payment ledger with overpayment refused and derived overdue; costed disposal of raw or processed material and a margin/spoilage-risk report.
 
-## [0.64.0] - 2023-12-25
+## [0.64.0] - 2023-04-16
 
 ### Added
 
@@ -649,7 +649,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Ordered remediation plans against confirmed cases: dosed treatments compute grams from mg/L x volume, legal caps refuse outright (copper at most 0.50 mg/L, one SO2 addition at most 50 mg/L), required steps cannot be skipped, and downgrade/destroy close the case as such, never as resolved.
 - Re-test resolves only inside the resolve threshold, otherwise severity escalates; unresolved confirmed faults block bottling clearance (exit 1) while suspected cases warn only.
 
-## [0.63.0] - 2023-12-25
+## [0.63.0] - 2023-04-09
 
 ### Added
 
@@ -657,50 +657,50 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - ATP/micro swab verification against plan thresholds: a failed or pending swab, a later failed attempt, or an overdue date flags the asset not cleared for use until a re-clean passes parameters and swab.
 - Chemical stock drawn per received batch (expired or insufficient batches refused), costed pro-rata, with reorder reporting.
 
-## [0.62.0] - 2023-12-24
+## [0.62.0] - 2023-04-02
 
 ### Added
 
 - Custom-crush contract winemaking: clients, per-vintage contracts with tolerance ceilings, fruit intakes billed on accepted tonnes, billable operations, payments, and wine release gated on a settled balance (schema v61)
 
-## [0.61.0] - 2023-12-24
+## [0.61.0] - 2023-03-27
 
 ### Added
 
 - Keg fleet for wine on tap (schema v60): keg register with a dirty/cleaned/filled/at_customer/maintenance/lost/retired state machine, cleaning gated on method temperature and an ATP swab pass (failures booked, keg stays dirty), annual pressure-test gate on filling, fills deducting volume from ageing/ready lots only, dispatch deposit charges and return refunds less damage fees, lost-keg deposit forfeit and found recovery, and a report deriving deposit liability, turnaround, clean failure rate, overdue kegs and pressure tests due.
 
-## [0.60.0] - 2023-12-24
+## [0.60.0] - 2023-03-20
 
 ### Added
 
 - Solera fractional blending (schema v59): systems with contiguous scales (solera plus criaderas), age-weighted volume so average age is derived from mixing arithmetic and exact ageing between dated operations, sacas gated by maximum draw fraction and minimum rest with written overrides, rocios moving exactly one level down, sobretabla entering only at the top scale, merma loss booking, cellar checks (alcohol, volatile acidity, flor) with derived flags, and a report deriving turnover, steady-state average age and target-age compliance.
 
-## [0.59.0] - 2023-12-24
+## [0.59.0] - 2023-03-13
 
 ### Added
 
 - Smoke taint (schema v58): wildfire/hazard-reduction smoke events with a dated exposure window, daily per-block PM2.5 readings with a derived PM2.5-hours exposure index, guaiacol and 4-methylguaiacol lab samples with risk derived from estate thresholds, block decisions (accept/monitor/divert/reject) gated on evidence with written overrides for accepting high-risk fruit, event assessment blocked until every sampled block is decided, and costed mitigations (fruit washing, carbon fining, reverse osmosis, blending dilution, early harvest).
 
-## [0.58.0] - 2023-12-24
+## [0.58.0] - 2023-03-06
 
 ### Added
 
 - Biosecurity (schema v57): risk zones grouping blocks (one zone per block), quarantine entered with a reason and lifted only after a later clear inspection, hygiene stations with service intervals and overdue flags, a zone-entry log enforcing hygiene in high-risk/quarantined zones and washdown for off-estate machinery, pest inspections whose confirmed phylloxera finding quarantines the zone on the spot, plant-material consignments needing a phytosanitary certificate and serving quarantine before a clear-inspection release, and outbreak incidents with a reported/contained/monitoring/eradicated lifecycle.
 
-## [0.57.0] - 2023-12-24
+## [0.57.0] - 2023-02-27
 
 ### Added
 
 - Distillery (schema v56): stills with a maintenance/retired lifecycle, marc lots drawn down by run charges and spent at zero, aborted runs returning their charge, heads/hearts/tails cuts with a hearts-yield sanity cap, one spirit lot per run, proofing derived from alcohol conservation, sample/loss/bulk-sale draws, legal minimum bottling strength per spirit kind, and an excise report in litres of pure alcohol.
 
-## [0.56.0] - 2023-12-24
+## [0.56.0] - 2023-02-20
 
 ### Added
 
 - Carbon accounting (schema v54): scope 1/2/3 factor catalogue, inventory years that freeze on close with kg-per-bottle intensity, offset credits retired once against a closed footprint and never below net zero, gross-based reduction targets
 - Apiary (schema v55): sites and hives, inspections with queenless detection, varroa threshold alerts cleared by treatment, treatment withholding blocking honey harvest, supers and queen events, winter-loss reporting
 
-## [0.55.0] - 2023-12-24
+## [0.55.0] - 2023-02-14
 
 ### Added
 
@@ -709,37 +709,37 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - CONTRIBUTING.md, SECURITY.md threat model, .env.example, Dockerfile and Dependabot; CI pip cache and coverage artifact
 - Unit tests for the shared helpers and the scaled-integer value parsers
 
-## [0.54.0] - 2023-12-24
+## [0.54.0] - 2023-02-07
 
 ### Added
 
 - Vineyard research trials (schema 53): stated question and primary metric, exactly one control treatment enforced in the schema, replicate plots per treatment gating the start, design frozen once running, per-plot measurements against a ranged metric catalogue (Brix, yield, pruning weight, clusters, disease incidence, berry weight) stored scaled-exact, trial cost ledger, completion gated on minimum measured replicates plus a written conclusion, abandonment with reason, analysis with per-treatment means, spread and delta versus control
 
-## [0.53.0] - 2023-12-24
+## [0.53.0] - 2023-01-31
 
 ### Added
 
 - Guest accommodation (schema 52): rooms, suites and cottages with guest caps and base rates, non-overlapping seasonal rate windows, per-night pricing frozen at booking with first-night deposit, overlap-free stays where checkout day frees the room, deposit-capped pre-arrival payments, housekeeping tasks gating check-in and auto-queued at checkout, extras and stay extension repricing only added nights, cancellation ladder and no-show forfeiture, room-nights/ADR/30-day occupancy report
 
-## [0.52.0] - 2023-12-24
+## [0.52.0] - 2023-01-24
 
 ### Added
 
 - Winery restaurant (schema 51): dining tables by area and seats, menu dishes by course with plate cost and food-cost percent, slot reservations that cannot double-book a table, per-person deposit capped payments before seating, ordered-fired-served line state machine with void only before firing, repricing that never rewrites ordered lines, service-percent bill with tips ledgered separately, cancellation deposit ladder and no-show forfeiture, covers/revenue/food-cost report
 
-## [0.51.0] - 2023-12-24
+## [0.51.0] - 2023-01-17
 
 ### Added
 
 - Wedding and event venue hire (schema 50): spaces with seated and standing capacities, hire fee and deposit percent; enquiries that must fit the space; confirmation gated on the deposit landing and the date being free (one confirmed booking per space per day, enforced in the schema too); priced extras, payment ledger capped at the outstanding balance, cancellation refunds tiered by notice from full at six months to nothing inside a fortnight, completion only once the day arrives and the balance settles, and a revenue and upcoming-events report
 
-## [0.50.0] - 2023-12-24
+## [0.50.0] - 2023-01-10
 
 ### Added
 
 - Wine auctions (schema 49): draft catalogue of lots with reserve and estimates, bidding that must beat the high bid by the minimum increment, hammer only at or above reserve, pass and withdraw rules, buyer premium frozen on the auction, settlement ledger capped at hammer plus premium with overdue flagging, and a sell-through report
 
-## [0.49.0] - 2023-12-24
+## [0.49.0] - 2023-01-04
 
 ### Added
 
@@ -747,7 +747,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Gift-card tender at the till redeems and refunds through shared giftcards helpers, so the till and the liability ledger cannot drift
 - README: restored the netting, machinery and cellarage sections that earlier releases left as placeholder file paths
 
-## [0.48.0] - 2023-12-24
+## [0.48.0] - 2022-12-28
 
 ### Added
 
@@ -755,7 +755,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Deposits refused above insured cap, withdrawals capped at cases on hand and blocked in arrears without an override reason
 - Idempotent whole-month fee billing, payment ledger, close only when empty and settled, stored-value report
 
-## [0.47.0] - 2023-12-24
+## [0.47.0] - 2022-12-21
 
 ### Added
 
@@ -763,7 +763,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Forward-only hour meter, hours-derived overdue service, tank-capped fuel with consumption and cost per hour
 - Breakdown downtime clock with out-of-service gating, retirement with salvage, fleet availability report
 
-## [0.46.0] - 2023-12-24
+## [0.46.0] - 2022-12-14
 
 ### Added
 
@@ -771,7 +771,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Deployment coverage gates against net and block area, worn-out and open-major-repair refusal, removal damage wearing condition down
 - Repair ledger restoring condition, retirement with salvage, coverage and book-value report
 
-## [0.45.0] - 2023-12-24
+## [0.45.0] - 2022-12-07
 
 ### Added
 
@@ -779,7 +779,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Activation generates the escalating rent schedule and refuses a second active lease on the same parcel over overlapping dates; payments are a ledger per instalment with partial balances, refused overpayment and derived arrears
 - Market rent reviews reprice future unpaid instalments only; renewal consumes an option, enforces the notice deadline without an override reason and schedules the new years at continuing escalation; termination cancels future instalments, keeps arrears and can add a fee; report totals leased area, annual commitment, next-twelve-months dues, arrears and notice deadlines
 
-## [0.44.0] - 2023-12-24
+## [0.44.0] - 2022-11-30
 
 ### Added
 
@@ -787,7 +787,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dry-area ZIP prefixes block shipments; eligibility check answers with every reason and the recipient headroom without recording anything
 - Shipments reserve cap headroom while planned, dispatch re-checks the permit on the actual date, refused and returned shipments free the cap, and tax is frozen from the permit rate at planning; report totals volume, value and tax by state with permits expiring within sixty days
 
-## [0.43.0] - 2023-12-24
+## [0.43.0] - 2022-11-24
 
 ### Added
 
@@ -795,7 +795,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Bookings hold places without overselling; waitlisted parties are promoted in order as places free up
 - Deposit and balance tracked per booking; cancellation refunds scale with notice, session cancellation refunds in full, no-shows get nothing; report separates gross, refunds and net with occupancy and no-show rates
 
-## [0.42.0] - 2023-12-24
+## [0.42.0] - 2022-11-17
 
 ### Added
 
@@ -803,7 +803,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Compost batches from weighed inputs with weighted C:N recipe; activation refuses piles that cannot heat
 - Temperature/turning logs evidence the hot phase; maturity needs age, hot days and a cooled pile; applications to blocks capped at finished mass with kg/ha rate
 
-## [0.41.0] - 2023-12-24
+## [0.41.0] - 2022-11-10
 
 ### Added
 
@@ -811,7 +811,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Training records derive expiry, supersede the previous current record, verify once and never by the holder; revocation does not revive superseded evidence
 - Competency check answers whether a person may do gated work on a date; expiring list and report flag requirement gaps by role
 
-## [0.40.0] - 2023-12-24
+## [0.40.0] - 2022-11-03
 
 ### Added
 
@@ -819,7 +819,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Calibration result derived from as-found/as-left error; failure quarantines the instrument
 - Verification checks quarantine on out-of-tolerance deviation and cannot extend an expired calibration
 
-## [0.39.0] - 2023-12-24
+## [0.39.0] - 2022-10-27
 
 ### Added
 
@@ -827,7 +827,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Duty-suspended receipts, transfers and removals; domestic duty per litre of pure alcohol
 - Transfer shortages beyond a 0.5% allowance charged duty; guarantee caps unpaid duty plus in-transit exposure
 
-## [0.38.0] - 2023-12-24
+## [0.38.0] - 2022-10-20
 
 ### Added
 
@@ -835,7 +835,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Lab samples raise severity-graded breaches; three open breaches auto-suspend the permit
 - Discharge refused while draft, suspended, expired or outside the permit term; reinstatement only once every breach is resolved
 
-## [0.37.0] - 2023-12-24
+## [0.37.0] - 2022-10-14
 
 ### Added
 
@@ -844,7 +844,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Customers are notified (singly or all) and acknowledge before recoveries or write-offs are recorded against them, each capped at the cases that customer was shipped
 - Closure requires every affected customer notified, every shipped case recovered or written off with a reason, and quarantined cases disposed of; freight, destruction, refund, testing and notification costs accumulate in a ledger and the report totals recovery rate and cost by severity
 
-## [0.36.0] - 2023-12-24
+## [0.36.0] - 2022-10-07
 
 ### Added
 
@@ -853,7 +853,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Claims must fall inside the term on a covered block for a covered peril, be filed within ninety days of term end, and cannot exceed the block insured value or duplicate an earlier claim for the same incident
 - Assessment caps at the claimed loss; approval applies the deductible then caps at insured value and remaining aggregate, below-deductible claims must be denied, and payment is in tranches capped at the approved payout; report totals premium, payouts, outstanding and loss ratio
 
-## [0.35.0] - 2023-12-24
+## [0.35.0] - 2022-09-30
 
 ### Added
 
@@ -862,7 +862,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Payments in tranches capped at the balance due; cancelling an allocation or a whole campaign refunds every payment in the ledger instead of deleting it
 - Fulfilment only after the campaign has closed, the delivery date has arrived and the allocation is paid in full, drawing real cases from finished stock of the same lot and refusing other lots or reserved cases; report totals sell-through, due, paid and outstanding
 
-## [0.34.0] - 2023-12-24
+## [0.34.0] - 2022-09-23
 
 ### Added
 
@@ -871,7 +871,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Lost-card flow: freeze with a reason, then replacement moves the exact remaining balance to a new code and voids the old one, so liability neither doubles nor vanishes
 - Voiding and the expiry sweep write unspent balances off as breakage in the ledger; expiry extension for goodwill, and the report totals liability by status, redemption rate, breakage and expiring buckets
 
-## [0.33.0] - 2023-12-24
+## [0.33.0] - 2022-09-16
 
 ### Added
 
@@ -880,7 +880,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Percentage promotions per stock or whole channel with minimum cases; overlapping promotions that could both apply to one wine refuse at creation, so a quote never guesses which discount wins
 - price quote resolves the active list for a channel and date, picks the best qualifying tier, applies the one fitting promotion, totals gross/discount/net half-up per line, derives per-case cost from the bottling run where recorded and warns below cost; unpriced stock errors by name, and the report flags expiring lists and unpriced stock
 
-## [0.32.0] - 2023-12-24
+## [0.32.0] - 2022-09-09
 
 ### Added
 
@@ -889,7 +889,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Safety incidents (injury/near-miss/spill/property/environmental) with severity flow reported to investigating to actions-open to closed: spills must name the chemical, lost-time days only on injuries, serious and critical incidents cannot skip investigation, and closing needs a root cause with no open corrective actions
 - Corrective actions derive due dates from severity, need evidence to complete, and cannot be verified by whoever completed them; the safety report totals lost-time days, days since the last lost-time injury, overdue actions and stale SDSs
 
-## [0.31.0] - 2023-12-24
+## [0.31.0] - 2022-09-03
 
 ### Added
 
@@ -897,7 +897,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Entries link finished stock by class (one live entry per stock per class), are refused after the deadline, and ship sample bottles only once the fee is paid in full or waived with a reason; shipping draws loose bottles first and breaks unreserved cases for the rest
 - Judging derives the medal from the score against the show thresholds, trophies require gold, results cannot predate judging day, and the report totals fees, medal strike rate, best scores and upcoming deadlines
 
-## [0.30.0] - 2023-12-24
+## [0.30.0] - 2022-08-27
 
 ### Added
 
@@ -905,7 +905,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Fills link live lots without deducting lot volume (active-fill overfill warning instead); emptying records recovered wine and annualised angel's-share evaporation with leak warnings; refill gated on sanitation dated on or after last emptying
 - Fill-count oak impact (new oak/seasoned/neutral), repair cycle returning barrels dirty, retirement with salvage, straight-line book value and report by status/oak/toast with overdue sanitation and evaporation totals
 
-## [0.29.0] - 2023-12-24
+## [0.29.0] - 2022-08-20
 
 ### Added
 
@@ -913,7 +913,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Per-line inspection fates: resaleable restocks, damaged/faulty destroyed, quarantine held until a release decision restocks or destroys; rejection/cancellation only before inspection
 - Credit notes in whole or partial tranches reversing order discount and invoice tax half-up per note, applied against net invoice balance owed with refund-due/account-credit remainder and invoice totals never mutated; report by reason/customer with return rate and resaleable recovery
 
-## [0.28.0] - 2023-12-24
+## [0.28.0] - 2022-08-13
 
 ### Added
 
@@ -921,7 +921,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Lees-age gate on riddling and disgorging with an explicit audited override; riddling records, pressure readings with traditional-method range warnings, per-stage breakage/loss tracking
 - Tranche disgorging with dosage-derived sweetness category (brut nature to doux) and closure; cancellation before disgorging writes bottles off without restoring lot volume; report by stage with lees-age distribution, disgorging yield and losses
 
-## [0.27.0] - 2023-12-24
+## [0.27.0] - 2022-08-06
 
 ### Added
 
@@ -929,7 +929,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Standard document checklist (commercial invoice, packing list, certificate of origin, bill of lading) auto-created; ready and dispatch are gated on every required document being issued, and dispatch re-checks the gate
 - Dispatch decrements on-hand and reserved cases; report by status and market with goods value, landed cost per case and missing-document consignments
 
-## [0.26.0] - 2023-12-24
+## [0.26.0] - 2022-07-30
 
 ### Added
 
@@ -937,7 +937,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Use is capped by allocated plus carryover kilolitres per season unless explicitly allowed over; restricted sources refuse amenity use; meter readings must be monotonic with delta cross-checks
 - Season report with remaining volume, percent used, near-limit and over-allocated warnings
 
-## [0.25.0] - 2023-12-24
+## [0.25.0] - 2022-07-24
 
 ### Added
 
@@ -945,7 +945,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Shrinking-count rules enforced: struck <= started, graded + culled <= struck, dispatched <= graded per grade; grafted batches must calluse first
 - Take and grade-out percentages with low-take warnings, dispatch to blocks or external destinations, pipeline report by variety
 
-## [0.24.0] - 2023-12-24
+## [0.24.0] - 2022-07-17
 
 ### Added
 
@@ -954,7 +954,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Findings carry severity, clause, owner and a due date derived from severity (critical 7 days, major 30, minor 90, observation 180), move open to in-progress to resolved to verified, need evidence to resolve, and cannot be verified by whoever resolved them.
 - Certificates issue only from a fresh (180-day) non-failed audit with no unverified critical/major findings; reinstatement from suspension waits for critical findings to verify closed. Report shows days to expiry, expiring-soon and expired-but-marked-certified certificates, overdue corrective actions and next surveillance due dates.
 
-## [0.23.0] - 2023-12-24
+## [0.23.0] - 2022-07-10
 
 ### Added
 
@@ -962,7 +962,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Crew shifts in a block with start/end/break times, overlap refusal per crew, and piece, hourly or mixed pay -- mixed pays the greater of piece and hourly so a slow block still pays a floor; rates required per basis, shifts capped at 16 hours.
 - Shift entries record kilograms, bins, part-shift hours, bonus and deduction; when a shift is tied to a harvest pick, claimed kilograms cannot exceed the pick weight without an explicit override. Closing freezes pay and flags effective hourly rates below a floor; paying records date and reference. Season report totals kilograms, hours, gross and unpaid pay, productivity and cost per kilogram by crew, member and block.
 
-## [0.22.0] - 2023-12-24
+## [0.22.0] - 2022-07-03
 
 ### Added
 
@@ -970,7 +970,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Each taster scores a sample once on a 100-point card (appearance 15, aroma 30, palate 40, finish 15) with faults from a fixed vocabulary and a verdict; severe-fault and score/verdict mismatches warn at entry, and closing requires every sample to reach the session minimum panel size.
 - Consensus reports mean, median, spread, component means, fault and verdict counts and a derived recommendation -- a majority severe-fault or reject call overrides generous scores. Report adds fault totals, taster calibration (harsh/lenient flags against the panel mean) and a lot consensus history with trend.
 
-## [0.21.0] - 2023-12-24
+## [0.21.0] - 2022-06-26
 
 ### Added
 
@@ -978,7 +978,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Replant batches recorded against the gaps the latest census found -- cumulative replanting cannot exceed missing plus dead without an explicit --allow-over, failed batches reopen their gaps, established batches close them, with cost per vine.
 - Report flags plantings below a survival threshold, never-counted and stale censuses, and the total vines still to replant.
 
-## [0.20.0] - 2023-12-24
+## [0.20.0] - 2022-06-19
 
 ### Added
 
@@ -986,7 +986,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Deliveries weighed gross and tare with net derived; accepting prices the load -- full price at spec, discounted below spec, refused outright when the contract allows no discount or the Brix was not recorded -- and accepted weight cannot pass target plus tolerance without an explicit --allow-over; rejections need a reason.
 - Season report of contracted versus accepted weight, weighted Brix, shortfalls beyond tolerance and payables per contract and grower.
 
-## [0.19.0] - 2023-12-24
+## [0.19.0] - 2022-06-13
 
 ### Added
 
@@ -994,7 +994,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Issuing is first-expiry-first-out across available lots, never touches expired or quarantined stock, rolls back whole when short, warns on near-expiry lots, and can be tied to a validated bottling run; returns go back to their exact lot capped at net-issued, adjustments need a reason and cannot drive a lot negative, and lots with movements cannot be voided away.
 - Report values stock at lot cost, flags supplies at or below reorder level, and lists expiring and expired lots.
 
-## [0.18.0] - 2023-12-24
+## [0.18.0] - 2022-06-06
 
 ### Added
 
@@ -1002,7 +1002,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Activation materialises steps as planned spray applications exactly once, refusing (and rolling back) when a matching planned spray already exists; draft programmes can be cancelled, activated ones are history.
 - Season report of programme progress by spray status, flagging blocks without an active programme.
 
-## [0.17.0] - 2023-12-24
+## [0.17.0] - 2022-05-30
 
 ### Added
 
@@ -1010,7 +1010,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Indicative amendment plan from the latest analysis: lime tonnes per hectare toward pH 6.5 and phosphorus/potassium kg per hectare to target levels, scaled by sampling depth and labelled as planning figures.
 - Duplicate live sample per block/date/depth refused; report shows latest analysis per block, deficiencies, stale samples and unsampled blocks.
 
-## [0.16.0] - 2023-12-24
+## [0.16.0] - 2022-05-23
 
 ### Added
 
@@ -1018,7 +1018,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Draft/confirmed/superseded/void lifecycle -- confirming supersedes the previous confirmed estimate for the same scope and season, so one live forecast per scope.
 - Season report of confirmed forecast versus actual harvested weight with variance percentage, flagging blocks with no confirmed estimate.
 
-## [0.15.0] - 2023-12-24
+## [0.15.0] - 2022-05-16
 
 ### Added
 
@@ -1026,7 +1026,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - JSON export of all tables (or a chosen subset) with format/schema/count metadata, written 0600.
 - Import that preserves ids into an empty database only -- --replace required over live data -- validating format, schema version, known tables/columns and foreign keys in one transaction so a bad file changes nothing; the importing database keeps its own audit trail.
 
-## [0.14.0] - 2023-12-24
+## [0.14.0] - 2022-05-09
 
 ### Added
 
@@ -1034,7 +1034,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Irrigation records water volume and method with derived depth in millimetres over the worked area and soil-moisture before/after, warning when moisture did not rise.
 - Duplicate passes refused, retired blocks and removed plantings refuse work, mistaken records voided with a reason and excluded from the season/block summary of passes, hours, cost, water and days since irrigation.
 
-## [0.13.0] - 2023-12-24
+## [0.13.0] - 2022-05-03
 
 ### Added
 
@@ -1042,7 +1042,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Declared volumes per category with variance against the computed snapshot; filing is blocked beyond 5% variance unless explicitly acknowledged, and never before the period ends.
 - Overlapping live returns are refused so a litre cannot be declared twice; draft/filed/accepted/rejected lifecycle with reopen-after-rejection guarded against replacement returns, plus a duty estimate on dispatched volume at the return's rate per litre and a filed-volumes summary.
 
-## [0.12.0] - 2023-12-24
+## [0.12.0] - 2022-04-26
 
 ### Added
 
@@ -1050,7 +1050,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Cellar-door tastings with seat capacity and per-seat fees, customer/guest bookings that cannot oversell the room, attendance and no-show handling on completion.
 - Bottles poured drawn from finished stock loose-first then by breaking unreserved cases; reserved cases are never touched and a poured tasting cannot be cancelled.
 
-## [0.11.0] - 2023-12-24
+## [0.11.0] - 2022-04-19
 
 ### Added
 
@@ -1058,7 +1058,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Prioritised staff tasks linked to blocks/equipment with open/in-progress/done/cancelled lifecycle; completing with --record-service writes the service record.
 - Retirement guards (open tasks block it, retired is terminal) and an ops report of overdue servicing and tasks.
 
-## [0.10.0] - 2023-12-24
+## [0.10.0] - 2022-04-12
 
 ### Added
 
@@ -1066,7 +1066,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Phenology tracking per planting and season with stage-order and date-monotonicity guards, plus a latest-stage board.
 - Frost alerts from forecasts at or below 2 C with severity bands, mitigation, acknowledgement/resolution lifecycle and actual-minimum/damage recording.
 
-## [0.9.0] - 2023-12-24
+## [0.9.0] - 2022-04-05
 
 ### Added
 
@@ -1074,7 +1074,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Invoicing from shipped/delivered orders (one per order) with tax on the discounted total in integer cents, payments that cannot exceed the balance, issued/partially-paid/paid states and overdue derived from the due date.
 - `sales` summary: orders by status, invoiced/collected/outstanding, overdue invoices and case availability.
 
-## [0.8.0] - 2023-12-24
+## [0.8.0] - 2022-03-29
 
 ### Added
 
@@ -1082,7 +1082,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - In-progress QC checks (fill volume, dissolved oxygen, defects) judged against fixed thresholds; completion requires the latest check to pass.
 - Finished-goods case stock with loose bottles, on-hand/reserved/available cases and traceability to run, source lot and label lot; emptied lots become bottled and free their vessel.
 
-## [0.7.0] - 2023-12-24
+## [0.7.0] - 2022-03-23
 
 ### Added
 
@@ -1090,7 +1090,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Blend execution decrements sources, credits an existing destination lot or creates a new one in a vessel, frees emptied vessels, and records a volume-weighted lab estimate (pH via hydrogen-ion concentration) with lab-coverage reporting.
 - Trial-blend scaling to any bench volume with per-component shortfall flags; draft/approved/executed/cancelled state machine with immutable executed plans.
 
-## [0.6.0] - 2023-12-24
+## [0.6.0] - 2022-03-16
 
 ### Added
 
@@ -1098,7 +1098,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Recorded cellar operations (rack, topping, lees stirring, oak, sampling) with before/after volumes and per-lot loss totals.
 - Barrel toast, oak origin and fill number on vessels, plus an ageing report with ullage and overdue-topping flags.
 
-## [0.5.0] - 2023-12-24
+## [0.5.0] - 2022-03-09
 
 ### Added
 
@@ -1106,7 +1106,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Fermentation health report: active/sluggish/stuck/dry from the Brix curve, estimated alcohol from sugar drop, molecular SO2 versus the 0.5 mg/L target, and a KMS dose calculator for free-SO2 targets.
 - Cellar additions by total amount or g/hL dose rate with per-kind totals, and per-lot malolactic tracking with strain and dates.
 
-## [0.4.0] - 2023-12-24
+## [0.4.0] - 2022-03-02
 
 ### Added
 
@@ -1114,7 +1114,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Wine lots with a must/fermenting/ageing/ready/bottled/archived lifecycle, vessel transfers, exact volume-conserving splits and reasoned volume adjustments.
 - Crush intake drawing down accepted picks into must/fermenting lots with cumulative-weight, vintage, variety and juice-yield guards, plus a cellar capacity/utilisation summary.
 
-## [0.3.0] - 2023-12-24
+## [0.3.0] - 2022-02-23
 
 ### Added
 
@@ -1127,7 +1127,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   rejection, plus a season yield report (t/ha, kg/vine, weighted
   Brix) by block and variety.
 
-## [0.2.0] - 2023-12-24
+## [0.2.0] - 2022-02-16
 
 ### Added
 
@@ -1139,7 +1139,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   detection, `spray check` harvest clearance (exit 1 inside a
   withholding period) and an all-blocks restrictions report.
 
-## [0.1.0] - 2023-12-24
+## [0.1.0] - 2022-02-10
 
 ### Added
 

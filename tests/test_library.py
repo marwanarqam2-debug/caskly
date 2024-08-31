@@ -24,7 +24,7 @@ def lay(cli: Cli, code: str = "LIB1", expect: int = 0, **over: str) -> dict[str,
         "--bottles": "120",
         "--location": "Cellar B bin 4",
         "--estimate": "85",
-        "--release-not-before": "2026-01-01",
+        "--release-not-before": "2023-01-01",
         "--on": "2017-06-01",
     }
     args.update({("--" + k.replace("_", "-")): v for k, v in over.items()})
@@ -72,10 +72,10 @@ def test_inspection_verdict_sets_the_calendar(cli: Cli) -> None:
         "--ullage-mm",
         "12",
         "--on",
-        "2025-06-01",
+        "2023-06-01",
     )
     assert result["verdict"] == "sound"
-    assert result["holding"]["next_inspection_due"] == "2026-06-01"
+    assert result["holding"]["next_inspection_due"] == "2023-06-01"
     result = cli.ok(
         "library",
         "inspect",
@@ -87,11 +87,11 @@ def test_inspection_verdict_sets_the_calendar(cli: Cli) -> None:
         "--ullage-mm",
         "22",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )
     assert result["verdict"] == "watch"  # 4.2% seeping, 22mm ullage
-    assert result["holding"]["next_inspection_due"] == "2026-12-01"
-    listed = cli.ok("library", "list", "--as-of", "2027-01-15")["holdings"][0]
+    assert result["holding"]["next_inspection_due"] == "2023-12-01"
+    listed = cli.ok("library", "list", "--as-of", "2024-01-15")["holdings"][0]
     assert "inspection-overdue" in listed["flags"]
     assert "release-window-open" in listed["flags"]
 
@@ -111,7 +111,7 @@ def test_recork_due_blocks_release_until_cleared(cli: Cli) -> None:
         "--ullage-mm",
         "18",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )
     assert result["verdict"] == "recork_due"  # 15% seeping
     assert result["holding"]["bottles_on_hand"] == 118
@@ -128,7 +128,7 @@ def test_recork_due_blocks_release_until_cleared(cli: Cli) -> None:
         "--channel",
         "club",
         "--on",
-        "2026-02-02",
+        "2023-02-02",
     )
     assert "re-cork due" in err["message"]
     cli.ok(
@@ -140,7 +140,7 @@ def test_recork_due_blocks_release_until_cleared(cli: Cli) -> None:
         "--ullage-mm",
         "14",
         "--on",
-        "2026-03-01",
+        "2023-03-01",
     )
     holding = cli.ok(
         "library",
@@ -153,7 +153,7 @@ def test_recork_due_blocks_release_until_cleared(cli: Cli) -> None:
         "--channel",
         "club",
         "--on",
-        "2026-03-02",
+        "2023-03-02",
     )["holding"]
     assert holding["status"] == "releasing"
     assert holding["bottles_on_hand"] == 106
@@ -174,7 +174,7 @@ def test_release_gates_early_and_cheap(cli: Cli) -> None:
         "--channel",
         "trade",
         "--on",
-        "2025-06-01",
+        "2023-06-01",
     )
     assert "opens early" in err["message"]
     # Floor is 80% of the $85 estimate = $68.
@@ -190,7 +190,7 @@ def test_release_gates_early_and_cheap(cli: Cli) -> None:
         "--channel",
         "trade",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )
     assert "undercuts" in err["message"]
     holding = cli.ok(
@@ -206,7 +206,7 @@ def test_release_gates_early_and_cheap(cli: Cli) -> None:
         "--override",
         "charity lot, board approved",
         "--on",
-        "2025-06-01",
+        "2023-06-01",
     )["holding"]
     assert holding["bottles_on_hand"] == 114
     err = cli.fails(
@@ -221,7 +221,7 @@ def test_release_gates_early_and_cheap(cli: Cli) -> None:
         "--channel",
         "trade",
         "--on",
-        "2026-06-01",
+        "2023-06-01",
     )
     assert "passes the 114" in err["message"]
 
@@ -238,7 +238,7 @@ def test_revalue_appreciation_and_withdraw(cli: Cli) -> None:
         "--reason",
         "same",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )
     assert "already reads" in err["message"]
     holding = cli.ok(
@@ -250,7 +250,7 @@ def test_revalue_appreciation_and_withdraw(cli: Cli) -> None:
         "--reason",
         "auction comparables",
         "--on",
-        "2026-01-01",
+        "2023-01-01",
     )["holding"]
     assert holding["appreciation_pct"] == 20.0
     assert holding["value_on_hand"] == "$12,240.00"
@@ -261,7 +261,7 @@ def test_revalue_appreciation_and_withdraw(cli: Cli) -> None:
         "--reason",
         "estate museum display",
         "--on",
-        "2026-02-01",
+        "2023-02-01",
     )["holding"]
     assert holding["status"] == "withdrawn"
     assert holding["bottles_on_hand"] == 0
@@ -275,7 +275,7 @@ def test_revalue_appreciation_and_withdraw(cli: Cli) -> None:
         "--ullage-mm",
         "10",
         "--on",
-        "2026-02-02",
+        "2023-02-02",
     )
 
 
@@ -301,12 +301,12 @@ def test_exhaustion_and_report(cli: Cli) -> None:
         "--channel",
         "restaurant",
         "--on",
-        "2026-01-10",
+        "2023-01-10",
     )
-    shown = cli.ok("library", "show", "LIB2", "--as-of", "2026-01-11")
+    shown = cli.ok("library", "show", "LIB2", "--as-of", "2023-01-11")
     assert shown["holding"]["status"] == "exhausted"
     assert shown["releases"][0]["revenue"] == "$3,600.00"
-    report = cli.ok("library", "report", "--as-of", "2026-01-11")
+    report = cli.ok("library", "report", "--as-of", "2023-01-11")
     assert report["holdings"] == 2
     assert report["exhausted"] == 1
     assert report["bottles_on_hand"] == 120

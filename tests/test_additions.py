@@ -32,7 +32,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--name",
         "North Chardonnay",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "white",
         "--variety",
@@ -44,7 +44,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--vessel",
         "T1",
         "--started-on",
-        "2026-09-20",
+        "2023-09-20",
     )
     return c
 
@@ -91,7 +91,7 @@ def plan(cli: Cli, code: str = "ADD1", **over: str) -> dict[str, Any]:
         "--agent": "BENT1",
         "--purpose": "protein_stability",
         "--dose-g-hl": "40",
-        "--on": "2026-11-01",
+        "--on": "2023-11-01",
     }
     flags.update(over)
     argv = ["additions", "plan", code]
@@ -105,7 +105,7 @@ def apply(cli: Cli, code: str = "ADD1", **over: str) -> dict[str, Any]:
     flags = {
         "--preparation-note": "hydrated 1:10 in water, rested 12h",
         "--settling-days": "7",
-        "--on": "2026-11-02",
+        "--on": "2023-11-02",
     }
     flags.update(over)
     argv = ["additions", "apply", code]
@@ -341,7 +341,7 @@ def trial(cli: Cli, code: str = "TR1", **over: str) -> dict[str, Any]:
         "--lot": "L26-CHA",
         "--agent": "BENT1",
         "--purpose": "protein_stability",
-        "--on": "2026-10-20",
+        "--on": "2023-10-20",
     }
     flags.update(over)
     argv = ["additions", "trial", "open", code]
@@ -362,7 +362,7 @@ def dose(cli: Cli, code: str, dose_g_hl: str, score: str) -> dict[str, Any]:
         "--score",
         score,
         "--on",
-        "2026-10-22",
+        "2023-10-22",
     )["trial"]
 
 
@@ -376,7 +376,7 @@ def test_bench_ladder_recommends_lowest_dose_on_target(cli: Cli) -> None:
     view = dose(cli, "TR1", "60", "5")
     assert view["recommended_dose_g_hl"] == "40"
     assert [d["meets_target"] for d in view["doses"]] == [False, True, True]
-    concluded = cli.ok("additions", "trial", "conclude", "TR1", "--on", "2026-10-25")[
+    concluded = cli.ok("additions", "trial", "conclude", "TR1", "--on", "2023-10-25")[
         "trial"
     ]
     assert concluded["status"] == "concluded"
@@ -398,7 +398,7 @@ def test_bench_ladder_refuses_duplicate_rung(cli: Cli) -> None:
         "--score",
         "4",
         "--on",
-        "2026-10-22",
+        "2023-10-22",
     )
     assert "two rungs at the same height" in str(err)
 
@@ -471,7 +471,7 @@ def test_bench_abandon_and_closed_trial_refusals(cli: Cli) -> None:
         "--reason",
         "lot blended",
         "--on",
-        "2026-10-23",
+        "2023-10-23",
     )["trial"]
     assert abandoned["status"] == "abandoned"
     err = cli.fails(
@@ -551,7 +551,7 @@ def test_plan_must_follow_concluded_bench(cli: Cli) -> None:
     trial(cli)
     dose(cli, "TR1", "20", "2")
     dose(cli, "TR1", "40", "4")
-    cli.ok("additions", "trial", "conclude", "TR1", "--on", "2026-10-25")
+    cli.ok("additions", "trial", "conclude", "TR1", "--on", "2023-10-25")
     err = cli.fails(
         2,
         "additions",
@@ -639,7 +639,7 @@ def test_apply_powder_fining_needs_preparation_and_settling(
     view = apply(cli)
     assert view["status"] == "applied"
     assert view["actual_grams"] == "800"
-    assert view["earliest_rack_on"] == "2026-11-09"
+    assert view["earliest_rack_on"] == "2023-11-09"
     assert view["variance_flag"] is False
     assert view["actual_cost"] == "$3.20"
     assert view["cost_source"] == "derived"
@@ -667,7 +667,7 @@ def test_apply_before_planned_refused(cli: Cli) -> None:
         "--settling-days",
         "7",
         "--on",
-        "2026-10-31",
+        "2023-10-31",
     )
     assert "before it was planned" in str(err)
 
@@ -676,9 +676,9 @@ def test_rack_early_needs_override(cli: Cli) -> None:
     agent(cli)
     plan(cli)
     apply(cli)
-    err = cli.fails(2, "additions", "rack", "ADD1", "--on", "2026-11-05")
-    assert "earliest rack-off is 2026-11-09" in str(err)
-    racked = cli.ok("additions", "rack", "ADD1", "--on", "2026-11-10")["addition"]
+    err = cli.fails(2, "additions", "rack", "ADD1", "--on", "2023-11-05")
+    assert "earliest rack-off is 2023-11-09" in str(err)
+    racked = cli.ok("additions", "rack", "ADD1", "--on", "2023-11-10")["addition"]
     assert racked["status"] == "racked"
     assert racked["override_reason"] in (None, "")
     err = cli.fails(1, "additions", "rack", "ADD1")
@@ -708,14 +708,14 @@ def test_lot_state_labelling_and_spend(cli: Cli) -> None:
     assert state["additions_state"] == "planned"
     assert state["labelling_required"] is False
     apply(cli)
-    state = cli.ok("additions", "lot", "--lot", "L26-CHA", "--as-of", "2026-11-20")
+    state = cli.ok("additions", "lot", "--lot", "L26-CHA", "--as-of", "2023-11-20")
     assert state["additions_state"] == "settling"
     assert state["labelling_allergens"] == ["egg"]
     assert state["labelling_required"] is True
     assert len(state["overdue_rack_offs"]) == 1
     # 5 g/hL on 2000 L = 100 g at $30/kg = $3.00
     assert state["spend"] == "$3.00"
-    cli.ok("additions", "rack", "ADD1", "--on", "2026-11-21")
+    cli.ok("additions", "rack", "ADD1", "--on", "2023-11-21")
     state = cli.ok("additions", "lot", "--lot", "L26-CHA")
     assert state["additions_state"] == "racked"
     assert state["labelling_allergens"] == ["egg"]
@@ -726,7 +726,7 @@ def test_report_and_kinds(cli: Cli) -> None:
     egg_white(cli)
     plan(cli)
     apply(cli)
-    report = cli.ok("additions", "report", "--as-of", "2026-11-20")
+    report = cli.ok("additions", "report", "--as-of", "2023-11-20")
     assert report["additions_applied"] == 1
     assert report["additions_planned"] == 0
     assert len(report["overdue_rack_offs"]) == 1

@@ -22,7 +22,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--name",
         "Riesling",
         "--vintage",
-        "2026",
+        "2023",
         "--style",
         "white",
         "--vessel",
@@ -30,7 +30,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "--volume-l",
         "4000",
         "--started-on",
-        "2026-09-20",
+        "2023-09-20",
     )
     return c
 
@@ -77,7 +77,7 @@ def test_plan_approve_add_verify(cli: Cli) -> None:
     # Cannot add before approval.
     cli.fails(1, "enrichment", "add", "E1", "--actual-kg", "136")
     cli.ok("enrichment", "approve", "E1")
-    out = cli.ok("enrichment", "add", "E1", "--actual-kg", "136", "--on", "2026-09-21")
+    out = cli.ok("enrichment", "add", "E1", "--actual-kg", "136", "--on", "2023-09-21")
     assert out["plan"]["achieved_lift_pct"] == "2"
     out = cli.ok("enrichment", "verify", "E1", "--measured-pct", "11.4")
     assert out["plan"]["status"] == "verified"

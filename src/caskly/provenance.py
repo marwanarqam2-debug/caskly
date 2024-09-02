@@ -458,8 +458,8 @@ def resolve_dispute(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             # they are superseded by pass checks from the resolver,
             # keeping the original findings visible in history.
             latest = _latest_checks(_checks(store, int(row["id"])))
-            for kind, check in latest.items():
-                if check["result"] in ("suspect", "fail"):
+            for kind, check_info in latest.items():
+                if check_info["result"] in ("suspect", "fail"):
                     insert_row(
                         store,
                         "provenance_checks",

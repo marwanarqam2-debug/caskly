@@ -224,7 +224,7 @@ def set_recipient_status(
     reason = require_text(args.reason, "reason") if status == "blocked" else ""
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE sample_recipients SET status = ?, block_reason = ?" " WHERE id = ?",
+            "UPDATE sample_recipients SET status = ?, block_reason = ? WHERE id = ?",
             (status, reason, int(row["id"])),
         )
         _audit(
@@ -377,7 +377,7 @@ def close_request(
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE sample_requests SET status = ?, close_reason = ?" " WHERE id = ?",
+            "UPDATE sample_requests SET status = ?, close_reason = ? WHERE id = ?",
             (status, reason, int(row["id"])),
         )
         _audit(

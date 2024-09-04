@@ -318,8 +318,7 @@ def account_withdraw(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             raise ValidationError("withdrawal date is before the deposit date")
         remaining = int(deposit["cases_on_hand"]) - cases
         store.conn.execute(
-            "UPDATE cellarage_deposits SET cases_on_hand = ?, status = ?"
-            " WHERE id = ?",
+            "UPDATE cellarage_deposits SET cases_on_hand = ?, status = ? WHERE id = ?",
             (remaining, "empty" if remaining == 0 else "stored", deposit["id"]),
         )
         store.conn.execute(

@@ -445,7 +445,7 @@ def _pay(store: Store, args: argparse.Namespace, kind: str) -> dict[str, Any]:
         if kind == "payment":
             if stay["status"] not in ("booked", "checked_in"):
                 raise TransitionError(
-                    f"stay {stay['code']} is {stay['status']}; it" " takes no payments"
+                    f"stay {stay['code']} is {stay['status']}; it takes no payments"
                 )
             if stay["status"] == "booked":
                 cap = int(view["deposit_due_cents"]) - int(view["paid_cents"])
@@ -502,8 +502,7 @@ def check_in(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         stay = get_stay(store, args.code)
         if stay["status"] != "booked":
             raise TransitionError(
-                f"stay {stay['code']} is {stay['status']}; only a"
-                " booked stay checks in"
+                f"stay {stay['code']} is {stay['status']}; only a booked stay checks in"
             )
         if on < date.fromisoformat(str(stay["check_in"])) or on >= date.fromisoformat(
             str(stay["check_out"])
@@ -575,7 +574,7 @@ def extend(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         stay = get_stay(store, args.code)
         if stay["status"] not in ("booked", "checked_in"):
             raise TransitionError(
-                f"stay {stay['code']} is {stay['status']}; it cannot" " be extended"
+                f"stay {stay['code']} is {stay['status']}; it cannot be extended"
             )
         old_out = date.fromisoformat(str(stay["check_out"]))
         added = (new_out - old_out).days
@@ -661,8 +660,7 @@ def cancel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         stay = get_stay(store, args.code)
         if stay["status"] != "booked":
             raise TransitionError(
-                f"stay {stay['code']} is {stay['status']}; only a"
-                " booked stay cancels"
+                f"stay {stay['code']} is {stay['status']}; only a booked stay cancels"
             )
         check_in_on = date.fromisoformat(str(stay["check_in"]))
         if on > check_in_on:
@@ -759,8 +757,7 @@ def task_done(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         if task["status"] != "pending":
             raise TransitionError(f"task {args.task} is already done")
         store.conn.execute(
-            "UPDATE housekeeping_tasks SET status = 'done',"
-            " done_on = ? WHERE id = ?",
+            "UPDATE housekeeping_tasks SET status = 'done', done_on = ? WHERE id = ?",
             (on.isoformat(), task["id"]),
         )
         store.audit(
@@ -901,7 +898,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         "forfeited_total": format_money(
             int(
                 store.scalar(
-                    "SELECT COALESCE(SUM(forfeited_cents), 0)" " FROM guest_stays"
+                    "SELECT COALESCE(SUM(forfeited_cents), 0) FROM guest_stays"
                 )
                 or 0
             )

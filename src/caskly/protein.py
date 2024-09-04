@@ -392,7 +392,7 @@ def _validate_test_evidence(
         return before, after, temp, hours, None, delta_verdict(after - before)
     if before is not None or after is not None:
         raise ValidationError(
-            "a TCA test is judged by precipitate, not by" " --before-ntu/--after-ntu"
+            "a TCA test is judged by precipitate, not by --before-ntu/--after-ntu"
         )
     if temp is not None or hours is not None:
         raise ValidationError(
@@ -471,7 +471,7 @@ def void_test(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE protein_tests SET status = 'void'," " void_reason = ? WHERE id = ?",
+            "UPDATE protein_tests SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -607,8 +607,7 @@ def void_trial(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE bentonite_trials SET status = 'void',"
-            " void_reason = ? WHERE id = ?",
+            "UPDATE bentonite_trials SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -676,7 +675,7 @@ def plan_treatment(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if trial["status"] == "void":
             raise TransitionError(
-                f"trial {trial['code']} is void; it cannot size a" " treatment"
+                f"trial {trial['code']} is void; it cannot size a treatment"
             )
         trial_id = int(trial["id"])
     override = optional_text(args.override_reason, max_len=500)
@@ -939,7 +938,7 @@ def _lot_summary(store: Store, lot: sqlite3.Row) -> dict[str, Any]:
 def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     as_of = parse_date(args.as_of, "as-of") if args.as_of else date.today()
     lots = store.all(
-        "SELECT * FROM wine_lots WHERE status IN ('ageing', 'ready')" " ORDER BY code"
+        "SELECT * FROM wine_lots WHERE status IN ('ageing', 'ready') ORDER BY code"
     )
     summaries = [_lot_summary(store, lot) for lot in lots]
     by_state = {state: 0 for state in STABILITY_STATES}

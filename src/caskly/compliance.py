@@ -121,7 +121,7 @@ def get_return(store: Store, ref: str) -> sqlite3.Row:
 
 def _lines(store: Store, return_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM compliance_lines WHERE return_id = ?" " ORDER BY category",
+        "SELECT * FROM compliance_lines WHERE return_id = ? ORDER BY category",
         (return_id,),
     )
 
@@ -229,8 +229,7 @@ def compute_return(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     ret = get_return(store, args.code)
     if ret["status"] != "draft":
         raise TransitionError(
-            f"return {ret['code']} is {ret['status']}; only a draft"
-            " can be (re)computed"
+            f"return {ret['code']} is {ret['status']}; only a draft can be (re)computed"
         )
     period = (ret["period_start"], ret["period_end"])
     with store.write(args.actor):
@@ -308,12 +307,12 @@ def file_return(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     ret = get_return(store, args.code)
     if ret["status"] != "draft":
         raise TransitionError(
-            f"return {ret['code']} is {ret['status']}; only a draft" " can be filed"
+            f"return {ret['code']} is {ret['status']}; only a draft can be filed"
         )
     filed_on = parse_date(args.on, "on").isoformat() if args.on else None
     if filed_on is not None and filed_on < ret["period_end"]:
         raise ValidationError(
-            "a return cannot be filed before its period ends" f" ({ret['period_end']})"
+            f"a return cannot be filed before its period ends ({ret['period_end']})"
         )
     lines = _lines(store, int(ret["id"]))
     if not lines:
@@ -364,7 +363,7 @@ def decide_return(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     }
     if target not in allowed or ret["status"] not in allowed[target]:
         raise TransitionError(
-            f"return {ret['code']} is {ret['status']}; it cannot" f" become {target}"
+            f"return {ret['code']} is {ret['status']}; it cannot become {target}"
         )
     with store.write(args.actor):
         if target == "draft":

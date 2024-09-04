@@ -696,8 +696,7 @@ def _check_reading_anchor(reading: sqlite3.Row, lot: sqlite3.Row, role: str) -> 
         )
     if reading["status"] == "void":
         raise TransitionError(
-            f"{role} reading {reading['code']} is void; it cannot"
-            " anchor phenolics work"
+            f"{role} reading {reading['code']} is void; it cannot anchor phenolics work"
         )
 
 
@@ -906,7 +905,7 @@ def plan_treatment(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     direction, purposes, allergen_note = AGENT_INFO[agent]
     if purpose not in purposes:
         raise ValidationError(
-            f"{agent} cannot serve {purpose}; it serves:" f" {', '.join(purposes)}"
+            f"{agent} cannot serve {purpose}; it serves: {', '.join(purposes)}"
         )
     volume_ml = int(lot["volume_ml"])
     if volume_ml <= 0:

@@ -112,16 +112,14 @@ def get_bottle(store: Store, ref: str) -> sqlite3.Row:
 
 def _events(store: Store, bottle_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM provenance_events WHERE bottle_id = ?"
-        " ORDER BY occurred_on, id",
+        "SELECT * FROM provenance_events WHERE bottle_id = ? ORDER BY occurred_on, id",
         (bottle_id,),
     )
 
 
 def _checks(store: Store, bottle_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM provenance_checks WHERE bottle_id = ?"
-        " ORDER BY checked_on, id",
+        "SELECT * FROM provenance_checks WHERE bottle_id = ? ORDER BY checked_on, id",
         (bottle_id,),
     )
 
@@ -320,8 +318,7 @@ def transfer_bottle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
         if row["status"] == "cellared":
             store.conn.execute(
-                "UPDATE provenance_bottles SET status = 'in_circulation'"
-                " WHERE id = ?",
+                "UPDATE provenance_bottles SET status = 'in_circulation' WHERE id = ?",
                 (int(row["id"]),),
             )
         _audit(

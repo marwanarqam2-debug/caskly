@@ -325,7 +325,7 @@ def _validate_test_evidence(
         return before, after, temp, hours, None, verdict
     if before is not None or after is not None:
         raise ValidationError(
-            f"a {method} is judged by crystals, not by" " --before-us/--after-us"
+            f"a {method} is judged by crystals, not by --before-us/--after-us"
         )
     if crystals is None:
         raise ValidationError(f"a {method} needs --crystals or --no-crystals")
@@ -421,8 +421,7 @@ def void_test(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE tartrate_tests SET status = 'void',"
-            " void_reason = ? WHERE id = ?",
+            "UPDATE tartrate_tests SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -765,7 +764,7 @@ def _lot_summary(store: Store, lot: sqlite3.Row) -> dict[str, Any]:
 def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     as_of = parse_date(args.as_of, "as-of") if args.as_of else date.today()
     lots = store.all(
-        "SELECT * FROM wine_lots WHERE status IN ('ageing', 'ready')" " ORDER BY code"
+        "SELECT * FROM wine_lots WHERE status IN ('ageing', 'ready') ORDER BY code"
     )
     summaries = [_lot_summary(store, lot) for lot in lots]
     by_state = {state: 0 for state in STABILITY_STATES}

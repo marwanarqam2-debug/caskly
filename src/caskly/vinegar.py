@@ -147,7 +147,7 @@ def acetator_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
 def culture_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
     data = row_dict(row) or {}
     usage = store.one(
-        "SELECT COUNT(*) AS batches FROM vinegar_batches" " WHERE culture_id = ?",
+        "SELECT COUNT(*) AS batches FROM vinegar_batches WHERE culture_id = ?",
         (int(row["id"]),),
     )
     data["batches_inoculated"] = int(usage["batches"]) if usage is not None else 0
@@ -160,7 +160,7 @@ def culture_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
 
 def _readings(store: Store, batch_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM vinegar_readings WHERE batch_id = ?" " ORDER BY read_on, id",
+        "SELECT * FROM vinegar_readings WHERE batch_id = ? ORDER BY read_on, id",
         (batch_id,),
     )
 
@@ -201,7 +201,7 @@ def batch_state(
     if row["ageing_started_on"]:
         ageing_days = max((end - parse_date(str(row["ageing_started_on"]))).days, 0)
     infusions = store.all(
-        "SELECT * FROM vinegar_infusions WHERE batch_id = ?" " ORDER BY infused_on, id",
+        "SELECT * FROM vinegar_infusions WHERE batch_id = ? ORDER BY infused_on, id",
         (int(row["id"]),),
     )
     return {
@@ -326,8 +326,7 @@ def retire_acetator(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE acetators SET status = 'retired',"
-            " retire_reason = ? WHERE id = ?",
+            "UPDATE acetators SET status = 'retired', retire_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -396,7 +395,7 @@ def culture_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE vinegar_cultures SET status = ?," " status_reason = ? WHERE id = ?",
+            "UPDATE vinegar_cultures SET status = ?, status_reason = ? WHERE id = ?",
             (status, reason, int(row["id"])),
         )
         _audit(
@@ -444,7 +443,7 @@ def start_batch(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     lot = get_lot(store, args.lot)
     if lot["status"] in ("bottled", "archived"):
         raise TransitionError(
-            f"lot {lot['code']} is {lot['status']}; it cannot be" " acetified"
+            f"lot {lot['code']} is {lot['status']}; it cannot be acetified"
         )
     volume_ml = (
         None
@@ -527,7 +526,7 @@ def start_batch(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 exc, f"vinegar batch {code} already exists"
             ) from exc
         store.conn.execute(
-            "UPDATE vinegar_cultures SET generation = generation + 1" " WHERE id = ?",
+            "UPDATE vinegar_cultures SET generation = generation + 1 WHERE id = ?",
             (int(culture["id"]),),
         )
         _audit(
@@ -550,8 +549,7 @@ def read_acidity(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_batch(store, args.code)
     if row["status"] not in ("acetifying", "ageing"):
         raise TransitionError(
-            f"batch {row['code']} is {row['status']}; readings"
-            " belong to live batches"
+            f"batch {row['code']} is {row['status']}; readings belong to live batches"
         )
     acidity = centi_field(args.acidity, "acidity", maximum=2000)
     if acidity is None:
@@ -604,8 +602,7 @@ def read_acidity(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"batch {row['code']} already has a reading on"
-                f" {read_on.isoformat()}",
+                f"batch {row['code']} already has a reading on {read_on.isoformat()}",
             ) from exc
         _audit(
             store,
@@ -784,8 +781,7 @@ def discard(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_batch(store, args.code)
     if row["status"] in ("bottled", "discarded"):
         raise TransitionError(
-            f"batch {row['code']} is {row['status']}; it cannot be"
-            " discarded as a batch"
+            f"batch {row['code']} is {row['status']}; it cannot be discarded as a batch"
         )
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
@@ -858,7 +854,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         "acetators": [
             acetator_view(store, row)
             for row in store.all(
-                "SELECT * FROM acetators WHERE status = 'active'" " ORDER BY kind, code"
+                "SELECT * FROM acetators WHERE status = 'active' ORDER BY kind, code"
             )
         ],
         "cultures": [

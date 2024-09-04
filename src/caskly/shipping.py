@@ -371,7 +371,7 @@ def _permit_transition(
         permit = get_permit(store, args.code)
         if permit["status"] not in from_statuses:
             raise TransitionError(
-                f"permit {permit['code']} is {permit['status']};" f" cannot {action} it"
+                f"permit {permit['code']} is {permit['status']}; cannot {action} it"
             )
         store.conn.execute(
             "UPDATE ship_permits SET status = ? WHERE id = ?",
@@ -467,7 +467,7 @@ def permit_renew(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         else:
             store.conn.execute(
-                "UPDATE ship_permits SET expires_on = ?, fee_cents = ?" " WHERE id = ?",
+                "UPDATE ship_permits SET expires_on = ?, fee_cents = ? WHERE id = ?",
                 (expires.isoformat(), fee, permit["id"]),
             )
         _audit(
@@ -755,8 +755,7 @@ def _shipment_close(
             dispatched = shipment["dispatched_on"] or shipment["ship_on"]
             if on.isoformat() < dispatched:
                 raise ValidationError(
-                    f"delivery date {on.isoformat()} is before dispatch"
-                    f" {dispatched}"
+                    f"delivery date {on.isoformat()} is before dispatch {dispatched}"
                 )
             store.conn.execute(
                 "UPDATE shipments SET status = 'delivered', delivered_on = ?"

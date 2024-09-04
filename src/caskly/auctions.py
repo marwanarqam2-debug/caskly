@@ -386,8 +386,7 @@ def lot_withdraw(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
         if bids:
             raise TransitionError(
-                f"lot {args.lot} has {bids} bid(s); a lot under bid"
-                " cannot be withdrawn"
+                f"lot {args.lot} has {bids} bid(s); a lot under bid cannot be withdrawn"
             )
         store.conn.execute(
             "UPDATE auction_lots SET status = 'withdrawn' WHERE id = ?",
@@ -466,7 +465,7 @@ def lot_hammer(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         lot = _get_lot(store, auction, args.lot)
         if lot["status"] != "open":
             raise TransitionError(
-                f"lot {args.lot} is {lot['status']}; only a lot under" " bid can hammer"
+                f"lot {args.lot} is {lot['status']}; only a lot under bid can hammer"
             )
         high = _high_bid(store, int(lot["id"]))
         if high is None:  # pragma: no cover - open implies a bid
@@ -732,7 +731,7 @@ def auction_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         _premium_cents(row, int(lot["hammer_cents"]))
         for row in rows
         for lot in store.all(
-            "SELECT * FROM auction_lots WHERE auction_id = ?" " AND status = 'sold'",
+            "SELECT * FROM auction_lots WHERE auction_id = ? AND status = 'sold'",
             (row["id"],),
         )
     )

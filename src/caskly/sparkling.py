@@ -127,8 +127,7 @@ def _losses(store: Store, batch_id: int) -> list[sqlite3.Row]:
 def _loss_total(store: Store, batch_id: int) -> int:
     return int(
         store.scalar(
-            "SELECT COALESCE(SUM(bottles), 0) FROM sparkling_losses"
-            " WHERE batch_id = ?",
+            "SELECT COALESCE(SUM(bottles), 0) FROM sparkling_losses WHERE batch_id = ?",
             (batch_id,),
         )
         or 0
@@ -153,7 +152,7 @@ def _riddling(store: Store, batch_id: int) -> list[sqlite3.Row]:
 
 def _pressure(store: Store, batch_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM sparkling_pressure WHERE batch_id = ?" " ORDER BY read_on, id",
+        "SELECT * FROM sparkling_pressure WHERE batch_id = ? ORDER BY read_on, id",
         (batch_id,),
     )
 

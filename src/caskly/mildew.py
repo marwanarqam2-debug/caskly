@@ -575,8 +575,7 @@ def assess(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             if _RANK[status] <= _RANK[str(row["status"])]:
                 continue
             store.conn.execute(
-                "UPDATE mildew_events SET status = ?, symptoms_due_on = ?"
-                " WHERE id = ?",
+                "UPDATE mildew_events SET status = ?, symptoms_due_on = ? WHERE id = ?",
                 (
                     status,
                     crossing.isoformat() if crossing is not None else None,

@@ -636,8 +636,7 @@ def _target_value(kind: str, args: argparse.Namespace) -> int:
         field = PASS_SPECS[other]["target_field"]
         if getattr(args, field) is not None:
             raise ValidationError(
-                f"--{field.replace('_', '-')} belongs to {other},"
-                f" not {kind}; drop it"
+                f"--{field.replace('_', '-')} belongs to {other}, not {kind}; drop it"
             )
     return parse_scaled(
         raw,
@@ -664,8 +663,7 @@ def plan_pass(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     method = require_choice(args.method, "method", PASS_METHODS)
     if method not in spec["methods"]:
         raise ValidationError(
-            f"{kind} is {'/'.join(spec['methods'])} work;"
-            f" a {method} pass cannot do it"
+            f"{kind} is {'/'.join(spec['methods'])} work; a {method} pass cannot do it"
         )
     side = ""
     if kind == "leaf_removal":
@@ -723,8 +721,7 @@ def plan_pass(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         assessed_on = parse_date(str(basis["assessed_on"]))
         if assessed_on > planned_on:
             raise ValidationError(
-                "basis assessment postdates the planned pass;"
-                " measure first, then plan"
+                "basis assessment postdates the planned pass; measure first, then plan"
             )
         if planned_on - assessed_on > timedelta(days=BASIS_MAX_AGE_DAYS):
             raise ValidationError(

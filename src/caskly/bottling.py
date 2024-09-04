@@ -331,12 +331,12 @@ def complete_run(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 "in-progress run can complete"
             )
         latest_qc = store.one(
-            "SELECT * FROM bottling_qc WHERE run_id = ? ORDER BY id DESC" " LIMIT 1",
+            "SELECT * FROM bottling_qc WHERE run_id = ? ORDER BY id DESC LIMIT 1",
             (run["id"],),
         )
         if latest_qc is None:
             raise TransitionError(
-                f"run {run['code']} has no QC check; record one before " "completing"
+                f"run {run['code']} has no QC check; record one before completing"
             )
         if not latest_qc["passed"]:
             raise TransitionError(

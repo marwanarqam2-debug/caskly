@@ -123,8 +123,7 @@ def get_spec(store: Store, ref: str) -> sqlite3.Row:
 
 def _components(store: Store, spec_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM packaging_components WHERE spec_id = ?"
-        " ORDER BY component, id",
+        "SELECT * FROM packaging_components WHERE spec_id = ? ORDER BY component, id",
         (spec_id,),
     )
 
@@ -242,7 +241,7 @@ def set_spec_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     allowed = {"draft": ("active", "retired"), "active": ("retired",)}
     if target not in allowed.get(str(spec["status"]), ()):
         raise TransitionError(
-            f"spec {spec['code']} is {spec['status']}; it cannot" f" become {target}"
+            f"spec {spec['code']} is {spec['status']}; it cannot become {target}"
         )
     if target == "active":
         components = _components(store, int(spec["id"]))
@@ -596,7 +595,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     declarations = store.all("SELECT * FROM packaging_declarations")
     units = sum(int(d["units"]) for d in declarations)
     total_mg_row = store.one(
-        "SELECT COALESCE(SUM(weight_mg), 0) AS mg" " FROM packaging_declaration_lines"
+        "SELECT COALESCE(SUM(weight_mg), 0) AS mg FROM packaging_declaration_lines"
     )
     total_mg = int(total_mg_row["mg"]) if total_mg_row else 0
     missing: list[str] = []

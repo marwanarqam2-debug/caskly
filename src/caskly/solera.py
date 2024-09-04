@@ -316,7 +316,7 @@ def _status_change(
         }[target]
         if current not in allowed:
             raise TransitionError(
-                f"solera {system['code']} is {current};" f" it cannot become {target}"
+                f"solera {system['code']} is {current}; it cannot become {target}"
             )
         if target == "retired":
             total = sum(
@@ -599,8 +599,7 @@ def sobretabla(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         headroom = int(top["capacity_ml"]) - volume
         if volume_ml > headroom:
             raise InsufficientError(
-                f"top scale (level {top['level']}) has"
-                f" {litres(headroom)} L of headroom"
+                f"top scale (level {top['level']}) has {litres(headroom)} L of headroom"
             )
         incoming_weighted = volume_ml * age_years_x10 * 365 // 10
         _set_scale(
@@ -785,7 +784,7 @@ def check_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 def movement_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     system = get_system(store, args.system)
     rows = store.all(
-        "SELECT * FROM solera_movements WHERE system_id = ?" " ORDER BY moved_on, id",
+        "SELECT * FROM solera_movements WHERE system_id = ? ORDER BY moved_on, id",
         (system["id"],),
     )
     movements = []

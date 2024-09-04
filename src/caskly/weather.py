@@ -127,7 +127,7 @@ def add_weather(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"weather for block {block['code']} on {observed} " "already recorded",
+                f"weather for block {block['code']} on {observed} already recorded",
             ) from exc
         obs_id = int(cur.lastrowid or 0)
         store.audit(
@@ -403,8 +403,7 @@ def add_frost(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     forecast_min = _temp(args.forecast_min_c, "forecast-min-c")
     if forecast_min > FROST_ALERT_MAX_X10:
         raise ValidationError(
-            "forecast-min-c above 2 C is not a frost risk; "
-            "record it as weather instead"
+            "forecast-min-c above 2 C is not a frost risk; record it as weather instead"
         )
     with store.write(args.actor):
         cur = store.conn.execute(

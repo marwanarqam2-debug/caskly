@@ -591,8 +591,7 @@ def void_sample(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE maturity_samples SET status = 'void',"
-            " void_reason = ? WHERE id = ?",
+            "UPDATE maturity_samples SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(

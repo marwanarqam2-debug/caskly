@@ -619,8 +619,7 @@ def start_programme(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     lot = get_lot(store, str(row["lot_code"]))
     if lot["status"] in ("bottled", "archived", "must"):
         raise TransitionError(
-            f"lot {lot['code']} is {lot['status']}; the lees contact"
-            " cannot start now"
+            f"lot {lot['code']} is {lot['status']}; the lees contact cannot start now"
         )
     volume_ml = int(lot["volume_ml"])
     if volume_ml <= 0:
@@ -956,8 +955,7 @@ def void_stirring(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason", max_len=500)
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE lees_stirrings SET status = 'void',"
-            " void_reason = ? WHERE id = ?",
+            "UPDATE lees_stirrings SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -1081,8 +1079,7 @@ def void_assessment(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason", max_len=500)
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE lees_assessments SET status = 'void',"
-            " void_reason = ? WHERE id = ?",
+            "UPDATE lees_assessments SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -1140,7 +1137,7 @@ def _rack(store: Store, args: argparse.Namespace, *, final: bool) -> dict[str, A
     loss_ml = parse_scaled(args.lees_loss_l, "lees-loss-l", 1000, minimum=0)
     if recovered_ml <= 0:
         raise ValidationError(
-            "recovered-l must be positive; racking" " recovers wine or it is a disposal"
+            "recovered-l must be positive; racking recovers wine or it is a disposal"
         )
     if recovered_ml + loss_ml > volume_before:
         raise ValidationError(
@@ -1232,7 +1229,7 @@ def _rack(store: Store, args: argparse.Namespace, *, final: bool) -> dict[str, A
             ) from exc
         if destination is not None:
             store.conn.execute(
-                "UPDATE wine_lots SET volume_ml = ?, vessel_id = ?" " WHERE id = ?",
+                "UPDATE wine_lots SET volume_ml = ?, vessel_id = ? WHERE id = ?",
                 (recovered_ml, int(destination["id"]), int(lot["id"])),
             )
         else:
@@ -1410,8 +1407,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     assessments = [
         assessment_view(store, row)
         for row in store.all(
-            _ASSESSMENT_SELECT + " WHERE a.status = 'live'"
-            " ORDER BY a.assessed_on, a.id"
+            _ASSESSMENT_SELECT + " WHERE a.status = 'live' ORDER BY a.assessed_on, a.id"
         )
     ]
     by_verdict = {verdict: 0 for verdict in RISK_VERDICTS}

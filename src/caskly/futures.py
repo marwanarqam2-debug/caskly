@@ -153,7 +153,7 @@ def allocation_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
                 "paid_on": payment["paid_on"],
             }
             for payment in store.all(
-                "SELECT * FROM futures_payments" " WHERE allocation_id = ? ORDER BY id",
+                "SELECT * FROM futures_payments WHERE allocation_id = ? ORDER BY id",
                 (row["id"],),
             )
         ],
@@ -193,7 +193,7 @@ def campaign_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
         warnings.append("fully allocated; no cases left to offer")
     if row["status"] == "closed" and due > paid:
         warnings.append(
-            f"{format_money(due - paid)} still outstanding on" " accepted allocations"
+            f"{format_money(due - paid)} still outstanding on accepted allocations"
         )
     return {
         "code": row["code"],
@@ -322,8 +322,7 @@ def _set_campaign_status(
         }[target]
         if current not in allowed:
             raise TransitionError(
-                f"campaign {campaign['code']} is {current};"
-                f" it cannot become {target}"
+                f"campaign {campaign['code']} is {current}; it cannot become {target}"
             )
         expired = 0
         refunded = 0
@@ -356,8 +355,7 @@ def _set_campaign_status(
                     )
                     refunded += paid
                 store.conn.execute(
-                    "UPDATE futures_allocations SET status = 'cancelled'"
-                    " WHERE id = ?",
+                    "UPDATE futures_allocations SET status = 'cancelled' WHERE id = ?",
                     (allocation["id"],),
                 )
         store.conn.execute(
@@ -626,7 +624,7 @@ def cancel_allocation(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 ),
             )
         store.conn.execute(
-            "UPDATE futures_allocations SET status = 'cancelled'" " WHERE id = ?",
+            "UPDATE futures_allocations SET status = 'cancelled' WHERE id = ?",
             (allocation["id"],),
         )
         _audit(
@@ -678,7 +676,7 @@ def fulfil_allocation(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         stock = get_stock(store, args.stock)
         if int(stock["lot_id"]) != int(campaign["lot_id"]):
             raise ValidationError(
-                f"stock {stock['code']} is not wine from the" " campaign lot"
+                f"stock {stock['code']} is not wine from the campaign lot"
             )
         cases = int(allocation["cases_accepted"] or 0)
         available = int(stock["cases_on_hand"]) - int(stock["cases_reserved"])
@@ -688,8 +686,7 @@ def fulfil_allocation(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 f" cases, allocation needs {cases}"
             )
         store.conn.execute(
-            "UPDATE finished_stock SET cases_on_hand ="
-            " cases_on_hand - ? WHERE id = ?",
+            "UPDATE finished_stock SET cases_on_hand = cases_on_hand - ? WHERE id = ?",
             (cases, stock["id"]),
         )
         store.conn.execute(

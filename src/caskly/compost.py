@@ -160,8 +160,7 @@ def _log_stats(store: Store, batch_id: int) -> dict[str, Any]:
 def _applied_kg(store: Store, batch_id: int) -> int:
     return int(
         store.scalar(
-            "SELECT COALESCE(SUM(kg), 0) FROM compost_applications"
-            " WHERE batch_id = ?",
+            "SELECT COALESCE(SUM(kg), 0) FROM compost_applications WHERE batch_id = ?",
             (batch_id,),
         )
     )
@@ -180,8 +179,7 @@ def batch_view(
     warnings: list[str] = []
     if cn is not None and not (CN_IDEAL_LOW_X10 <= cn <= CN_IDEAL_HIGH_X10):
         warnings.append(
-            "recipe C:N outside the ideal 25-35 band; expect slow or"
-            " smelly composting"
+            "recipe C:N outside the ideal 25-35 band; expect slow or smelly composting"
         )
     if stats["overheating"]:
         warnings.append(
@@ -277,7 +275,7 @@ def input_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if on < date.fromisoformat(batch["started_on"]):
             raise ValidationError(
-                "input date is before the batch started on" f" {batch['started_on']}"
+                f"input date is before the batch started on {batch['started_on']}"
             )
         cursor = store.conn.execute(
             "INSERT INTO compost_inputs (batch_id, material, kg, cn_x10,"
@@ -375,7 +373,7 @@ def log_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if batch["activated_on"] and on < date.fromisoformat(batch["activated_on"]):
             raise ValidationError(
-                "log date is before activation on" f" {batch['activated_on']}"
+                f"log date is before activation on {batch['activated_on']}"
             )
         cursor = store.conn.execute(
             "INSERT INTO compost_logs (batch_id, logged_on,"
@@ -428,8 +426,7 @@ def batch_cure(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 " the hot phase happened before curing"
             )
         store.conn.execute(
-            "UPDATE compost_batches SET status = 'curing',"
-            " curing_on = ? WHERE id = ?",
+            "UPDATE compost_batches SET status = 'curing', curing_on = ? WHERE id = ?",
             (on.isoformat(), batch["id"]),
         )
         _audit(
@@ -514,7 +511,7 @@ def batch_reject(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 " to blocks; it cannot be rejected after the fact"
             )
         store.conn.execute(
-            "UPDATE compost_batches SET status = 'rejected'," " notes = ? WHERE id = ?",
+            "UPDATE compost_batches SET status = 'rejected', notes = ? WHERE id = ?",
             (reason, batch["id"]),
         )
         _audit(
@@ -571,12 +568,11 @@ def application_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if block["status"] == "retired":
             raise TransitionError(
-                f"block {block['code']} is retired; compost belongs" " on living ground"
+                f"block {block['code']} is retired; compost belongs on living ground"
             )
         if batch["matured_on"] and on < date.fromisoformat(batch["matured_on"]):
             raise ValidationError(
-                "application date is before the batch matured on"
-                f" {batch['matured_on']}"
+                f"application date is before the batch matured on {batch['matured_on']}"
             )
         remaining = int(batch["finished_kg"] or 0) - _applied_kg(
             store, int(batch["id"])
@@ -672,11 +668,11 @@ def waste_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if destination != "hazardous_disposal":
             raise ValidationError(
-                "hazardous waste must go to hazardous_disposal, not" f" {destination}"
+                f"hazardous waste must go to hazardous_disposal, not {destination}"
             )
     if stream == "chemical_containers" and destination == "composted":
         raise ValidationError(
-            "chemical containers cannot be composted; triple-rinse" " and recycle them"
+            "chemical containers cannot be composted; triple-rinse and recycle them"
         )
     with store.write(args.actor):
         cursor = store.conn.execute(
@@ -761,13 +757,13 @@ def compost_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     input_by_material = {
         str(row["material"]): int(row["kg"])
         for row in store.all(
-            "SELECT material, SUM(kg) AS kg FROM compost_inputs" " GROUP BY material"
+            "SELECT material, SUM(kg) AS kg FROM compost_inputs GROUP BY material"
         )
     }
     waste_by_destination = {
         str(row["destination"]): int(row["kg"])
         for row in store.all(
-            "SELECT destination, SUM(kg) AS kg FROM waste_loads" " GROUP BY destination"
+            "SELECT destination, SUM(kg) AS kg FROM waste_loads GROUP BY destination"
         )
     }
     waste_by_stream = {

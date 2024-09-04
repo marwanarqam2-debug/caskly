@@ -426,8 +426,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"lot {row['code']} already has a reading on"
-                f" {event_on.isoformat()}",
+                f"lot {row['code']} already has a reading on {event_on.isoformat()}",
             ) from exc
         _audit(
             store, args.actor, "lot.read", "sake_lots", int(row["id"]), code=row["code"]
@@ -493,8 +492,7 @@ def press(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
         if not GRADES[grade][1]:
             raise ValidationError(
-                f"{grade} forbids added alcohol outright; that is"
-                " what the name means"
+                f"{grade} forbids added alcohol outright; that is what the name means"
             )
         cap_ml = rice_kg_x10 * 100 * ARUTEN_CAP_PCT // 100
         if added_alcohol_ml > cap_ml:
@@ -540,11 +538,11 @@ def dilute(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_lot(store, args.code)
     if row["status"] != "pressed":
         raise TransitionError(
-            f"lot {row['code']} is {row['status']}; warimizu follows" " pressing"
+            f"lot {row['code']} is {row['status']}; warimizu follows pressing"
         )
     if row["diluted_on"]:
         raise TransitionError(
-            f"lot {row['code']} was already diluted; strength is" " decided once"
+            f"lot {row['code']} was already diluted; strength is decided once"
         )
     diluted_on = on_date(args)
     target = parse_scaled(
@@ -594,7 +592,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_lot(store, args.code)
     if row["status"] != "pressed":
         raise TransitionError(
-            f"lot {row['code']} is {row['status']}; only a pressed" " lot can finish"
+            f"lot {row['code']} is {row['status']}; only a pressed lot can finish"
         )
     finished_on = on_date(args)
     override = optional_text(args.override)

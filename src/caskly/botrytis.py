@@ -144,7 +144,7 @@ def get_lot(store: Store, ref: str) -> sqlite3.Row:
 
 def _events(store: Store, lot_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM botrytis_events WHERE lot_id = ?" " ORDER BY event_on, id",
+        "SELECT * FROM botrytis_events WHERE lot_id = ? ORDER BY event_on, id",
         (lot_id,),
     )
 
@@ -382,8 +382,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"lot {row['code']} already has a reading on"
-                f" {event_on.isoformat()}",
+                f"lot {row['code']} already has a reading on {event_on.isoformat()}",
             ) from exc
         _audit(
             store,
@@ -444,7 +443,7 @@ def pick_pass(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"lot {row['code']} already has a pass on" f" {event_on.isoformat()}",
+                f"lot {row['code']} already has a pass on {event_on.isoformat()}",
             ) from exc
         _audit(
             store,
@@ -578,8 +577,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     final_ml = parse_scaled(args.final_volume_l, "final-volume-l", 1000, minimum=1)
     if final_ml > int(row["press_volume_ml"] or 0):
         raise ValidationError(
-            "final volume exceeds the pressed volume; fermentation"
-            " does not create wine"
+            "final volume exceeds the pressed volume; fermentation does not create wine"
         )
     if not override:
         # Sugar account: what fermented (17 g/L per %ABV) plus

@@ -237,8 +237,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     vessel = get_vessel(store, args.vessel)
     if vessel["status"] in ("cleaning", "maintenance", "retired"):
         raise TransitionError(
-            f"vessel {vessel['code']} is {vessel['status']}; it cannot"
-            " hold a ferment"
+            f"vessel {vessel['code']} is {vessel['status']}; it cannot hold a ferment"
         )
     style = require_choice(args.style, "style", STYLES)
     target = centi_field(args.target_pressure_bar, "target-pressure-bar", maximum=800)
@@ -367,8 +366,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"lot {row['code']} already has a reading on"
-                f" {event_on.isoformat()}",
+                f"lot {row['code']} already has a reading on {event_on.isoformat()}",
             ) from exc
         _audit(
             store,
@@ -611,7 +609,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_lot(store, args.code)
     if row["status"] not in ("bottled", "disgorged"):
         raise TransitionError(
-            f"lot {row['code']} is {row['status']}; only bottled wine" " can finish"
+            f"lot {row['code']} is {row['status']}; only bottled wine can finish"
         )
     finished_on = on_date(args)
     override = optional_text(args.override)

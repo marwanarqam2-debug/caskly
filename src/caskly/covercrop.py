@@ -416,7 +416,7 @@ def add_assessment(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     stand = get_stand(store, args.stand)
     if stand["status"] in ("terminated", "failed"):
         raise TransitionError(
-            f"stand {stand['code']} is {stand['status']}; it cannot" " be assessed"
+            f"stand {stand['code']} is {stand['status']}; it cannot be assessed"
         )
     assessed_on = on_date(args)
     if assessed_on < parse_date(str(stand["sown_on"])):

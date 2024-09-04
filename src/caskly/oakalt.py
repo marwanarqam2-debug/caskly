@@ -520,7 +520,7 @@ def dose_plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     spent = cost_cents(grams, int(product["price_cents_per_kg"]))
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE oakalt_products SET stock_grams = stock_grams - ?" " WHERE id = ?",
+            "UPDATE oakalt_products SET stock_grams = stock_grams - ? WHERE id = ?",
             (grams, int(product["id"])),
         )
         store.conn.execute(
@@ -618,7 +618,7 @@ def show_product(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     product = get_product(store, args.code)
     view = product_view(store, product)
     restocks = store.all(
-        "SELECT * FROM oakalt_restocks WHERE product_id = ?" " ORDER BY on_date, id",
+        "SELECT * FROM oakalt_restocks WHERE product_id = ? ORDER BY on_date, id",
         (int(product["id"]),),
     )
     view["restocks"] = [row_dict(row) or {} for row in restocks]

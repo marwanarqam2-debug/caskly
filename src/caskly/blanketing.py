@@ -240,15 +240,14 @@ def gas_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
     data = row_dict(row) or {}
     drawn = int(
         store.scalar(
-            "SELECT COALESCE(SUM(gas_ml), 0) FROM blanket_events" " WHERE gas_id = ?",
+            "SELECT COALESCE(SUM(gas_ml), 0) FROM blanket_events WHERE gas_id = ?",
             (int(row["id"]),),
         )
         or 0
     )
     spent = int(
         store.scalar(
-            "SELECT COALESCE(SUM(cost_cents), 0) FROM blanket_events"
-            " WHERE gas_id = ?",
+            "SELECT COALESCE(SUM(cost_cents), 0) FROM blanket_events WHERE gas_id = ?",
             (int(row["id"]),),
         )
         or 0
@@ -617,8 +616,7 @@ def apply_blanket(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             created_at=now_iso(),
         )
         store.conn.execute(
-            "UPDATE blanket_gases SET stock_ml = ?, pressure_deci_bar = ?"
-            " WHERE id = ?",
+            "UPDATE blanket_gases SET stock_ml = ?, pressure_deci_bar = ? WHERE id = ?",
             (new_stock, pressure, int(gas["id"])),
         )
         _audit(
@@ -781,7 +779,7 @@ def kinds(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     as_of = parse_date(args.as_of, "as-of") if args.as_of else date.today()
     vessels = store.all(
-        "SELECT * FROM vessels WHERE status IN ('empty', 'in_use')" " ORDER BY code"
+        "SELECT * FROM vessels WHERE status IN ('empty', 'in_use') ORDER BY code"
     )
     statuses = [
         vessel_status(store, vessel, as_of)

@@ -456,8 +456,7 @@ def lease_review(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 f" {lease['start_on']} to {lease['end_on']}"
             )
         last = store.one(
-            "SELECT MAX(effective_on) AS latest FROM lease_reviews"
-            " WHERE lease_id = ?",
+            "SELECT MAX(effective_on) AS latest FROM lease_reviews WHERE lease_id = ?",
             (lease["id"],),
         )
         if (
@@ -592,8 +591,7 @@ def lease_terminate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if on.isoformat() < lease["start_on"] and lease["status"] == "active":
             raise ValidationError(
-                "termination date is before the lease start;"
-                " cancel the draft instead"
+                "termination date is before the lease start; cancel the draft instead"
             )
         cursor = store.conn.execute(
             "UPDATE lease_instalments SET status = 'cancelled'"

@@ -425,8 +425,7 @@ def claim(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     lot_value = int(row["quantity"]) * int(row["unit_cost_cents"])
     check(
         amount <= lot_value,
-        f"claim {format_money(amount)} is past the lot value"
-        f" {format_money(lot_value)}",
+        f"claim {format_money(amount)} is past the lot value {format_money(lot_value)}",
     )
     return _save(
         store,

@@ -531,8 +531,7 @@ def plan_repair(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if inspection["status"] == "void":
             raise ValidationError(
-                f"inspection {inspection['code']} is void and cannot"
-                " justify a repair"
+                f"inspection {inspection['code']} is void and cannot justify a repair"
             )
         inspection_id = int(inspection["id"])
     with store.write(args.actor):

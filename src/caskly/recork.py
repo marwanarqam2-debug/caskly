@@ -394,7 +394,7 @@ def pay(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     balance = int(row["actual_cents"]) - paid
     check(
         amount <= balance,
-        f"paying {format_money(amount)} passes the balance" f" {format_money(balance)}",
+        f"paying {format_money(amount)} passes the balance {format_money(balance)}",
     )
     paid_on = on_date(args)
     check(

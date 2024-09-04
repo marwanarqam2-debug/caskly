@@ -265,7 +265,7 @@ def contract_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         client = get_client(store, args.client)
         if client["status"] != "active":
             raise TransitionError(
-                f"client {client['code']} is {client['status']};" " no new contracts"
+                f"client {client['code']} is {client['status']}; no new contracts"
             )
         try:
             store.conn.execute(
@@ -320,8 +320,7 @@ def contract_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         }[current]
         if target not in allowed:
             raise TransitionError(
-                f"contract {contract['code']} is {current};"
-                f" it cannot become {target}"
+                f"contract {contract['code']} is {current}; it cannot become {target}"
             )
         if target == "completed":
             totals = _contract_totals(store, int(contract["id"]))
@@ -716,11 +715,11 @@ def release_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 def statement(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     contract = get_contract(store, args.contract)
     charges = store.all(
-        "SELECT * FROM crush_charges WHERE contract_id = ?" " ORDER BY charged_on, id",
+        "SELECT * FROM crush_charges WHERE contract_id = ? ORDER BY charged_on, id",
         (contract["id"],),
     )
     payments = store.all(
-        "SELECT * FROM crush_payments WHERE contract_id = ?" " ORDER BY paid_on, id",
+        "SELECT * FROM crush_payments WHERE contract_id = ? ORDER BY paid_on, id",
         (contract["id"],),
     )
     return {

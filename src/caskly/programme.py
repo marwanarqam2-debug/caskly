@@ -236,7 +236,7 @@ def activate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     programme = get_programme(store, args.code)
     if programme["status"] != "draft":
         raise TransitionError(
-            f"programme {programme['code']} is {programme['status']}," " not draft"
+            f"programme {programme['code']} is {programme['status']}, not draft"
         )
     steps = _steps(store, int(programme["id"]))
     if not steps:

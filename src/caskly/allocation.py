@@ -417,8 +417,7 @@ def allocate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_offer(store, args.code)
     if row["status"] != "closed":
         raise TransitionError(
-            f"offer {row['code']} is {row['status']}; allocation runs on"
-            " a closed offer"
+            f"offer {row['code']} is {row['status']}; allocation runs on a closed offer"
         )
     requests = _requests(store, int(row["id"]))
     pool = int(row["bottles_available"]) - _committed(requests)

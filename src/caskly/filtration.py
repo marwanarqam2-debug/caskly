@@ -549,7 +549,7 @@ def add_test(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     second = require_int(args.second_half_sec, "second-half-sec", minimum=1)
     if second < first:
         raise ValidationError(
-            "the second half cannot filter faster than the first;" " check the timings"
+            "the second half cannot filter faster than the first; check the timings"
         )
     sample_ml = parse_litres(args.sample_l) if args.sample_l else 400
     if sample_ml <= 0:
@@ -684,8 +684,7 @@ def plan_run(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     media = get_media(store, args.media)
     if media["status"] != "active":
         raise TransitionError(
-            f"filter medium {media['code']} is {media['status']};"
-            " it cannot be planned"
+            f"filter medium {media['code']} is {media['status']}; it cannot be planned"
         )
     purpose = require_choice(args.purpose, "purpose", PURPOSES)
     override = optional_text(args.override)
@@ -826,8 +825,7 @@ def complete_run(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     held = int(lot["volume_ml"])
     if volume_ml > held:
         raise ValidationError(
-            f"volume-l {litres(volume_ml)} exceeds lot {lot['code']}'s"
-            f" {litres(held)} L"
+            f"volume-l {litres(volume_ml)} exceeds lot {lot['code']}'s {litres(held)} L"
         )
     duration = require_int(args.duration_min, "duration-min", minimum=1)
     post_ntu = _ntu(args.post_ntu, "post-ntu")
@@ -1118,7 +1116,7 @@ def kinds(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     as_of = parse_date(args.as_of, "as-of") if args.as_of else date.today()
     lots = store.all(
-        "SELECT * FROM wine_lots WHERE status IN ('ageing', 'ready')" " ORDER BY code"
+        "SELECT * FROM wine_lots WHERE status IN ('ageing', 'ready') ORDER BY code"
     )
     summaries: list[dict[str, Any]] = []
     by_state: dict[str, int] = {}
@@ -1222,8 +1220,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         "media": [
             media_view(store, row)
             for row in store.all(
-                "SELECT * FROM filter_media WHERE status = 'active'"
-                " ORDER BY kind, code"
+                "SELECT * FROM filter_media WHERE status = 'active' ORDER BY kind, code"
             )
         ],
     }

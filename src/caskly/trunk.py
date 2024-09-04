@@ -326,7 +326,7 @@ def void_survey(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE trunk_surveys SET status = 'void'," " void_reason = ? WHERE id = ?",
+            "UPDATE trunk_surveys SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -368,7 +368,7 @@ def plan_treatment(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if survey["status"] == "void":
             raise TransitionError(
-                f"survey {survey['code']} is void and cannot" " justify a treatment"
+                f"survey {survey['code']} is void and cannot justify a treatment"
             )
         survey_id = int(survey["id"])
         survey_code = str(survey["code"])
@@ -590,8 +590,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     planting_ids = [
         int(row["planting_id"])
         for row in store.all(
-            "SELECT DISTINCT planting_id FROM trunk_surveys"
-            " WHERE status = 'recorded'"
+            "SELECT DISTINCT planting_id FROM trunk_surveys WHERE status = 'recorded'"
         )
     ]
     entries: list[dict[str, Any]] = []

@@ -89,7 +89,7 @@ def card_view(
             warnings.append(f"past expiry {row['expires_on']}; run expire-sweep")
         elif (expires - as_of).days <= EXPIRY_WARN_DAYS:
             warnings.append(
-                f"expires {row['expires_on']} " f"({(expires - as_of).days} days)"
+                f"expires {row['expires_on']} ({(expires - as_of).days} days)"
             )
     if status == "frozen":
         warnings.append(f"frozen: {row['frozen_reason']}")
@@ -448,8 +448,7 @@ def freeze_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 " only an active card can be frozen"
             )
         store.conn.execute(
-            "UPDATE gift_cards SET status = 'frozen', frozen_reason = ?"
-            " WHERE id = ?",
+            "UPDATE gift_cards SET status = 'frozen', frozen_reason = ? WHERE id = ?",
             (reason, card["id"]),
         )
         _audit(store, args.actor, "freeze", card, reason=reason)
@@ -465,8 +464,7 @@ def unfreeze_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 " only a frozen card can be unfrozen"
             )
         store.conn.execute(
-            "UPDATE gift_cards SET status = 'active', frozen_reason = ''"
-            " WHERE id = ?",
+            "UPDATE gift_cards SET status = 'active', frozen_reason = '' WHERE id = ?",
             (card["id"],),
         )
         _audit(store, args.actor, "unfreeze", card)
@@ -494,7 +492,7 @@ def void_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 note=reason,
             )
         store.conn.execute(
-            "UPDATE gift_cards SET status = 'voided', void_reason = ?" " WHERE id = ?",
+            "UPDATE gift_cards SET status = 'voided', void_reason = ? WHERE id = ?",
             (reason, card["id"]),
         )
         _audit(
@@ -599,7 +597,7 @@ def extend_card(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if to <= date.fromisoformat(card["expires_on"]):
             raise ValidationError(
-                f"--to must be after the current expiry" f" {card['expires_on']}"
+                f"--to must be after the current expiry {card['expires_on']}"
             )
         store.conn.execute(
             "UPDATE gift_cards SET expires_on = ? WHERE id = ?",

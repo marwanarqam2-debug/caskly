@@ -213,8 +213,7 @@ def _stage_transition(
         raise ValidationError("stage date is before the batch was collected")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE nursery_batches SET status = ?, quantity_struck = ?"
-            " WHERE id = ?",
+            "UPDATE nursery_batches SET status = ?, quantity_struck = ? WHERE id = ?",
             (target, struck, batch["id"]),
         )
         store.audit(

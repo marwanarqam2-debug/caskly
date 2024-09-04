@@ -357,7 +357,7 @@ def _protected_centi_ha(store: Store, event_id: int) -> tuple[int, int]:
         (event_id,),
     )
     runs = store.scalar(
-        "SELECT COUNT(*) FROM frost_runs" " WHERE event_id = ? AND status = 'recorded'",
+        "SELECT COUNT(*) FROM frost_runs WHERE event_id = ? AND status = 'recorded'",
         (event_id,),
     )
     protected = 0 if row is None else int(row["protected"] or 0)
@@ -632,8 +632,7 @@ def service_asset(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_asset(store, args.code)
     if row["status"] == "retired":
         raise TransitionError(
-            f"frost asset {row['code']} is retired; servicing it"
-            " will not bring it back"
+            f"frost asset {row['code']} is retired; servicing it will not bring it back"
         )
     serviced_on = on_date(args)
     if serviced_on > date.today():
@@ -934,8 +933,7 @@ def void_event(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     damage = int(
         store.scalar(
-            "SELECT COUNT(*) FROM frost_damage WHERE event_id = ?"
-            " AND status = 'live'",
+            "SELECT COUNT(*) FROM frost_damage WHERE event_id = ? AND status = 'live'",
             (int(row["id"]),),
         )
         or 0
@@ -949,7 +947,7 @@ def void_event(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE frost_events SET status = 'void'," " void_reason = ? WHERE id = ?",
+            "UPDATE frost_events SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -1229,7 +1227,7 @@ def void_run(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE frost_runs SET status = 'void', void_reason = ?" " WHERE id = ?",
+            "UPDATE frost_runs SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -1323,7 +1321,7 @@ def add_damage(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 " crueller than the bud count"
             )
     live = store.one(
-        "SELECT id, code FROM frost_damage WHERE event_id = ?" " AND status = 'live'",
+        "SELECT id, code FROM frost_damage WHERE event_id = ? AND status = 'live'",
         (int(event["id"]),),
     )
     with store.write(args.actor):
@@ -1332,7 +1330,7 @@ def add_damage(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             # event index never sees two live rows; the pointer
             # to its replacement is filled in after the insert.
             store.conn.execute(
-                "UPDATE frost_damage SET status = 'superseded'" " WHERE id = ?",
+                "UPDATE frost_damage SET status = 'superseded' WHERE id = ?",
                 (int(live["id"]),),
             )
         try:
@@ -1359,7 +1357,7 @@ def add_damage(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         new_id = int(cur.lastrowid or 0)
         if live is not None:
             store.conn.execute(
-                "UPDATE frost_damage SET superseded_by_id = ?" " WHERE id = ?",
+                "UPDATE frost_damage SET superseded_by_id = ? WHERE id = ?",
                 (new_id, int(live["id"])),
             )
         _audit(

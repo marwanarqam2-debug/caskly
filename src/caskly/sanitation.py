@@ -798,7 +798,7 @@ def clean_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if contact < min_contact:
             reasons.append(
-                f"contact {contact} minutes below the" f" {min_contact} minute minimum"
+                f"contact {contact} minutes below the {min_contact} minute minimum"
             )
         if temperature < min_temp:
             reasons.append(

@@ -125,8 +125,7 @@ def work_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
         and int(after) <= int(before)
     ):
         warnings.append(
-            "soil moisture did not rise after irrigation;"
-            " check emitters or the reading"
+            "soil moisture did not rise after irrigation; check emitters or the reading"
         )
     data["warnings"] = warnings
     return data
@@ -265,7 +264,7 @@ def void_work(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE vineyard_work SET status = 'void', void_reason = ?" " WHERE id = ?",
+            "UPDATE vineyard_work SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, work["id"]),
         )
         store.audit(

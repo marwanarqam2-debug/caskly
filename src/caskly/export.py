@@ -343,7 +343,7 @@ def add_line(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             "lines change only while draft or packing",
         )
         clash = store.one(
-            "SELECT id FROM export_lines WHERE consignment_id = ?" " AND stock_id = ?",
+            "SELECT id FROM export_lines WHERE consignment_id = ? AND stock_id = ?",
             (fresh["id"], stock["id"]),
         )
         if clash is not None:
@@ -356,7 +356,7 @@ def add_line(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         # is on hand minus reserved, and the reservation lands in the
         # same transaction so the cases cannot be promised twice.
         current = store.one(
-            "SELECT cases_on_hand, cases_reserved FROM finished_stock" " WHERE id = ?",
+            "SELECT cases_on_hand, cases_reserved FROM finished_stock WHERE id = ?",
             (stock["id"],),
         )
         available = (
@@ -382,7 +382,7 @@ def add_line(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
         if fresh["status"] == "draft":
             store.conn.execute(
-                "UPDATE export_consignments SET status = 'packing'" " WHERE id = ?",
+                "UPDATE export_consignments SET status = 'packing' WHERE id = ?",
                 (fresh["id"],),
             )
         _audit(store, args.actor, "line", fresh, stock=stock["code"], cases=cases)
@@ -405,12 +405,12 @@ def remove_line(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             "lines change only while draft or packing",
         )
         line = store.one(
-            "SELECT * FROM export_lines WHERE consignment_id = ?" " AND stock_id = ?",
+            "SELECT * FROM export_lines WHERE consignment_id = ? AND stock_id = ?",
             (fresh["id"], stock["id"]),
         )
         if line is None:
             raise NotFoundError(
-                f"consignment {fresh['code']} has no line for stock" f" {stock['code']}"
+                f"consignment {fresh['code']} has no line for stock {stock['code']}"
             )
         store.conn.execute(
             "UPDATE finished_stock SET cases_reserved = cases_reserved - ?"
@@ -499,7 +499,7 @@ def require_document(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             "documents can only be required before dispatch",
         )
         existing = store.one(
-            "SELECT * FROM export_documents WHERE consignment_id = ?" " AND kind = ?",
+            "SELECT * FROM export_documents WHERE consignment_id = ? AND kind = ?",
             (fresh["id"], kind),
         )
         if existing is not None:

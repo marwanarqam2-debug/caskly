@@ -183,7 +183,7 @@ def zone_view(
     )
     data["open_permits"] = int(
         store.scalar(
-            "SELECT COUNT(*) FROM co2_permits WHERE zone_id = ?" " AND status = 'open'",
+            "SELECT COUNT(*) FROM co2_permits WHERE zone_id = ? AND status = 'open'",
             (int(row["id"]),),
         )
         or 0
@@ -322,8 +322,7 @@ def add_reading(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     sensor = get_sensor(store, args.sensor)
     if sensor["status"] != "active":
         raise TransitionError(
-            f"sensor {sensor['code']} is retired; its readings"
-            " cannot drive the alarm"
+            f"sensor {sensor['code']} is retired; its readings cannot drive the alarm"
         )
     zone = get_zone(store, str(sensor["zone_id"]))
     ppm = int_field(args.ppm, "ppm", minimum=0, maximum=MAX_PPM)
@@ -451,8 +450,7 @@ def issue_permit(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     state = str(zone["alarm_state"])
     if state in ("alarm", "lockout"):
         raise EntryBlockedError(
-            f"zone {zone['code']} is in {state}; no entry permit"
-            " until the alarm clears"
+            f"zone {zone['code']} is in {state}; no entry permit until the alarm clears"
         )
     sensors = _sensors(store, int(zone["id"]))
     active = [s for s in sensors if s["status"] == "active"]

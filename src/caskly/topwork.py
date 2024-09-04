@@ -347,7 +347,7 @@ def set_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             else ""
         )
         raise TransitionError(
-            f"project {row['code']} cannot go from {current} to" f" {target}{hint}"
+            f"project {row['code']} cannot go from {current} to {target}{hint}"
         )
     override = optional_text(args.override_reason)
     if target == "retraining" and not override:
@@ -380,7 +380,7 @@ def set_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         raise ValidationError("abandoning a project needs --override-reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE topwork_projects SET status = ?," " status_reason = ? WHERE id = ?",
+            "UPDATE topwork_projects SET status = ?, status_reason = ? WHERE id = ?",
             (target, override, int(row["id"])),
         )
         _audit(

@@ -114,8 +114,7 @@ def _inspections(store: Store, holding_id: int) -> list[sqlite3.Row]:
 
 def _releases(store: Store, holding_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM library_releases WHERE holding_id = ?"
-        " ORDER BY released_on, id",
+        "SELECT * FROM library_releases WHERE holding_id = ? ORDER BY released_on, id",
         (holding_id,),
     )
 

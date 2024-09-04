@@ -75,15 +75,14 @@ def get_scheme(store: Store, ref: str) -> sqlite3.Row:
 
 def _movements(store: Store, scheme_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM deposit_movements WHERE scheme_id = ?" " ORDER BY moved_on, id",
+        "SELECT * FROM deposit_movements WHERE scheme_id = ? ORDER BY moved_on, id",
         (scheme_id,),
     )
 
 
 def _settlements(store: Store, scheme_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM deposit_settlements WHERE scheme_id = ?"
-        " ORDER BY settled_on, id",
+        "SELECT * FROM deposit_settlements WHERE scheme_id = ? ORDER BY settled_on, id",
         (scheme_id,),
     )
 

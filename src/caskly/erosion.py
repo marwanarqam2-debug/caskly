@@ -321,12 +321,11 @@ def set_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
         if not done:
             raise TransitionError(
-                f"feature {row['code']} has no completed work to be" " remediated by"
+                f"feature {row['code']} has no completed work to be remediated by"
             )
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE erosion_features SET status = ?, close_override = ?"
-            " WHERE id = ?",
+            "UPDATE erosion_features SET status = ?, close_override = ? WHERE id = ?",
             (target, override if target == "closed" else "", int(row["id"])),
         )
         _audit(
@@ -389,7 +388,7 @@ def add_assessment(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     feature = get_feature(store, args.feature)
     if feature["status"] == "closed":
         raise TransitionError(
-            f"feature {feature['code']} is closed; reopen it before" " reassessing"
+            f"feature {feature['code']} is closed; reopen it before reassessing"
         )
     assessed_on = on_date(args)
     if assessed_on < parse_date(str(feature["discovered_on"])):

@@ -341,11 +341,10 @@ def add_programme(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     if target_vines > held:
         raise ValidationError(
-            f"target-vines {target_vines} exceeds the planting's" f" {held} vines"
+            f"target-vines {target_vines} exceeds the planting's {held} vines"
         )
     existing = store.one(
-        "SELECT code FROM pruning_programmes"
-        " WHERE planting_id = ? AND season_year = ?",
+        "SELECT code FROM pruning_programmes WHERE planting_id = ? AND season_year = ?",
         (int(planting["id"]), season),
     )
     if existing is not None:
@@ -409,7 +408,7 @@ def set_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         raise TransitionError(f"programme {row['code']} is already {current}")
     if target not in allowed[current]:
         raise TransitionError(
-            f"programme {row['code']} cannot go from {current}" f" to {target}"
+            f"programme {row['code']} cannot go from {current} to {target}"
         )
     override = optional_text(args.override_reason)
     if target == "complete" and not override:
@@ -426,8 +425,7 @@ def set_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         raise ValidationError("abandoning a programme needs --override-reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE pruning_programmes SET status = ?,"
-            " status_reason = ? WHERE id = ?",
+            "UPDATE pruning_programmes SET status = ?, status_reason = ? WHERE id = ?",
             (target, override, int(row["id"])),
         )
         _audit(
@@ -607,8 +605,7 @@ def void_pass(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE pruning_passes SET status = 'void',"
-            " void_reason = ? WHERE id = ?",
+            "UPDATE pruning_passes SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -726,8 +723,7 @@ def void_sample(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE pruning_samples SET status = 'void',"
-            " void_reason = ? WHERE id = ?",
+            "UPDATE pruning_samples SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(

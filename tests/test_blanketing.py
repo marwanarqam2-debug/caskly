@@ -43,7 +43,7 @@ def cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> Cli:
         "N2",
         "nitrogen",
         "2000",
-        "--cylinder-l 5000 --pressure-bar 200 --price-per-l 0.05" " --low-stock-l 1750",
+        "--cylinder-l 5000 --pressure-bar 200 --price-per-l 0.05 --low-stock-l 1750",
     )
     return c
 
@@ -123,7 +123,7 @@ def test_argon_needs_less_gas_and_holds_longer(cli: Cli) -> None:
         "AR",
         "argon",
         "1000",
-        "--cylinder-l 2000 --pressure-bar 150 --price-per-l 0.20" " --low-stock-l 100",
+        "--cylinder-l 2000 --pressure-bar 150 --price-per-l 0.20 --low-stock-l 100",
     )
     view = cli.ok(
         "blanketing",

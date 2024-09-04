@@ -302,7 +302,7 @@ def set_contract_status(
     }[status]
     if current not in allowed:
         raise TransitionError(
-            f"contract {contract['code']} is {current}; it cannot become" f" {status}"
+            f"contract {contract['code']} is {current}; it cannot become {status}"
         )
     if status == "cancelled" and current == "active":
         accepted = int(

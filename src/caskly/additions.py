@@ -286,7 +286,7 @@ def agent_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
 
 def _trial_doses(store: Store, set_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM bench_trial_doses WHERE set_id = ?" " ORDER BY dose_centi_g_hl",
+        "SELECT * FROM bench_trial_doses WHERE set_id = ? ORDER BY dose_centi_g_hl",
         (set_id,),
     )
 
@@ -415,8 +415,7 @@ def _validate_agent(
         )
     if (typical_min is None) != (typical_max is None):
         raise ValidationError(
-            "a typical dose range needs both --typical-min-g-hl"
-            " and --typical-max-g-hl"
+            "a typical dose range needs both --typical-min-g-hl and --typical-max-g-hl"
         )
     if typical_min is not None and typical_max is not None:
         if typical_min > typical_max:
@@ -806,8 +805,7 @@ def plan_addition(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     agent = get_agent(store, args.agent)
     if agent["status"] != "active":
         raise TransitionError(
-            f"addition agent {agent['code']} is {agent['status']};"
-            " it cannot be planned"
+            f"addition agent {agent['code']} is {agent['status']}; it cannot be planned"
         )
     purpose = require_choice(args.purpose, "purpose", PURPOSES)
     _require_agent_purpose(agent, purpose)
@@ -1247,8 +1245,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     open_lots = int(
         store.scalar(
-            "SELECT COUNT(*) FROM wine_lots"
-            " WHERE status NOT IN ('bottled', 'archived')"
+            "SELECT COUNT(*) FROM wine_lots WHERE status NOT IN ('bottled', 'archived')"
         )
         or 0
     )

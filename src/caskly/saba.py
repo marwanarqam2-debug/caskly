@@ -354,8 +354,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"lot {row['code']} already has a reading on"
-                f" {event_on.isoformat()}",
+                f"lot {row['code']} already has a reading on {event_on.isoformat()}",
             ) from exc
         _audit(
             store,

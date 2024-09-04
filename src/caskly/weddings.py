@@ -398,7 +398,7 @@ def booking_confirm(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         space = get_space(store, str(booking["space_id"]))
         if space["status"] != "active":
             raise TransitionError(
-                f"space {space['code']} is retired; the booking cannot" " be confirmed"
+                f"space {space['code']} is retired; the booking cannot be confirmed"
             )
         clash = store.one(
             "SELECT code FROM venue_bookings WHERE space_id = ?"

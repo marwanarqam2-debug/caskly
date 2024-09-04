@@ -453,7 +453,7 @@ def add_scan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     block = get_block(store, args.block)
     if block["status"] == "retired":
         raise TransitionError(
-            f"block {block['code']} is retired; there is no canopy" " left to scan"
+            f"block {block['code']} is retired; there is no canopy left to scan"
         )
     source = require_choice(args.source, "source", SOURCES)
     index_kind = require_choice(args.index, "index", INDEX_KINDS)
@@ -587,7 +587,7 @@ def void_scan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         raise TransitionError(f"vigor scan {row['code']} is already void")
     zones = int(
         store.scalar(
-            "SELECT COUNT(*) FROM vigor_zones WHERE scan_id = ?" " AND status = 'live'",
+            "SELECT COUNT(*) FROM vigor_zones WHERE scan_id = ? AND status = 'live'",
             (int(row["id"]),),
         )
         or 0
@@ -609,7 +609,7 @@ def void_scan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE vigor_scans SET status = 'void', void_reason = ?" " WHERE id = ?",
+            "UPDATE vigor_scans SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -632,8 +632,7 @@ def show_scan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     view["prescriptions"] = [
         prescription_view(store, item)
         for item in store.all(
-            _PRESCRIPTION_SELECT + " WHERE p.scan_id = ?"
-            " ORDER BY p.planned_on, p.id",
+            _PRESCRIPTION_SELECT + " WHERE p.scan_id = ? ORDER BY p.planned_on, p.id",
             (int(row["id"]),),
         )
     ]
@@ -684,7 +683,7 @@ def add_zone(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     scan = get_scan(store, args.scan)
     if scan["status"] == "void":
         raise TransitionError(
-            f"vigor scan {scan['code']} is void; zones are carved" " from a live map"
+            f"vigor scan {scan['code']} is void; zones are carved from a live map"
         )
     zone_class = require_choice(args.zone_class, "class", ZONE_CLASSES)
     index_kind = str(scan["index_kind"])
@@ -812,7 +811,7 @@ def void_zone(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE vigor_zones SET status = 'void', void_reason = ?" " WHERE id = ?",
+            "UPDATE vigor_zones SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(

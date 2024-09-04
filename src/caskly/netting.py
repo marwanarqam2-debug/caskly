@@ -292,7 +292,7 @@ def net_remove(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
         condition = max(0, int(net["condition_percent"]) - damage)
         store.conn.execute(
-            "UPDATE nets SET status = 'stored', condition_percent = ?" " WHERE id = ?",
+            "UPDATE nets SET status = 'stored', condition_percent = ? WHERE id = ?",
             (condition, net["id"]),
         )
         store.audit(
@@ -322,7 +322,7 @@ def net_repair(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             raise TransitionError(f"net {net['code']} is retired")
         if net["status"] == "deployed" and severity == "major":
             raise TransitionError(
-                f"net {net['code']} is deployed; remove it before a major" " repair"
+                f"net {net['code']} is deployed; remove it before a major repair"
             )
         cursor = store.conn.execute(
             "INSERT INTO net_repairs (net_id, reported_on, kind, severity,"
@@ -514,7 +514,7 @@ def netting_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     covered_m2 = sum(int(r["area_centi_ha"]) * 100 for r in live)
     block_area = int(
         store.scalar(
-            "SELECT COALESCE(SUM(area_m2), 0) FROM blocks" " WHERE status != 'retired'"
+            "SELECT COALESCE(SUM(area_m2), 0) FROM blocks WHERE status != 'retired'"
         )
         or 0
     )

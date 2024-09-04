@@ -140,7 +140,7 @@ def get_lot(store: Store, ref: str) -> sqlite3.Row:
 
 def _events(store: Store, lot_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM mistelle_events WHERE lot_id = ?" " ORDER BY event_on, id",
+        "SELECT * FROM mistelle_events WHERE lot_id = ? ORDER BY event_on, id",
         (lot_id,),
     )
 
@@ -390,8 +390,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"lot {row['code']} already has a reading on"
-                f" {event_on.isoformat()}",
+                f"lot {row['code']} already has a reading on {event_on.isoformat()}",
             ) from exc
         _audit(
             store,
@@ -462,7 +461,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     final_ml = parse_scaled(args.final_volume_l, "final-volume-l", 1000, minimum=1)
     if final_ml > total_ml:
         raise ValidationError(
-            "final volume exceeds the muted blend; ageing does not" " create mistelle"
+            "final volume exceeds the muted blend; ageing does not create mistelle"
         )
     with store.write(args.actor):
         store.conn.execute(

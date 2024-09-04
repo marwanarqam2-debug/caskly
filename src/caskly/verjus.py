@@ -365,8 +365,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"lot {row['code']} already has a reading on"
-                f" {event_on.isoformat()}",
+                f"lot {row['code']} already has a reading on {event_on.isoformat()}",
             ) from exc
         _audit(
             store,
@@ -481,8 +480,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         raise ValidationError("ph is required")
     if ph > FINAL_PH_CEILING_CENTI and not override:
         raise ValidationError(
-            f"pH {format_scaled(ph, 100)} is past the 3.3 ceiling"
-            " without an --override"
+            f"pH {format_scaled(ph, 100)} is past the 3.3 ceiling without an --override"
         )
     brix = centi_field(args.brix, "brix", minimum=1, maximum=4000)
     if brix is None:
@@ -505,7 +503,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     final_ml = parse_scaled(args.final_volume_l, "final-volume-l", 1000, minimum=1)
     if final_ml > int(row["pressed_volume_ml"]):
         raise ValidationError(
-            "final volume exceeds the pressed juice; settling does" " not create verjus"
+            "final volume exceeds the pressed juice; settling does not create verjus"
         )
     with store.write(args.actor):
         store.conn.execute(

@@ -413,8 +413,7 @@ def disposition(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             problems.append("a reading crossed the heat ceiling")
         if stats["coverage_pct"] < MIN_COVERAGE_PCT:
             problems.append(
-                f"logger coverage {stats['coverage_pct']}% is under"
-                f" {MIN_COVERAGE_PCT}%"
+                f"logger coverage {stats['coverage_pct']}% is under {MIN_COVERAGE_PCT}%"
             )
         check(
             not problems or bool(override),

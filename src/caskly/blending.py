@@ -125,8 +125,7 @@ def validate_recipe(
     components = components_of(store, int(plan["id"]))
     if len(components) < 2:
         raise ValidationError(
-            f"blend {plan['code']} needs at least two components, "
-            f"has {len(components)}"
+            f"blend {plan['code']} needs at least two components, has {len(components)}"
         )
     total_pct = sum(int(row["percent_x100"]) for row in components)
     if abs(total_pct - FULL_PERCENT_X100) > PERCENT_TOLERANCE_X100:
@@ -293,7 +292,7 @@ def add_component(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         plan["destination_lot_id"]
     ) == int(lot["id"]):
         raise ValidationError(
-            f"lot {lot['code']} is the destination; it cannot also be " "a component"
+            f"lot {lot['code']} is the destination; it cannot also be a component"
         )
     if (
         plan["new_lot_code"]
@@ -336,7 +335,7 @@ def remove_component(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     lot = get_lot(store, args.lot)
     with store.write(args.actor):
         cur = store.conn.execute(
-            "DELETE FROM blend_components WHERE plan_id = ?" " AND source_lot_id = ?",
+            "DELETE FROM blend_components WHERE plan_id = ? AND source_lot_id = ?",
             (plan["id"], lot["id"]),
         )
         if cur.rowcount == 0:

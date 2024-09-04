@@ -292,7 +292,7 @@ def read_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     berry_brix = centi_field(args.berry_brix, "berry-brix", maximum=6000)
     if temperature is None and berry_brix is None:
         raise ValidationError(
-            "a reading must measure something: temperature-c or" " berry-brix"
+            "a reading must measure something: temperature-c or berry-brix"
         )
     readings = _readings(store, int(row["id"]))
     previous_brix = [
@@ -330,7 +330,7 @@ def read_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"lot {row['code']} already has a reading on" f" {read_on.isoformat()}",
+                f"lot {row['code']} already has a reading on {read_on.isoformat()}",
             ) from exc
         _audit(
             store,
@@ -539,7 +539,7 @@ def discard(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_lot(store, args.code)
     if row["status"] in ("finished", "discarded"):
         raise TransitionError(
-            f"lot {row['code']} is {row['status']}; it cannot be" " discarded as a lot"
+            f"lot {row['code']} is {row['status']}; it cannot be discarded as a lot"
         )
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):

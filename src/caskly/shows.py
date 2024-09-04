@@ -354,8 +354,7 @@ def pay_fee(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE show_entries SET fee_paid_cents = fee_paid_cents + ?"
-            " WHERE id = ?",
+            "UPDATE show_entries SET fee_paid_cents = fee_paid_cents + ? WHERE id = ?",
             (amount, int(entry["id"])),
         )
         _audit(
@@ -385,7 +384,7 @@ def waive_fee(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason", max_len=500)
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE show_entries SET fee_waived = 1, waive_reason = ?" " WHERE id = ?",
+            "UPDATE show_entries SET fee_waived = 1, waive_reason = ? WHERE id = ?",
             (reason, int(entry["id"])),
         )
         _audit(store, args.actor, "waive", show, entry=int(entry["id"]), reason=reason)
@@ -400,7 +399,7 @@ def ship_entry(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     entry = _get_entry(store, show, args.entry)
     if entry["status"] != "entered":
         raise TransitionError(
-            f"entry {entry['id']} is {entry['status']};" " only an entered entry ships"
+            f"entry {entry['id']} is {entry['status']}; only an entered entry ships"
         )
     outstanding = int(entry["fee_cents"]) - int(entry["fee_paid_cents"])
     if outstanding > 0 and not entry["fee_waived"]:

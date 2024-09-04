@@ -129,8 +129,7 @@ def _measured_plots(store: Store, treatment_id: int, metric: str) -> int:
 def _cost_cents(store: Store, trial_id: int) -> int:
     return int(
         store.scalar(
-            "SELECT COALESCE(SUM(amount_cents), 0) FROM trial_costs"
-            " WHERE trial_id = ?",
+            "SELECT COALESCE(SUM(amount_cents), 0) FROM trial_costs WHERE trial_id = ?",
             (trial_id,),
         )
         or 0
@@ -422,8 +421,7 @@ def cost(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         trial = get_trial(store, args.trial)
         if trial["status"] not in ("planned", "running"):
             raise TransitionError(
-                f"trial {trial['code']} is {trial['status']}; its"
-                " cost book is closed"
+                f"trial {trial['code']} is {trial['status']}; its cost book is closed"
             )
         store.conn.execute(
             "INSERT INTO trial_costs (trial_id, item, amount_cents,"

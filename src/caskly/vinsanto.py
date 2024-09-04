@@ -138,7 +138,7 @@ def get_lot(store: Store, ref: str) -> sqlite3.Row:
 
 def _events(store: Store, lot_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM vinsanto_events WHERE lot_id = ?" " ORDER BY event_on, id",
+        "SELECT * FROM vinsanto_events WHERE lot_id = ? ORDER BY event_on, id",
         (lot_id,),
     )
 
@@ -422,8 +422,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"lot {row['code']} already has a reading on"
-                f" {event_on.isoformat()}",
+                f"lot {row['code']} already has a reading on {event_on.isoformat()}",
             ) from exc
         _audit(
             store,

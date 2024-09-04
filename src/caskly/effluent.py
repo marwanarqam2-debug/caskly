@@ -319,7 +319,7 @@ def permit_expire_sweep(store: Store, args: argparse.Namespace) -> dict[str, Any
         )
         for permit in rows:
             store.conn.execute(
-                "UPDATE discharge_permits SET status = 'expired'" " WHERE id = ?",
+                "UPDATE discharge_permits SET status = 'expired' WHERE id = ?",
                 (permit["id"],),
             )
             _audit(

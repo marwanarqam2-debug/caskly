@@ -157,8 +157,7 @@ def chemical_view(
     if chemical["status"] == "active":
         if view["sds_expired"]:
             warnings.append(
-                f"safety data sheet expired on {due.isoformat()};"
-                " obtain a current SDS"
+                f"safety data sheet expired on {due.isoformat()}; obtain a current SDS"
             )
         elif view["sds_days_left"] <= SDS_WARN_DAYS:
             warnings.append(
@@ -278,8 +277,7 @@ def renew_sds(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     sds_on = parse_date(args.on, "on") if args.on else date.today()
     if sds_on < parse_date(str(chemical["sds_on"])):
         raise ValidationError(
-            "new SDS date must not be before the current SDS date"
-            f" {chemical['sds_on']}"
+            f"new SDS date must not be before the current SDS date {chemical['sds_on']}"
         )
     with store.write(args.actor):
         store.conn.execute(
@@ -368,7 +366,7 @@ def incident_view(
             warnings.append(f"{view['overdue_actions']} corrective action(s) overdue")
         if incident["severity"] in ("serious", "critical") and view["age_days"] > 30:
             warnings.append(
-                f"{incident['severity']} incident open for" f" {view['age_days']} days"
+                f"{incident['severity']} incident open for {view['age_days']} days"
             )
     view["warnings"] = warnings
     return view
@@ -479,7 +477,7 @@ def investigate_incident(store: Store, args: argparse.Namespace) -> dict[str, An
         )
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE safety_incidents SET status = 'investigating'" " WHERE id = ?",
+            "UPDATE safety_incidents SET status = 'investigating' WHERE id = ?",
             (int(incident["id"]),),
         )
         _audit(store, args.actor, "incident.investigate", "safety_incidents", incident)
@@ -506,7 +504,7 @@ def add_action(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         action_id = int(cursor.lastrowid or 0)
         if incident["status"] in ("reported", "investigating"):
             store.conn.execute(
-                "UPDATE safety_incidents SET status = 'actions_open'" " WHERE id = ?",
+                "UPDATE safety_incidents SET status = 'actions_open' WHERE id = ?",
                 (int(incident["id"]),),
             )
         _audit(
@@ -529,7 +527,7 @@ def _get_action(store: Store, incident: sqlite3.Row, action_id: int) -> sqlite3.
     )
     if row is None:
         raise NotFoundError(
-            f"no corrective action {action_id} on incident" f" {incident['code']!r}"
+            f"no corrective action {action_id} on incident {incident['code']!r}"
         )
     return row
 

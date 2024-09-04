@@ -66,7 +66,7 @@ def _get_source(store: Store, ref: str) -> sqlite3.Row:
 
 def _allocation(store: Store, source_id: int, season: int) -> sqlite3.Row | None:
     return store.one(
-        "SELECT * FROM water_allocations" " WHERE source_id = ? AND season_year = ?",
+        "SELECT * FROM water_allocations WHERE source_id = ? AND season_year = ?",
         (source_id, season),
     )
 
@@ -117,7 +117,7 @@ def _season_summary(store: Store, source: sqlite3.Row, season: int) -> dict[str,
         warnings.append(f"no allocation for season {season}")
     elif remaining < 0:
         warnings.append(
-            f"over allocation by {-remaining} kL" f" ({used} kL used of {total} kL)"
+            f"over allocation by {-remaining} kL ({used} kL used of {total} kL)"
         )
     elif pct_used >= NEAR_LIMIT_PCT:
         warnings.append(
@@ -155,7 +155,7 @@ def _source_view(
     view = row_dict(source) or {}
     source_id = int(source["id"])
     allocations = store.all(
-        "SELECT * FROM water_allocations WHERE source_id = ?" " ORDER BY season_year",
+        "SELECT * FROM water_allocations WHERE source_id = ? ORDER BY season_year",
         (source_id,),
     )
     view["allocations"] = [
@@ -172,8 +172,7 @@ def _source_view(
     view["pct_used"] = summary["pct_used"]
     view["total_used_kl"] = int(
         store.scalar(
-            "SELECT COALESCE(SUM(quantity_kl), 0) FROM water_uses"
-            " WHERE source_id = ?",
+            "SELECT COALESCE(SUM(quantity_kl), 0) FROM water_uses WHERE source_id = ?",
             (source_id,),
         )
         or 0
@@ -333,7 +332,7 @@ def allocate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     source = _get_source(store, args.code)
     if source["status"] == "retired":
         raise TransitionError(
-            f"water source {source['code']} is retired;" " no new allocations"
+            f"water source {source['code']} is retired; no new allocations"
         )
     season = _require_season(args.season)
     allocated = require_int(args.kl, "kl", minimum=1)

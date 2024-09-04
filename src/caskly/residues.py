@@ -306,8 +306,7 @@ def record_result(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_sample(store, args.code)
     if row["status"] not in ("submitted", "received", "reported"):
         raise TransitionError(
-            f"sample {row['code']} is {row['status']};"
-            " a void sample takes no results"
+            f"sample {row['code']} is {row['status']}; a void sample takes no results"
         )
     analyte = require_text(args.analyte, "analyte")
     lod = _milli(args.lod, "lod")

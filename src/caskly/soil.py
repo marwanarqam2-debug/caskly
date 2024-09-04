@@ -250,7 +250,7 @@ def void_soil(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE soil_analyses SET status = 'void', void_reason = ?" " WHERE id = ?",
+            "UPDATE soil_analyses SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, row["id"]),
         )
         store.audit(

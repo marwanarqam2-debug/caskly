@@ -239,7 +239,7 @@ def get_lot(store: Store, ref: str) -> sqlite3.Row:
 
 def _events(store: Store, lot_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM beer_events WHERE lot_id = ?" " ORDER BY event_on, id", (lot_id,)
+        "SELECT * FROM beer_events WHERE lot_id = ? ORDER BY event_on, id", (lot_id,)
     )
 
 

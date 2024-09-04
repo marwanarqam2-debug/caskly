@@ -148,7 +148,7 @@ def tank_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
 
 def _readings(store: Store, batch_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM carbonic_readings WHERE batch_id = ?" " ORDER BY read_on, id",
+        "SELECT * FROM carbonic_readings WHERE batch_id = ? ORDER BY read_on, id",
         (batch_id,),
     )
 
@@ -315,8 +315,7 @@ def retire_tank(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         raise TransitionError(f"carbonic tank {row['code']} is already retired")
     reason = require_text(args.reason, "reason")
     live = store.scalar(
-        "SELECT COUNT(*) FROM carbonic_batches WHERE tank_id = ?"
-        " AND status = 'sealed'",
+        "SELECT COUNT(*) FROM carbonic_batches WHERE tank_id = ? AND status = 'sealed'",
         (int(row["id"]),),
     )
     if int(live or 0) > 0:
@@ -371,7 +370,7 @@ def start_batch(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     lot = get_lot(store, args.lot)
     if lot["status"] in ("bottled", "archived"):
         raise TransitionError(
-            f"lot {lot['code']} is {lot['status']}; its fruit cannot" " be sealed whole"
+            f"lot {lot['code']} is {lot['status']}; its fruit cannot be sealed whole"
         )
     whole_pct = require_int(
         args.whole_bunch_pct, "whole-bunch-pct", minimum=0, maximum=100
@@ -402,8 +401,7 @@ def start_batch(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     if whole_pct + crushed_pct > 100:
         raise ValidationError(
-            "whole bunches plus the crushed bottom layer exceed the"
-            " fruit in the tank"
+            "whole bunches plus the crushed bottom layer exceed the fruit in the tank"
         )
     if method == "semi_carbonic" and crushed_pct == 0:
         raise ValidationError(
@@ -581,8 +579,7 @@ def read_batch(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"batch {row['code']} already has a reading on"
-                f" {read_on.isoformat()}",
+                f"batch {row['code']} already has a reading on {read_on.isoformat()}",
             ) from exc
         _audit(
             store,
@@ -733,8 +730,7 @@ def discard(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_batch(store, args.code)
     if row["status"] in ("finished", "discarded"):
         raise TransitionError(
-            f"batch {row['code']} is {row['status']}; it cannot be"
-            " discarded as a batch"
+            f"batch {row['code']} is {row['status']}; it cannot be discarded as a batch"
         )
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):

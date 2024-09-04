@@ -354,7 +354,7 @@ def report_result(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 def close_action(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_round(store, args.code)
     action = store.one(
-        "SELECT * FROM proficiency_actions WHERE round_id = ?" " AND status = 'open'",
+        "SELECT * FROM proficiency_actions WHERE round_id = ? AND status = 'open'",
         (int(row["id"]),),
     )
     if action is None:
@@ -373,7 +373,7 @@ def close_action(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             (cause, change, closed_on.isoformat(), int(action["id"])),
         )
         store.conn.execute(
-            "UPDATE proficiency_rounds SET status = 'closed'" " WHERE id = ?",
+            "UPDATE proficiency_rounds SET status = 'closed' WHERE id = ?",
             (int(row["id"]),),
         )
         _audit(
@@ -410,7 +410,7 @@ def show_round(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     actions = [
         row_dict(a) or {}
         for a in store.all(
-            "SELECT * FROM proficiency_actions WHERE round_id = ?" " ORDER BY id",
+            "SELECT * FROM proficiency_actions WHERE round_id = ? ORDER BY id",
             (int(row["id"]),),
         )
     ]
@@ -461,7 +461,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             "bias": ("high" if mean > 100 else "low" if mean < -100 else "centred"),
         }
     open_actions = store.one(
-        "SELECT COUNT(*) AS n FROM proficiency_actions" " WHERE status = 'open'"
+        "SELECT COUNT(*) AS n FROM proficiency_actions WHERE status = 'open'"
     )
     return {
         "as_of": as_of.isoformat(),

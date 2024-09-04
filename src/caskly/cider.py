@@ -555,8 +555,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"lot {row['code']} already has a reading on"
-                f" {event_on.isoformat()}",
+                f"lot {row['code']} already has a reading on {event_on.isoformat()}",
             ) from exc
         _audit(
             store,
@@ -683,7 +682,7 @@ def backsweeten(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     if row["backsweetened_on"]:
         raise TransitionError(
-            f"lot {row['code']} was already backsweetened; sweetness" " is decided once"
+            f"lot {row['code']} was already backsweetened; sweetness is decided once"
         )
     sweetened_on = on_date(args)
     override = optional_text(args.override)
@@ -763,7 +762,7 @@ def carbonate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     if row["carbonated_on"]:
         raise TransitionError(
-            f"lot {row['code']} was already carbonated; gas is" " decided once"
+            f"lot {row['code']} was already carbonated; gas is decided once"
         )
     carbonated_on = on_date(args)
     method = require_choice(args.method, "method", CARBONATE_METHODS)
@@ -815,7 +814,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_lot(store, args.code)
     if row["status"] != "ageing":
         raise TransitionError(
-            f"lot {row['code']} is {row['status']}; only an ageing lot" " can finish"
+            f"lot {row['code']} is {row['status']}; only an ageing lot can finish"
         )
     finished_on = on_date(args)
     override = optional_text(args.override)

@@ -549,7 +549,7 @@ def inspect(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             block_id = int(block["id"])
             block_code = str(block["code"])
             member = store.one(
-                "SELECT id FROM zone_blocks WHERE zone_id = ?" " AND block_id = ?",
+                "SELECT id FROM zone_blocks WHERE zone_id = ? AND block_id = ?",
                 (zone["id"], block_id),
             )
             if member is None:
@@ -755,7 +755,7 @@ def material_reject(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         material = get_material(store, args.material)
         if material["status"] not in ("in_quarantine", "released"):
             raise TransitionError(
-                f"consignment {material['code']} is already" f" {material['status']}"
+                f"consignment {material['code']} is already {material['status']}"
             )
         store.conn.execute(
             "UPDATE plant_material SET status = ?,"
@@ -839,13 +839,11 @@ def incident_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         current = str(incident["status"])
         if status != current and status not in allowed[current]:
             raise TransitionError(
-                f"incident {incident['code']} is {current};"
-                f" it cannot move to {status}"
+                f"incident {incident['code']} is {current}; it cannot move to {status}"
             )
         closed = on.isoformat() if status == "eradicated" else None
         store.conn.execute(
-            "UPDATE biosecurity_incidents SET status = ?,"
-            " closed_on = ? WHERE id = ?",
+            "UPDATE biosecurity_incidents SET status = ?, closed_on = ? WHERE id = ?",
             (status, closed, incident["id"]),
         )
         _audit(
@@ -880,7 +878,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     inspections = {
         str(r["result"]): int(r["n"])
         for r in store.all(
-            "SELECT result, COUNT(*) AS n FROM pest_inspections" " GROUP BY result"
+            "SELECT result, COUNT(*) AS n FROM pest_inspections GROUP BY result"
         )
     }
     material = store.all(

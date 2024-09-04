@@ -643,7 +643,7 @@ def _line_transition(
                 " a seated table"
             )
         line = store.one(
-            "SELECT * FROM reservation_lines WHERE id = ?" " AND reservation_id = ?",
+            "SELECT * FROM reservation_lines WHERE id = ? AND reservation_id = ?",
             (args.line, reservation["id"]),
         )
         if line is None:
@@ -818,8 +818,7 @@ def show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             "paid_on": row["paid_on"],
         }
         for row in store.all(
-            "SELECT * FROM reservation_payments WHERE reservation_id = ?"
-            " ORDER BY id",
+            "SELECT * FROM reservation_payments WHERE reservation_id = ? ORDER BY id",
             (reservation["id"],),
         )
     ]
@@ -901,7 +900,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         "forfeited_total": format_money(
             int(
                 store.scalar(
-                    "SELECT COALESCE(SUM(forfeited_cents), 0)" " FROM reservations"
+                    "SELECT COALESCE(SUM(forfeited_cents), 0) FROM reservations"
                 )
                 or 0
             )

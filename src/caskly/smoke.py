@@ -219,12 +219,12 @@ def event_end(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         event = get_event(store, args.event)
         if event["status"] != "active":
             raise TransitionError(
-                f"smoke event {event['code']} is {event['status']}," " not active"
+                f"smoke event {event['code']} is {event['status']}, not active"
             )
         if on < date.fromisoformat(str(event["started_on"])):
             raise ValidationError("end date is before the event started")
         store.conn.execute(
-            "UPDATE smoke_events SET status = 'ended', ended_on = ?" " WHERE id = ?",
+            "UPDATE smoke_events SET status = 'ended', ended_on = ? WHERE id = ?",
             (on.isoformat(), event["id"]),
         )
         _audit(
@@ -247,7 +247,7 @@ def event_assess(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 " only an ended event can be assessed"
             )
         sampled = store.all(
-            "SELECT DISTINCT block_id FROM smoke_samples" " WHERE event_id = ?",
+            "SELECT DISTINCT block_id FROM smoke_samples WHERE event_id = ?",
             (event["id"],),
         )
         undecided = []

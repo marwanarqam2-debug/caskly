@@ -467,7 +467,7 @@ def show_session(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     closed = store.all(
-        "SELECT * FROM sensory_sessions WHERE status = 'closed'" " ORDER BY held_on, id"
+        "SELECT * FROM sensory_sessions WHERE status = 'closed' ORDER BY held_on, id"
     )
     fault_totals: Counter[str] = Counter()
     recommendations: Counter[str] = Counter()

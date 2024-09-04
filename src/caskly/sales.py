@@ -107,7 +107,7 @@ def add_line(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"stock {stock['code']} is already a line on order " f"{order['code']}",
+                f"stock {stock['code']} is already a line on order {order['code']}",
             ) from exc
         store.audit(
             args.actor,
@@ -157,8 +157,7 @@ def confirm_order(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         customer = get_customer(store, str(fresh["customer_code"]))
         if customer["status"] != "active":
             raise TransitionError(
-                f"customer {customer['code']} is suspended; orders cannot "
-                "be confirmed"
+                f"customer {customer['code']} is suspended; orders cannot be confirmed"
             )
         lines = order_lines(store, int(fresh["id"]))
         if not lines:

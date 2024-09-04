@@ -111,8 +111,7 @@ def _active_fill(store: Store, barrel_id: int) -> sqlite3.Row | None:
 
 def _sanitations(store: Store, barrel_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM barrel_sanitation WHERE barrel_id = ?"
-        " ORDER BY sanitised_on, id",
+        "SELECT * FROM barrel_sanitation WHERE barrel_id = ? ORDER BY sanitised_on, id",
         (barrel_id,),
     )
 
@@ -225,9 +224,7 @@ def barrel_view(
     )
     warnings: list[str] = []
     if dirty_days is not None and dirty_days > DIRTY_OVERDUE_DAYS:
-        warnings.append(
-            f"empty and dirty for {dirty_days} days;" " sanitation is overdue"
-        )
+        warnings.append(f"empty and dirty for {dirty_days} days; sanitation is overdue")
     if active is not None:
         lot_total = _lot_active_fill_ml(store, int(active["lot_id"]))
         lot_volume = int(active["lot_volume_ml"])
@@ -375,7 +372,7 @@ def fill_barrel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     barrel = get_barrel(store, args.code)
     if barrel["status"] == "empty_dirty":
         raise TransitionError(
-            f"barrel {barrel['code']} is empty_dirty; sanitise it" " before refilling"
+            f"barrel {barrel['code']} is empty_dirty; sanitise it before refilling"
         )
     _require_status(
         barrel, ("new", "empty_clean"), "only a new or clean empty barrel fills"
@@ -398,8 +395,7 @@ def fill_barrel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         fresh = get_barrel(store, args.code)
         if fresh["status"] == "empty_dirty":
             raise TransitionError(
-                f"barrel {fresh['code']} is empty_dirty; sanitise it"
-                " before refilling"
+                f"barrel {fresh['code']} is empty_dirty; sanitise it before refilling"
             )
         _require_status(
             fresh, ("new", "empty_clean"), "only a new or clean empty barrel fills"
@@ -457,7 +453,7 @@ def empty_barrel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         if on < parse_date(str(active["filled_on"])):
             raise ValidationError("emptying date is before the fill date")
         store.conn.execute(
-            "UPDATE barrel_fills SET emptied_on = ?, recovered_ml = ?" " WHERE id = ?",
+            "UPDATE barrel_fills SET emptied_on = ?, recovered_ml = ? WHERE id = ?",
             (on.isoformat(), recovered_ml, active["id"]),
         )
         store.conn.execute(
@@ -570,8 +566,7 @@ def repair_done(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         if on < parse_date(str(open_repair["started_on"])):
             raise ValidationError("completion date is before the repair start")
         store.conn.execute(
-            "UPDATE barrel_repairs SET completed_on = ?, cost_cents = ?"
-            " WHERE id = ?",
+            "UPDATE barrel_repairs SET completed_on = ?, cost_cents = ? WHERE id = ?",
             (on.isoformat(), cost_cents, open_repair["id"]),
         )
         # Back from the cooper it is dirty until sanitised.

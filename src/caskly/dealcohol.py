@@ -117,7 +117,7 @@ def get_run(store: Store, ref: str) -> sqlite3.Row:
 
 def _passes(store: Store, run_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM dealcohol_passes WHERE run_id = ?" " ORDER BY pass_no",
+        "SELECT * FROM dealcohol_passes WHERE run_id = ? ORDER BY pass_no",
         (run_id,),
     )
 
@@ -407,8 +407,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     last_ml = int(passes[-1]["volume_after_ml"])
     if final_ml > last_ml:
         raise ValidationError(
-            "final volume exceeds the last pass volume; finishing"
-            " does not create wine"
+            "final volume exceeds the last pass volume; finishing does not create wine"
         )
     method = str(row["method"])
     input_ml = int(row["input_ml"])
@@ -461,7 +460,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     if method == "spinning_cone" and aroma is None:
         raise ValidationError(
-            "spinning cone exists to recover aroma; record" " aroma-recovery-pct"
+            "spinning cone exists to recover aroma; record aroma-recovery-pct"
         )
     if (
         method == "spinning_cone"
@@ -512,7 +511,7 @@ def discard(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_run(store, args.code)
     if row["status"] in ("finished", "discarded"):
         raise TransitionError(
-            f"run {row['code']} is {row['status']}; it cannot be" " discarded as a run"
+            f"run {row['code']} is {row['status']}; it cannot be discarded as a run"
         )
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):

@@ -271,7 +271,7 @@ def recall_open(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
         if clash is not None:
             raise ConflictError(
-                f"stock {stock['code']} already has live recall" f" {clash['code']}"
+                f"stock {stock['code']} already has live recall {clash['code']}"
             )
         try:
             store.conn.execute(
@@ -325,8 +325,7 @@ def recall_contain(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 f" {recall['stock_code']} are on hand to quarantine"
             )
         store.conn.execute(
-            "UPDATE finished_stock SET cases_on_hand = cases_on_hand - ?"
-            " WHERE id = ?",
+            "UPDATE finished_stock SET cases_on_hand = cases_on_hand - ? WHERE id = ?",
             (cases, recall["stock_id"]),
         )
         store.conn.execute(
@@ -361,7 +360,7 @@ def recall_notify(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             parties = _affected(store, int(recall["stock_id"]))
             if not parties:
                 raise TransitionError(
-                    f"recall {recall['code']} has no shipped customers" " to notify"
+                    f"recall {recall['code']} has no shipped customers to notify"
                 )
         else:
             if not args.customer:
@@ -539,11 +538,11 @@ def recall_dispose(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         quarantined = int(recall["cases_quarantined"])
         if quarantined == 0:
             raise TransitionError(
-                f"recall {recall['code']} has no quarantined cases" " to dispose of"
+                f"recall {recall['code']} has no quarantined cases to dispose of"
             )
         if recall["quarantine_disposition"]:
             raise TransitionError(
-                f"quarantined cases were already" f" {recall['quarantine_disposition']}"
+                f"quarantined cases were already {recall['quarantine_disposition']}"
             )
         if disposition == "released" and recall["severity"] == "class_i":
             raise TransitionError(
@@ -630,7 +629,7 @@ def recall_close(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 " destroy or release them first"
             )
         store.conn.execute(
-            "UPDATE recalls SET status = 'closed', closed_on = ?" " WHERE id = ?",
+            "UPDATE recalls SET status = 'closed', closed_on = ? WHERE id = ?",
             (closed.isoformat(), recall["id"]),
         )
         _audit(
@@ -665,13 +664,11 @@ def recall_cancel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 (quarantined, recall["stock_id"]),
             )
             store.conn.execute(
-                "UPDATE recalls SET quarantine_disposition = 'released'"
-                " WHERE id = ?",
+                "UPDATE recalls SET quarantine_disposition = 'released' WHERE id = ?",
                 (recall["id"],),
             )
         store.conn.execute(
-            "UPDATE recalls SET status = 'cancelled', cancel_reason = ?"
-            " WHERE id = ?",
+            "UPDATE recalls SET status = 'cancelled', cancel_reason = ? WHERE id = ?",
             (reason, recall["id"]),
         )
         _audit(
@@ -741,8 +738,7 @@ def recall_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     notice_counts = {
         int(entry["recall_id"]): int(entry["total"])
         for entry in store.all(
-            "SELECT recall_id, COUNT(*) AS total FROM recall_notices"
-            " GROUP BY recall_id"
+            "SELECT recall_id, COUNT(*) AS total FROM recall_notices GROUP BY recall_id"
         )
     }
     for row in rows:

@@ -145,7 +145,7 @@ def rack_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
         if occupant is not None:
             raise TransitionError(
-                f"vessel {destination['code']} already holds lot " f"{occupant['code']}"
+                f"vessel {destination['code']} already holds lot {occupant['code']}"
             )
         if after_ml > int(destination["capacity_ml"]):
             raise InsufficientError(

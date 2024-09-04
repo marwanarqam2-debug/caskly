@@ -326,7 +326,7 @@ def _audit_transition(
             )
         if open_critical and outcome != "fail":
             raise ConflictError(
-                "an audit with open critical findings cannot pass," " override or not"
+                "an audit with open critical findings cannot pass, override or not"
             )
     with store.write(args.actor):
         store.conn.execute(
@@ -408,8 +408,7 @@ def _finding_transition(
     }[target]
     if finding["status"] not in allowed:
         raise TransitionError(
-            f"finding {finding['id']} is {finding['status']};"
-            f" it cannot become {target}"
+            f"finding {finding['id']} is {finding['status']}; it cannot become {target}"
         )
     evidence = ""
     if target == "resolved":
@@ -472,8 +471,7 @@ def issue_cert(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     if audit["outcome"] == "fail":
         raise ConflictError(
-            f"latest audit {audit['id']} failed; a certificate cannot be"
-            " issued from it"
+            f"latest audit {audit['id']} failed; a certificate cannot be issued from it"
         )
     age = (issued - parse_date(str(audit["completed_on"]))).days
     if age < 0 or age > AUDIT_FRESH_DAYS:

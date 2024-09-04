@@ -274,7 +274,7 @@ def product_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     min_party = require_int(args.min_party, "min-party", minimum=1)
     if min_party > capacity:
         raise ValidationError(
-            "min-party cannot exceed capacity; the session could" " never be viable"
+            "min-party cannot exceed capacity; the session could never be viable"
         )
     duration = require_int(
         args.duration_minutes, "duration-minutes", minimum=5, maximum=1440
@@ -494,7 +494,7 @@ def session_cancel(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 (on.isoformat(), booking["id"]),
             )
         store.conn.execute(
-            "UPDATE tour_sessions SET status = 'cancelled', notes = ?" " WHERE id = ?",
+            "UPDATE tour_sessions SET status = 'cancelled', notes = ? WHERE id = ?",
             (reason, session["id"]),
         )
         _audit(
@@ -619,7 +619,7 @@ def booking_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if on > date.fromisoformat(session["session_date"]):
             raise ValidationError(
-                "booking date is after the session date" f" {session['session_date']}"
+                f"booking date is after the session date {session['session_date']}"
             )
         if party > int(session["capacity"]):
             raise ValidationError(
@@ -680,8 +680,7 @@ def booking_pay(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if booking["status"] == "waitlisted":
             raise TransitionError(
-                "a waitlisted booking takes no money until places"
-                " are confirmed for it"
+                "a waitlisted booking takes no money until places are confirmed for it"
             )
         net = _paid_cents(store, args.booking_id) - _refunded_cents(
             store, args.booking_id

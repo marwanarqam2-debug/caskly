@@ -238,7 +238,7 @@ def open_session(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     on = on_date(args)
     with store.write(args.actor):
         clash = store.one(
-            "SELECT code FROM till_sessions" " WHERE location = ? AND status = 'open'",
+            "SELECT code FROM till_sessions WHERE location = ? AND status = 'open'",
             (location,),
         )
         if clash is not None:

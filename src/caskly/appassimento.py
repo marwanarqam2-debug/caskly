@@ -180,7 +180,7 @@ def get_lot(store: Store, ref: str) -> sqlite3.Row:
 
 def _weighings(store: Store, lot_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM drying_weighings WHERE lot_id = ?" " ORDER BY weighed_on, id",
+        "SELECT * FROM drying_weighings WHERE lot_id = ? ORDER BY weighed_on, id",
         (lot_id,),
     )
 
@@ -354,7 +354,7 @@ def add_room(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     if kind == "straw_mats" and dehumidified:
         raise ValidationError(
-            "straw mats in the sun have no dehumidifier; that is" " the point of them"
+            "straw mats in the sun have no dehumidifier; that is the point of them"
         )
     with store.write(args.actor):
         try:
@@ -397,7 +397,7 @@ def retire_room(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         raise TransitionError(f"drying room {row['code']} is already retired")
     reason = require_text(args.reason, "reason")
     live = store.scalar(
-        "SELECT COUNT(*) FROM drying_lots" " WHERE room_id = ? AND status = 'drying'",
+        "SELECT COUNT(*) FROM drying_lots WHERE room_id = ? AND status = 'drying'",
         (int(row["id"]),),
     )
     if int(live or 0) > 0:
@@ -794,7 +794,7 @@ def show_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     view["events"] = [
         {"kind": e["kind"], "event_on": e["event_on"], "crew": e["crew"]}
         for e in store.all(
-            "SELECT * FROM drying_events WHERE lot_id = ?" " ORDER BY event_on, id",
+            "SELECT * FROM drying_events WHERE lot_id = ? ORDER BY event_on, id",
             (int(row["id"]),),
         )
     ]
@@ -850,8 +850,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         "rooms": [
             room_view(store, row)
             for row in store.all(
-                "SELECT * FROM drying_rooms WHERE status = 'active'"
-                " ORDER BY kind, code"
+                "SELECT * FROM drying_rooms WHERE status = 'active' ORDER BY kind, code"
             )
         ],
         "lots_drying": len(drying),

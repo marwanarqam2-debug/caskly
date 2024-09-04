@@ -145,8 +145,7 @@ def _invoice_position(store: Store, invoice: sqlite3.Row) -> dict[str, Any]:
     """Invoice total, payments, applied credits and net still owed."""
     paid = int(
         store.scalar(
-            "SELECT COALESCE(SUM(amount_cents), 0) FROM payments"
-            " WHERE invoice_id = ?",
+            "SELECT COALESCE(SUM(amount_cents), 0) FROM payments WHERE invoice_id = ?",
             (invoice["id"],),
         )
         or 0
@@ -364,7 +363,7 @@ def add_line(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
         if clash is not None:
             raise ConflictError(
-                f"stock {stock['code']} is already a line on return" f" {fresh['code']}"
+                f"stock {stock['code']} is already a line on return {fresh['code']}"
             )
         claimed = _claimed_cases(store, int(fresh["order_id"]), int(stock["id"]))
         ordered = int(order_line["cases"])
@@ -426,7 +425,7 @@ def receive(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
         if not _lines(store, int(fresh["id"])):
             raise ConflictError(
-                f"return {fresh['code']} has no lines; add cases before" " receiving it"
+                f"return {fresh['code']} has no lines; add cases before receiving it"
             )
         store.conn.execute(
             "UPDATE customer_returns SET status = 'received',"
@@ -608,7 +607,7 @@ def credit(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         chosen = _parse_credit_lines(store, fresh, args.line)
         if not chosen:
             raise ConflictError(
-                f"return {fresh['code']} has no inspected uncredited" " cases to credit"
+                f"return {fresh['code']} has no inspected uncredited cases to credit"
             )
         gross = sum(cases * int(line["unit_price_cents"]) for line, cases in chosen)
         discount = pct_of(gross, int(fresh["discount_pct_x100"]))
@@ -715,7 +714,7 @@ def _close_uninspected(
             f"only a requested or received return can be {status}",
         )
         store.conn.execute(
-            "UPDATE customer_returns SET status = ?, close_reason = ?" " WHERE id = ?",
+            "UPDATE customer_returns SET status = ?, close_reason = ? WHERE id = ?",
             (status, reason, fresh["id"]),
         )
         _audit(store, args.actor, status, fresh, reason=reason)

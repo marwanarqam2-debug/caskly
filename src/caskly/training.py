@@ -281,7 +281,7 @@ def staff_leave(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             raise TransitionError(f"staff member {member['code']} has already left")
         if on < date.fromisoformat(member["started_on"]):
             raise ValidationError(
-                "leaving date is before the start date" f" {member['started_on']}"
+                f"leaving date is before the start date {member['started_on']}"
             )
         store.conn.execute(
             "UPDATE staff_members SET status = 'left', left_on = ? WHERE id = ?",
@@ -431,7 +431,7 @@ def record_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         expires = None if validity == 0 else completed + timedelta(days=validity)
         if previous is not None:
             store.conn.execute(
-                "UPDATE training_records SET status = 'superseded'" " WHERE id = ?",
+                "UPDATE training_records SET status = 'superseded' WHERE id = ?",
                 (previous["id"],),
             )
         cursor = store.conn.execute(
@@ -482,7 +482,7 @@ def record_verify(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             str(record["staff_name"]).casefold(),
         ):
             raise ValidationError(
-                "a training record cannot be verified by the person it" " belongs to"
+                "a training record cannot be verified by the person it belongs to"
             )
         if on < date.fromisoformat(record["completed_on"]):
             raise ValidationError(
@@ -490,8 +490,7 @@ def record_verify(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 f" {record['completed_on']}"
             )
         store.conn.execute(
-            "UPDATE training_records SET verified_by = ?, verified_on = ?"
-            " WHERE id = ?",
+            "UPDATE training_records SET verified_by = ?, verified_on = ? WHERE id = ?",
             (verified_by, on.isoformat(), args.record_id),
         )
         _audit(
@@ -580,9 +579,7 @@ def competency_check(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         if state == "expired":
             reason = f"{qual['code']} expired on {record['expires_on']}"
         elif as_of < date.fromisoformat(record["completed_on"]):
-            reason = (
-                f"{qual['code']} was not completed until" f" {record['completed_on']}"
-            )
+            reason = f"{qual['code']} was not completed until {record['completed_on']}"
         else:
             qualified = True
             reason = (
@@ -648,7 +645,7 @@ def training_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     # should be held, current, by every active person in that role.
     gaps: list[dict[str, Any]] = []
     required = store.all(
-        "SELECT * FROM qualification_types WHERE required_for != ''" " ORDER BY code"
+        "SELECT * FROM qualification_types WHERE required_for != '' ORDER BY code"
     )
     for qual in required:
         for member in active:

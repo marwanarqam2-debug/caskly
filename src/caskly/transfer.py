@@ -130,8 +130,7 @@ def export_data(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         unknown = [name for name in args.table if name not in tables]
         if unknown:
             raise ValidationError(
-                f"unknown table(s): {', '.join(unknown)};"
-                f" known: {', '.join(tables)}"
+                f"unknown table(s): {', '.join(unknown)}; known: {', '.join(tables)}"
             )
         tables = list(args.table)
     payload: dict[str, Any] = {

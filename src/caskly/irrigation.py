@@ -274,7 +274,7 @@ def recommendation(
             if days_since is None or days_since >= 5:
                 return (
                     "irrigate_now",
-                    "moderate stress and no irrigation in the last" " five days",
+                    "moderate stress and no irrigation in the last five days",
                 )
             return ("monitor", "moderate stress; irrigated recently")
         if band == "mild":
@@ -495,7 +495,7 @@ def add_zone(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     block = get_block(store, args.block)
     if block["status"] == "retired":
         raise TransitionError(
-            f"block {block['code']} is retired; it cannot gain an" " irrigation zone"
+            f"block {block['code']} is retired; it cannot gain an irrigation zone"
         )
     method = require_choice(args.method, "method", METHODS)
     flow = (
@@ -666,8 +666,7 @@ def _zone_transition(
         except sqlite3.IntegrityError as exc:  # pragma: no cover - prechecked
             raise conflict_or_validation(
                 exc,
-                f"block {row['block_code']} already has an active"
-                f" {row['method']} zone",
+                f"block {row['block_code']} already has an active {row['method']} zone",
             ) from exc
         _audit(
             store,
@@ -839,8 +838,7 @@ def plan_event(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     zone = get_zone(store, args.zone)
     if zone["status"] != "active":
         raise TransitionError(
-            f"irrigation zone {zone['code']} is {zone['status']};"
-            " it cannot be planned"
+            f"irrigation zone {zone['code']} is {zone['status']}; it cannot be planned"
         )
     if zone["block_status"] == "retired":
         raise TransitionError(
@@ -896,7 +894,7 @@ def plan_event(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             detail = (
                 "has no water-status reading"
                 if reading is None
-                else f"was last read {age} days before the plan" f" ({reading['code']})"
+                else f"was last read {age} days before the plan ({reading['code']})"
             )
             raise ValidationError(
                 f"deficit_regulated needs a water-status reading no"
@@ -1060,7 +1058,7 @@ def _actuals(
     if args.duration_h is None:
         if required:
             raise ValidationError(
-                "completing an event needs --duration-h and the" " metered --volume-kl"
+                "completing an event needs --duration-h and the metered --volume-kl"
             )
         return None, None
     duration_centi = parse_scaled(

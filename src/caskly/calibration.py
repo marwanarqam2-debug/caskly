@@ -304,8 +304,7 @@ def calibrate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         instrument = get_instrument(store, args.code)
         if instrument["status"] == "retired":
             raise TransitionError(
-                f"instrument {instrument['code']} is retired;"
-                " it cannot be calibrated"
+                f"instrument {instrument['code']} is retired; it cannot be calibrated"
             )
         if on < date.fromisoformat(instrument["commissioned_on"]):
             raise ValidationError(
@@ -390,7 +389,7 @@ def check_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         instrument = get_instrument(store, args.code)
         if instrument["status"] == "retired":
             raise TransitionError(
-                f"instrument {instrument['code']} is retired;" " it cannot be checked"
+                f"instrument {instrument['code']} is retired; it cannot be checked"
             )
         if instrument["status"] == "quarantined":
             raise TransitionError(

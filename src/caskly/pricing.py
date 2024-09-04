@@ -283,8 +283,7 @@ def remove_price_line(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
         if cursor.rowcount == 0:
             raise NotFoundError(
-                f"no {min_cases}-case tier for {stock['code']}"
-                f" on {price_list['code']}"
+                f"no {min_cases}-case tier for {stock['code']} on {price_list['code']}"
             )
         _audit(
             store,
@@ -316,8 +315,7 @@ def activate_price_list(store: Store, args: argparse.Namespace) -> dict[str, Any
         else None
     )
     for other in store.all(
-        "SELECT * FROM price_lists WHERE channel = ? AND status = 'active'"
-        " AND id != ?",
+        "SELECT * FROM price_lists WHERE channel = ? AND status = 'active' AND id != ?",
         (price_list["channel"], int(price_list["id"])),
     ):
         other_starts = parse_date(str(other["effective_from"]))
@@ -488,7 +486,7 @@ def _resolve_list(store: Store, channel: str, on: date) -> sqlite3.Row:
 def _case_cost_cents(store: Store, stock: sqlite3.Row) -> int | None:
     """Per-case bottling cost derived from the run, when recorded."""
     run = store.one(
-        "SELECT run_cost_cents, actual_bottles FROM bottling_runs" " WHERE id = ?",
+        "SELECT run_cost_cents, actual_bottles FROM bottling_runs WHERE id = ?",
         (int(stock["run_id"]),),
     )
     if run is None or not run["actual_bottles"] or not run["run_cost_cents"]:
@@ -640,8 +638,7 @@ def pricing_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     unpriced = [
         str(row["code"])
         for row in store.all(
-            "SELECT id, code FROM finished_stock"
-            " WHERE cases_on_hand > 0 ORDER BY code"
+            "SELECT id, code FROM finished_stock WHERE cases_on_hand > 0 ORDER BY code"
         )
         if int(row["id"]) not in priced_stock
     ]

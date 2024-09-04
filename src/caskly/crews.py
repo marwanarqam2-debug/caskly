@@ -206,7 +206,7 @@ def set_crew_status(
         raise TransitionError(f"crew {crew['code']} is already {status}")
     if status == "inactive":
         open_shifts = store.scalar(
-            "SELECT COUNT(*) FROM crew_shifts WHERE crew_id = ?" " AND status = 'open'",
+            "SELECT COUNT(*) FROM crew_shifts WHERE crew_id = ? AND status = 'open'",
             (crew["id"],),
         )
         if open_shifts:
@@ -333,8 +333,7 @@ def add_shift(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             raise ValidationError(f"pick {args.pick} is not from block {block['code']}")
         if str(pick["picked_on"]) != worked_on.isoformat():
             raise ValidationError(
-                f"pick {args.pick} was picked on {pick['picked_on']},"
-                f" not {worked_on}"
+                f"pick {args.pick} was picked on {pick['picked_on']}, not {worked_on}"
             )
     with store.write(args.actor):
         clash = store.one(

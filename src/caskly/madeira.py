@@ -333,8 +333,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"lot {row['code']} already has a reading on"
-                f" {event_on.isoformat()}",
+                f"lot {row['code']} already has a reading on {event_on.isoformat()}",
             ) from exc
         _audit(
             store,
@@ -352,8 +351,7 @@ def fortify(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_lot(store, args.code)
     if row["status"] != "fermenting":
         raise TransitionError(
-            f"lot {row['code']} is {row['status']}; fortification"
-            " stops a ferment, once"
+            f"lot {row['code']} is {row['status']}; fortification stops a ferment, once"
         )
     fortified_on = on_date(args)
     override = optional_text(args.override)
@@ -519,8 +517,7 @@ def age(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     else:
         raise TransitionError(
-            f"lot {row['code']} is {row['status']}; it cannot move"
-            " to ageing from there"
+            f"lot {row['code']} is {row['status']}; it cannot move to ageing from there"
         )
     with store.write(args.actor):
         store.conn.execute(
@@ -546,7 +543,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_lot(store, args.code)
     if row["status"] != "ageing":
         raise TransitionError(
-            f"lot {row['code']} is {row['status']}; only an aged lot" " can finish"
+            f"lot {row['code']} is {row['status']}; only an aged lot can finish"
         )
     finished_on = on_date(args)
     override = optional_text(args.override)

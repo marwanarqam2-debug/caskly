@@ -65,7 +65,7 @@ def get_contract(store: Store, ref: str) -> sqlite3.Row:
 
 def _movements(store: Store, contract_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM pallet_movements WHERE contract_id = ?" " ORDER BY moved_on, id",
+        "SELECT * FROM pallet_movements WHERE contract_id = ? ORDER BY moved_on, id",
         (contract_id,),
     )
 

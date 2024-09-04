@@ -137,10 +137,9 @@ BANDS: dict[tuple[str, str], dict[str, tuple[int, int]]] = {
     },
 }
 RECOMMENDATIONS = {
-    "N": "apply nitrogen (fertigation or foliar urea) and check cover"
-    " crop competition",
+    "N": "apply nitrogen (fertigation or foliar urea) and check cover crop competition",
     "P": "apply phosphorus; check soil pH, which locks P up when high",
-    "K": "apply potassium (fertigation or foliar); watch must pH if" " correcting late",
+    "K": "apply potassium (fertigation or foliar); watch must pH if correcting late",
     "Ca": "check soil calcium and pH; foliar calcium for fruit quality",
     "Mg": "apply magnesium (epsom salt foliar or soil dolomite);"
     " high K suppresses Mg uptake",
@@ -187,7 +186,7 @@ def get_sample(store: Store, ref: str) -> sqlite3.Row:
 
 def _results(store: Store, sample_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM tissue_results WHERE sample_id = ?" " ORDER BY nutrient",
+        "SELECT * FROM tissue_results WHERE sample_id = ? ORDER BY nutrient",
         (sample_id,),
     )
 
@@ -386,8 +385,7 @@ def void_sample(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE tissue_samples SET status = 'void',"
-            " void_reason = ? WHERE id = ?",
+            "UPDATE tissue_samples SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(

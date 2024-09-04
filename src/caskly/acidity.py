@@ -579,8 +579,7 @@ def _check_reading_anchor(reading: sqlite3.Row, lot: sqlite3.Row, role: str) -> 
         )
     if reading["status"] == "void":
         raise TransitionError(
-            f"{role} reading {reading['code']} is void; it cannot"
-            " anchor acidity work"
+            f"{role} reading {reading['code']} is void; it cannot anchor acidity work"
         )
 
 
@@ -696,8 +695,7 @@ def void_reading(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE acidity_readings SET status = 'void',"
-            " void_reason = ? WHERE id = ?",
+            "UPDATE acidity_readings SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -798,7 +796,7 @@ def plan_adjustment(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     bench_ta: int | None = None
     if (args.bench_trial_on is None) != (args.bench_trial_ta_g_l is None):
         raise ValidationError(
-            "a bench trial needs both --bench-trial-on and" " --bench-trial-ta-g-l"
+            "a bench trial needs both --bench-trial-on and --bench-trial-ta-g-l"
         )
     if args.bench_trial_on is not None:
         bench_on = parse_date(args.bench_trial_on, "bench-trial-on")

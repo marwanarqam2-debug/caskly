@@ -376,8 +376,7 @@ def retire_botanical(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE botanicals SET status = 'retired',"
-            " retire_reason = ? WHERE id = ?",
+            "UPDATE botanicals SET status = 'retired', retire_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -453,7 +452,7 @@ def add_recipe(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if int(botanical["id"]) in seen:
             raise ValidationError(
-                f"botanical {botanical['code']} appears twice;" " state one dose"
+                f"botanical {botanical['code']} appears twice; state one dose"
             )
         seen.add(int(botanical["id"]))
         lines.append((botanical, dose))
@@ -520,7 +519,7 @@ def start_batch(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     lot = get_lot(store, args.lot)
     if lot["status"] in ("bottled", "archived"):
         raise TransitionError(
-            f"lot {lot['code']} is {lot['status']}; it cannot be" " a vermouth base"
+            f"lot {lot['code']} is {lot['status']}; it cannot be a vermouth base"
         )
     method = require_choice(
         args.maceration_method, "maceration-method", MACERATION_METHODS
@@ -688,8 +687,7 @@ def sweeten(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_batch(store, args.code)
     if row["status"] not in ("macerating", "strained"):
         raise TransitionError(
-            f"batch {row['code']} is {row['status']}; sweetening"
-            " happens before resting"
+            f"batch {row['code']} is {row['status']}; sweetening happens before resting"
         )
     kind = require_choice(args.kind, "kind", SWEETENERS)
     if kind == "none":
@@ -919,8 +917,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         "botanicals": [
             botanical_view(store, row)
             for row in store.all(
-                "SELECT * FROM botanicals WHERE status = 'active'"
-                " ORDER BY role, code"
+                "SELECT * FROM botanicals WHERE status = 'active' ORDER BY role, code"
             )
         ],
     }

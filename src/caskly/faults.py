@@ -298,12 +298,11 @@ def fault_type_view(row: sqlite3.Row) -> dict[str, Any]:
 
 def case_view(store: Store, case: sqlite3.Row) -> dict[str, Any]:
     observations = store.all(
-        "SELECT * FROM fault_observations WHERE case_id = ?"
-        " ORDER BY observed_on, id",
+        "SELECT * FROM fault_observations WHERE case_id = ? ORDER BY observed_on, id",
         (case["id"],),
     )
     treatments = store.all(
-        "SELECT * FROM fault_treatments WHERE case_id = ?" " ORDER BY performed_on, id",
+        "SELECT * FROM fault_treatments WHERE case_id = ? ORDER BY performed_on, id",
         (case["id"],),
     )
     view = _scalars(
@@ -485,8 +484,7 @@ def observe(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if on.isoformat() < case["opened_on"]:
             raise ValidationError(
-                f"observation {on.isoformat()} predates case opened"
-                f" {case['opened_on']}"
+                f"observation {on.isoformat()} predates case opened {case['opened_on']}"
             )
         marker = require_choice(args.marker or str(case["marker"]), "marker", MARKERS)
         # A non-primary marker supports the picture but never

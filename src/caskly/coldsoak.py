@@ -321,8 +321,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"lot {row['code']} already has a reading on"
-                f" {event_on.isoformat()}",
+                f"lot {row['code']} already has a reading on {event_on.isoformat()}",
             ) from exc
         _audit(
             store,
@@ -339,7 +338,7 @@ def inoculate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_lot(store, args.code)
     if row["status"] != "soaking":
         raise TransitionError(
-            f"lot {row['code']} is {row['status']}; inoculation ends" " a soak, once"
+            f"lot {row['code']} is {row['status']}; inoculation ends a soak, once"
         )
     inoculated_on = on_date(args)
     override = optional_text(args.override)

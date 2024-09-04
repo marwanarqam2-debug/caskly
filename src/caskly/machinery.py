@@ -134,8 +134,7 @@ def machine_view(store: Store, machine: sqlite3.Row, on: date) -> dict[str, Any]
     spend = _spend_cents(store, int(machine["id"]))
     fuel_ml = int(
         store.scalar(
-            "SELECT COALESCE(SUM(litres_ml), 0) FROM machine_fuel"
-            " WHERE machine_id = ?",
+            "SELECT COALESCE(SUM(litres_ml), 0) FROM machine_fuel WHERE machine_id = ?",
             (machine["id"],),
         )
         or 0
@@ -467,13 +466,11 @@ def machine_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     on = on_date(args)
     machine = get_machine(store, args.code)
     services = store.all(
-        "SELECT * FROM machine_services WHERE machine_id = ?"
-        " ORDER BY serviced_on, id",
+        "SELECT * FROM machine_services WHERE machine_id = ? ORDER BY serviced_on, id",
         (machine["id"],),
     )
     breakdowns = store.all(
-        "SELECT * FROM machine_breakdowns WHERE machine_id = ?"
-        " ORDER BY opened_on, id",
+        "SELECT * FROM machine_breakdowns WHERE machine_id = ? ORDER BY opened_on, id",
         (machine["id"],),
     )
     return {

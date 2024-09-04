@@ -151,13 +151,12 @@ def add_run(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     volume_ml = int(lot["volume_ml"])
     check(volume_ml > 0, f"lot {lot['code']} has no must to settle")
     active = store.one(
-        "SELECT code FROM settling_runs WHERE lot_id = ?" " AND status = 'settling'",
+        "SELECT code FROM settling_runs WHERE lot_id = ? AND status = 'settling'",
         (int(lot["id"]),),
     )
     check(
         active is None,
-        f"lot {lot['code']} is already settling as"
-        f" {active['code'] if active else ''}",
+        f"lot {lot['code']} is already settling as {active['code'] if active else ''}",
     )
     temp = parse_scaled(args.temp_c, "temp-c", 10, minimum=-100, maximum=400)
     low, high = TEMP_BAND_DECI[method]
@@ -198,8 +197,7 @@ def add_run(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         volume_ml = int(fresh["volume_ml"])
         check(volume_ml > 0, f"lot {fresh['code']} has no must to settle")
         active_now = store.one(
-            "SELECT code FROM settling_runs WHERE lot_id = ?"
-            " AND status = 'settling'",
+            "SELECT code FROM settling_runs WHERE lot_id = ? AND status = 'settling'",
             (int(fresh["id"]),),
         )
         check(
@@ -299,7 +297,7 @@ def cancel_run(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_run(store, args.code)
     if row["status"] != "settling":
         raise TransitionError(
-            f"run {row['code']} is {row['status']}; racked must" " cannot be un-settled"
+            f"run {row['code']} is {row['status']}; racked must cannot be un-settled"
         )
     with store.write(args.actor):
         store.conn.execute(

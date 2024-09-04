@@ -439,8 +439,7 @@ def contract_view(contract: sqlite3.Row) -> dict[str, Any]:
 def _sale_paid_cents(store: Store, sale_id: int) -> int:
     return _int_scalar(
         store,
-        "SELECT COALESCE(SUM(amount_cents), 0) FROM pomace_payments"
-        " WHERE sale_id = ?",
+        "SELECT COALESCE(SUM(amount_cents), 0) FROM pomace_payments WHERE sale_id = ?",
         (sale_id,),
     )
 
@@ -463,7 +462,7 @@ def sale_view(store: Store, sale: sqlite3.Row, on: date) -> dict[str, Any]:
         (sale["id"],),
     )
     payments = store.all(
-        "SELECT * FROM pomace_payments WHERE sale_id = ?" " ORDER BY paid_on, id",
+        "SELECT * FROM pomace_payments WHERE sale_id = ? ORDER BY paid_on, id",
         (sale["id"],),
     )
     unit = str(sale["unit"])

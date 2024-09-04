@@ -986,8 +986,7 @@ def flor_check(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         _require_ageing_lot(lot, "check flor on")
         if not lot["flor_required"]:
             raise TransitionError(
-                f"style {lot['style_code']} is not flor-aged;"
-                " flor checks do not apply"
+                f"style {lot['style_code']} is not flor-aged; flor checks do not apply"
             )
         _require_on_or_after(on, str(lot["created_on"]), "flor check")
         check_id = _insert(
@@ -1039,7 +1038,7 @@ def flor_feed(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         _require_ageing_lot(source, "draw feeding wine from")
         if not dest["flor_required"]:
             raise TransitionError(
-                f"style {dest['style_code']} is not flor-aged;" " feedings do not apply"
+                f"style {dest['style_code']} is not flor-aged; feedings do not apply"
             )
         if int(source["style_id"]) != int(dest["style_id"]):
             raise ValidationError(

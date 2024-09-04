@@ -109,8 +109,7 @@ def get_credit(store: Store, ref: str) -> sqlite3.Row:
 def _gross_grams(store: Store, year_id: int) -> int:
     return int(
         store.scalar(
-            "SELECT COALESCE(SUM(co2e_grams), 0) FROM carbon_entries"
-            " WHERE year_id = ?",
+            "SELECT COALESCE(SUM(co2e_grams), 0) FROM carbon_entries WHERE year_id = ?",
             (year_id,),
         )
         or 0
@@ -244,8 +243,7 @@ def entry_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if on.year != int(year["year"]):
             raise ValidationError(
-                f"entry date {on.isoformat()} is not in inventory"
-                f" year {year['year']}"
+                f"entry date {on.isoformat()} is not in inventory year {year['year']}"
             )
         store.conn.execute(
             "INSERT INTO carbon_entries (year_id, factor, scope, category,"

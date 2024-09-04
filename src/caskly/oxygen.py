@@ -383,7 +383,7 @@ def _check_reading_anchor(reading: sqlite3.Row, lot: sqlite3.Row, role: str) -> 
         )
     if reading["status"] == "void":
         raise TransitionError(
-            f"{role} reading {reading['code']} is void; it cannot" " anchor oxygen work"
+            f"{role} reading {reading['code']} is void; it cannot anchor oxygen work"
         )
 
 
@@ -470,8 +470,7 @@ def void_reading(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE oxygen_readings SET status = 'void',"
-            " void_reason = ? WHERE id = ?",
+            "UPDATE oxygen_readings SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -518,8 +517,7 @@ def add_event(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     gas = require_choice(args.gas, "gas", GASES) if args.gas else None
     if protected and gas is None:
         raise ValidationError(
-            "a protected operation names its gas (--gas nitrogen,"
-            " argon, co2 or mixed)"
+            "a protected operation names its gas (--gas nitrogen, argon, co2 or mixed)"
         )
     if not protected and gas is not None:
         raise ValidationError(
@@ -612,7 +610,7 @@ def void_event(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE oxygen_events SET status = 'void'," " void_reason = ? WHERE id = ?",
+            "UPDATE oxygen_events SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -943,7 +941,7 @@ def _lot_summary(store: Store, lot: sqlite3.Row) -> dict[str, Any]:
 def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     as_of = parse_date(args.as_of, "as-of") if args.as_of else date.today()
     lots = store.all(
-        "SELECT * FROM wine_lots WHERE status IN ('ageing', 'ready')" " ORDER BY code"
+        "SELECT * FROM wine_lots WHERE status IN ('ageing', 'ready') ORDER BY code"
     )
     summaries = [_lot_summary(store, lot) for lot in lots]
     by_state = {state: 0 for state in OXYGEN_STATES}

@@ -430,7 +430,7 @@ def add_strain(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     temp_max = deci_temp_field(args.temp_max_c, "temp-max-c")
     if temp_min >= temp_max:
         raise ValidationError(
-            "temp-min-c must sit below temp-max-c; a range of zero" " ferments nothing"
+            "temp-min-c must sit below temp-max-c; a range of zero ferments nothing"
         )
     tolerance = parse_scaled(
         args.alcohol_tolerance_pct,
@@ -1313,8 +1313,7 @@ def diagnose_intervention(store: Store, args: argparse.Namespace) -> dict[str, A
     lot = get_lot(store, args.lot)
     if lot["status"] in ("bottled", "archived"):
         raise TransitionError(
-            f"lot {lot['code']} is {lot['status']}; there is no ferment"
-            " left to rescue"
+            f"lot {lot['code']} is {lot['status']}; there is no ferment left to rescue"
         )
     cause = require_choice(args.cause, "cause", CAUSES)
     diagnosed_on = on_date(args)

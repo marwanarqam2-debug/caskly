@@ -225,7 +225,7 @@ def void_census(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason", max_len=500)
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE vine_censuses SET status = 'void', void_reason = ?" " WHERE id = ?",
+            "UPDATE vine_censuses SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, census["id"]),
         )
         store.audit(

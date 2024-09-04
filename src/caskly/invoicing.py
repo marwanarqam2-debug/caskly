@@ -58,8 +58,7 @@ def get_invoice(store: Store, ref: str) -> sqlite3.Row:
 def _paid_cents(store: Store, invoice_id: int) -> int:
     return int(
         store.scalar(
-            "SELECT COALESCE(SUM(amount_cents), 0) FROM payments"
-            " WHERE invoice_id = ?",
+            "SELECT COALESCE(SUM(amount_cents), 0) FROM payments WHERE invoice_id = ?",
             (invoice_id,),
         )
         or 0
@@ -77,7 +76,7 @@ def _invoice_view(
     total = int(data.pop("total_cents"))
     if payments is None:
         payments = store.all(
-            "SELECT * FROM payments WHERE invoice_id = ?" " ORDER BY paid_on, id",
+            "SELECT * FROM payments WHERE invoice_id = ? ORDER BY paid_on, id",
             (row["id"],),
         )
     # The paid total is the sum of the very payments the view

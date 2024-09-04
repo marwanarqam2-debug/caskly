@@ -281,14 +281,13 @@ def keg_clean(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         _require_status(keg, ("dirty",), "cleaning")
         if passed:
             store.conn.execute(
-                "UPDATE kegs SET status = 'cleaned', last_cleaned_on = ?"
-                " WHERE id = ?",
+                "UPDATE kegs SET status = 'cleaned', last_cleaned_on = ? WHERE id = ?",
                 (on.isoformat(), keg["id"]),
             )
             kind = "cleaned"
         else:
             store.conn.execute(
-                "UPDATE kegs SET clean_failures = clean_failures + 1" " WHERE id = ?",
+                "UPDATE kegs SET clean_failures = clean_failures + 1 WHERE id = ?",
                 (keg["id"],),
             )
             kind = "clean_failed"
@@ -669,8 +668,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     cleans = int(
         store.scalar(
-            "SELECT COUNT(*) FROM keg_events"
-            " WHERE kind IN ('cleaned', 'clean_failed')"
+            "SELECT COUNT(*) FROM keg_events WHERE kind IN ('cleaned', 'clean_failed')"
         )
         or 0
     )

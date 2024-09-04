@@ -129,7 +129,7 @@ def get_lot(store: Store, ref: str) -> sqlite3.Row:
 
 def _events(store: Store, lot_id: int) -> list[sqlite3.Row]:
     return store.all(
-        "SELECT * FROM skin_contact_events WHERE lot_id = ?" " ORDER BY event_on, id",
+        "SELECT * FROM skin_contact_events WHERE lot_id = ? ORDER BY event_on, id",
         (lot_id,),
     )
 
@@ -431,8 +431,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"lot {row['code']} already has a reading on"
-                f" {event_on.isoformat()}",
+                f"lot {row['code']} already has a reading on {event_on.isoformat()}",
             ) from exc
         _audit(
             store,
@@ -600,7 +599,7 @@ def discard(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_lot(store, args.code)
     if row["status"] in ("finished", "discarded"):
         raise TransitionError(
-            f"lot {row['code']} is {row['status']}; it cannot be" " discarded as a lot"
+            f"lot {row['code']} is {row['status']}; it cannot be discarded as a lot"
         )
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):

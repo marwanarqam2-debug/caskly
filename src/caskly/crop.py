@@ -145,8 +145,7 @@ def estimate_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
         )
     if data["vs_target_pct"] is not None and data["vs_target_pct"] > 120:
         warnings.append(
-            "forecast is over 120% of target yield; consider crop"
-            " thinning for quality"
+            "forecast is over 120% of target yield; consider crop thinning for quality"
         )
     if data["variance_pct"] is not None and abs(data["variance_pct"]) > 25:
         warnings.append("actual harvest is over 25% away from this forecast")
@@ -297,8 +296,7 @@ def void_estimate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE crop_estimates SET status = 'void', void_reason = ?"
-            " WHERE id = ?",
+            "UPDATE crop_estimates SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, est["id"]),
         )
         store.audit(

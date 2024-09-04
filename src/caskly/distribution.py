@@ -370,7 +370,7 @@ def _move_distributor(
         reason = require_text(args.reason, "reason", max_len=500)
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE distributors SET status = ?, suspend_reason = ?" " WHERE id = ?",
+            "UPDATE distributors SET status = ?, suspend_reason = ? WHERE id = ?",
             (to_status, reason, int(row["id"])),
         )
         _audit(
@@ -465,7 +465,7 @@ def add_agreement(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     distributor = get_distributor(store, args.distributor)
     if distributor["status"] == "terminated":
         raise TransitionError(
-            f"distributor {distributor['code']} is terminated; no" " new agreements"
+            f"distributor {distributor['code']} is terminated; no new agreements"
         )
     territory = require_text(
         args.territory or str(distributor["territory"]), "territory", max_len=200
@@ -1230,7 +1230,7 @@ def _move_rebate(
             )
         else:
             store.conn.execute(
-                "UPDATE distribution_rebates SET status = 'approved'" " WHERE id = ?",
+                "UPDATE distribution_rebates SET status = 'approved' WHERE id = ?",
                 (int(row["id"]),),
             )
         _audit(

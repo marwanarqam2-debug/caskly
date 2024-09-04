@@ -146,7 +146,7 @@ def book_tasting(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     tasting = get_tasting(store, args.code)
     if tasting["status"] != "scheduled":
         raise TransitionError(
-            f"tasting {tasting['code']} is {tasting['status']};" " bookings are closed"
+            f"tasting {tasting['code']} is {tasting['status']}; bookings are closed"
         )
     seats = require_int(args.seats, "seats", minimum=1)
     customer_id: int | None = None

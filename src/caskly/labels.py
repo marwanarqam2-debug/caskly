@@ -292,8 +292,7 @@ def add_design(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             old["wine"].lower() == args.wine.strip().lower()
             and int(old["vintage"]) == vintage
             and old["market"] == market,
-            "a revision keeps the wine, vintage and market of the"
-            " design it supersedes",
+            "a revision keeps the wine, vintage and market of the design it supersedes",
         )
         supersedes_id = int(old["id"])
         version_no = int(old["version_no"]) + 1
@@ -375,8 +374,7 @@ def approve(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     decided = on_date(args)
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE label_designs SET status = 'approved', decided_on = ?"
-            " WHERE id = ?",
+            "UPDATE label_designs SET status = 'approved', decided_on = ? WHERE id = ?",
             (decided.isoformat(), int(row["id"])),
         )
         if row["supersedes_id"]:
@@ -455,8 +453,7 @@ def retire(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_design(store, args.code)
     if row["status"] != "approved":
         raise TransitionError(
-            f"design {row['code']} is {row['status']}; only an approved"
-            " design retires"
+            f"design {row['code']} is {row['status']}; only an approved design retires"
         )
     _, _, _, on_hand = _stock(store, int(row["id"]))
     check(

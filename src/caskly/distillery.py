@@ -762,8 +762,7 @@ def spirit_bottle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 def spirit_show(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     spirit = get_spirit(store, args.spirit)
     movements = store.all(
-        "SELECT * FROM spirit_movements WHERE spirit_lot_id = ?"
-        " ORDER BY moved_on, id",
+        "SELECT * FROM spirit_movements WHERE spirit_lot_id = ? ORDER BY moved_on, id",
         (spirit["id"],),
     )
     return {
@@ -877,7 +876,7 @@ def report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             ),
             int(
                 store.scalar(
-                    "SELECT COALESCE(SUM(kg_received_scaled), 0)" " FROM marc_lots"
+                    "SELECT COALESCE(SUM(kg_received_scaled), 0) FROM marc_lots"
                 )
                 or 0
             ),

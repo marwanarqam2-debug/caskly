@@ -710,7 +710,7 @@ def add_test(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     lot_status = str(lot["status"])
     if lot_status == "archived":
         raise TransitionError(
-            f"lot {lot['code']} is archived; there is nothing left" " to sample"
+            f"lot {lot['code']} is archived; there is nothing left to sample"
         )
     if lot_status == "bottled" and context != "bottled_check":
         raise TransitionError(
@@ -865,8 +865,7 @@ def void_test(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason")
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE microbial_tests SET status = 'void',"
-            " void_reason = ? WHERE id = ?",
+            "UPDATE microbial_tests SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -939,7 +938,7 @@ def plan_treatment(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     lot = get_lot(store, args.lot)
     if lot["status"] in ("bottled", "archived"):
         raise TransitionError(
-            f"lot {lot['code']} is {lot['status']}; it cannot be" " microbially treated"
+            f"lot {lot['code']} is {lot['status']}; it cannot be microbially treated"
         )
     kind = require_choice(args.kind, "kind", TREATMENT_KINDS)
     organism = require_choice(args.organism, "organism", ORGANISMS)
@@ -1002,12 +1001,11 @@ def plan_treatment(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         planned_product = dose_centi_g_per_hl(dose_hl, volume_ml)
         if kind == "chitosan" and organism != "brettanomyces":
             gates.append(
-                f"chitosan is Brett-focused; targeting {organism}" " is off-label"
+                f"chitosan is Brett-focused; targeting {organism} is off-label"
             )
         if kind == "lysozyme" and organism not in LACTIC_BACTERIA:
             raise ValidationError(
-                f"lysozyme attacks lactic bacteria only; it does"
-                f" nothing to {organism}"
+                f"lysozyme attacks lactic bacteria only; it does nothing to {organism}"
             )
     elif kind == "dmdc":
         dose_mg = parse_scaled(
@@ -1086,7 +1084,7 @@ def plan_treatment(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     if gates and not override:
         raise ValidationError(
-            "; ".join(gates) + "; record --override-reason if it" " is intended anyway"
+            "; ".join(gates) + "; record --override-reason if it is intended anyway"
         )
     planned_on = on_date(args)
     due_on = parse_date(args.due, "due") if args.due else None
@@ -1208,7 +1206,7 @@ def complete_treatment(store: Store, args: argparse.Namespace) -> dict[str, Any]
     lot = get_lot(store, str(row["lot_code"]))
     if lot["status"] in ("bottled", "archived"):
         raise TransitionError(
-            f"lot {lot['code']} is {lot['status']}; it cannot be" " microbially treated"
+            f"lot {lot['code']} is {lot['status']}; it cannot be microbially treated"
         )
     done_on = on_date(args)
     if done_on < parse_date(str(row["approved_on"])):
@@ -1229,7 +1227,7 @@ def complete_treatment(store: Store, args: argparse.Namespace) -> dict[str, Any]
             )
         if result["status"] == "void":
             raise TransitionError(
-                f"result test {result['code']} is void; it cannot" " verify a treatment"
+                f"result test {result['code']} is void; it cannot verify a treatment"
             )
         if str(result["measured_on"]) < str(row["planned_on"]):
             raise ValidationError(

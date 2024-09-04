@@ -541,7 +541,7 @@ def _move_asset(
         reason = require_text(args.reason, "reason", max_len=500)
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE energy_assets SET status = ?, retire_reason = ?" " WHERE id = ?",
+            "UPDATE energy_assets SET status = ?, retire_reason = ? WHERE id = ?",
             (to_status, reason, int(row["id"])),
         )
         _audit(
@@ -882,8 +882,7 @@ def void_reading(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason", max_len=500)
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE energy_readings SET status = 'void',"
-            " void_reason = ? WHERE id = ?",
+            "UPDATE energy_readings SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -1007,7 +1006,7 @@ def void_load(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     reason = require_text(args.reason, "reason", max_len=500)
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE energy_loads SET status = 'void'," " void_reason = ? WHERE id = ?",
+            "UPDATE energy_loads SET status = 'void', void_reason = ? WHERE id = ?",
             (reason, int(row["id"])),
         )
         _audit(
@@ -1051,7 +1050,7 @@ def add_cycle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     asset = get_asset(store, args.asset)
     if asset["kind"] != "battery":
         raise ValidationError(
-            f"asset {asset['code']} is a {asset['kind']}; only a" " battery cycles"
+            f"asset {asset['code']} is a {asset['kind']}; only a battery cycles"
         )
     if asset["status"] == "retired":
         raise TransitionError(f"battery {asset['code']} is retired; it takes no cycles")
@@ -1188,8 +1187,7 @@ def add_run(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     asset = get_asset(store, args.asset)
     if asset["kind"] != "generator":
         raise ValidationError(
-            f"asset {asset['code']} is a {asset['kind']}; only a"
-            " generator runs on fuel"
+            f"asset {asset['code']} is a {asset['kind']}; only a generator runs on fuel"
         )
     if asset["status"] == "retired":
         raise TransitionError(f"generator {asset['code']} is retired; it takes no runs")
@@ -1202,7 +1200,7 @@ def add_run(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     generated = _kwh(args.generated_kwh, "generated-kwh")
     if generated > 0 and fuel <= 0:
         raise ValidationError(
-            "a generator that made energy burned fuel; state the" " litres it burned"
+            "a generator that made energy burned fuel; state the litres it burned"
         )
     capacity_kw = int(asset["capacity_deci_kw"])
     # deci-kW x deci-hours = centi-kWh; generated is deci-kWh.

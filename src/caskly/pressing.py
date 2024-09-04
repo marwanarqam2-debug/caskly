@@ -202,8 +202,7 @@ def set_press_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         raise TransitionError(f"press {row['code']} is already {target}")
     if target != "active":
         busy = store.one(
-            "SELECT code FROM press_loads WHERE press_id = ?"
-            " AND status = 'pressing'",
+            "SELECT code FROM press_loads WHERE press_id = ? AND status = 'pressing'",
             (int(row["id"]),),
         )
         check(
@@ -332,8 +331,7 @@ def add_cycle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_load(store, args.code)
     if row["status"] != "pressing":
         raise TransitionError(
-            f"load {row['code']} is {row['status']}; cycles are"
-            " recorded while pressing"
+            f"load {row['code']} is {row['status']}; cycles are recorded while pressing"
         )
     fraction = require_choice(args.fraction, "fraction", FRACTIONS)
     pressure = parse_scaled(
@@ -404,7 +402,7 @@ def finish_load(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_load(store, args.code)
     if row["status"] != "pressing":
         raise TransitionError(
-            f"load {row['code']} is {row['status']}; only a pressing" " load can finish"
+            f"load {row['code']} is {row['status']}; only a pressing load can finish"
         )
     cycles = _cycles(store, int(row["id"]))
     check(bool(cycles), "a load with no cycles pressed nothing")
@@ -419,8 +417,7 @@ def finish_load(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     with store.write(args.actor):
         store.conn.execute(
-            "UPDATE press_loads SET status = 'finished', cake_grams = ?"
-            " WHERE id = ?",
+            "UPDATE press_loads SET status = 'finished', cake_grams = ? WHERE id = ?",
             (cake, int(row["id"])),
         )
         _audit(

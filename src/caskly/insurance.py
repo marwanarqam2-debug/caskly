@@ -316,8 +316,7 @@ def policy_cover(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         except sqlite3.IntegrityError as exc:
             raise conflict_or_validation(
                 exc,
-                f"block {block['code']} is already covered by"
-                f" policy {policy['code']}",
+                f"block {block['code']} is already covered by policy {policy['code']}",
             ) from exc
         _audit(
             store,
@@ -433,7 +432,7 @@ def policy_expire_sweep(store: Store, args: argparse.Namespace) -> dict[str, Any
                 skipped.append({"code": policy["code"], "open_claims": open_claims})
                 continue
             store.conn.execute(
-                "UPDATE insurance_policies SET status = 'expired'" " WHERE id = ?",
+                "UPDATE insurance_policies SET status = 'expired' WHERE id = ?",
                 (policy["id"],),
             )
             _audit(
@@ -503,7 +502,7 @@ def claim_file(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             )
         if policy["peril"] != "multi_peril" and policy["peril"] != peril:
             raise ValidationError(
-                f"policy {policy['code']} covers {policy['peril']}," f" not {peril}"
+                f"policy {policy['code']} covers {policy['peril']}, not {peril}"
             )
         starts = date.fromisoformat(policy["starts_on"])
         ends = date.fromisoformat(policy["ends_on"])
@@ -526,7 +525,7 @@ def claim_file(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
         if covered is None:
             raise ValidationError(
-                f"block {block['code']} is not covered by" f" policy {policy['code']}"
+                f"block {block['code']} is not covered by policy {policy['code']}"
             )
         if claimed > int(covered["insured_value_cents"]):
             raise ValidationError(

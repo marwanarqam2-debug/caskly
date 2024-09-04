@@ -75,8 +75,7 @@ def get_supply(store: Store, ref: str) -> sqlite3.Row:
 
 def _get_lot(store: Store, supply_id: int, lot_code: str) -> sqlite3.Row:
     row = store.one(
-        "SELECT * FROM supply_lots WHERE supply_id = ?"
-        " AND lot_code = ? COLLATE NOCASE",
+        "SELECT * FROM supply_lots WHERE supply_id = ? AND lot_code = ? COLLATE NOCASE",
         (supply_id, lot_code),
     )
     if row is None:
@@ -90,8 +89,7 @@ def _lot_on_hand(store: Store, lot_id: int) -> int:
     )
     moved = int(
         store.scalar(
-            "SELECT COALESCE(SUM(quantity), 0) FROM supply_movements"
-            " WHERE lot_id = ?",
+            "SELECT COALESCE(SUM(quantity), 0) FROM supply_movements WHERE lot_id = ?",
             (lot_id,),
         )
         or 0
@@ -261,8 +259,7 @@ def issue(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         run = get_run(store, args.bottling_run)
         if run["status"] == "cancelled":
             raise TransitionError(
-                f"bottling run {run['code']} is cancelled; nothing can be"
-                " issued to it"
+                f"bottling run {run['code']} is cancelled; nothing can be issued to it"
             )
         reference = reference or f"bottling run {run['code']}"
     allocations: list[dict[str, Any]] = []

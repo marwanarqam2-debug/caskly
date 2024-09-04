@@ -162,7 +162,7 @@ def check_vessel_accepts(
     """Raise unless ``vessel`` may hold ``volume_ml`` for ``lot_id``."""
     if vessel["status"] in ("cleaning", "maintenance", "retired"):
         raise TransitionError(
-            f"vessel {vessel['code']} is {vessel['status']}; " "it cannot receive wine"
+            f"vessel {vessel['code']} is {vessel['status']}; it cannot receive wine"
         )
     occupant = _occupant(store, int(vessel["id"]))
     if occupant is not None and int(occupant["id"]) != lot_id:
@@ -275,7 +275,7 @@ def set_vessel_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     if target not in VESSEL_TRANSITIONS[str(vessel["status"])]:
         raise TransitionError(
-            f"vessel {vessel['code']} cannot go from " f"{vessel['status']} to {target}"
+            f"vessel {vessel['code']} cannot go from {vessel['status']} to {target}"
         )
     with store.write(args.actor):
         store.conn.execute(

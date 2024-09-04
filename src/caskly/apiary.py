@@ -106,8 +106,7 @@ def _varroa_alert(store: Store, hive_id: int) -> bool:
     if last is None or int(last["varroa_per_100_scaled"]) < VARROA_THRESHOLD_SCALED:
         return False
     treated = store.one(
-        "SELECT id FROM hive_treatments WHERE hive_id = ?"
-        " AND treated_on >= ? LIMIT 1",
+        "SELECT id FROM hive_treatments WHERE hive_id = ? AND treated_on >= ? LIMIT 1",
         (hive_id, last["inspected_on"]),
     )
     return treated is None
@@ -115,8 +114,7 @@ def _varroa_alert(store: Store, hive_id: int) -> bool:
 
 def _withholding_until(store: Store, hive_id: int) -> date | None:
     row = store.one(
-        "SELECT MAX(withholding_until) AS until FROM hive_treatments"
-        " WHERE hive_id = ?",
+        "SELECT MAX(withholding_until) AS until FROM hive_treatments WHERE hive_id = ?",
         (hive_id,),
     )
     if row is None or row["until"] is None:

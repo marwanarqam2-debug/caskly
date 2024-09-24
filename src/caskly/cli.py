@@ -65,6 +65,7 @@ from caskly import (
     harvest,
     insurance,
     invoicing,
+    irrigation,
     kegs,
     leases,
     lees,
@@ -268,6 +269,7 @@ def build_parser() -> argparse.ArgumentParser:
     giftcards.register(sub)
     futures.register(sub)
     insurance.register(sub)
+    irrigation.register(sub)
     recall.register(sub)
     effluent.register(sub)
     excise.register(sub)

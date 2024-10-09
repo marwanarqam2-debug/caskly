@@ -6,6 +6,16 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.92.0] - 2023-12-25
+
+### Added
+
+- Irrigation zones with method-true specification: emitter methods state emitter flow and emitters per vine, sprinkler and furrow state application rate, wetted fraction ranges per method, one active zone per block and method, retired zones terminal
+- Water-status readings by soil probe and plant measure with documented stress bands; duplicates refused, voids free the slot
+- Irrigation events planned by target depth or duration with the other derived from the zone rate; purpose rules for frost coverage, fertigation product, regulated-deficit evidence and establishment vines
+- Metered completion checked against hydraulic expectation; variance beyond 20 percent needs a recorded override and stays flagged
+- Derived per-block irrigation state and recommendation, season report across blocks with stressed and overdue lists (schema v91)
+
 ## [0.91.0] - 2023-12-25
 
 ### Added

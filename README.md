@@ -617,6 +617,14 @@ differential pressure, flux and clarity derived from the evidence.
 Sterile completion requires a passed integrity test, and the
 recorded loss leaves the lot so cellar volume always agrees.
 
+### Irrigation scheduling
+
+`caskly irrigation` registers method-true irrigation zones per
+block, records soil and plant water-status readings with stress
+bands, and plans events by target depth or duration. Purpose rules
+gate frost, fertigation, deficit and establishment watering, and
+metered completion is checked against the hydraulic expectation.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

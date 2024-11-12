@@ -24,6 +24,7 @@ from typing import Any
 from caskly import (
     __version__,
     acidity,
+    additions,
     ageing,
     apiary,
     auctions,
@@ -325,6 +326,7 @@ def build_parser() -> argparse.ArgumentParser:
     energy.register(sub)
     distribution.register(sub)
     filtration.register(sub)
+    additions.register(sub)
     return parser
 
 

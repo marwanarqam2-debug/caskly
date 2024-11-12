@@ -8461,6 +8461,175 @@ CREATE TABLE fault_types (
             ON irrigation_events(source_id, status);
         """,
     ),
+    (
+        92,
+        """
+        CREATE TABLE addition_agents (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            category TEXT NOT NULL CHECK (category IN (
+                'fining_protein', 'fining_mineral',
+                'fining_synthetic', 'adsorbent', 'tannin', 'enzyme',
+                'nutrient', 'acidulant', 'deacidifier',
+                'antioxidant', 'preservative', 'colour', 'other')),
+            form TEXT NOT NULL CHECK (form IN (
+                'powder', 'liquid', 'granule', 'sheet')),
+            allergen_source TEXT NOT NULL DEFAULT 'none'
+                CHECK (allergen_source IN (
+                    'none', 'egg', 'milk', 'fish', 'crustacean',
+                    'soy')),
+            purposes TEXT NOT NULL CHECK (purposes != ''),
+            max_dose_centi_g_hl INTEGER NOT NULL
+                CHECK (max_dose_centi_g_hl BETWEEN 1 AND 100000),
+            typical_min_centi_g_hl INTEGER
+                CHECK (typical_min_centi_g_hl IS NULL
+                       OR typical_min_centi_g_hl
+                          BETWEEN 1 AND 100000),
+            typical_max_centi_g_hl INTEGER
+                CHECK (typical_max_centi_g_hl IS NULL
+                       OR typical_max_centi_g_hl
+                          BETWEEN 1 AND 100000),
+            unit_cost_cents_per_kg INTEGER
+                CHECK (unit_cost_cents_per_kg IS NULL
+                       OR unit_cost_cents_per_kg >= 0),
+            supplier TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            retire_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK ((category = 'fining_protein'
+                    AND allergen_source IN ('egg', 'milk', 'fish',
+                                            'crustacean', 'soy'))
+                   OR (category = 'nutrient'
+                       AND allergen_source IN ('none', 'soy'))
+                   OR (category = 'other')
+                   OR (category NOT IN ('fining_protein', 'nutrient',
+                                        'other')
+                       AND allergen_source = 'none')),
+            CHECK (form != 'sheet' OR category IN (
+                'fining_protein', 'fining_mineral',
+                'fining_synthetic')),
+            CHECK ((typical_min_centi_g_hl IS NULL)
+                   = (typical_max_centi_g_hl IS NULL)),
+            CHECK (typical_min_centi_g_hl IS NULL
+                   OR (typical_min_centi_g_hl
+                           <= typical_max_centi_g_hl
+                       AND typical_max_centi_g_hl
+                           <= max_dose_centi_g_hl)),
+            CHECK (status != 'retired' OR retire_reason != '')
+        );
+        CREATE INDEX idx_addition_agents_category
+            ON addition_agents(category, status, code);
+
+        CREATE TABLE bench_trial_sets (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            agent_id INTEGER NOT NULL REFERENCES addition_agents(id),
+            purpose TEXT NOT NULL CHECK (purpose IN (
+                'protein_stability', 'clarity',
+                'phenolic_softening', 'colour_stripping', 'aroma',
+                'microbial', 'oxidation', 'acidity_up',
+                'acidity_down', 'fermentation_nutrition', 'other')),
+            target_score INTEGER NOT NULL DEFAULT 4
+                CHECK (target_score BETWEEN 1 AND 5),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open', 'concluded', 'abandoned')),
+            opened_on TEXT NOT NULL,
+            closed_on TEXT,
+            chosen_dose_centi_g_hl INTEGER
+                CHECK (chosen_dose_centi_g_hl IS NULL
+                       OR chosen_dose_centi_g_hl
+                          BETWEEN 1 AND 100000),
+            assessor TEXT NOT NULL DEFAULT '',
+            override_reason TEXT NOT NULL DEFAULT '',
+            abandon_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (closed_on IS NULL OR closed_on >= opened_on),
+            CHECK ((status = 'open' AND closed_on IS NULL
+                    AND chosen_dose_centi_g_hl IS NULL)
+                   OR (status = 'concluded' AND closed_on IS NOT NULL
+                       AND chosen_dose_centi_g_hl IS NOT NULL)
+                   OR (status = 'abandoned' AND closed_on IS NOT NULL
+                       AND abandon_reason != ''))
+        );
+        CREATE UNIQUE INDEX idx_bench_trial_sets_open_lot_agent
+            ON bench_trial_sets(lot_id, agent_id)
+            WHERE status = 'open';
+        CREATE INDEX idx_bench_trial_sets_lot
+            ON bench_trial_sets(lot_id, status, opened_on);
+        CREATE INDEX idx_bench_trial_sets_agent
+            ON bench_trial_sets(agent_id, status);
+
+        CREATE TABLE bench_trial_doses (
+            id INTEGER PRIMARY KEY,
+            set_id INTEGER NOT NULL REFERENCES bench_trial_sets(id),
+            dose_centi_g_hl INTEGER NOT NULL
+                CHECK (dose_centi_g_hl BETWEEN 1 AND 100000),
+            score INTEGER NOT NULL CHECK (score BETWEEN 0 AND 5),
+            assessed_on TEXT NOT NULL,
+            assessor TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (set_id, dose_centi_g_hl)
+        );
+        CREATE INDEX idx_bench_trial_doses_set
+            ON bench_trial_doses(set_id, dose_centi_g_hl);
+
+        CREATE TABLE addition_records (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            agent_id INTEGER NOT NULL REFERENCES addition_agents(id),
+            bench_trial_set_id INTEGER
+                REFERENCES bench_trial_sets(id),
+            purpose TEXT NOT NULL CHECK (purpose IN (
+                'protein_stability', 'clarity',
+                'phenolic_softening', 'colour_stripping', 'aroma',
+                'microbial', 'oxidation', 'acidity_up',
+                'acidity_down', 'fermentation_nutrition', 'other')),
+            dose_centi_g_hl INTEGER NOT NULL
+                CHECK (dose_centi_g_hl BETWEEN 1 AND 100000),
+            planned_mg INTEGER NOT NULL CHECK (planned_mg > 0),
+            planned_on TEXT NOT NULL,
+            applied_on TEXT,
+            racked_on TEXT,
+            actual_mg INTEGER
+                CHECK (actual_mg IS NULL OR actual_mg > 0),
+            preparation_note TEXT NOT NULL DEFAULT '',
+            settling_days INTEGER
+                CHECK (settling_days IS NULL
+                       OR settling_days BETWEEN 1 AND 60),
+            actual_cost_cents INTEGER
+                CHECK (actual_cost_cents IS NULL
+                       OR actual_cost_cents >= 0),
+            override_reason TEXT NOT NULL DEFAULT '',
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned', 'applied', 'racked',
+                                  'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (applied_on IS NULL OR applied_on >= planned_on),
+            CHECK (racked_on IS NULL OR applied_on IS NULL
+                   OR racked_on >= applied_on),
+            CHECK (status NOT IN ('applied', 'racked')
+                   OR (applied_on IS NOT NULL
+                       AND actual_mg IS NOT NULL)),
+            CHECK (status != 'racked' OR racked_on IS NOT NULL),
+            CHECK (status != 'cancelled' OR cancel_reason != '')
+        );
+        CREATE INDEX idx_addition_records_lot
+            ON addition_records(lot_id, status, planned_on);
+        CREATE INDEX idx_addition_records_agent
+            ON addition_records(agent_id, status);
+        CREATE INDEX idx_addition_records_trial
+            ON addition_records(bench_trial_set_id);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

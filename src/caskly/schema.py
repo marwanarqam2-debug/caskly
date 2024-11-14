@@ -8630,6 +8630,96 @@ CREATE TABLE fault_types (
             ON addition_records(bench_trial_set_id);
         """,
     ),
+    (
+        93,
+        """
+        CREATE TABLE drying_rooms (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN (
+                'fruttaio', 'loft', 'tunnel', 'greenhouse',
+                'straw_mats')),
+            capacity_grams INTEGER NOT NULL CHECK (capacity_grams > 0),
+            ventilated INTEGER NOT NULL DEFAULT 0
+                CHECK (ventilated IN (0, 1)),
+            dehumidified INTEGER NOT NULL DEFAULT 0
+                CHECK (dehumidified IN (0, 1)),
+            location TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            retire_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (kind NOT IN ('tunnel', 'greenhouse')
+                   OR ventilated = 1),
+            CHECK (kind != 'straw_mats' OR dehumidified = 0)
+        );
+        CREATE TABLE drying_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            room_id INTEGER NOT NULL REFERENCES drying_rooms(id),
+            block_id INTEGER REFERENCES blocks(id),
+            variety_id INTEGER REFERENCES varieties(id),
+            target_style TEXT NOT NULL CHECK (target_style IN (
+                'passito', 'straw_wine', 'vin_santo', 'recioto',
+                'amarone_style', 'sweet')),
+            intake_grams INTEGER NOT NULL CHECK (intake_grams > 0),
+            intake_brix_centi INTEGER NOT NULL
+                CHECK (intake_brix_centi BETWEEN 500 AND 6000),
+            target_loss_centi_pct INTEGER NOT NULL
+                CHECK (target_loss_centi_pct BETWEEN 100 AND 9000),
+            target_brix_centi INTEGER
+                CHECK (target_brix_centi IS NULL
+                       OR target_brix_centi BETWEEN 500 AND 6000),
+            intake_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'drying'
+                CHECK (status IN ('drying', 'pressed', 'discarded')),
+            closed_on TEXT,
+            must_ml INTEGER CHECK (must_ml IS NULL OR must_ml > 0),
+            must_brix_centi INTEGER
+                CHECK (must_brix_centi IS NULL
+                       OR must_brix_centi BETWEEN 500 AND 6000),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_drying_lots_room
+            ON drying_lots(room_id, status, intake_on);
+        CREATE TABLE drying_weighings (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES drying_lots(id),
+            weighed_on TEXT NOT NULL,
+            current_grams INTEGER NOT NULL CHECK (current_grams > 0),
+            mould_centi_pct INTEGER NOT NULL
+                CHECK (mould_centi_pct BETWEEN 0 AND 10000),
+            sorted_grams INTEGER NOT NULL DEFAULT 0
+                CHECK (sorted_grams >= 0),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN -200 AND 600),
+            humidity_centi_pct INTEGER
+                CHECK (humidity_centi_pct IS NULL
+                       OR humidity_centi_pct BETWEEN 0 AND 10000),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, weighed_on)
+        );
+        CREATE TABLE drying_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES drying_lots(id),
+            kind TEXT NOT NULL CHECK (kind IN (
+                'turn', 'inspect', 'sort', 'fan_run', 'fumigate')),
+            event_on TEXT NOT NULL,
+            crew TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_drying_events_lot
+            ON drying_events(lot_id, event_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

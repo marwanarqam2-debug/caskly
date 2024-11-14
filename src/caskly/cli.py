@@ -27,6 +27,7 @@ from caskly import (
     additions,
     ageing,
     apiary,
+    appassimento,
     auctions,
     barrels,
     biosecurity,
@@ -327,6 +328,7 @@ def build_parser() -> argparse.ArgumentParser:
     distribution.register(sub)
     filtration.register(sub)
     additions.register(sub)
+    appassimento.register(sub)
     return parser
 
 

@@ -139,3 +139,4 @@ kegs.py: keg state machine, ATP cleaning gate, pressure-test fill gate, deposit 
 `distribution.py` owns wholesale distribution (the `distribution` command, distinct from sales orders and shipping): distributors and agreements with margin/discount caps, minimum commitments and ascending rebate tiers; exclusivity enforced at activation; shipments reserving and drawing finished stock like sales, priced net of discount; depletions capped by deliveries deriving sell-through; once-only tier rebates with approval and payment; and expiring, attainment and liability reporting.
 filtration.py: media catalogue, filterability verdicts and runs with integrity evidence; loss leaves the lot.
 irrigation.py: method-true zones, water-status stress bands, purpose-gated events, metered variance checks.
+additions.py: agent compatibility tables, bench ladders, dose arithmetic, labelling derivation.

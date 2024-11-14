@@ -6,6 +6,13 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.93.0] - 2023-12-25
+
+### Added
+
+- Fining and cellar additions (schema v92): agent catalogue with category/allergen/purpose compatibility, bench-trial dose ladders deriving the recommended dose, additions planned/applied/racked with dose-cap and bench-deviation override gates, one un-racked fining per lot, powder-fining preparation and settling rules, derived lot labelling allergens and spend
+- Fixed rack-off override merging so an empty prior override stays empty
+
 ## [0.92.0] - 2023-12-25
 
 ### Added

@@ -625,6 +625,16 @@ bands, and plans events by target depth or duration. Purpose rules
 gate frost, fertigation, deficit and establishment watering, and
 metered completion is checked against the hydraulic expectation.
 
+### Fining and cellar additions
+
+`caskly additions` catalogues fining and cellar agents by
+category with allergen and purpose compatibility, runs bench
+trials as dose ladders that derive the recommended dose, and
+plans, applies and racks additions under dose-cap and
+bench-deviation gates. One un-racked fining per lot, powder
+finings need a preparation note and settling days, and each
+lot's labelling allergens are derived from what went into it.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -635,6 +635,16 @@ bench-deviation gates. One un-racked fining per lot, powder
 finings need a preparation note and settling days, and each
 lot's labelling allergens are derived from what went into it.
 
+### Appassimento grape drying
+
+`caskly appassimento` dries grapes for passito and straw
+wines: rooms with capacity and ventilation rules, lots laid
+down per target style inside its day and weight-loss window,
+and weighings that derive loss, predicted Brix by sugar
+conservation and mould bands. Pressing is gated on days, loss,
+mould and weighing evidence, and yields are judged against
+prediction.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

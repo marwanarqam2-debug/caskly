@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.94.0] - 2023-12-25
+
+### Added
+
+- Appassimento grape drying (schema v93): drying rooms with kind-true ventilation rules and derived occupancy, lots laid down per target style with day/loss windows, sugar-conservation Brix prediction refusing unreachable targets, weighings with gain refusal and mould bands, sorted-out kept apart from water loss, turn-due flags, press gates on days/loss/mould/weighings with derived yield and Brix variance
+
 ## [0.93.0] - 2023-12-25
 
 ### Added

@@ -140,3 +140,4 @@ kegs.py: keg state machine, ATP cleaning gate, pressure-test fill gate, deposit 
 filtration.py: media catalogue, filterability verdicts and runs with integrity evidence; loss leaves the lot.
 irrigation.py: method-true zones, water-status stress bands, purpose-gated events, metered variance checks.
 additions.py: agent compatibility tables, bench ladders, dose arithmetic, labelling derivation.
+appassimento.py: style windows, sugar-conservation prediction, mould bands, press gates.

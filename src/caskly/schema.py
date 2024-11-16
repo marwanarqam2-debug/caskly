@@ -8720,6 +8720,95 @@ CREATE TABLE fault_types (
             ON drying_events(lot_id, event_on);
         """,
     ),
+    (
+        94,
+        """
+        CREATE TABLE botanicals (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            role TEXT NOT NULL CHECK (role IN (
+                'bitter', 'aromatic', 'citrus', 'spice', 'floral',
+                'root', 'fruit', 'other')),
+            is_artemisia INTEGER NOT NULL DEFAULT 0
+                CHECK (is_artemisia IN (0, 1)),
+            max_dose_centi_g_l INTEGER NOT NULL
+                CHECK (max_dose_centi_g_l BETWEEN 1 AND 10000),
+            thujone_mg_per_g_centi INTEGER
+                CHECK (thujone_mg_per_g_centi IS NULL
+                       OR thujone_mg_per_g_centi BETWEEN 0 AND 100000),
+            origin TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            retire_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (is_artemisia = 0 OR role = 'bitter')
+        );
+        CREATE TABLE vermouth_recipes (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            style TEXT NOT NULL CHECK (style IN (
+                'dry', 'semi_dry', 'semi_sweet', 'sweet')),
+            target_abv_centi INTEGER NOT NULL
+                CHECK (target_abv_centi BETWEEN 1450 AND 2200),
+            target_sugar_centi_g_l INTEGER NOT NULL
+                CHECK (target_sugar_centi_g_l BETWEEN 0 AND 40000),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE vermouth_recipe_lines (
+            recipe_id INTEGER NOT NULL REFERENCES vermouth_recipes(id),
+            botanical_id INTEGER NOT NULL REFERENCES botanicals(id),
+            dose_centi_g_l INTEGER NOT NULL
+                CHECK (dose_centi_g_l BETWEEN 1 AND 10000),
+            PRIMARY KEY (recipe_id, botanical_id)
+        );
+        CREATE TABLE vermouth_batches (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            recipe_id INTEGER NOT NULL REFERENCES vermouth_recipes(id),
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            maceration_method TEXT NOT NULL CHECK (maceration_method IN (
+                'cold', 'warm', 'vacuum', 'percolation')),
+            maceration_started_on TEXT NOT NULL,
+            base_ml INTEGER NOT NULL CHECK (base_ml > 0),
+            base_abv_centi INTEGER NOT NULL
+                CHECK (base_abv_centi BETWEEN 1 AND 4000),
+            base_sugar_centi_g_l INTEGER NOT NULL DEFAULT 0
+                CHECK (base_sugar_centi_g_l BETWEEN 0 AND 40000),
+            spirit_ml INTEGER CHECK (spirit_ml IS NULL OR spirit_ml > 0),
+            spirit_abv_centi INTEGER
+                CHECK (spirit_abv_centi IS NULL
+                       OR spirit_abv_centi BETWEEN 1 AND 10000),
+            sweetener_kind TEXT CHECK (sweetener_kind IS NULL
+                OR sweetener_kind IN (
+                    'mistelle', 'sugar_syrup', 'concentrated_must')),
+            sweetener_ml INTEGER
+                CHECK (sweetener_ml IS NULL OR sweetener_ml > 0),
+            sweetener_sugar_centi_g_l INTEGER
+                CHECK (sweetener_sugar_centi_g_l IS NULL
+                       OR sweetener_sugar_centi_g_l
+                          BETWEEN 1 AND 100000),
+            sweetener_abv_centi INTEGER
+                CHECK (sweetener_abv_centi IS NULL
+                       OR sweetener_abv_centi BETWEEN 0 AND 4000),
+            status TEXT NOT NULL DEFAULT 'macerating' CHECK (status IN (
+                'macerating', 'strained', 'resting', 'bottled',
+                'discarded')),
+            strained_on TEXT,
+            resting_started_on TEXT,
+            bottled_on TEXT,
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_vermouth_batches_status
+            ON vermouth_batches(status, maceration_started_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

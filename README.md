@@ -645,6 +645,16 @@ conservation and mould bands. Pressing is gated on days, loss,
 mould and weighing evidence, and yields are judged against
 prediction.
 
+### Vermouth and aromatised wine
+
+`caskly vermouth` catalogues botanicals by role with dose
+caps and thujone estimates, states recipes that are refused
+without Artemisia, and macerates batches in a base wine lot.
+Fortification derives the spirit volume to target ABV,
+sweetening derives finished sugar against the style band, base
+wine must stay at least 75% of the volume, and bottling is
+gated on the batch earning the vermouth name.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.95.0] - 2023-12-25
+
+### Added
+
+- Vermouth and aromatised wine (schema v94): botanical catalogue with roles, dose caps and thujone estimates; recipes refused without Artemisia, style as a sugar band, ABV window 14.5-22%; batches macerating by method with minimum days, fortification spirit volume derived to target ABV accounting for sweetener already in, 75% base-wine share enforced, derived sugar judged against the style band, resting minimums and a bottling gate on earning the vermouth name
+
 ## [0.94.0] - 2023-12-25
 
 ### Added

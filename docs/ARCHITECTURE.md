@@ -141,3 +141,4 @@ filtration.py: media catalogue, filterability verdicts and runs with integrity e
 irrigation.py: method-true zones, water-status stress bands, purpose-gated events, metered variance checks.
 additions.py: agent compatibility tables, bench ladders, dose arithmetic, labelling derivation.
 appassimento.py: style windows, sugar-conservation prediction, mould bands, press gates.
+vermouth.py: Artemisia rule, sugar bands, fortification arithmetic, name gate.

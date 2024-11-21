@@ -8809,6 +8809,103 @@ CREATE TABLE fault_types (
             ON vermouth_batches(status, maceration_started_on);
         """,
     ),
+    (
+        95,
+        """
+        CREATE TABLE acetators (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN (
+                'orleans_barrel', 'submerged', 'trickling',
+                'surface_vat')),
+            capacity_ml INTEGER NOT NULL CHECK (capacity_ml > 0),
+            aerated INTEGER NOT NULL DEFAULT 0
+                CHECK (aerated IN (0, 1)),
+            location TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            retire_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (kind NOT IN ('submerged', 'trickling')
+                   OR aerated = 1)
+        );
+        CREATE TABLE vinegar_cultures (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            source TEXT NOT NULL DEFAULT '',
+            generation INTEGER NOT NULL DEFAULT 1
+                CHECK (generation BETWEEN 1 AND 1000),
+            status TEXT NOT NULL DEFAULT 'viable'
+                CHECK (status IN ('viable', 'tired', 'dead')),
+            status_reason TEXT,
+            started_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE vinegar_batches (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            acetator_id INTEGER NOT NULL REFERENCES acetators(id),
+            culture_id INTEGER NOT NULL
+                REFERENCES vinegar_cultures(id),
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            starting_abv_centi INTEGER NOT NULL
+                CHECK (starting_abv_centi BETWEEN 1 AND 2000),
+            starting_acidity_centi INTEGER NOT NULL DEFAULT 0
+                CHECK (starting_acidity_centi BETWEEN 0 AND 2000),
+            target_acidity_centi INTEGER NOT NULL
+                CHECK (target_acidity_centi BETWEEN 400 AND 2000),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'acetifying' CHECK (status IN (
+                'acetifying', 'ageing', 'bottled', 'discarded')),
+            ageing_started_on TEXT,
+            bottled_on TEXT,
+            bottled_acidity_centi INTEGER
+                CHECK (bottled_acidity_centi IS NULL
+                       OR bottled_acidity_centi BETWEEN 400 AND 2000),
+            diluent_ml INTEGER
+                CHECK (diluent_ml IS NULL OR diluent_ml >= 0),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_vinegar_batches_status
+            ON vinegar_batches(status, started_on);
+        CREATE TABLE vinegar_readings (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL REFERENCES vinegar_batches(id),
+            read_on TEXT NOT NULL,
+            acidity_centi INTEGER NOT NULL
+                CHECK (acidity_centi BETWEEN 0 AND 2000),
+            residual_alcohol_centi INTEGER
+                CHECK (residual_alcohol_centi IS NULL
+                       OR residual_alcohol_centi BETWEEN 0 AND 2000),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN -200 AND 600),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (batch_id, read_on)
+        );
+        CREATE TABLE vinegar_infusions (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL REFERENCES vinegar_batches(id),
+            kind TEXT NOT NULL CHECK (kind IN (
+                'herb', 'fruit', 'spice', 'flower', 'other')),
+            ingredient TEXT NOT NULL,
+            infused_on TEXT NOT NULL,
+            steep_days INTEGER NOT NULL
+                CHECK (steep_days BETWEEN 1 AND 365),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

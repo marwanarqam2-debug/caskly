@@ -116,6 +116,7 @@ from caskly import (
     trunk,
     vermouth,
     vigor,
+    vinegar,
     vineyard,
     water,
     weather,
@@ -331,6 +332,7 @@ def build_parser() -> argparse.ArgumentParser:
     additions.register(sub)
     appassimento.register(sub)
     vermouth.register(sub)
+    vinegar.register(sub)
     return parser
 
 

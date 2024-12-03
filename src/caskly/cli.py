@@ -36,6 +36,7 @@ from caskly import (
     calibration,
     canopy,
     carbon,
+    carbonic,
     cellar,
     cellarage,
     census,
@@ -333,6 +334,7 @@ def build_parser() -> argparse.ArgumentParser:
     appassimento.register(sub)
     vermouth.register(sub)
     vinegar.register(sub)
+    carbonic.register(sub)
     return parser
 
 

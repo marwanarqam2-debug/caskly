@@ -8906,6 +8906,93 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        96,
+        """
+        CREATE TABLE carbonic_tanks (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN (
+                'stainless_sealed', 'concrete_egg', 'amphora',
+                'plastic_sealed')),
+            capacity_ml INTEGER NOT NULL CHECK (capacity_ml > 0),
+            co2_inlet INTEGER NOT NULL DEFAULT 0
+                CHECK (co2_inlet IN (0, 1)),
+            temperature_control INTEGER NOT NULL DEFAULT 0
+                CHECK (temperature_control IN (0, 1)),
+            location TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'retired')),
+            retire_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE carbonic_batches (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            tank_id INTEGER NOT NULL REFERENCES carbonic_tanks(id),
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            method TEXT NOT NULL CHECK (method IN (
+                'full_carbonic', 'semi_carbonic', 'whole_cluster')),
+            whole_bunch_pct INTEGER NOT NULL
+                CHECK (whole_bunch_pct BETWEEN 0 AND 100),
+            stem_pct INTEGER NOT NULL DEFAULT 0
+                CHECK (stem_pct BETWEEN 0 AND 100),
+            crushed_bottom_pct INTEGER NOT NULL DEFAULT 0
+                CHECK (crushed_bottom_pct BETWEEN 0 AND 100),
+            fruit_g INTEGER NOT NULL CHECK (fruit_g > 0),
+            starting_brix_centi INTEGER NOT NULL
+                CHECK (starting_brix_centi BETWEEN 1 AND 4000),
+            malic_before_centi_g_l INTEGER
+                CHECK (malic_before_centi_g_l IS NULL
+                       OR malic_before_centi_g_l BETWEEN 0 AND 2000),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'sealed' CHECK (status IN (
+                'sealed', 'pressed', 'finished', 'discarded')),
+            pressed_on TEXT,
+            press_volume_ml INTEGER
+                CHECK (press_volume_ml IS NULL OR press_volume_ml > 0),
+            finished_on TEXT,
+            final_abv_centi INTEGER
+                CHECK (final_abv_centi IS NULL
+                       OR final_abv_centi BETWEEN 1 AND 2000),
+            residual_sugar_centi_g_l INTEGER
+                CHECK (residual_sugar_centi_g_l IS NULL
+                       OR residual_sugar_centi_g_l BETWEEN 0 AND 50000),
+            malic_after_centi_g_l INTEGER
+                CHECK (malic_after_centi_g_l IS NULL
+                       OR malic_after_centi_g_l BETWEEN 0 AND 2000),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (stem_pct <= whole_bunch_pct),
+            CHECK (whole_bunch_pct + crushed_bottom_pct <= 100)
+        );
+        CREATE INDEX idx_carbonic_batches_status
+            ON carbonic_batches(status, started_on);
+        CREATE TABLE carbonic_readings (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL REFERENCES carbonic_batches(id),
+            read_on TEXT NOT NULL,
+            co2_pct INTEGER
+                CHECK (co2_pct IS NULL OR co2_pct BETWEEN 0 AND 100),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN -100 AND 600),
+            berry_integrity_pct INTEGER
+                CHECK (berry_integrity_pct IS NULL
+                       OR berry_integrity_pct BETWEEN 0 AND 100),
+            juice_brix_centi INTEGER
+                CHECK (juice_brix_centi IS NULL
+                       OR juice_brix_centi BETWEEN 0 AND 4000),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (batch_id, read_on)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

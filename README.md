@@ -655,6 +655,16 @@ sweetening derives finished sugar against the style band, base
 wine must stay at least 75% of the volume, and bottling is
 gated on the batch earning the vermouth name.
 
+### Wine vinegar
+
+`caskly vinegar` acetifies wine under control: acetators by
+kind with aeration rules, mother cultures with generation
+limits, and batches whose target acidity must sit between the
+4 g/100mL vinegar floor and the theoretical ceiling from the
+starting ABV. Readings derive conversion efficiency and
+over-oxidation risk, infusions wait until ageing, and bottling
+dilution is derived with the floor enforced.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

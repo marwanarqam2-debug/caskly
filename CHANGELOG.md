@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.96.0] - 2023-12-25
+
+### Added
+
+- Wine vinegar (schema v95): acetators with kind-true aeration rules and derived occupancy, mother cultures with generation limits and viability, batches whose target acidity is refused past the theoretical ceiling from starting ABV or below the 4 g/100mL vinegar floor, acidity readings refusing falls, conversion efficiency and over-oxidation risk derived, infusions only after acetification, ageing minimums by kind, bottling dilution arithmetic with the floor enforced
+
 ## [0.95.0] - 2023-12-25
 
 ### Added

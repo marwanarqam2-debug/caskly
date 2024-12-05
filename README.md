@@ -665,6 +665,17 @@ starting ABV. Readings derive conversion efficiency and
 over-oxidation risk, infusions wait until ageing, and bottling
 dilution is derived with the floor enforced.
 
+### Carbonic maceration
+
+`caskly carbonic` seals whole bunches under CO2: tanks by
+kind with CO2-inlet honesty, method-true whole-bunch bands,
+occupancy derived from fruit weight, and sealed-phase
+readings that refuse integrity or Brix rebounds and flag
+stalling, cooking and a leaking blanket. Pressing is gated
+on sealed days and the anaerobic blanket with a physical
+yield ceiling, and finishing derives malic degradation
+against potential alcohol.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

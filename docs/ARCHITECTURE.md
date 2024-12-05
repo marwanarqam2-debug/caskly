@@ -143,3 +143,4 @@ additions.py: agent compatibility tables, bench ladders, dose arithmetic, labell
 appassimento.py: style windows, sugar-conservation prediction, mould bands, press gates.
 vermouth.py: Artemisia rule, sugar bands, fortification arithmetic, name gate.
 vinegar.py: theory ceiling, mother cultures, over-oxidation risk, dilution floor.
+carbonic.py: method bands, blanket and temperature flags, press and finish gates.

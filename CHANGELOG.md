@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.97.0] - 2023-12-25
+
+### Added
+
+- Carbonic maceration and whole-cluster work (schema v96): sealed tanks by kind with CO2-inlet honesty for full carbonic, batches stating method-true whole-bunch bands (full 90-100%, semi 50-89% with its crushed bottom layer, whole-cluster with stem share), tank occupancy derived at 1.6 L/kg of whole bunches, sealed-phase readings refusing integrity/Brix rebounds with stall, cooking and oxidation-risk flags, press gated on minimum sealed days and the anaerobic blanket with yield ceiling 0.75 L/kg, finishing judged against Brix potential alcohol, dry-sugar ceiling and malic degradation
+
 ## [0.96.0] - 2023-12-25
 
 ### Added

@@ -66,6 +66,7 @@ from caskly import (
     futures,
     giftcards,
     harvest,
+    icewine,
     insurance,
     invoicing,
     irrigation,
@@ -335,6 +336,7 @@ def build_parser() -> argparse.ArgumentParser:
     vermouth.register(sub)
     vinegar.register(sub)
     carbonic.register(sub)
+    icewine.register(sub)
     return parser
 
 

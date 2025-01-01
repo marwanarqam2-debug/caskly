@@ -8993,6 +8993,70 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        97,
+        """
+        CREATE TABLE icewine_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            variety TEXT NOT NULL,
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            expected_g INTEGER NOT NULL CHECK (expected_g > 0),
+            netted INTEGER NOT NULL DEFAULT 0 CHECK (netted IN (0, 1)),
+            target_brix_centi INTEGER NOT NULL
+                CHECK (target_brix_centi BETWEEN 3500 AND 6000),
+            registered_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'hanging' CHECK (status IN (
+                'hanging', 'picked', 'pressed', 'finished',
+                'discarded')),
+            picked_on TEXT,
+            picked_g INTEGER CHECK (picked_g IS NULL OR picked_g > 0),
+            pick_temperature_c_x10 INTEGER
+                CHECK (pick_temperature_c_x10 IS NULL
+                       OR pick_temperature_c_x10 BETWEEN -400 AND -80),
+            pressed_on TEXT,
+            press_temperature_c_x10 INTEGER
+                CHECK (press_temperature_c_x10 IS NULL
+                       OR press_temperature_c_x10 BETWEEN -400 AND -70),
+            press_volume_ml INTEGER
+                CHECK (press_volume_ml IS NULL OR press_volume_ml > 0),
+            must_brix_centi INTEGER
+                CHECK (must_brix_centi IS NULL
+                       OR must_brix_centi BETWEEN 1 AND 6000),
+            must_ta_centi_g_l INTEGER
+                CHECK (must_ta_centi_g_l IS NULL
+                       OR must_ta_centi_g_l BETWEEN 0 AND 5000),
+            finished_on TEXT,
+            final_abv_centi INTEGER
+                CHECK (final_abv_centi IS NULL
+                       OR final_abv_centi BETWEEN 1 AND 2000),
+            residual_sugar_centi_g_l INTEGER
+                CHECK (residual_sugar_centi_g_l IS NULL
+                       OR residual_sugar_centi_g_l BETWEEN 0 AND 60000),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_icewine_lots_status
+            ON icewine_lots(status, registered_on);
+        CREATE TABLE icewine_readings (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES icewine_lots(id),
+            read_on TEXT NOT NULL,
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN -400 AND 400),
+            berry_brix_centi INTEGER
+                CHECK (berry_brix_centi IS NULL
+                       OR berry_brix_centi BETWEEN 0 AND 6000),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, read_on)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

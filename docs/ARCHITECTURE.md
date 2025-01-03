@@ -144,3 +144,4 @@ appassimento.py: style windows, sugar-conservation prediction, mould bands, pres
 vermouth.py: Artemisia rule, sugar bands, fortification arithmetic, name gate.
 vinegar.py: theory ceiling, mother cultures, over-oxidation risk, dilution floor.
 carbonic.py: method bands, blanket and temperature flags, press and finish gates.
+icewine.py: freeze gates, hanging loss, frozen-press yield and fermentation arithmetic.

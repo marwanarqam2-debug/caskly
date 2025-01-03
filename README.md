@@ -676,6 +676,16 @@ on sealed days and the anaerobic blanket with a physical
 yield ceiling, and finishing derives malic degradation
 against potential alcohol.
 
+### Icewine
+
+`caskly icewine` leaves fruit hanging for the freeze:
+lots registered netted or not with a target Brix refused
+below the 35 floor, readings deriving freeze-thaw cycles
+and bird-loss risk, and picking gated on fruit frozen at
+or below -8 C with no override. Pressing stays frozen
+under a physical yield ceiling, and finishing closes the
+sugar-consumed fermentation arithmetic.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

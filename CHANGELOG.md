@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.98.0] - 2023-12-25
+
+### Added
+
+- Icewine (schema v97): lots registered hanging on a block with netting and a target must Brix refused below the 35 Brix icewine floor, hanging readings refusing Brix falls and deriving freeze-thaw cycles and unnetted bird-loss risk, picking gated on fruit frozen at or below -8 C with no override and hanging loss derived, pressing still frozen at or below -7 C with yield ceiling 0.35 L/kg and sugar-acid ratio derived, finishing checked against the name floor, 8-13% alcohol band, sweet residual floor and sugar-consumed fermentation arithmetic
+
 ## [0.97.0] - 2023-12-25
 
 ### Added

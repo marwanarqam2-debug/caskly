@@ -226,13 +226,19 @@ def set_pick_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def yield_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     season = str(args.season)
+    # Producing vine counts ride along as a grouped LEFT JOIN, so
+    # the report is one query per grouping, not one per block.
     by_block = store.all(
         "SELECT b.code AS block_code, b.area_m2,"
         " SUM(h.kg_grams) AS kg_grams, COUNT(*) AS picks,"
         " SUM(h.kg_grams * h.brix_x10) AS brix_weighted,"
         " SUM(CASE WHEN h.brix_x10 IS NOT NULL THEN h.kg_grams END)"
-        "   AS brix_grams"
+        "   AS brix_grams,"
+        " COALESCE(pv.vines, 0) AS vines"
         " FROM harvest_picks h JOIN blocks b ON b.id = h.block_id"
+        " LEFT JOIN (SELECT block_id, SUM(vine_count) AS vines"
+        "   FROM plantings WHERE status = 'producing'"
+        "   GROUP BY block_id) pv ON pv.block_id = b.id"
         " WHERE substr(h.picked_on, 1, 4) = ? AND h.status != 'rejected'"
         " GROUP BY b.id ORDER BY b.code",
         (season,),
@@ -241,15 +247,7 @@ def yield_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     for row in by_block:
         kg = int(row["kg_grams"]) / 1000
         area_ha = int(row["area_m2"]) / 10000
-        vines = int(
-            store.scalar(
-                "SELECT COALESCE(SUM(vine_count), 0) FROM plantings"
-                " WHERE block_id = (SELECT id FROM blocks WHERE code = ?)"
-                " AND status = 'producing'",
-                (row["block_code"],),
-            )
-            or 0
-        )
+        vines = int(row["vines"])
         avg_brix = None
         if row["brix_grams"]:
             avg_brix = format_scaled(

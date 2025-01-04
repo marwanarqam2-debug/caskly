@@ -66,10 +66,24 @@ def _paid_cents(store: Store, invoice_id: int) -> int:
     )
 
 
-def _invoice_view(store: Store, row: sqlite3.Row, *, as_of: date) -> dict[str, Any]:
+def _invoice_view(
+    store: Store,
+    row: sqlite3.Row,
+    *,
+    as_of: date,
+    payments: list[sqlite3.Row] | None = None,
+) -> dict[str, Any]:
     data = row_dict(row) or {}
     total = int(data.pop("total_cents"))
-    paid = _paid_cents(store, int(row["id"]))
+    if payments is None:
+        payments = store.all(
+            "SELECT * FROM payments WHERE invoice_id = ?" " ORDER BY paid_on, id",
+            (row["id"],),
+        )
+    # The paid total is the sum of the very payments the view
+    # lists, so a batched caller needs no second query per invoice
+    # and the two numbers can never disagree.
+    paid = sum(int(payment["amount_cents"]) for payment in payments)
     balance = total - paid
     data["subtotal"] = format_money(int(data.pop("subtotal_cents")))
     data["discount"] = format_money(int(data.pop("discount_cents")))
@@ -81,10 +95,6 @@ def _invoice_view(store: Store, row: sqlite3.Row, *, as_of: date) -> dict[str, A
     overdue = balance > 0 and date.fromisoformat(str(row["due_on"])) < as_of
     data["overdue"] = overdue
     data["effective_status"] = "overdue" if overdue else row["status"]
-    payments = store.all(
-        "SELECT * FROM payments WHERE invoice_id = ? ORDER BY paid_on, id",
-        (row["id"],),
-    )
     views: list[dict[str, Any]] = []
     for payment in payments:
         view = row_dict(payment) or {}
@@ -92,6 +102,25 @@ def _invoice_view(store: Store, row: sqlite3.Row, *, as_of: date) -> dict[str, A
         views.append(view)
     data["payments"] = views
     return data
+
+
+def _invoice_views(
+    store: Store, rows: list[sqlite3.Row], *, as_of: date
+) -> list[dict[str, Any]]:
+    """Views for a whole list: payments fetched once, grouped here."""
+    grouped: dict[int, list[sqlite3.Row]] = {int(row["id"]): [] for row in rows}
+    if grouped:
+        marks = ", ".join("?" for _ in grouped)
+        for payment in store.all(
+            "SELECT * FROM payments"  # noqa: S608
+            f" WHERE invoice_id IN ({marks}) ORDER BY paid_on, id",
+            tuple(grouped),
+        ):
+            grouped[int(payment["invoice_id"])].append(payment)
+    return [
+        _invoice_view(store, row, as_of=as_of, payments=grouped[int(row["id"])])
+        for row in rows
+    ]
 
 
 def _as_of(args: argparse.Namespace) -> date:
@@ -181,7 +210,7 @@ def list_invoices(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         " FROM invoices i JOIN orders o ON o.id = i.order_id"
         " JOIN customers c ON c.id = o.customer_id ORDER BY i.due_on, i.id"
     )
-    views = [_invoice_view(store, row, as_of=as_of) for row in rows]
+    views = _invoice_views(store, rows, as_of=as_of)
     if args.status:
         wanted = require_choice(args.status, "status", INVOICE_STATUSES)
         views = [view for view in views if view["effective_status"] == wanted]
@@ -281,7 +310,7 @@ def sales_summary(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         " WHERE i.status != 'paid' AND i.due_on < ? ORDER BY i.due_on",
         (as_of.isoformat(),),
     )
-    overdue = [_invoice_view(store, row, as_of=as_of) for row in overdue_rows]
+    overdue = _invoice_views(store, overdue_rows, as_of=as_of)
     stock = store.one(
         "SELECT COALESCE(SUM(cases_on_hand), 0) AS on_hand,"
         " COALESCE(SUM(cases_reserved), 0) AS reserved FROM finished_stock"

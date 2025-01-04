@@ -110,16 +110,41 @@ def _occupant(store: Store, vessel_id: int) -> sqlite3.Row | None:
     )
 
 
-def _vessel_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
+def _vessel_view_from(row: sqlite3.Row, occupant: sqlite3.Row | None) -> dict[str, Any]:
     data = row_dict(row) or {}
     capacity = int(data.pop("capacity_ml"))
     data["capacity_l"] = litres(capacity)
-    occupant = _occupant(store, int(row["id"]))
     used = 0 if occupant is None else int(occupant["volume_ml"])
     data["used_l"] = litres(used)
     data["fill_pct"] = percent(used, capacity)
     data["lot_code"] = None if occupant is None else occupant["code"]
     return data
+
+
+def _vessel_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
+    return _vessel_view_from(row, _occupant(store, int(row["id"])))
+
+
+def _occupants(store: Store, vessel_ids: list[int]) -> dict[int, sqlite3.Row]:
+    """First occupant per vessel for a whole list, in one query.
+
+    Same rule as _occupant (volume > 0, not bottled/archived,
+    lowest lot id wins); batching it keeps ``vessel list`` at two
+    queries however many vessels the estate has.
+    """
+    if not vessel_ids:
+        return {}
+    marks = ", ".join("?" for _ in vessel_ids)
+    rows = store.all(
+        "SELECT vessel_id, code, volume_ml FROM wine_lots"  # noqa: S608
+        f" WHERE vessel_id IN ({marks}) AND volume_ml > 0"
+        " AND status NOT IN ('bottled', 'archived') ORDER BY id",
+        tuple(vessel_ids),
+    )
+    found: dict[int, sqlite3.Row] = {}
+    for row in rows:
+        found.setdefault(int(row["vessel_id"]), row)
+    return found
 
 
 def _lot_view(row: sqlite3.Row) -> dict[str, Any]:
@@ -211,7 +236,12 @@ def list_vessels(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         sql += " AND location = ? COLLATE NOCASE"
         params.append(args.location)
     rows = store.all(sql + " ORDER BY code", tuple(params))
-    return {"vessels": [_vessel_view(store, row) for row in rows]}
+    occupants = _occupants(store, [int(row["id"]) for row in rows])
+    return {
+        "vessels": [
+            _vessel_view_from(row, occupants.get(int(row["id"]))) for row in rows
+        ]
+    }
 
 
 def show_vessel(store: Store, args: argparse.Namespace) -> dict[str, Any]:

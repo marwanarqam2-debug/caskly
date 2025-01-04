@@ -70,6 +70,7 @@ from typing import Any
 
 from caskly.cellar import get_lot, get_vessel
 from caskly.common import entity_auditor, on_date, resolve_ref, sync_vessel_status
+from caskly.common import int_field as _int_field
 from caskly.errors import (
     InsufficientError,
     TransitionError,
@@ -86,7 +87,6 @@ from caskly.values import (
     percent,
     require_choice,
     require_code,
-    require_int,
     require_text,
 )
 
@@ -144,12 +144,6 @@ _audit = entity_auditor("lees")
 
 def _deci_temp(value: str, field: str) -> int:
     return parse_scaled(value, field, 10, minimum=-100, maximum=500)
-
-
-def _int_field(value: str, field: str, *, minimum: int, maximum: int) -> int:
-    return require_int(
-        parse_scaled(value, field, 1), field, minimum=minimum, maximum=maximum
-    )
 
 
 def months_between(start: date, end: date) -> str:

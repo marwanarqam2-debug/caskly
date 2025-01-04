@@ -69,6 +69,7 @@ from datetime import date
 from typing import Any
 
 from caskly.common import entity_auditor, on_date, resolve_ref
+from caskly.common import int_field as _int_field
 from caskly.errors import (
     TransitionError,
     ValidationError,
@@ -85,7 +86,6 @@ from caskly.values import (
     percent,
     require_choice,
     require_code,
-    require_int,
     require_text,
 )
 
@@ -117,12 +117,6 @@ RUN_REASONS = ("outage", "peak_shaving", "test", "harvest_load", "other")
 RUN_STATUSES = ("recorded", "void")
 
 _audit = entity_auditor("energy")
-
-
-def _int_field(value: str, field: str, *, minimum: int, maximum: int) -> int:
-    return require_int(
-        parse_scaled(value, field, 1), field, minimum=minimum, maximum=maximum
-    )
 
 
 def _kwh(value: str, field: str) -> int:

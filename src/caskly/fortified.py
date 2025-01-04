@@ -39,7 +39,16 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, litres, on_date, parse_litres, resolve_ref
+from caskly.common import by_code as _by_code
+from caskly.common import (
+    entity_auditor,
+    litres,
+    on_date,
+    parse_litres,
+    resolve_ref,
+)
+from caskly.common import insert_row as _insert
+from caskly.common import int_scalar as _int_scalar
 from caskly.errors import (
     InsufficientError,
     TransitionError,
@@ -102,10 +111,6 @@ _RUN_SELECT = (
 )
 
 
-def _int_scalar(store: Store, sql: str, params: tuple[Any, ...] = ()) -> int:
-    return int(store.scalar(sql, params) or 0)
-
-
 def _pct(x100: int) -> str:
     return format_scaled(x100, 100)
 
@@ -122,11 +127,6 @@ def _parse_sugar(value: str, field: str) -> int:
     return parse_scaled(value, field, 10, minimum=0, maximum=4000)
 
 
-def _by_code(store: Store, table: str, ref: str, label: str) -> sqlite3.Row:
-    # Table names are literals at the call sites below.
-    return resolve_ref(store, f"SELECT * FROM {table}", ref, label)  # noqa: S608
-
-
 def get_style(store: Store, ref: str) -> sqlite3.Row:
     return _by_code(store, "fortified_styles", ref, "fortified style")
 
@@ -137,17 +137,6 @@ def get_spirit(store: Store, ref: str) -> sqlite3.Row:
 
 def get_lot(store: Store, ref: str) -> sqlite3.Row:
     return resolve_ref(store, _LOT_SELECT, ref, "fortified lot", key="l.code")
-
-
-def _insert(store: Store, table: str, **columns: Any) -> int:
-    """Insert one row; table/columns are module literals, values bound."""
-    names = ", ".join(columns)
-    marks = ", ".join("?" for _ in columns)
-    cursor = store.conn.execute(
-        f"INSERT INTO {table} ({names}) VALUES ({marks})",  # noqa: S608
-        tuple(columns.values()),
-    )
-    return int(cursor.lastrowid or 0)
 
 
 def _spirit_used_ml(store: Store, spirit_id: int) -> int:

@@ -27,7 +27,16 @@ from collections.abc import Callable
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import entity_auditor, litres, on_date, parse_litres, resolve_ref
+from caskly.common import by_code as _by_code
+from caskly.common import (
+    entity_auditor,
+    litres,
+    on_date,
+    parse_litres,
+    resolve_ref,
+)
+from caskly.common import insert_row as _insert
+from caskly.common import int_scalar as _int_scalar
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -111,10 +120,6 @@ _SALE_SELECT = (
 )
 
 
-def _int_scalar(store: Store, sql: str, params: tuple[Any, ...] = ()) -> int:
-    return int(store.scalar(sql, params) or 0)
-
-
 def _kg(grams: int) -> str:
     return format_scaled(grams, 1000)
 
@@ -131,11 +136,6 @@ def _parse_units(value: str, field: str, unit: str) -> int:
     if unit == "l":
         return parse_litres(value, field)
     return _parse_kg(value, field)
-
-
-def _by_code(store: Store, table: str, ref: str, label: str) -> sqlite3.Row:
-    # Table names are literals at the call sites below.
-    return resolve_ref(store, f"SELECT * FROM {table}", ref, label)  # noqa: S608
 
 
 def get_stream(store: Store, ref: str) -> sqlite3.Row:
@@ -539,17 +539,6 @@ def _get_disposal(store: Store, disposal_id: int) -> sqlite3.Row:
     if row is None:
         raise NotFoundError(f"no disposal {disposal_id}")
     return row
-
-
-def _insert(store: Store, table: str, **columns: Any) -> int:
-    """Insert one row; table/columns are module literals, values bound."""
-    names = ", ".join(columns)
-    marks = ", ".join("?" for _ in columns)
-    cursor = store.conn.execute(
-        f"INSERT INTO {table} ({names}) VALUES ({marks})",  # noqa: S608
-        tuple(columns.values()),
-    )
-    return int(cursor.lastrowid or 0)
 
 
 def stream_add(store: Store, args: argparse.Namespace) -> dict[str, Any]:

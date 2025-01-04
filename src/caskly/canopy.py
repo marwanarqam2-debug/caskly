@@ -76,6 +76,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
+from caskly.common import deci_pct as _deci_pct
 from caskly.common import entity_auditor, get_block, on_date, resolve_ref
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
@@ -264,10 +265,6 @@ def verdict_for(score: int) -> str:
     if score >= 50:
         return "needs_work"
     return "critical"
-
-
-def _deci_pct(value: str, field: str) -> int:
-    return parse_scaled(value, field, 10, minimum=0, maximum=1000)
 
 
 def _money(value: str | None, field: str) -> int | None:

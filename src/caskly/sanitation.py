@@ -21,6 +21,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from caskly.common import entity_auditor, litres, on_date, parse_litres, resolve_ref
+from caskly.common import int_scalar as _int_scalar
 from caskly.errors import (
     InsufficientError,
     NotFoundError,
@@ -83,10 +84,6 @@ _ASSET_SELECT = (
     " FROM sanitation_assets a"
     " JOIN sanitation_plans p ON p.id = a.plan_id"
 )
-
-
-def _int_scalar(store: Store, sql: str, params: tuple[Any, ...] = ()) -> int:
-    return int(store.scalar(sql, params) or 0)
 
 
 def get_plan(store: Store, ref: str) -> sqlite3.Row:

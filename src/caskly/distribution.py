@@ -70,7 +70,9 @@ import sqlite3
 from datetime import date
 from typing import Any
 
+from caskly.common import deci_pct as _deci_pct
 from caskly.common import entity_auditor, on_date, resolve_ref
+from caskly.common import int_field as _int_field
 from caskly.errors import (
     InsufficientError,
     TransitionError,
@@ -86,10 +88,8 @@ from caskly.values import (
     optional_text,
     parse_date,
     parse_money,
-    parse_scaled,
     percent,
     require_code,
-    require_int,
     require_text,
 )
 
@@ -105,16 +105,6 @@ DEPLETION_STATUSES = ("recorded", "void")
 REBATE_STATUSES = ("earned", "approved", "paid", "void")
 
 _audit = entity_auditor("distribution")
-
-
-def _int_field(value: str, field: str, *, minimum: int, maximum: int) -> int:
-    return require_int(
-        parse_scaled(value, field, 1), field, minimum=minimum, maximum=maximum
-    )
-
-
-def _deci_pct(value: str, field: str) -> int:
-    return parse_scaled(value, field, 10, minimum=0, maximum=1000)
 
 
 def _territory_key(territory: str) -> str:

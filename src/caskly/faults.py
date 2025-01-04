@@ -174,6 +174,12 @@ def get_plan(store: Store, ref: str) -> sqlite3.Row:
 
 
 def _insert(store: Store, sql: str, params: tuple[Any, ...], conflict: str) -> int:
+    """Insert via a caller-written statement, mapping conflicts.
+
+    Deliberately not common.insert_row: that helper builds the
+    statement from keyword columns and lets IntegrityError escape,
+    while every caller here needs the typed conflict message.
+    """
     try:
         cursor = store.conn.execute(sql, params)
     except sqlite3.IntegrityError as exc:

@@ -9057,6 +9057,74 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        98,
+        """
+        CREATE TABLE skin_contact_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            variety_id INTEGER NOT NULL REFERENCES varieties(id),
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            style TEXT NOT NULL CHECK (style IN (
+                'textured', 'amber', 'orange', 'extended')),
+            target_days INTEGER NOT NULL
+                CHECK (target_days BETWEEN 1 AND 365),
+            fruit_g INTEGER NOT NULL CHECK (fruit_g > 0),
+            starting_brix_centi INTEGER NOT NULL
+                CHECK (starting_brix_centi BETWEEN 1 AND 4000),
+            natural_claim INTEGER NOT NULL DEFAULT 0
+                CHECK (natural_claim IN (0, 1)),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'macerating' CHECK (status IN (
+                'macerating', 'pressed', 'finished', 'discarded')),
+            pressed_on TEXT,
+            press_volume_ml INTEGER
+                CHECK (press_volume_ml IS NULL OR press_volume_ml > 0),
+            finished_on TEXT,
+            colour_a420_x100 INTEGER
+                CHECK (colour_a420_x100 IS NULL
+                       OR colour_a420_x100 BETWEEN 0 AND 300),
+            tannin_mg_l INTEGER
+                CHECK (tannin_mg_l IS NULL
+                       OR tannin_mg_l BETWEEN 0 AND 5000),
+            final_abv_centi INTEGER
+                CHECK (final_abv_centi IS NULL
+                       OR final_abv_centi BETWEEN 1 AND 2000),
+            residual_sugar_centi_g_l INTEGER
+                CHECK (residual_sugar_centi_g_l IS NULL
+                       OR residual_sugar_centi_g_l BETWEEN 0 AND 50000),
+            so2_added_mg_l INTEGER
+                CHECK (so2_added_mg_l IS NULL
+                       OR so2_added_mg_l BETWEEN 0 AND 300),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_skin_contact_lots_status
+            ON skin_contact_lots(status, started_on);
+        CREATE TABLE skin_contact_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES skin_contact_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN (
+                'punch_down', 'pump_over', 'reading')),
+            times INTEGER NOT NULL DEFAULT 1
+                CHECK (times BETWEEN 1 AND 12),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN -100 AND 500),
+            brix_centi INTEGER
+                CHECK (brix_centi IS NULL
+                       OR brix_centi BETWEEN 0 AND 4000),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

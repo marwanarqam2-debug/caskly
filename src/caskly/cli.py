@@ -97,6 +97,7 @@ from caskly import (
     sensory,
     shipping,
     shows,
+    skincontact,
     smoke,
     soil,
     solera,
@@ -337,6 +338,7 @@ def build_parser() -> argparse.ArgumentParser:
     vinegar.register(sub)
     carbonic.register(sub)
     icewine.register(sub)
+    skincontact.register(sub)
     return parser
 
 

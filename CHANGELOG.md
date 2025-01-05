@@ -6,6 +6,13 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.99.0] - 2023-12-25
+
+### Added
+
+- Quality fixes from the 0.98 grade (no schema change): the duplicated private helpers the grade flagged -- int_scalar, by_code, int_field, deci_pct and the keyword insert -- now live once in common.py with identifier validation, imported by fortified, pomace, sanitation, distribution, energy, lees and canopy; faults keeps its own insert because its contract (caller SQL plus typed conflict mapping) genuinely differs
+- Batched the three N+1 read paths the grade flagged: vessel list fetches occupants in one query, harvest yield carries producing vine counts as a grouped join, and invoice list/summary fetch payments once and derive paid totals from the listed payments -- behaviour identical, proven by equivalence tests against the single-row views
+
 ## [0.98.0] - 2023-12-25
 
 ### Added

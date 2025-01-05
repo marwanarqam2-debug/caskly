@@ -686,6 +686,16 @@ or below -8 C with no override. Pressing stays frozen
 under a physical yield ceiling, and finishing closes the
 sugar-consumed fermentation arithmetic.
 
+### Shared helpers and batched reads
+
+Small helpers shared by domain modules -- scalar sums, code
+lookups, ranged integer and deci-percent fields, keyword
+inserts -- live once in `common.py` with identifier validation
+before any interpolation. List reads that used to query per
+row (`vessel list` occupants, `harvest yield` vine counts,
+`invoice list` payments) now batch into one query each and
+return exactly the per-row views.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

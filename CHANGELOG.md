@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0] - 2023-12-25
+
+### Added
+
+- Skin-contact and orange wine (schema v98): white-only lots on a block in a real vessel with must-bulk fit, style contact-day bands (textured/amber/orange/extended) declared up front, cap work with dry-cap risk flags, readings refusing Brix climbs with hot/cold extraction counts, pressing gated on the style band with a 0.78 L/kg yield ceiling, finishing judged on colour and tannin bands, Brix-potential alcohol closure, dry ceiling and a natural claim checked against recorded SO2
+
 ## [0.99.0] - 2023-12-25
 
 ### Added

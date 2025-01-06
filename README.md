@@ -696,6 +696,16 @@ row (`vessel list` occupants, `harvest yield` vine counts,
 `invoice list` payments) now batch into one query each and
 return exactly the per-row views.
 
+### Skin-contact and orange wine
+
+`caskly skin-contact` ferments white grapes on their skins
+like a red: white-only lots in a vessel the crushed fruit
+physically fits, style bands for contact days, colour and
+tannin declared up front, cap work tracked against dry-cap
+risk, and pressing and finishing gated on the declared style
+-- including a natural claim checked against the SO2 actually
+added.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

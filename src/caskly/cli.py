@@ -80,6 +80,7 @@ from caskly import (
     nursery,
     operations,
     oxygen,
+    petnat,
     phenolics,
     pomace,
     pricing,
@@ -339,6 +340,7 @@ def build_parser() -> argparse.ArgumentParser:
     carbonic.register(sub)
     icewine.register(sub)
     skincontact.register(sub)
+    petnat.register(sub)
     return parser
 
 

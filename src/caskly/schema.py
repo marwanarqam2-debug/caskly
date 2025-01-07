@@ -9125,6 +9125,92 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        99,
+        """
+        CREATE TABLE petnat_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            variety_id INTEGER NOT NULL REFERENCES varieties(id),
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            style TEXT NOT NULL CHECK (style IN (
+                'gentle', 'classic', 'full')),
+            target_pressure_bar_x100 INTEGER NOT NULL
+                CHECK (target_pressure_bar_x100 BETWEEN 1 AND 800),
+            bottle_ml INTEGER NOT NULL CHECK (bottle_ml BETWEEN 100 AND 3000),
+            bottle_rating_bar_x100 INTEGER NOT NULL
+                CHECK (bottle_rating_bar_x100 BETWEEN 1 AND 1200),
+            closure TEXT NOT NULL CHECK (closure IN (
+                'crown', 'cork', 'agglomerate')),
+            starting_brix_centi INTEGER NOT NULL
+                CHECK (starting_brix_centi BETWEEN 1 AND 4000),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'fermenting' CHECK (status IN (
+                'fermenting', 'bottled', 'disgorged', 'finished',
+                'discarded')),
+            bottled_on TEXT,
+            bottling_sugar_centi_g_l INTEGER
+                CHECK (bottling_sugar_centi_g_l IS NULL
+                       OR bottling_sugar_centi_g_l BETWEEN 0 AND 10000),
+            abv_at_bottling_centi INTEGER
+                CHECK (abv_at_bottling_centi IS NULL
+                       OR abv_at_bottling_centi BETWEEN 1 AND 2000),
+            bottled_volume_ml INTEGER
+                CHECK (bottled_volume_ml IS NULL OR bottled_volume_ml > 0),
+            bottles_filled INTEGER
+                CHECK (bottles_filled IS NULL OR bottles_filled > 0),
+            disgorged_on TEXT,
+            disgorge_loss_pct_x10 INTEGER
+                CHECK (disgorge_loss_pct_x10 IS NULL
+                       OR disgorge_loss_pct_x10 BETWEEN 0 AND 1000),
+            dosage_centi_g_l INTEGER
+                CHECK (dosage_centi_g_l IS NULL
+                       OR dosage_centi_g_l BETWEEN 0 AND 10000),
+            bottles_after_disgorge INTEGER
+                CHECK (bottles_after_disgorge IS NULL
+                       OR bottles_after_disgorge >= 0),
+            finished_on TEXT,
+            final_abv_centi INTEGER
+                CHECK (final_abv_centi IS NULL
+                       OR final_abv_centi BETWEEN 1 AND 2000),
+            residual_sugar_centi_g_l INTEGER
+                CHECK (residual_sugar_centi_g_l IS NULL
+                       OR residual_sugar_centi_g_l BETWEEN 0 AND 10000),
+            final_pressure_bar_x100 INTEGER
+                CHECK (final_pressure_bar_x100 IS NULL
+                       OR final_pressure_bar_x100 BETWEEN 0 AND 1200),
+            sediment_declared INTEGER NOT NULL DEFAULT 0
+                CHECK (sediment_declared IN (0, 1)),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_petnat_lots_status
+            ON petnat_lots(status, started_on);
+        CREATE TABLE petnat_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES petnat_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN (
+                'reading', 'pressure_check')),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN -100 AND 500),
+            brix_centi INTEGER
+                CHECK (brix_centi IS NULL
+                       OR brix_centi BETWEEN 0 AND 4000),
+            pressure_bar_x100 INTEGER
+                CHECK (pressure_bar_x100 IS NULL
+                       OR pressure_bar_x100 BETWEEN 0 AND 1200),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -61,6 +61,7 @@ from caskly import (
     fermentation,
     fieldwork,
     filtration,
+    flor,
     fortified,
     frost,
     futures,
@@ -341,6 +342,7 @@ def build_parser() -> argparse.ArgumentParser:
     icewine.register(sub)
     skincontact.register(sub)
     petnat.register(sub)
+    flor.register(sub)
     return parser
 
 

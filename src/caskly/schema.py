@@ -9211,6 +9211,68 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        100,
+        """
+        CREATE TABLE flor_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            variety_id INTEGER NOT NULL REFERENCES varieties(id),
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            style TEXT NOT NULL CHECK (style IN (
+                'fino', 'manzanilla', 'vin_jaune')),
+            fill_volume_ml INTEGER NOT NULL CHECK (fill_volume_ml > 0),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'ageing' CHECK (status IN (
+                'ageing', 'finished', 'discarded')),
+            finished_on TEXT,
+            final_volume_ml INTEGER
+                CHECK (final_volume_ml IS NULL OR final_volume_ml > 0),
+            final_abv_centi INTEGER
+                CHECK (final_abv_centi IS NULL
+                       OR final_abv_centi BETWEEN 1 AND 2000),
+            final_acetaldehyde_mg_l INTEGER
+                CHECK (final_acetaldehyde_mg_l IS NULL
+                       OR final_acetaldehyde_mg_l BETWEEN 0 AND 2000),
+            final_va_centi_g_l INTEGER
+                CHECK (final_va_centi_g_l IS NULL
+                       OR final_va_centi_g_l BETWEEN 0 AND 500),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_flor_lots_status ON flor_lots(status, started_on);
+        CREATE TABLE flor_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES flor_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('reading', 'top')),
+            coverage_pct INTEGER
+                CHECK (coverage_pct IS NULL
+                       OR coverage_pct BETWEEN 0 AND 100),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN -100 AND 500),
+            humidity_pct INTEGER
+                CHECK (humidity_pct IS NULL
+                       OR humidity_pct BETWEEN 0 AND 100),
+            acetaldehyde_mg_l INTEGER
+                CHECK (acetaldehyde_mg_l IS NULL
+                       OR acetaldehyde_mg_l BETWEEN 0 AND 2000),
+            va_centi_g_l INTEGER
+                CHECK (va_centi_g_l IS NULL
+                       OR va_centi_g_l BETWEEN 0 AND 500),
+            volume_ml INTEGER
+                CHECK (volume_ml IS NULL OR volume_ml > 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

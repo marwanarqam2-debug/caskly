@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.0] - 2023-12-25
+
+### Added
+
+- Petillant naturel, the ancestral method (schema v99): lots fermenting in a vessel with a declared pressure style (gentle/classic/full) and a bottle rating recorded before filling, readings refusing Brix climbs, bottling gated on residual sugar because sugar is pressure (4 g/L per bar, 17 g/L per percent alcohol) with the bottle rating as a no-override ceiling and filling loss reconciled, aphrometer checks flagging leaks and overpressure, optional disgorging with dosage refused as traditional-method clothes, finishing closing the sugar-alcohol arithmetic with sediment declared on undisgorged wine
+
 ## [1.0.0] - 2023-12-25
 
 ### Added

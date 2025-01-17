@@ -706,6 +706,16 @@ risk, and pressing and finishing gated on the declared style
 -- including a natural claim checked against the SO2 actually
 added.
 
+### Petillant naturel
+
+`caskly petnat` bottles wine mid-ferment and lets the
+remaining sugar make the bubbles: style pressure bands and a
+bottle rating declared up front, bottling gated on residual
+sugar (4 g/L makes a bar; past the bottle rating has no
+override), aphrometer checks that flag leaking closures,
+optional disgorging without dosage, and a finish that closes
+the sugar-to-alcohol arithmetic.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -147,3 +147,4 @@ carbonic.py: method bands, blanket and temperature flags, press and finish gates
 icewine.py: freeze gates, hanging loss, frozen-press yield and fermentation arithmetic.
 common.py: shared scalar/field/insert helpers; batched vessel/yield/invoice list reads (0.99).
 skincontact.py: white-only maceration, style bands, cap work, natural-claim check.
+petnat.py: ancestral method, sugar-pressure arithmetic, bottle-rating ceiling.

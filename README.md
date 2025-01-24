@@ -716,6 +716,10 @@ override), aphrometer checks that flag leaking closures,
 optional disgorging without dosage, and a finish that closes
 the sugar-to-alcohol arithmetic.
 
+### Biological ageing under flor
+
+`caskly flor` ages white wine under a living yeast veil: barrels deliberately left with headspace, style calendars (fino and manzanilla two years, vin jaune seventy-five months untouched), veil coverage and cellar readings, topping rules that differ by style, and a finish judged on acetaldehyde, volatile acidity and evaporation.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.2.0] - 2023-12-25
+
+### Added
+
+- Biological ageing under flor (schema v100): white lots in barrel/cask with style ullage refused brim-full, fino/manzanilla 24-month and vin jaune 75-month calendars, veil readings with broken-veil and acetic flags and manzanilla humidity floor, topping rules that part by style (vin jaune never topped without giving up the name), finishing judged on calendar, acetaldehyde and volatile-acidity bands, alcohol band and evaporation sanity
+
 ## [1.1.0] - 2023-12-25
 
 ### Added

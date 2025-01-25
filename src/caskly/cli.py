@@ -32,6 +32,7 @@ from caskly import (
     barrels,
     biosecurity,
     blending,
+    botrytis,
     bottling,
     calibration,
     canopy,
@@ -245,6 +246,7 @@ def build_parser() -> argparse.ArgumentParser:
     fermentation.register(sub)
     ageing.register(sub)
     blending.register(sub)
+    botrytis.register(sub)
     bottling.register(sub)
     stock.register(sub)
     customers.register(sub)

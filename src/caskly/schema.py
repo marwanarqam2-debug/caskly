@@ -9273,6 +9273,74 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        101,
+        """
+        CREATE TABLE botrytis_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            variety_id INTEGER NOT NULL REFERENCES varieties(id),
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            style TEXT NOT NULL CHECK (style IN (
+                'late_harvest', 'noble_rot', 'sgn')),
+            target_brix_centi INTEGER NOT NULL
+                CHECK (target_brix_centi BETWEEN 1 AND 6000),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'hanging' CHECK (status IN (
+                'hanging', 'pressed', 'finished', 'discarded')),
+            pressed_on TEXT,
+            press_brix_centi INTEGER
+                CHECK (press_brix_centi IS NULL
+                       OR press_brix_centi BETWEEN 1 AND 6000),
+            press_volume_ml INTEGER
+                CHECK (press_volume_ml IS NULL OR press_volume_ml > 0),
+            finished_on TEXT,
+            final_volume_ml INTEGER
+                CHECK (final_volume_ml IS NULL OR final_volume_ml > 0),
+            final_abv_centi INTEGER
+                CHECK (final_abv_centi IS NULL
+                       OR final_abv_centi BETWEEN 1 AND 2000),
+            final_rs_centi_g_l INTEGER
+                CHECK (final_rs_centi_g_l IS NULL
+                       OR final_rs_centi_g_l BETWEEN 0 AND 40000),
+            final_va_centi_g_l INTEGER
+                CHECK (final_va_centi_g_l IS NULL
+                       OR final_va_centi_g_l BETWEEN 0 AND 500),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_botrytis_lots_status
+            ON botrytis_lots(status, started_on);
+        CREATE TABLE botrytis_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES botrytis_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('reading', 'pass')),
+            noble_pct INTEGER
+                CHECK (noble_pct IS NULL OR noble_pct BETWEEN 0 AND 100),
+            grey_pct INTEGER
+                CHECK (grey_pct IS NULL OR grey_pct BETWEEN 0 AND 100),
+            brix_centi INTEGER
+                CHECK (brix_centi IS NULL
+                       OR brix_centi BETWEEN 0 AND 6000),
+            humidity_pct INTEGER
+                CHECK (humidity_pct IS NULL
+                       OR humidity_pct BETWEEN 0 AND 100),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN -100 AND 500),
+            picked_g INTEGER
+                CHECK (picked_g IS NULL OR picked_g > 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

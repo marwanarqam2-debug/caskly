@@ -149,3 +149,4 @@ common.py: shared scalar/field/insert helpers; batched vessel/yield/invoice list
 skincontact.py: white-only maceration, style bands, cap work, natural-claim check.
 petnat.py: ancestral method, sugar-pressure arithmetic, bottle-rating ceiling.
 flor.py: biological ageing, ullage and calendar gates, veil readings, topping rules.
+botrytis.py: noble vs grey rot, selective passes, yield ceilings, sugar account.

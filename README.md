@@ -720,6 +720,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly flor` ages white wine under a living yeast veil: barrels deliberately left with headspace, style calendars (fino and manzanilla two years, vin jaune seventy-five months untouched), veil coverage and cellar readings, topping rules that differ by style, and a finish judged on acetaldehyde, volatile acidity and evaporation.
 
+### Botrytis and late-harvest sweet wine
+
+`caskly botrytis` hangs white fruit for late harvest, noble rot or a selection of noble grains: infection readings that tell noble rot from grey, selective picking passes with coverage floors, press yield ceilings for shrivelled fruit, and a finish that closes the sugar account.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.0] - 2023-12-25
+
+### Added
+
+- Botrytis and late-harvest sweet wine (schema v101): white lots hanging for late harvest, noble rot or selection of noble grains with style Brix floors refused at registration, infection readings telling noble from grey rot with salvage flags and Brix-fall counts, selective picking passes with noble-coverage floors (late harvest the mirror ceiling) and minimum tries per style, pressing gated on press Brix and shrivelled-fruit yield ceilings, finishing closing the sugar account between press Brix, fermented alcohol and residual sugar
+
 ## [1.2.0] - 2023-12-25
 
 ### Added

@@ -78,6 +78,7 @@ from caskly import (
     machinery,
     maturity,
     microbial,
+    mistelle,
     netting,
     nursery,
     operations,
@@ -328,6 +329,7 @@ def build_parser() -> argparse.ArgumentParser:
     acidity.register(sub)
     phenolics.register(sub)
     microbial.register(sub)
+    mistelle.register(sub)
     frost.register(sub)
     vigor.register(sub)
     canopy.register(sub)

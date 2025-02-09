@@ -9341,6 +9341,73 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        102,
+        """
+        CREATE TABLE mistelle_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            variety_id INTEGER NOT NULL REFERENCES varieties(id),
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            style TEXT NOT NULL CHECK (style IN (
+                'pineau', 'floc', 'ratafia')),
+            must_volume_ml INTEGER NOT NULL CHECK (must_volume_ml > 0),
+            must_brix_centi INTEGER NOT NULL
+                CHECK (must_brix_centi BETWEEN 1 AND 6000),
+            spirit_kind TEXT NOT NULL CHECK (spirit_kind IN (
+                'cognac', 'armagnac', 'marc', 'grape_spirit')),
+            spirit_volume_ml INTEGER NOT NULL
+                CHECK (spirit_volume_ml > 0),
+            spirit_abv_centi INTEGER NOT NULL
+                CHECK (spirit_abv_centi BETWEEN 1 AND 9600),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'ageing' CHECK (status IN (
+                'ageing', 'finished', 'discarded')),
+            finished_on TEXT,
+            final_volume_ml INTEGER
+                CHECK (final_volume_ml IS NULL OR final_volume_ml > 0),
+            final_abv_centi INTEGER
+                CHECK (final_abv_centi IS NULL
+                       OR final_abv_centi BETWEEN 1 AND 3000),
+            final_rs_centi_g_l INTEGER
+                CHECK (final_rs_centi_g_l IS NULL
+                       OR final_rs_centi_g_l BETWEEN 0 AND 40000),
+            final_va_centi_g_l INTEGER
+                CHECK (final_va_centi_g_l IS NULL
+                       OR final_va_centi_g_l BETWEEN 0 AND 500),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_mistelle_lots_status
+            ON mistelle_lots(status, started_on);
+        CREATE TABLE mistelle_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES mistelle_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('reading')),
+            abv_centi INTEGER
+                CHECK (abv_centi IS NULL OR abv_centi BETWEEN 0 AND 3000),
+            rs_centi_g_l INTEGER
+                CHECK (rs_centi_g_l IS NULL
+                       OR rs_centi_g_l BETWEEN 0 AND 40000),
+            va_centi_g_l INTEGER
+                CHECK (va_centi_g_l IS NULL
+                       OR va_centi_g_l BETWEEN 0 AND 500),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN -100 AND 500),
+            volume_ml INTEGER
+                CHECK (volume_ml IS NULL OR volume_ml > 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

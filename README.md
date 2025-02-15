@@ -724,6 +724,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly botrytis` hangs white fruit for late harvest, noble rot or a selection of noble grains: infection readings that tell noble rot from grey, selective picking passes with coverage floors, press yield ceilings for shrivelled fruit, and a finish that closes the sugar account.
 
+### Mistelle
+
+`caskly mistelle` mutes fresh must with spirit before it can ferment: pineau with cognac, floc with armagnac, ratafia with marc. The blend arithmetic -- predicted alcohol, residual sugar and spirit share -- is checked at mutage, ageing follows each style calendar, and finishing is judged against the day-one prediction.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

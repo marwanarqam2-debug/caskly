@@ -150,3 +150,4 @@ skincontact.py: white-only maceration, style bands, cap work, natural-claim chec
 petnat.py: ancestral method, sugar-pressure arithmetic, bottle-rating ceiling.
 flor.py: biological ageing, ullage and calendar gates, veil readings, topping rules.
 botrytis.py: noble vs grey rot, selective passes, yield ceilings, sugar account.
+mistelle.py: mutage blend arithmetic, spirit pairing, ageing calendars.

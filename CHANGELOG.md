@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.0] - 2023-12-25
+
+### Added
+
+- Mistelle, must muted with spirit (schema v102): pineau with cognac, floc with armagnac and ratafia with marc or grape spirit, spirit pairing enforced, must Brix and spirit-strength floors, blend arithmetic derived at mutage (predicted alcohol and residual sugar inside style bands, spirit share banded so the must cannot ferment and the spirit cannot dominate), ageing calendars per style, readings flagging acetic and hot cellars, finishing judged against calendar, style bands and drift from the day-one prediction
+
 ## [1.3.0] - 2023-12-25
 
 ### Added

@@ -9408,6 +9408,66 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        103,
+        """
+        CREATE TABLE piquette_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            variety_id INTEGER NOT NULL REFERENCES varieties(id),
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            colour TEXT NOT NULL CHECK (colour IN (
+                'red', 'white', 'rose')),
+            pomace_mass_g INTEGER NOT NULL CHECK (pomace_mass_g > 0),
+            water_volume_ml INTEGER NOT NULL CHECK (water_volume_ml > 0),
+            must_brix_centi INTEGER NOT NULL
+                CHECK (must_brix_centi BETWEEN 1 AND 3000),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'macerating' CHECK (status IN (
+                'macerating', 'finished', 'discarded')),
+            finished_on TEXT,
+            final_volume_ml INTEGER
+                CHECK (final_volume_ml IS NULL OR final_volume_ml > 0),
+            final_abv_centi INTEGER
+                CHECK (final_abv_centi IS NULL
+                       OR final_abv_centi BETWEEN 1 AND 2000),
+            final_rs_centi_g_l INTEGER
+                CHECK (final_rs_centi_g_l IS NULL
+                       OR final_rs_centi_g_l BETWEEN 0 AND 40000),
+            final_va_centi_g_l INTEGER
+                CHECK (final_va_centi_g_l IS NULL
+                       OR final_va_centi_g_l BETWEEN 0 AND 500),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_piquette_lots_status
+            ON piquette_lots(status, started_on);
+        CREATE TABLE piquette_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES piquette_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('reading')),
+            brix_centi INTEGER
+                CHECK (brix_centi IS NULL
+                       OR brix_centi BETWEEN 0 AND 3000),
+            va_centi_g_l INTEGER
+                CHECK (va_centi_g_l IS NULL
+                       OR va_centi_g_l BETWEEN 0 AND 500),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN -100 AND 500),
+            volume_ml INTEGER
+                CHECK (volume_ml IS NULL OR volume_ml > 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

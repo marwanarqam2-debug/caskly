@@ -151,3 +151,4 @@ petnat.py: ancestral method, sugar-pressure arithmetic, bottle-rating ceiling.
 flor.py: biological ageing, ullage and calendar gates, veil readings, topping rules.
 botrytis.py: noble vs grey rot, selective passes, yield ceilings, sugar account.
 mistelle.py: mutage blend arithmetic, spirit pairing, ageing calendars.
+piquette.py: pomace colour rules, rehydration arithmetic, maceration calendar.

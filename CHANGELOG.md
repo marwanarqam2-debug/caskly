@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.0] - 2023-12-25
+
+### Added
+
+- Piquette, the second drink from rehydrated pomace (schema v103): pomace colour following the fruit (red from red, white from white, rose from either), water-to-pomace ratio banded, predicted alcohol derived from rehydration Brix and held to the low 3.5-9.5% band, maceration calendar with both ends, readings flagging Brix rises, acetic and hot cellars, finishing judged against calendar, band, drift from prediction, dryness and volatile-acidity ceilings and the liquid the water and pomace could ever yield
+
 ## [1.4.0] - 2023-12-25
 
 ### Added

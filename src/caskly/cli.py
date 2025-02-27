@@ -85,6 +85,7 @@ from caskly import (
     oxygen,
     petnat,
     phenolics,
+    piquette,
     pomace,
     pricing,
     programme,
@@ -347,6 +348,7 @@ def build_parser() -> argparse.ArgumentParser:
     skincontact.register(sub)
     petnat.register(sub)
     flor.register(sub)
+    piquette.register(sub)
     return parser
 
 

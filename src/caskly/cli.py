@@ -95,6 +95,7 @@ from caskly import (
     recall,
     restaurant,
     returns,
+    saba,
     safety,
     sales,
     samples,
@@ -351,6 +352,7 @@ def build_parser() -> argparse.ArgumentParser:
     flor.register(sub)
     piquette.register(sub)
     verjus.register(sub)
+    saba.register(sub)
     return parser
 
 

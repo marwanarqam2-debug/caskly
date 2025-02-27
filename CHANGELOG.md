@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.6.0] - 2023-12-25
+
+### Added
+
+- Verjus, the acid juice of deliberately unripe grapes (schema v104): harvest Brix ceiling with an acidity floor and pH band, colour following the fruit, press yield banded in litres per tonne, settling calendar, pasteurisation as a temperature-and-hold event refused before settling is earned or twice, readings flagging fading acid, rising pH and hot cellars, finishing judged against calendar, pasteurisation, final acidity, pH and Brix bands, a near-zero volatile-acidity ceiling and the pressed volume
+
 ## [1.5.0] - 2023-12-25
 
 ### Added

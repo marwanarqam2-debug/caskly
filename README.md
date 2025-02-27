@@ -732,6 +732,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly piquette` rehydrates pressed pomace for the cellar's second drink: colour follows the fruit, the water ratio is banded, predicted alcohol from the rehydration Brix must land in the low band that makes piquette piquette, and finishing is judged against the maceration calendar, drift from the day-one prediction and the liquid water plus pomace could ever yield.
 
+### Verjus
+
+`caskly verjus` presses grapes picked deliberately unripe: a Brix ceiling instead of a floor, fierce acidity, press yield banded per tonne, a settling calendar, then pasteurisation in its temperature band before finishing judges the acid that remains.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

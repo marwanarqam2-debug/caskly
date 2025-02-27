@@ -122,6 +122,7 @@ from caskly import (
     trellis,
     trials,
     trunk,
+    verjus,
     vermouth,
     vigor,
     vinegar,
@@ -349,6 +350,7 @@ def build_parser() -> argparse.ArgumentParser:
     petnat.register(sub)
     flor.register(sub)
     piquette.register(sub)
+    verjus.register(sub)
     return parser
 
 

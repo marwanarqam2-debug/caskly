@@ -9600,6 +9600,75 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        106,
+        """
+        CREATE TABLE vinsanto_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            variety_id INTEGER NOT NULL REFERENCES varieties(id),
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            style TEXT NOT NULL CHECK (style IN (
+                'bianco', 'occhio-di-pernice')),
+            grape_kg_x10 INTEGER NOT NULL
+                CHECK (grape_kg_x10 BETWEEN 1 AND 1000000),
+            harvest_brix_centi INTEGER NOT NULL
+                CHECK (harvest_brix_centi BETWEEN 1 AND 6000),
+            weight_loss_pct_x10 INTEGER NOT NULL
+                CHECK (weight_loss_pct_x10 BETWEEN 1 AND 900),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'drying' CHECK (status IN (
+                'drying', 'ageing', 'finished', 'discarded')),
+            pressed_on TEXT,
+            pressed_volume_ml INTEGER
+                CHECK (pressed_volume_ml IS NULL
+                       OR pressed_volume_ml > 0),
+            madre_pct_x10 INTEGER
+                CHECK (madre_pct_x10 IS NULL
+                       OR madre_pct_x10 BETWEEN 1 AND 900),
+            finished_on TEXT,
+            final_volume_ml INTEGER
+                CHECK (final_volume_ml IS NULL OR final_volume_ml > 0),
+            final_alcohol_centi INTEGER
+                CHECK (final_alcohol_centi IS NULL
+                       OR final_alcohol_centi BETWEEN 1 AND 2500),
+            final_sugar_x10 INTEGER
+                CHECK (final_sugar_x10 IS NULL
+                       OR final_sugar_x10 BETWEEN 1 AND 5000),
+            final_va_centi_g_l INTEGER
+                CHECK (final_va_centi_g_l IS NULL
+                       OR final_va_centi_g_l BETWEEN 0 AND 500),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_vinsanto_lots_status
+            ON vinsanto_lots(status, started_on);
+        CREATE TABLE vinsanto_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES vinsanto_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('reading')),
+            ullage_ml INTEGER
+                CHECK (ullage_ml IS NULL OR ullage_ml >= 0),
+            alcohol_centi INTEGER
+                CHECK (alcohol_centi IS NULL
+                       OR alcohol_centi BETWEEN 0 AND 2500),
+            sugar_x10 INTEGER
+                CHECK (sugar_x10 IS NULL
+                       OR sugar_x10 BETWEEN 0 AND 5000),
+            va_centi_g_l INTEGER
+                CHECK (va_centi_g_l IS NULL
+                       OR va_centi_g_l BETWEEN 0 AND 500),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

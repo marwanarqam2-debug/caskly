@@ -736,6 +736,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly verjus` presses grapes picked deliberately unripe: a Brix ceiling instead of a floor, fierce acidity, press yield banded per tonne, a settling calendar, then pasteurisation in its temperature band before finishing judges the acid that remains.
 
+### Saba
+
+`caskly saba` cooks must down to syrup: sugar is conserved, so the final volume is predicted on day one, readings watch the simmer for scorch, and finishing judges Brix, volume and volatile acidity against that prediction.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

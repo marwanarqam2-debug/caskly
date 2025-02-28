@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.0] - 2023-12-25
+
+### Added
+
+- Saba, grape must cooked down to syrup (schema v105): starting and target Brix bands, colour following the fruit, reduction predicted from conserved sugar and ratio banded, simmer readings flagging scorch, Brix regressions and volume rises, finishing judged against cook hours, target Brix, predicted volume and a near-zero volatile-acidity ceiling
+
 ## [1.6.0] - 2023-12-25
 
 ### Added

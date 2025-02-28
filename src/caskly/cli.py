@@ -128,6 +128,7 @@ from caskly import (
     vigor,
     vinegar,
     vineyard,
+    vinsanto,
     water,
     weather,
     weddings,
@@ -353,6 +354,7 @@ def build_parser() -> argparse.ArgumentParser:
     piquette.register(sub)
     verjus.register(sub)
     saba.register(sub)
+    vinsanto.register(sub)
     return parser
 
 

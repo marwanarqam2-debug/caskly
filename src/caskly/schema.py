@@ -9669,6 +9669,72 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        107,
+        """
+        CREATE TABLE amaro_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            style TEXT NOT NULL CHECK (style IN (
+                'aperitivo', 'digestivo', 'fernet', 'alpino')),
+            base TEXT NOT NULL CHECK (base IN (
+                'grape-spirit', 'neutral-spirit', 'wine-spirit',
+                'grappa')),
+            botanicals INTEGER NOT NULL
+                CHECK (botanicals BETWEEN 1 AND 500),
+            base_volume_ml INTEGER NOT NULL CHECK (base_volume_ml > 0),
+            base_alcohol_centi INTEGER NOT NULL
+                CHECK (base_alcohol_centi BETWEEN 1 AND 9600),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'macerating' CHECK (status IN (
+                'macerating', 'resting', 'finished', 'discarded')),
+            sweetened_on TEXT,
+            sweetened_volume_ml INTEGER
+                CHECK (sweetened_volume_ml IS NULL
+                       OR sweetened_volume_ml > 0),
+            sugar_x10 INTEGER
+                CHECK (sugar_x10 IS NULL
+                       OR sugar_x10 BETWEEN 0 AND 6000),
+            finished_on TEXT,
+            final_volume_ml INTEGER
+                CHECK (final_volume_ml IS NULL OR final_volume_ml > 0),
+            final_alcohol_centi INTEGER
+                CHECK (final_alcohol_centi IS NULL
+                       OR final_alcohol_centi BETWEEN 1 AND 9600),
+            final_sugar_x10 INTEGER
+                CHECK (final_sugar_x10 IS NULL
+                       OR final_sugar_x10 BETWEEN 0 AND 6000),
+            final_bitterness_x10 INTEGER
+                CHECK (final_bitterness_x10 IS NULL
+                       OR final_bitterness_x10 BETWEEN 1 AND 2000),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_amaro_lots_status
+            ON amaro_lots(status, started_on);
+        CREATE TABLE amaro_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES amaro_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('reading')),
+            bitterness_x10 INTEGER
+                CHECK (bitterness_x10 IS NULL
+                       OR bitterness_x10 BETWEEN 0 AND 2000),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN 0 AND 600),
+            colour INTEGER
+                CHECK (colour IS NULL OR colour BETWEEN 1 AND 10),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -154,3 +154,4 @@ mistelle.py: mutage blend arithmetic, spirit pairing, ageing calendars.
 piquette.py: pomace colour rules, rehydration arithmetic, maceration calendar.
 verjus.py: unripe ceilings, acid floors, settling and pasteurisation gates.
 saba.py: reduction arithmetic, simmer readings, target-Brix finishing.
+vinsanto.py: drying arithmetic, caratelli, madre and sealed years.

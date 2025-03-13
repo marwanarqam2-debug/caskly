@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.8.0] - 2023-12-25
+
+### Added
+
+- Vin santo, dried grapes sealed in caratelli on the madre (schema v106): style following the fruit (bianco white, occhio di pernice red), caratello size banded, drying weight-loss and harvest Brix bands with dried Brix predicted from conserved sugar, pressing judged against drying calendar, press yield and madre share, readings flagging topped ullage and acetic barrels, finishing judged against sealed years per style, alcohol, residual sugar, volatile acidity and the evaporation model
+
 ## [1.7.0] - 2023-12-25
 
 ### Added

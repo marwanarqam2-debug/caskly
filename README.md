@@ -740,6 +740,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly saba` cooks must down to syrup: sugar is conserved, so the final volume is predicted on day one, readings watch the simmer for scorch, and finishing judges Brix, volume and volatile acidity against that prediction.
 
+### Vin santo
+
+`caskly vinsanto` dries grapes on mats, presses them onto the madre in a small sealed caratello, and judges the opening years later against the calendar, the bands and the evaporation a sealed barrel should show.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

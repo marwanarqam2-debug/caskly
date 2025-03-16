@@ -26,6 +26,7 @@ from caskly import (
     acidity,
     additions,
     ageing,
+    amaro,
     apiary,
     appassimento,
     auctions,
@@ -355,6 +356,7 @@ def build_parser() -> argparse.ArgumentParser:
     verjus.register(sub)
     saba.register(sub)
     vinsanto.register(sub)
+    amaro.register(sub)
     return parser
 
 

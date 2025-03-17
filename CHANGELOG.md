@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.9.0] - 2023-12-25
+
+### Added
+
+- Amaro, botanicals macerated in spirit and sweetened to style (schema v107): aperitivo, digestivo, fernet and alpino each banding finished alcohol, sugar, maceration calendar and bitterness floor, base spirit required stronger than the style may finish, readings flagging falling bitterness and hot cellars, sweetening once with dilution arithmetic landing in band before acceptance, finishing judged against rest, bands, the dilution prediction and the volume account
+
 ## [1.8.0] - 2023-12-25
 
 ### Added

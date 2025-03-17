@@ -744,6 +744,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly vinsanto` dries grapes on mats, presses them onto the madre in a small sealed caratello, and judges the opening years later against the calendar, the bands and the evaporation a sealed barrel should show.
 
+### Amaro
+
+`caskly amaro` macerates botanicals in base spirit under a style contract -- aperitivo, digestivo, fernet or alpino -- sweetens once with the dilution arithmetic checked against the band, and finishes after the rest.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

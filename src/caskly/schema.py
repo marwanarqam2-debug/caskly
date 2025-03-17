@@ -9735,6 +9735,88 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        108,
+        """
+        CREATE TABLE madeira_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            style TEXT NOT NULL CHECK (style IN (
+                'sercial', 'verdelho', 'boal', 'malvasia')),
+            route TEXT NOT NULL CHECK (route IN (
+                'estufagem', 'canteiro')),
+            must_volume_ml INTEGER NOT NULL CHECK (must_volume_ml > 0),
+            initial_sugar_x10 INTEGER NOT NULL
+                CHECK (initial_sugar_x10 BETWEEN 1500 AND 3200),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'fermenting' CHECK (status IN (
+                'fermenting', 'fortified', 'heating', 'ageing',
+                'finished', 'discarded')),
+            fortified_on TEXT,
+            wine_volume_ml INTEGER
+                CHECK (wine_volume_ml IS NULL OR wine_volume_ml > 0),
+            wine_alcohol_centi INTEGER
+                CHECK (wine_alcohol_centi IS NULL
+                       OR wine_alcohol_centi BETWEEN 1 AND 2000),
+            residual_sugar_x10 INTEGER
+                CHECK (residual_sugar_x10 IS NULL
+                       OR residual_sugar_x10 BETWEEN 0 AND 3200),
+            spirit_volume_ml INTEGER
+                CHECK (spirit_volume_ml IS NULL OR spirit_volume_ml > 0),
+            spirit_alcohol_centi INTEGER
+                CHECK (spirit_alcohol_centi IS NULL
+                       OR spirit_alcohol_centi BETWEEN 7000 AND 9600),
+            fortified_volume_ml INTEGER
+                CHECK (fortified_volume_ml IS NULL
+                       OR fortified_volume_ml > 0),
+            heating_on TEXT,
+            heating_temperature_c_x10 INTEGER
+                CHECK (heating_temperature_c_x10 IS NULL
+                       OR heating_temperature_c_x10 BETWEEN 450 AND 500),
+            ageing_on TEXT,
+            finished_on TEXT,
+            final_volume_ml INTEGER
+                CHECK (final_volume_ml IS NULL OR final_volume_ml > 0),
+            final_alcohol_centi INTEGER
+                CHECK (final_alcohol_centi IS NULL
+                       OR final_alcohol_centi BETWEEN 1 AND 3000),
+            final_sugar_x10 INTEGER
+                CHECK (final_sugar_x10 IS NULL
+                       OR final_sugar_x10 BETWEEN 0 AND 3200),
+            final_va_centi_g_l INTEGER
+                CHECK (final_va_centi_g_l IS NULL
+                       OR final_va_centi_g_l BETWEEN 0 AND 500),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_madeira_lots_status
+            ON madeira_lots(status, started_on);
+        CREATE TABLE madeira_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES madeira_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('reading')),
+            phase TEXT NOT NULL CHECK (phase IN (
+                'fermenting', 'heating', 'ageing')),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN 0 AND 700),
+            sugar_x10 INTEGER
+                CHECK (sugar_x10 IS NULL
+                       OR sugar_x10 BETWEEN 0 AND 3200),
+            va_centi_g_l INTEGER
+                CHECK (va_centi_g_l IS NULL
+                       OR va_centi_g_l BETWEEN 0 AND 500),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

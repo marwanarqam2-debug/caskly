@@ -77,6 +77,7 @@ from caskly import (
     leases,
     lees,
     machinery,
+    madeira,
     maturity,
     microbial,
     mistelle,
@@ -357,6 +358,7 @@ def build_parser() -> argparse.ArgumentParser:
     saba.register(sub)
     vinsanto.register(sub)
     amaro.register(sub)
+    madeira.register(sub)
     return parser
 
 

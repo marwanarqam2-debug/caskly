@@ -748,6 +748,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly amaro` macerates botanicals in base spirit under a style contract -- aperitivo, digestivo, fernet or alpino -- sweetens once with the dilution arithmetic checked against the band, and finishes after the rest.
 
+### Madeira
+
+`caskly madeira` ferments must to a style residual-sugar contract, fortifies with grape spirit under the dilution and sugar-consumed arithmetic, then heats by estufagem or ages as canteiro for two years before finishing.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

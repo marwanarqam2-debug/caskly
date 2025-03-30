@@ -156,3 +156,4 @@ verjus.py: unripe ceilings, acid floors, settling and pasteurisation gates.
 saba.py: reduction arithmetic, simmer readings, target-Brix finishing.
 vinsanto.py: drying arithmetic, caratelli, madre and sealed years.
 amaro.py: style contracts, maceration readings, dilution arithmetic.
+madeira.py: fortification arithmetic, estufagem/canteiro heat calendars.

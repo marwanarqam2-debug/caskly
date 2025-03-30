@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.10.0] - 2023-12-25
+
+### Added
+
+- Madeira lots ferment to a style residual-sugar contract (sercial, verdelho, boal, malvasia) and fortify with grape spirit, the volume-weighted alcohol and the sugar-consumed account checked before the spirit is accepted
+- Estufagem heating at 45-50 C for ninety days or canteiro warm-loft ageing, phase temperature readings, two years from fortification, angel's-share evaporation allowance by route and years
+- Schema v108: madeira_lots and madeira_events with phase readings
+
 ## [1.9.0] - 2023-12-25
 
 ### Added

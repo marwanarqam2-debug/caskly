@@ -9817,6 +9817,70 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        109,
+        """
+        CREATE TABLE coldsoak_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            purpose TEXT NOT NULL CHECK (purpose IN (
+                'colour', 'aroma', 'texture')),
+            must_volume_ml INTEGER NOT NULL CHECK (must_volume_ml > 0),
+            initial_temperature_c_x10 INTEGER NOT NULL
+                CHECK (initial_temperature_c_x10 BETWEEN 40 AND 120),
+            free_so2_x10 INTEGER NOT NULL
+                CHECK (free_so2_x10 BETWEEN 200 AND 600),
+            ph_x100 INTEGER NOT NULL CHECK (ph_x100 BETWEEN 300 AND 400),
+            initial_brix_x10 INTEGER NOT NULL
+                CHECK (initial_brix_x10 BETWEEN 150 AND 320),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'soaking' CHECK (status IN (
+                'soaking', 'inoculated', 'finished', 'discarded')),
+            inoculated_on TEXT,
+            inoculation_temperature_c_x10 INTEGER
+                CHECK (inoculation_temperature_c_x10 IS NULL
+                       OR inoculation_temperature_c_x10
+                          BETWEEN 160 AND 240),
+            yeast TEXT CHECK (yeast IS NULL OR yeast IN (
+                'rc212', 'd254', 'ec1118', 'qa23', 'bm45')),
+            finished_on TEXT,
+            final_volume_ml INTEGER
+                CHECK (final_volume_ml IS NULL OR final_volume_ml > 0),
+            final_brix_x10 INTEGER
+                CHECK (final_brix_x10 IS NULL
+                       OR final_brix_x10 BETWEEN 0 AND 320),
+            final_va_centi_g_l INTEGER
+                CHECK (final_va_centi_g_l IS NULL
+                       OR final_va_centi_g_l BETWEEN 0 AND 500),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_coldsoak_lots_status
+            ON coldsoak_lots(status, started_on);
+        CREATE TABLE coldsoak_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES coldsoak_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('reading')),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN 0 AND 400),
+            anthocyanin_x10 INTEGER
+                CHECK (anthocyanin_x10 IS NULL
+                       OR anthocyanin_x10 BETWEEN 0 AND 20000),
+            va_centi_g_l INTEGER
+                CHECK (va_centi_g_l IS NULL
+                       OR va_centi_g_l BETWEEN 0 AND 500),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -44,6 +44,7 @@ from caskly import (
     census,
     certification,
     club,
+    coldsoak,
     compliance,
     compost,
     contracts,
@@ -359,6 +360,7 @@ def build_parser() -> argparse.ArgumentParser:
     vinsanto.register(sub)
     amaro.register(sub)
     madeira.register(sub)
+    coldsoak.register(sub)
     return parser
 
 

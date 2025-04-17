@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.0] - 2023-12-25
+
+### Added
+
+- Cold soak lots hold crushed must in the cold band for a declared purpose (colour, aroma, texture), each with its own soak calendar
+- Molecular SO2 derived from free SO2 and pH is banded at crush, anthocyanin gain and warm readings watched, warming into the inoculation band required before pitching
+- Schema v109: coldsoak_lots and coldsoak_events; handover requires Brix actually falling
+
 ## [1.10.0] - 2023-12-25
 
 ### Added

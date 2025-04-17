@@ -752,6 +752,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly madeira` ferments must to a style residual-sugar contract, fortifies with grape spirit under the dilution and sugar-consumed arithmetic, then heats by estufagem or ages as canteiro for two years before finishing.
 
+### Cold soak
+
+`caskly coldsoak` holds crushed must cold for colour, aroma or texture, bands the molecular SO2 that free SO2 and pH actually give, watches anthocyanin gain and temperature creep, then warms and inoculates.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

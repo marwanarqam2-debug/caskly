@@ -9881,6 +9881,89 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        110,
+        """
+        CREATE TABLE mead_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            style TEXT NOT NULL CHECK (style IN (
+                'dry', 'semi-sweet', 'sweet')),
+            kind TEXT NOT NULL CHECK (kind IN (
+                'traditional', 'melomel', 'metheglin', 'braggot',
+                'cyser')),
+            honey TEXT NOT NULL CHECK (honey IN (
+                'wildflower', 'orange-blossom', 'acacia', 'buckwheat',
+                'heather')),
+            yeast TEXT NOT NULL CHECK (yeast IN (
+                'ec1118', 'k1v1116', 'd47', '71b')),
+            honey_kg_x10 INTEGER NOT NULL CHECK (honey_kg_x10 > 0),
+            water_ml INTEGER NOT NULL CHECK (water_ml > 0),
+            must_volume_ml INTEGER NOT NULL CHECK (must_volume_ml > 0),
+            sugar_x10 INTEGER NOT NULL CHECK (sugar_x10 > 0),
+            potential_alcohol_centi INTEGER NOT NULL
+                CHECK (potential_alcohol_centi BETWEEN 1 AND 3000),
+            required_yan_mg_l INTEGER NOT NULL
+                CHECK (required_yan_mg_l > 0),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'fermenting' CHECK (status IN (
+                'fermenting', 'ageing', 'finished', 'discarded')),
+            ageing_on TEXT,
+            backsweetened_on TEXT,
+            backsweeten_honey_kg_x10 INTEGER
+                CHECK (backsweeten_honey_kg_x10 IS NULL
+                       OR backsweeten_honey_kg_x10 > 0),
+            backsweetened_volume_ml INTEGER
+                CHECK (backsweetened_volume_ml IS NULL
+                       OR backsweetened_volume_ml > 0),
+            backsweetened_sugar_x10 INTEGER
+                CHECK (backsweetened_sugar_x10 IS NULL
+                       OR backsweetened_sugar_x10 BETWEEN 0 AND 6000),
+            stabiliser TEXT CHECK (stabiliser IS NULL OR stabiliser IN (
+                'sorbate', 'sterile-filter', 'pasteurised')),
+            finished_on TEXT,
+            final_volume_ml INTEGER
+                CHECK (final_volume_ml IS NULL OR final_volume_ml > 0),
+            final_alcohol_centi INTEGER
+                CHECK (final_alcohol_centi IS NULL
+                       OR final_alcohol_centi BETWEEN 1 AND 2500),
+            final_sugar_x10 INTEGER
+                CHECK (final_sugar_x10 IS NULL
+                       OR final_sugar_x10 BETWEEN 0 AND 6000),
+            final_va_centi_g_l INTEGER
+                CHECK (final_va_centi_g_l IS NULL
+                       OR final_va_centi_g_l BETWEEN 0 AND 500),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_mead_lots_status
+            ON mead_lots(status, started_on);
+        CREATE TABLE mead_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES mead_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('reading', 'nutrient')),
+            nutrient TEXT CHECK (nutrient IS NULL OR nutrient IN (
+                'dap', 'fermaid-k', 'fermaid-o')),
+            nutrient_g_x10 INTEGER
+                CHECK (nutrient_g_x10 IS NULL OR nutrient_g_x10 > 0),
+            brix_x10 INTEGER
+                CHECK (brix_x10 IS NULL OR brix_x10 BETWEEN 0 AND 400),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN 0 AND 400),
+            ph_x100 INTEGER
+                CHECK (ph_x100 IS NULL OR ph_x100 BETWEEN 200 AND 600),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

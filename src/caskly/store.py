@@ -47,6 +47,12 @@ class Store:
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
         conn.execute("PRAGMA journal_mode = WAL")
+        # NORMAL is the standard WAL pairing: commits stay atomic
+        # and consistent, and only an OS crash or power loss can
+        # drop the last transactions -- FULL would fsync every
+        # one of the hundred-plus migration commits on a fresh
+        # database for no consistency gain.
+        conn.execute("PRAGMA synchronous = NORMAL")
         conn.execute("PRAGMA busy_timeout = 5000")
         store = cls(db_path, conn)
         store._migrate()

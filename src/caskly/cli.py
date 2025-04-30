@@ -80,6 +80,7 @@ from caskly import (
     machinery,
     madeira,
     maturity,
+    mead,
     microbial,
     mistelle,
     netting,
@@ -361,6 +362,7 @@ def build_parser() -> argparse.ArgumentParser:
     amaro.register(sub)
     madeira.register(sub)
     coldsoak.register(sub)
+    mead.register(sub)
     return parser
 
 

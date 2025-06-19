@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.12.0] - 2023-12-25
+
+### Added
+
+- Mead lots pitch honey and water and derive the must from the two weighed inputs: honey volume from its density, sugar concentration, potential alcohol and the nitrogen target the ferment will need
+- Yeast alcohol tolerance decides sweetness before pitching: predicted residual sugar must fit the style band, nutrient additions belong in the first third of sugar depletion, and backsweetening is a stabilised, once-only event checked against the band
+- Schema v110: mead_lots and mead_events; WAL synchronous=NORMAL so fresh databases migrate without an fsync per migration
+
 ## [1.11.0] - 2023-12-25
 
 ### Added

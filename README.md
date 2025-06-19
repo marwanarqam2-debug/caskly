@@ -756,6 +756,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly coldsoak` holds crushed must cold for colour, aroma or texture, bands the molecular SO2 that free SO2 and pH actually give, watches anthocyanin gain and temperature creep, then warms and inoculates.
 
+### Mead
+
+`caskly mead` pitches honey musts whose sugar, potential alcohol and nitrogen target are derived from the weighed honey and water, schedules nutrient in the first third of depletion, and backsweetens only a stabilised lot, once.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

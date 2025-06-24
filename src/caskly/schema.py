@@ -9964,6 +9964,119 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        111,
+        """
+        CREATE TABLE cider_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            fruit TEXT NOT NULL CHECK (fruit IN (
+                'apple', 'perry', 'mixed')),
+            fruit_class TEXT NOT NULL CHECK (fruit_class IN (
+                'bittersweet', 'bittersharp', 'sharp', 'sweet')),
+            style TEXT NOT NULL CHECK (style IN (
+                'dry', 'medium', 'sweet')),
+            carbonation TEXT NOT NULL CHECK (carbonation IN (
+                'still', 'petillant', 'sparkling')),
+            juice_volume_ml INTEGER NOT NULL CHECK (juice_volume_ml > 0),
+            brix_x10 INTEGER NOT NULL CHECK (brix_x10 BETWEEN 1 AND 300),
+            ph_x100 INTEGER NOT NULL CHECK (ph_x100 BETWEEN 250 AND 450),
+            ta_x10 INTEGER NOT NULL CHECK (ta_x10 BETWEEN 1 AND 200),
+            tannin_x100 INTEGER NOT NULL
+                CHECK (tannin_x100 BETWEEN 0 AND 600),
+            sugar_x10 INTEGER NOT NULL CHECK (sugar_x10 > 0),
+            potential_alcohol_centi INTEGER NOT NULL
+                CHECK (potential_alcohol_centi BETWEEN 1 AND 2000),
+            chaptalised_centi INTEGER NOT NULL DEFAULT 0
+                CHECK (chaptalised_centi >= 0),
+            chaptalise_volume_ml INTEGER NOT NULL DEFAULT 0
+                CHECK (chaptalise_volume_ml >= 0),
+            pressed_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'fermenting' CHECK (status IN (
+                'fermenting', 'ageing', 'finished', 'discarded')),
+            keeved_on TEXT,
+            keeve_cacl2_g_x10 INTEGER
+                CHECK (keeve_cacl2_g_x10 IS NULL OR keeve_cacl2_g_x10 > 0),
+            keeve_pme_ml INTEGER
+                CHECK (keeve_pme_ml IS NULL OR keeve_pme_ml > 0),
+            keeved_residual_x10 INTEGER
+                CHECK (keeved_residual_x10 IS NULL
+                       OR keeved_residual_x10 BETWEEN 0 AND 1000),
+            ageing_on TEXT,
+            mlf_on TEXT,
+            mlf_malic_before_x10 INTEGER
+                CHECK (mlf_malic_before_x10 IS NULL
+                       OR mlf_malic_before_x10 > 0),
+            mlf_malic_after_x10 INTEGER
+                CHECK (mlf_malic_after_x10 IS NULL
+                       OR mlf_malic_after_x10 >= 0),
+            mlf_predicted_ta_x10 INTEGER
+                CHECK (mlf_predicted_ta_x10 IS NULL
+                       OR mlf_predicted_ta_x10 > 0),
+            backsweetened_on TEXT,
+            backsweeten_concentrate_kg_x10 INTEGER
+                CHECK (backsweeten_concentrate_kg_x10 IS NULL
+                       OR backsweeten_concentrate_kg_x10 > 0),
+            backsweetened_volume_ml INTEGER
+                CHECK (backsweetened_volume_ml IS NULL
+                       OR backsweetened_volume_ml > 0),
+            backsweetened_sugar_x10 INTEGER
+                CHECK (backsweetened_sugar_x10 IS NULL
+                       OR backsweetened_sugar_x10 BETWEEN 0 AND 1000),
+            stabiliser TEXT CHECK (stabiliser IS NULL OR stabiliser IN (
+                'sorbate', 'sterile-filter', 'pasteurised')),
+            carbonated_on TEXT,
+            carbonate_method TEXT CHECK (carbonate_method IS NULL
+                OR carbonate_method IN ('bottle-conditioned', 'force')),
+            carbonate_vol_x10 INTEGER
+                CHECK (carbonate_vol_x10 IS NULL
+                       OR carbonate_vol_x10 BETWEEN 1 AND 60),
+            priming_sugar_g INTEGER
+                CHECK (priming_sugar_g IS NULL OR priming_sugar_g >= 0),
+            finished_on TEXT,
+            final_volume_ml INTEGER
+                CHECK (final_volume_ml IS NULL OR final_volume_ml > 0),
+            final_alcohol_centi INTEGER
+                CHECK (final_alcohol_centi IS NULL
+                       OR final_alcohol_centi BETWEEN 1 AND 1500),
+            final_sugar_x10 INTEGER
+                CHECK (final_sugar_x10 IS NULL
+                       OR final_sugar_x10 BETWEEN 0 AND 1000),
+            final_ta_x10 INTEGER
+                CHECK (final_ta_x10 IS NULL
+                       OR final_ta_x10 BETWEEN 1 AND 200),
+            final_va_centi_g_l INTEGER
+                CHECK (final_va_centi_g_l IS NULL
+                       OR final_va_centi_g_l BETWEEN 0 AND 500),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_cider_lots_status
+            ON cider_lots(status, pressed_on);
+        CREATE TABLE cider_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES cider_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('reading', 'chaptalise')),
+            sugar_kg_x10 INTEGER
+                CHECK (sugar_kg_x10 IS NULL OR sugar_kg_x10 > 0),
+            brix_x10 INTEGER
+                CHECK (brix_x10 IS NULL OR brix_x10 BETWEEN 0 AND 300),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN 0 AND 400),
+            ph_x100 INTEGER
+                CHECK (ph_x100 IS NULL OR ph_x100 BETWEEN 250 AND 450),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

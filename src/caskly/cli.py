@@ -43,6 +43,7 @@ from caskly import (
     cellarage,
     census,
     certification,
+    cider,
     club,
     coldsoak,
     compliance,
@@ -363,6 +364,7 @@ def build_parser() -> argparse.ArgumentParser:
     madeira.register(sub)
     coldsoak.register(sub)
     mead.register(sub)
+    cider.register(sub)
     return parser
 
 

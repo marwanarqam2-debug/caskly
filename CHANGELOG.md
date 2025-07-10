@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.13.0] - 2023-12-25
+
+### Added
+
+- Cider and perry lots press juice against a fruit-class contract: measured tannin and acidity must sit in the bittersweet, bittersharp, sharp or sweet band the blend claims, and potential alcohol is derived from Brix
+- Keeving starves the yeast on purpose with a declared retained sugar checked against the style band, chaptalisation is capped and its dissolved volume accounted, malolactic conversion lowers acidity at the known exchange rate
+- Carbonation is priming-sugar arithmetic against the declared still, petillant or sparkling class, and a sorbate-stabilised cider cannot bottle-condition; schema v111: cider_lots and cider_events
+
 ## [1.12.0] - 2023-12-25
 
 ### Added

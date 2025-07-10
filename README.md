@@ -760,6 +760,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly mead` pitches honey musts whose sugar, potential alcohol and nitrogen target are derived from the weighed honey and water, schedules nutrient in the first third of depletion, and backsweetens only a stabilised lot, once.
 
+### Cider
+
+`caskly cider` presses apple and perry juice against its fruit-class tannin and acid contract, keeves or chaptalises within caps, converts malic acid, backsweetens a stabilised lot once, and carbonates by priming-sugar arithmetic.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

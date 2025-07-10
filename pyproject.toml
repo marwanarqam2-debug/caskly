@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "caskly"
-version = "1.12.0"
+version = "1.13.0"
 description = "Vineyard and winery operations CLI: blocks, plantings, scouting, sprays, harvest, cellar and sales"
 readme = "README.md"
 requires-python = ">=3.10"

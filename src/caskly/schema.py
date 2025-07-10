@@ -10077,6 +10077,89 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        112,
+        """
+        CREATE TABLE sake_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2200),
+            grade TEXT NOT NULL CHECK (grade IN (
+                'daiginjo', 'ginjo', 'honjozo', 'junmai', 'futsu')),
+            style TEXT NOT NULL CHECK (style IN (
+                'dry', 'balanced', 'sweet')),
+            seimaibuai_pct INTEGER NOT NULL
+                CHECK (seimaibuai_pct BETWEEN 20 AND 100),
+            rice_kg_x10 INTEGER NOT NULL CHECK (rice_kg_x10 > 0),
+            koji_rice_kg_x10 INTEGER NOT NULL
+                CHECK (koji_rice_kg_x10 > 0),
+            moto_rice_kg_x10 INTEGER NOT NULL
+                CHECK (moto_rice_kg_x10 > 0),
+            water_ml INTEGER NOT NULL CHECK (water_ml > 0),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'building' CHECK (status IN (
+                'building', 'fermenting', 'pressed', 'finished',
+                'discarded')),
+            pressed_on TEXT,
+            press_method TEXT CHECK (press_method IS NULL OR press_method IN (
+                'fune', 'yabuta', 'centrifuge')),
+            pressed_volume_ml INTEGER
+                CHECK (pressed_volume_ml IS NULL OR pressed_volume_ml > 0),
+            kasu_kg_x10 INTEGER
+                CHECK (kasu_kg_x10 IS NULL OR kasu_kg_x10 > 0),
+            genshu_alcohol_centi INTEGER
+                CHECK (genshu_alcohol_centi IS NULL
+                       OR genshu_alcohol_centi BETWEEN 1 AND 2500),
+            added_alcohol_ml INTEGER
+                CHECK (added_alcohol_ml IS NULL OR added_alcohol_ml > 0),
+            diluted_on TEXT,
+            dilution_water_ml INTEGER
+                CHECK (dilution_water_ml IS NULL OR dilution_water_ml > 0),
+            diluted_volume_ml INTEGER
+                CHECK (diluted_volume_ml IS NULL OR diluted_volume_ml > 0),
+            finished_on TEXT,
+            pasteurisation TEXT CHECK (pasteurisation IS NULL
+                OR pasteurisation IN (
+                    'nama', 'hi-ire-once', 'hi-ire-twice')),
+            final_volume_ml INTEGER
+                CHECK (final_volume_ml IS NULL OR final_volume_ml > 0),
+            final_alcohol_centi INTEGER
+                CHECK (final_alcohol_centi IS NULL
+                       OR final_alcohol_centi BETWEEN 1 AND 2500),
+            final_smv_x10 INTEGER
+                CHECK (final_smv_x10 IS NULL
+                       OR final_smv_x10 BETWEEN -100 AND 100),
+            final_acidity_x10 INTEGER
+                CHECK (final_acidity_x10 IS NULL
+                       OR final_acidity_x10 BETWEEN 1 AND 50),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_sake_lots_status
+            ON sake_lots(status, started_on);
+        CREATE TABLE sake_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES sake_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('addition', 'reading')),
+            stage TEXT CHECK (stage IS NULL OR stage IN (
+                'hatsuzoe', 'nakazoe', 'tomezoe')),
+            rice_kg_x10 INTEGER
+                CHECK (rice_kg_x10 IS NULL OR rice_kg_x10 > 0),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN 0 AND 400),
+            baume_x10 INTEGER
+                CHECK (baume_x10 IS NULL OR baume_x10 BETWEEN 0 AND 200),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

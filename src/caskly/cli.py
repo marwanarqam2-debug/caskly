@@ -102,6 +102,7 @@ from caskly import (
     returns,
     saba,
     safety,
+    sake,
     sales,
     samples,
     sanitation,
@@ -365,6 +366,7 @@ def build_parser() -> argparse.ArgumentParser:
     coldsoak.register(sub)
     mead.register(sub)
     cider.register(sub)
+    sake.register(sub)
     return parser
 
 

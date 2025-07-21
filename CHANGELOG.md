@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.14.0] - 2023-12-25
+
+### Added
+
+- Sake lots brew against a polishing-grade contract: seimaibuai must sit in the daiginjo, ginjo, honjozo, junmai or futsu band, junmai forbids added alcohol and aruten grades cap it at a tenth of the rice weight
+- The moromi is built by sandan shikomi: moto share, koji ratio and kyusui water ratio checked at start, hatsuzoe, nakazoe and tomezoe additions in order with the odori rest, summing to the declared rice
+- Pressing splits sake from kasu at a predicted yield, warimizu dilution conserves alcohol by arithmetic, and finishing checks sake meter value and acidity against the style band; schema v112: sake_lots and sake_events
+
 ## [1.13.0] - 2023-12-25
 
 ### Added

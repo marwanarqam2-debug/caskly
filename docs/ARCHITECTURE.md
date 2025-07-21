@@ -160,3 +160,4 @@ madeira.py: fortification arithmetic, estufagem/canteiro heat calendars.
 coldsoak.py: molecular SO2, purpose calendars, warming to inoculation.
 mead.py: must arithmetic, yeast tolerance, nitrogen scheduling.
 cider.py: fruit-class contract, keeving, carbonation arithmetic.
+sake.py: polishing grades, sandan shikomi, warimizu dilution.

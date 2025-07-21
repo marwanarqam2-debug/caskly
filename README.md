@@ -764,6 +764,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly cider` presses apple and perry juice against its fruit-class tannin and acid contract, keeves or chaptalises within caps, converts malic acid, backsweetens a stabilised lot once, and carbonates by priming-sugar arithmetic.
 
+### Sake
+
+`caskly sake` brews polished-rice lots against their grade contract, builds the moromi in three additions, presses to a predicted kasu yield and dilutes genshu to drinking strength by warimizu arithmetic.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

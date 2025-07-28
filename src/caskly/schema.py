@@ -10160,6 +10160,67 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        113,
+        """
+        CREATE TABLE dealcohol_runs (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            method TEXT NOT NULL CHECK (method IN (
+                'reverse_osmosis', 'vacuum_distillation',
+                'spinning_cone')),
+            claim TEXT NOT NULL CHECK (claim IN (
+                'alcohol_free', 'low_alcohol', 'reduced_alcohol',
+                'partial')),
+            source_abv_centi INTEGER NOT NULL
+                CHECK (source_abv_centi BETWEEN 500 AND 2000),
+            target_abv_centi INTEGER NOT NULL
+                CHECK (target_abv_centi BETWEEN 0 AND 2000),
+            input_ml INTEGER NOT NULL CHECK (input_ml > 0),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'running' CHECK (status IN (
+                'running', 'finished', 'discarded')),
+            finished_on TEXT,
+            achieved_abv_centi INTEGER
+                CHECK (achieved_abv_centi IS NULL
+                       OR achieved_abv_centi BETWEEN 0 AND 2000),
+            label_abv_centi INTEGER
+                CHECK (label_abv_centi IS NULL
+                       OR label_abv_centi BETWEEN 0 AND 2000),
+            final_ml INTEGER
+                CHECK (final_ml IS NULL OR final_ml > 0),
+            permeate_disposition TEXT
+                CHECK (permeate_disposition IS NULL
+                       OR permeate_disposition IN (
+                           'distilled', 'blended_back', 'discarded')),
+            aroma_recovery_pct INTEGER
+                CHECK (aroma_recovery_pct IS NULL
+                       OR aroma_recovery_pct BETWEEN 0 AND 100),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (target_abv_centi < source_abv_centi)
+        );
+        CREATE INDEX idx_dealcohol_runs_status
+            ON dealcohol_runs(status, started_on);
+        CREATE TABLE dealcohol_passes (
+            id INTEGER PRIMARY KEY,
+            run_id INTEGER NOT NULL REFERENCES dealcohol_runs(id),
+            pass_no INTEGER NOT NULL CHECK (pass_no >= 1),
+            pass_on TEXT NOT NULL,
+            abv_after_centi INTEGER NOT NULL
+                CHECK (abv_after_centi BETWEEN 0 AND 2000),
+            volume_after_ml INTEGER NOT NULL
+                CHECK (volume_after_ml > 0),
+            stream_ml INTEGER NOT NULL CHECK (stream_ml >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (run_id, pass_no)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -54,6 +54,7 @@ from caskly import (
     crop,
     customcrush,
     customers,
+    dealcohol,
     distillery,
     distribution,
     effluent,
@@ -367,6 +368,7 @@ def build_parser() -> argparse.ArgumentParser:
     mead.register(sub)
     cider.register(sub)
     sake.register(sub)
+    dealcohol.register(sub)
     return parser
 
 

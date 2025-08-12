@@ -161,3 +161,4 @@ coldsoak.py: molecular SO2, purpose calendars, warming to inoculation.
 mead.py: must arithmetic, yeast tolerance, nitrogen scheduling.
 cider.py: fruit-class contract, keeving, carbonation arithmetic.
 sake.py: polishing grades, sandan shikomi, warimizu dilution.
+dealcohol.py: claim bands, per-pass method limits, label honesty.

@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.15.0] - 2023-12-25
+
+### Added
+
+- Dealcoholisation runs strip a finished lot by reverse osmosis, vacuum distillation or spinning cone against the claim the bottle will carry: alcohol-free, low-alcohol, reduced-alcohol or partial bands checked at registration
+- Each pass records alcohol, volume and the stream taken off; alcohol must fall within the method's per-pass ceiling, volume loss is capped per pass and in total, and the stream must account for the wine that left
+- Finishing closes the arithmetic: achieved alcohol within 0.20 points of the last pass and label alcohol within 0.50 of achieved, neither waivable by override; permeate disposition and aroma recovery recorded; schema v113: dealcohol_runs and dealcohol_passes
+
 ## [1.14.0] - 2023-12-25
 
 ### Added

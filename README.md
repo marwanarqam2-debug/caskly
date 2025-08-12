@@ -768,6 +768,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly sake` brews polished-rice lots against their grade contract, builds the moromi in three additions, presses to a predicted kasu yield and dilutes genshu to drinking strength by warimizu arithmetic.
 
+### Dealcoholisation
+
+`caskly dealcohol` strips finished wine to a declared low- or no-alcohol claim, pass by pass, with method ceilings on removal and loss and a label held to the achieved alcohol.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

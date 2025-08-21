@@ -10221,6 +10221,149 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        114,
+        """
+        CREATE TABLE kombucha_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            tea TEXT NOT NULL CHECK (tea IN (
+                'black', 'green', 'oolong', 'white', 'mixed')),
+            claim TEXT NOT NULL CHECK (claim IN ('soft', 'hard')),
+            style TEXT NOT NULL CHECK (style IN (
+                'dry', 'balanced', 'sweet')),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            sugar_g_l_x10 INTEGER NOT NULL
+                CHECK (sugar_g_l_x10 BETWEEN 500 AND 900),
+            tea_g_l_x10 INTEGER NOT NULL
+                CHECK (tea_g_l_x10 BETWEEN 40 AND 100),
+            starter_volume_ml INTEGER NOT NULL
+                CHECK (starter_volume_ml > 0),
+            starter_ph_x100 INTEGER NOT NULL
+                CHECK (starter_ph_x100 BETWEEN 200 AND 350),
+            initial_ph_x100 INTEGER NOT NULL
+                CHECK (initial_ph_x100 BETWEEN 340 AND 420),
+            scoby_generation INTEGER NOT NULL
+                CHECK (scoby_generation BETWEEN 1 AND 50),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'brewing' CHECK (status IN (
+                'brewing', 'flavouring', 'conditioning', 'finished',
+                'discarded')),
+            flavoured_on TEXT,
+            flavour_kind TEXT CHECK (flavour_kind IS NULL
+                OR flavour_kind IN (
+                    'fruit', 'herb', 'spice', 'ginger', 'hops',
+                    'plain')),
+            flavour_name TEXT NOT NULL DEFAULT '',
+            flavour_volume_ml INTEGER
+                CHECK (flavour_volume_ml IS NULL
+                       OR flavour_volume_ml >= 0),
+            flavour_sugar_g_l_x10 INTEGER
+                CHECK (flavour_sugar_g_l_x10 IS NULL
+                       OR flavour_sugar_g_l_x10 BETWEEN 0 AND 1000),
+            pellicle TEXT CHECK (pellicle IS NULL OR pellicle IN (
+                'retained', 'hotel', 'discarded')),
+            blended_volume_ml INTEGER
+                CHECK (blended_volume_ml IS NULL
+                       OR blended_volume_ml > 0),
+            blended_sugar_g_l_x10 INTEGER
+                CHECK (blended_sugar_g_l_x10 IS NULL
+                       OR blended_sugar_g_l_x10 BETWEEN 0 AND 1000),
+            stabiliser TEXT CHECK (stabiliser IS NULL
+                OR stabiliser IN (
+                    'pasteurised', 'sterile-filtered', 'sorbate')),
+            stabilised_on TEXT,
+            pasteurisation_temp_c_x10 INTEGER
+                CHECK (pasteurisation_temp_c_x10 IS NULL
+                       OR pasteurisation_temp_c_x10
+                          BETWEEN 500 AND 900),
+            pasteurisation_minutes INTEGER
+                CHECK (pasteurisation_minutes IS NULL
+                       OR pasteurisation_minutes BETWEEN 1 AND 240),
+            pasteurisation_units_x10 INTEGER
+                CHECK (pasteurisation_units_x10 IS NULL
+                       OR pasteurisation_units_x10 >= 300),
+            filter_pore_micron_x100 INTEGER
+                CHECK (filter_pore_micron_x100 IS NULL
+                       OR filter_pore_micron_x100 BETWEEN 1 AND 45),
+            sorbate_mg_l INTEGER
+                CHECK (sorbate_mg_l IS NULL
+                       OR sorbate_mg_l BETWEEN 1 AND 200),
+            conditioned_on TEXT,
+            package TEXT CHECK (package IS NULL OR package IN (
+                'glass-bottle', 'can', 'keg')),
+            carbonation_method TEXT
+                CHECK (carbonation_method IS NULL
+                       OR carbonation_method IN ('natural', 'force')),
+            carbonation TEXT CHECK (carbonation IS NULL
+                OR carbonation IN (
+                    'still', 'petillant', 'sparkling')),
+            priming_sugar_g_l_x10 INTEGER
+                CHECK (priming_sugar_g_l_x10 IS NULL
+                       OR priming_sugar_g_l_x10 BETWEEN 0 AND 120),
+            target_co2_vol_x100 INTEGER
+                CHECK (target_co2_vol_x100 IS NULL
+                       OR target_co2_vol_x100 BETWEEN 0 AND 450),
+            predicted_co2_vol_x100 INTEGER
+                CHECK (predicted_co2_vol_x100 IS NULL
+                       OR predicted_co2_vol_x100 BETWEEN 0 AND 400),
+            predicted_alcohol_centi INTEGER
+                CHECK (predicted_alcohol_centi IS NULL
+                       OR predicted_alcohol_centi BETWEEN 0 AND 800),
+            conditioned_volume_ml INTEGER
+                CHECK (conditioned_volume_ml IS NULL
+                       OR conditioned_volume_ml > 0),
+            finished_on TEXT,
+            storage TEXT CHECK (storage IS NULL OR storage IN (
+                'refrigerated', 'ambient')),
+            final_volume_ml INTEGER
+                CHECK (final_volume_ml IS NULL OR final_volume_ml > 0),
+            final_ph_x100 INTEGER
+                CHECK (final_ph_x100 IS NULL
+                       OR final_ph_x100 BETWEEN 200 AND 350),
+            final_ta_g_l_x10 INTEGER
+                CHECK (final_ta_g_l_x10 IS NULL
+                       OR final_ta_g_l_x10 BETWEEN 0 AND 200),
+            final_sugar_g_l_x10 INTEGER
+                CHECK (final_sugar_g_l_x10 IS NULL
+                       OR final_sugar_g_l_x10 BETWEEN 0 AND 1000),
+            final_alcohol_centi INTEGER
+                CHECK (final_alcohol_centi IS NULL
+                       OR final_alcohol_centi BETWEEN 0 AND 800),
+            final_co2_vol_x100 INTEGER
+                CHECK (final_co2_vol_x100 IS NULL
+                       OR final_co2_vol_x100 BETWEEN 0 AND 400),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_kombucha_lots_status
+            ON kombucha_lots(status, started_on);
+        CREATE TABLE kombucha_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES kombucha_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('reading')),
+            ph_x100 INTEGER NOT NULL
+                CHECK (ph_x100 BETWEEN 200 AND 600),
+            ta_g_l_x10 INTEGER NOT NULL
+                CHECK (ta_g_l_x10 BETWEEN 0 AND 200),
+            residual_sugar_g_l_x10 INTEGER NOT NULL
+                CHECK (residual_sugar_g_l_x10 BETWEEN 0 AND 1000),
+            alcohol_centi INTEGER
+                CHECK (alcohol_centi IS NULL
+                       OR alcohol_centi BETWEEN 0 AND 1000),
+            temperature_c_x10 INTEGER NOT NULL
+                CHECK (temperature_c_x10 BETWEEN 0 AND 400),
+            override_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (lot_id, event_on, kind)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

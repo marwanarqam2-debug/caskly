@@ -77,6 +77,7 @@ from caskly import (
     invoicing,
     irrigation,
     kegs,
+    kombucha,
     leases,
     lees,
     machinery,
@@ -369,6 +370,7 @@ def build_parser() -> argparse.ArgumentParser:
     cider.register(sub)
     sake.register(sub)
     dealcohol.register(sub)
+    kombucha.register(sub)
     return parser
 
 

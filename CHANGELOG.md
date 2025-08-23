@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.16.0] - 2023-12-26
+
+### Added
+
+- Kombucha lots pitch a SCOBY into sweet tea under a soft (<= 0.5%) or hard claim: plain-leaf tea only, starter share and acidity checked so the batch pitches below pH 4.2, headspace for the pellicle, and effective sugar computed after starter dilution
+- First-ferment readings are judged against the last one -- pH, acidity, sugar and alcohol reversals need a recorded override; flavouring waits for safe acidity (pH <= 3.5, no override), then blends volume-weighted with the pellicle's fate recorded
+- Stabilisation (pasteurisation units, sterile-filter pore, sorbate ceiling) decides what may carbonate: second ferment is priming-sugar arithmetic predicting CO2 and alcohol against package and claim caps, neither waivable; schema v114: kombucha_lots and kombucha_events
+
 ## [1.15.0] - 2023-12-25
 
 ### Added

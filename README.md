@@ -772,6 +772,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly dealcohol` strips finished wine to a declared low- or no-alcohol claim, pass by pass, with method ceilings on removal and loss and a label held to the achieved alcohol.
 
+### Kombucha
+
+`caskly kombucha` pitches a SCOBY into sweet tea under a soft or hard claim, watches acidification readings for reversals, flavours by blending arithmetic, and seals second ferment by priming-sugar pressure arithmetic against the package cap.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

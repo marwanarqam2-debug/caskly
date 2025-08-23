@@ -162,3 +162,4 @@ mead.py: must arithmetic, yeast tolerance, nitrogen scheduling.
 cider.py: fruit-class contract, keeving, carbonation arithmetic.
 sake.py: polishing grades, sandan shikomi, warimizu dilution.
 dealcohol.py: claim bands, per-pass method limits, label honesty.
+kombucha.py: SCOBY acidification, flavour blending, priming pressure.

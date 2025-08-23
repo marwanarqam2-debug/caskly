@@ -10364,6 +10364,91 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        115,
+        """
+        CREATE TABLE grant_applications (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            programme TEXT NOT NULL CHECK (programme IN (
+                'restructuring', 'sustainability', 'export-promotion',
+                'innovation', 'rural-development')),
+            funder TEXT NOT NULL,
+            title TEXT NOT NULL,
+            rate_deci_pct INTEGER NOT NULL
+                CHECK (rate_deci_pct BETWEEN 1 AND 700),
+            requested_cents INTEGER NOT NULL
+                CHECK (requested_cents > 0),
+            deadline TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN (
+                'draft', 'submitted', 'approved', 'rejected',
+                'claiming', 'closed', 'withdrawn', 'clawback')),
+            submitted_on TEXT,
+            decided_on TEXT,
+            decision_reason TEXT,
+            approved_cents INTEGER
+                CHECK (approved_cents IS NULL OR approved_cents > 0),
+            complete_by TEXT,
+            closed_on TEXT,
+            retention_years INTEGER NOT NULL
+                CHECK (retention_years BETWEEN 1 AND 10),
+            retention_until TEXT,
+            clawback_cents INTEGER
+                CHECK (clawback_cents IS NULL OR clawback_cents > 0),
+            override_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_grant_applications_status
+            ON grant_applications(status, deadline);
+        CREATE TABLE grant_budget_lines (
+            id INTEGER PRIMARY KEY,
+            grant_id INTEGER NOT NULL
+                REFERENCES grant_applications(id),
+            category TEXT NOT NULL CHECK (category IN (
+                'planting', 'equipment', 'construction', 'labour',
+                'consultancy', 'marketing', 'training',
+                'certification')),
+            planned_cents INTEGER NOT NULL CHECK (planned_cents > 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (grant_id, category)
+        );
+        CREATE TABLE grant_spend (
+            id INTEGER PRIMARY KEY,
+            grant_id INTEGER NOT NULL
+                REFERENCES grant_applications(id),
+            category TEXT NOT NULL CHECK (category IN (
+                'planting', 'equipment', 'construction', 'labour',
+                'consultancy', 'marketing', 'training',
+                'certification')),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            spent_on TEXT NOT NULL,
+            invoice_ref TEXT NOT NULL,
+            supplier TEXT NOT NULL DEFAULT '',
+            eligible INTEGER NOT NULL DEFAULT 1
+                CHECK (eligible IN (0, 1)),
+            override_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (grant_id, invoice_ref)
+        );
+        CREATE TABLE grant_claims (
+            id INTEGER PRIMARY KEY,
+            grant_id INTEGER NOT NULL
+                REFERENCES grant_applications(id),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            claimed_on TEXT NOT NULL,
+            final INTEGER NOT NULL DEFAULT 0 CHECK (final IN (0, 1)),
+            progress_note TEXT NOT NULL,
+            paid_cents INTEGER
+                CHECK (paid_cents IS NULL OR paid_cents > 0),
+            paid_on TEXT,
+            override_reason TEXT,
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

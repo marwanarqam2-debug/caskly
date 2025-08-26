@@ -776,6 +776,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly kombucha` pitches a SCOBY into sweet tea under a soft or hard claim, watches acidification readings for reversals, flavours by blending arithmetic, and seals second ferment by priming-sugar pressure arithmetic against the package cap.
 
+### Grants
+
+`caskly grants` runs funding applications under each programme's rate cap, ceiling and eligible cost categories, records spend inside the approval window against budgeted lines, and draws claims at the intervention rate on eligible spend not yet claimed, with retention and clawback tracked after closing.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

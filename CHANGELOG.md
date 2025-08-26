@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.17.0] - 2023-12-26
+
+### Added
+
+- Grant applications run under a programme contract -- restructuring, sustainability, export promotion, innovation or rural development -- each capping the intervention rate and the grant ceiling and naming the cost categories it pays for; ineligible budget lines are refused outright
+- Submission is arithmetic: budget lines required, a minimum eligible budget, the amount requested no more than the rate on that budget, and the programme deadline; approval cannot exceed the request and sets the completion deadline
+- Spend is eligible only inside the approval window, against a budgeted category, evidenced by an invoice reference used once; claims draw the rate on eligible spend capped per budget line and not yet claimed, bounded by the approved amount; a final claim needs the project delivered and starts the retention clock, payments settle oldest claim first, and clawback is recorded against what was actually paid; schema v115: grant_applications, grant_budget_lines, grant_spend and grant_claims
+
 ## [1.16.0] - 2023-12-26
 
 ### Added

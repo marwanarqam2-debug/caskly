@@ -71,6 +71,7 @@ from caskly import (
     frost,
     futures,
     giftcards,
+    grants,
     harvest,
     icewine,
     insurance,
@@ -371,6 +372,7 @@ def build_parser() -> argparse.ArgumentParser:
     sake.register(sub)
     dealcohol.register(sub)
     kombucha.register(sub)
+    grants.register(sub)
     return parser
 
 

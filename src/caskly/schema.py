@@ -10449,6 +10449,61 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        116,
+        """
+        CREATE TABLE coldchain_shipments (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            wine_class TEXT NOT NULL CHECK (wine_class IN (
+                'fine-red', 'white-aromatic', 'sparkling',
+                'fortified', 'bulk')),
+            carrier TEXT NOT NULL,
+            origin TEXT NOT NULL,
+            destination TEXT NOT NULL,
+            cases INTEGER NOT NULL CHECK (cases > 0),
+            logger_id TEXT NOT NULL,
+            interval_minutes INTEGER NOT NULL
+                CHECK (interval_minutes BETWEEN 5 AND 240),
+            declared_value_cents INTEGER NOT NULL
+                CHECK (declared_value_cents > 0),
+            departed_on TEXT NOT NULL,
+            eta_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'in-transit' CHECK (status IN (
+                'in-transit', 'arrived', 'accepted', 'quarantined',
+                'rejected', 'claimed', 'closed')),
+            arrived_on TEXT,
+            decided_on TEXT,
+            recheck_on TEXT,
+            decision_reason TEXT,
+            claim_cents INTEGER
+                CHECK (claim_cents IS NULL OR claim_cents > 0),
+            claimed_on TEXT,
+            settled_cents INTEGER
+                CHECK (settled_cents IS NULL OR settled_cents >= 0),
+            settled_on TEXT,
+            override_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_coldchain_shipments_status
+            ON coldchain_shipments(status, eta_on);
+        CREATE TABLE coldchain_readings (
+            id INTEGER PRIMARY KEY,
+            shipment_id INTEGER NOT NULL
+                REFERENCES coldchain_shipments(id),
+            recorded_at TEXT NOT NULL,
+            temp_c_x10 INTEGER NOT NULL
+                CHECK (temp_c_x10 BETWEEN -300 AND 600),
+            humidity_pct INTEGER
+                CHECK (humidity_pct IS NULL
+                       OR humidity_pct BETWEEN 0 AND 100),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (shipment_id, recorded_at)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

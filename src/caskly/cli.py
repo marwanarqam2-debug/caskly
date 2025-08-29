@@ -45,6 +45,7 @@ from caskly import (
     certification,
     cider,
     club,
+    coldchain,
     coldsoak,
     compliance,
     compost,
@@ -373,6 +374,7 @@ def build_parser() -> argparse.ArgumentParser:
     dealcohol.register(sub)
     kombucha.register(sub)
     grants.register(sub)
+    coldchain.register(sub)
     return parser
 
 

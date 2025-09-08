@@ -6,6 +6,13 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.18.0] - 2023-12-26
+
+### Added
+
+- Cold-chain shipments ship under a wine-class contract: temperature band, freeze floor, heat ceiling and an excursion budget in degree-hours; logger readings are integrated against the clock with gaps credited at most four intervals, coverage measured against the promised readings, and mean kinetic temperature summarising the thermal history
+- Disposition is earned: acceptance needs the excursion inside budget, no hard-limit breach and 80% logger coverage or a recorded override; quarantine holds wine for a sensory recheck that releases or rejects it; carrier claims are bounded by declared value and a thirty-day window, settlements by the claim; schema v116: coldchain_shipments and coldchain_readings
+
 ## [1.17.0] - 2023-12-26
 
 ### Added

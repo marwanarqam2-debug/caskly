@@ -780,6 +780,10 @@ the sugar-to-alcohol arithmetic.
 
 `caskly grants` runs funding applications under each programme's rate cap, ceiling and eligible cost categories, records spend inside the approval window against budgeted lines, and draws claims at the intervention rate on eligible spend not yet claimed, with retention and clawback tracked after closing.
 
+### Cold chain
+
+Shipments carry a logger under a class contract (band, freeze floor, heat ceiling, degree-hour excursion budget). Readings integrate against the clock, gaps are capped, mean kinetic temperature is reported, and disposition -- accept, quarantine for sensory recheck, or reject -- gates the carrier claim.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

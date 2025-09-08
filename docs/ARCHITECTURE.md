@@ -164,3 +164,4 @@ sake.py: polishing grades, sandan shikomi, warimizu dilution.
 dealcohol.py: claim bands, per-pass method limits, label honesty.
 kombucha.py: SCOBY acidification, flavour blending, priming pressure.
 grants.py: programme rates, eligible spend windows, claims, clawback.
+coldchain.py: logger excursion integration, MKT, disposition, carrier claims.

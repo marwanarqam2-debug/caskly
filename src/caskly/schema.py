@@ -10504,6 +10504,74 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        117,
+        """
+        CREATE TABLE closure_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            kind TEXT NOT NULL CHECK (kind IN (
+                'natural-cork', 'technical-cork', 'synthetic',
+                'screwcap', 'glass-stopper', 'crown-cap')),
+            supplier TEXT NOT NULL,
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            used INTEGER NOT NULL DEFAULT 0 CHECK (used >= 0),
+            unit_cost_cents INTEGER NOT NULL
+                CHECK (unit_cost_cents > 0),
+            received_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'quarantined'
+                CHECK (status IN (
+                'quarantined', 'accepted', 'rejected', 'depleted',
+                'recalled', 'closed')),
+            decided_on TEXT,
+            recalled_on TEXT,
+            decision_reason TEXT,
+            claim_cents INTEGER
+                CHECK (claim_cents IS NULL OR claim_cents > 0),
+            claimed_on TEXT,
+            settled_cents INTEGER
+                CHECK (settled_cents IS NULL OR settled_cents >= 0),
+            settled_on TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_closure_lots_status
+            ON closure_lots(status, received_on);
+        CREATE TABLE closure_inspections (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES closure_lots(id),
+            inspected_on TEXT NOT NULL,
+            sampled INTEGER NOT NULL CHECK (sampled > 0),
+            critical_defects INTEGER NOT NULL
+                CHECK (critical_defects >= 0),
+            major_defects INTEGER NOT NULL
+                CHECK (major_defects >= 0),
+            minor_defects INTEGER NOT NULL
+                CHECK (minor_defects >= 0),
+            tca_ppt_x10 INTEGER
+                CHECK (tca_ppt_x10 IS NULL OR tca_ppt_x10 >= 0),
+            moisture_pct_x10 INTEGER
+                CHECK (moisture_pct_x10 IS NULL
+                       OR moisture_pct_x10 >= 0),
+            torque_cnm INTEGER
+                CHECK (torque_cnm IS NULL OR torque_cnm >= 0),
+            verdict TEXT NOT NULL
+                CHECK (verdict IN ('accepted', 'rejected')),
+            failures TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE closure_draws (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES closure_lots(id),
+            drawn_on TEXT NOT NULL,
+            count INTEGER NOT NULL CHECK (count > 0),
+            bottling_ref TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -6,6 +6,13 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.19.0] - 2023-12-26
+
+### Added
+
+- Closure lots arrive into quarantine and are judged by a fixed acceptance-sampling plan keyed to lot size: sample size and critical/major/minor accept numbers, with undersampling refused outright
+- Cork kinds answer for releasable TCA against a 1.5 ppt ceiling and moisture inside its band, screwcaps for application torque; only accepted lots feed bottling draws, draws cannot overdraw, and a taint recall freezes the remainder with supplier claims bounded by lot value and a 180-day window; schema v117: closure_lots, closure_inspections and closure_draws
+
 ## [1.18.0] - 2023-12-26
 
 ### Added

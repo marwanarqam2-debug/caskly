@@ -10572,6 +10572,63 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        118,
+        """
+        CREATE TABLE deposit_schemes (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            market TEXT NOT NULL,
+            operator TEXT NOT NULL,
+            material TEXT NOT NULL CHECK (material IN (
+                'glass', 'pet', 'can', 'carton')),
+            deposit_cents INTEGER NOT NULL
+                CHECK (deposit_cents BETWEEN 5 AND 50),
+            target_rate_deci_pct INTEGER NOT NULL
+                CHECK (target_rate_deci_pct BETWEEN 1 AND 1000),
+            handling_fee_cents INTEGER NOT NULL
+                CHECK (handling_fee_cents >= 0),
+            admin_fee_cents INTEGER NOT NULL
+                CHECK (admin_fee_cents >= 0),
+            opened_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN (
+                'active', 'suspended', 'closed')),
+            closed_on TEXT,
+            decision_reason TEXT,
+            override_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_deposit_schemes_status
+            ON deposit_schemes(status, market);
+        CREATE TABLE deposit_movements (
+            id INTEGER PRIMARY KEY,
+            scheme_id INTEGER NOT NULL
+                REFERENCES deposit_schemes(id),
+            kind TEXT NOT NULL
+                CHECK (kind IN ('placed', 'returned')),
+            containers INTEGER NOT NULL CHECK (containers > 0),
+            moved_on TEXT NOT NULL,
+            reference TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE deposit_settlements (
+            id INTEGER PRIMARY KEY,
+            scheme_id INTEGER NOT NULL
+                REFERENCES deposit_schemes(id),
+            settled_on TEXT NOT NULL,
+            placed INTEGER NOT NULL CHECK (placed >= 0),
+            returned INTEGER NOT NULL CHECK (returned >= 0),
+            surrendered_cents INTEGER NOT NULL
+                CHECK (surrendered_cents >= 0),
+            net_cents INTEGER NOT NULL,
+            reference TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

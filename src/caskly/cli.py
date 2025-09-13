@@ -57,6 +57,7 @@ from caskly import (
     customcrush,
     customers,
     dealcohol,
+    deposit,
     distillery,
     distribution,
     effluent,
@@ -377,6 +378,7 @@ def build_parser() -> argparse.ArgumentParser:
     grants.register(sub)
     coldchain.register(sub)
     closures.register(sub)
+    deposit.register(sub)
     return parser
 
 

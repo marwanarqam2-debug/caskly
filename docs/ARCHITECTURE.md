@@ -166,3 +166,4 @@ kombucha.py: SCOBY acidification, flavour blending, priming pressure.
 grants.py: programme rates, eligible spend windows, claims, clawback.
 coldchain.py: logger excursion integration, MKT, disposition, carrier claims.
 closures.py: acceptance sampling, TCA/moisture/torque verdicts, draws, recalls.
+deposit.py: placements/returns liability, matured return rate, ledger settlement.

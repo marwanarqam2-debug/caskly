@@ -784,6 +784,10 @@ the sugar-to-alcohol arithmetic.
 
 Shipments carry a logger under a class contract (band, freeze floor, heat ceiling, degree-hour excursion budget). Readings integrate against the clock, gaps are capped, mean kinetic temperature is reported, and disposition -- accept, quarantine for sensory recheck, or reject -- gates the carrier claim.
 
+### Deposit return
+
+Per-market deposit schemes track containers placed and returned, the deposit liability, the return rate against target on matured placements, and operator settlements that must match the ledger exactly -- handling fees, admin fees and surrendered unredeemed deposits.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

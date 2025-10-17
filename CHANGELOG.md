@@ -6,6 +6,13 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.20.0] - 2023-12-26
+
+### Added
+
+- Deposit-return schemes run per market and material: deposit band, statutory return-rate target, handling fee per return and admin fee per placement; placements and returns are counted, deposits collected stay a liability until refund or surrender, and returns can never pass placements
+- The return rate is judged on placements whose 24-month redemption window has closed, with the shortfall in containers; operator settlement is ledger arithmetic -- handling earned minus admin owed minus unredeemed deposits surrendered -- and a settlement that does not match is refused; schema v118: deposit_schemes, deposit_movements and deposit_settlements
+
 ## [1.19.0] - 2023-12-26
 
 ### Added

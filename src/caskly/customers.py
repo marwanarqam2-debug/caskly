@@ -18,7 +18,7 @@ from caskly.errors import (
     ValidationError,
     conflict_or_validation,
 )
-from caskly.orders import customer_exposure, order_view
+from caskly.orders import customer_exposure, customer_exposures, order_views
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_money,
@@ -39,11 +39,15 @@ def get_customer(store: Store, ref: str) -> sqlite3.Row:
     return resolve_ref(store, "SELECT * FROM customers", ref, "customer")
 
 
-def customer_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
+def customer_view(
+    store: Store, row: sqlite3.Row, exposure_cents: int | None = None
+) -> dict[str, Any]:
     data = row_dict(row) or {}
     limit = data.pop("credit_limit_cents")
     data["credit_limit"] = None if limit is None else format_money(int(limit))
-    data["exposure"] = format_money(customer_exposure(store, int(row["id"])))
+    if exposure_cents is None:
+        exposure_cents = customer_exposure(store, int(row["id"]))
+    data["exposure"] = format_money(exposure_cents)
     return data
 
 
@@ -100,7 +104,12 @@ def list_customers(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         sql += " AND status = ?"
         params.append(require_choice(args.status, "status", CUSTOMER_STATUSES))
     rows = store.all(sql + " ORDER BY code", tuple(params))
-    return {"customers": [customer_view(store, row) for row in rows]}
+    exposures = customer_exposures(store, [int(row["id"]) for row in rows])
+    return {
+        "customers": [
+            customer_view(store, row, exposures[int(row["id"])]) for row in rows
+        ]
+    }
 
 
 def show_customer(store: Store, args: argparse.Namespace) -> dict[str, Any]:
@@ -114,7 +123,7 @@ def show_customer(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     return {
         "customer": customer_view(store, customer),
-        "orders": [order_view(store, order) for order in orders],
+        "orders": order_views(store, orders),
     }
 
 

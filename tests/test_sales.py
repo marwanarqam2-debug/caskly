@@ -339,3 +339,50 @@ def test_invoice_dates_and_discount_rounding(cli: Cli) -> None:
         "2026-12-01",
     )
     assert "before the invoice was issued" in err["message"]
+
+
+def test_batched_customer_and_order_lists_match_shows(cli: Cli) -> None:
+    """List paths price exposure/totals in grouped queries; the
+    dicts must stay identical to the one-at-a-time shows."""
+    stocked(cli, cases=200)
+    trade_customer(cli)
+    draft_order(cli)  # ORD1: 20 cases, 10% off $180 -> $3,240
+    cli.ok("order", "confirm", "ORD1")
+    cli.ok("order", "ship", "ORD1", "--on", "2026-12-21")
+    cli.ok(
+        "invoice",
+        "add",
+        "INV1",
+        "--order",
+        "ORD1",
+        "--tax-pct",
+        "20",
+        "--issued-on",
+        "2026-12-21",
+    )
+    cli.ok("invoice", "pay", "INV1", "--amount", "1000", "--on", "2026-12-22")
+    # A second, uninvoiced confirmed order for the same customer and
+    # a quiet customer with no orders at all.
+    draft_order(cli, code="ORD2", cases="5", price="100", discount=None)
+    cli.ok("order", "confirm", "ORD2")
+    draft_order(cli, code="ORD3", cases="1", price="50", discount=None)
+    cli.ok("customer", "add", "QUIET", "--name", "Quiet Retail", "--kind", "retail")
+
+    listed = {c["code"]: c for c in cli.ok("customer", "list")["customers"]}
+    for code in ("REST1", "QUIET"):
+        assert listed[code] == cli.ok("customer", "show", code)["customer"]
+    # $2,888 unpaid invoice balance + $500 uninvoiced confirmed order;
+    # the draft ORD3 does not count toward exposure.
+    assert listed["REST1"]["exposure"] == "$3,388.00"
+    assert listed["QUIET"]["exposure"] == "$0.00"
+
+    orders = {o["code"]: o for o in cli.ok("order", "list")["orders"]}
+    assert set(orders) == {"ORD1", "ORD2", "ORD3"}
+    for code, view in orders.items():
+        assert view == cli.ok("order", "show", code)["order"]
+    assert orders["ORD1"]["invoice_code"] == "INV1"
+    assert orders["ORD2"]["invoice_code"] is None
+    shown = cli.ok("customer", "show", "REST1")
+    assert {o["code"] for o in shown["orders"]} == {"ORD1", "ORD2", "ORD3"}
+    for view in shown["orders"]:
+        assert view == orders[view["code"]]

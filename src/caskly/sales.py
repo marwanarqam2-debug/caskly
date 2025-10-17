@@ -30,6 +30,7 @@ from caskly.orders import (
     order_lines,
     order_totals,
     order_view,
+    order_views,
 )
 from caskly.stock import get_stock
 from caskly.store import Store
@@ -132,7 +133,7 @@ def list_orders(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         sql += " AND o.customer_id = ?"
         params.append(get_customer(store, args.customer)["id"])
     rows = store.all(sql + " ORDER BY o.id DESC", tuple(params))
-    return {"orders": [order_view(store, row) for row in rows]}
+    return {"orders": order_views(store, rows)}
 
 
 def show_order(store: Store, args: argparse.Namespace) -> dict[str, Any]:

@@ -43,7 +43,14 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_vessel
-from caskly.common import entity_auditor, get_block, get_variety, on_date, resolve_ref
+from caskly.common import (
+    centi_field,
+    entity_auditor,
+    get_block,
+    get_variety,
+    on_date,
+    resolve_ref,
+)
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -93,14 +100,6 @@ ABV_DRIFT_TOLERANCE_CENTI = 150
 HOT_C_X10 = 240
 
 _audit = entity_auditor("mistelle")
-
-
-def _centi(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
 
 
 def months_between(start: date, end: date) -> int:
@@ -230,7 +229,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " the wrong spirit makes a fine drink with no name"
         )
     must_ml = parse_scaled(args.must_volume_l, "must-volume-l", 1000, minimum=1)
-    must_brix = _centi(args.must_brix, "must-brix", minimum=1, maximum=6000)
+    must_brix = centi_field(args.must_brix, "must-brix", minimum=1, maximum=6000)
     if must_brix is None:
         raise ValidationError("must-brix is required")
     if must_brix < MUST_BRIX_FLOOR_CENTI:
@@ -239,7 +238,9 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " the 20 Brix floor; thin must makes thin mistelle"
         )
     spirit_ml = parse_scaled(args.spirit_volume_l, "spirit-volume-l", 1000, minimum=1)
-    spirit_abv = _centi(args.spirit_abv_pct, "spirit-abv-pct", minimum=1, maximum=9600)
+    spirit_abv = centi_field(
+        args.spirit_abv_pct, "spirit-abv-pct", minimum=1, maximum=9600
+    )
     if spirit_abv is None:
         raise ValidationError("spirit-abv-pct is required")
     if spirit_abv < SPIRIT_ABV_FLOOR_CENTI:
@@ -348,9 +349,9 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     event_on = on_date(args)
     if event_on < parse_date(str(row["started_on"])):
         raise ValidationError("a reading cannot predate the mutage")
-    abv = _centi(args.abv_pct, "abv-pct", maximum=3000)
-    rs = _centi(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=40000)
-    va = _centi(args.va_g_l, "va-g-l", maximum=500)
+    abv = centi_field(args.abv_pct, "abv-pct", maximum=3000)
+    rs = centi_field(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=40000)
+    va = centi_field(args.va_g_l, "va-g-l", maximum=500)
     temperature = (
         None
         if args.temperature_c is None
@@ -417,7 +418,9 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" {STYLE_MIN_MONTHS[style]} months -- finishing early"
             " needs an --override recording the lesser name"
         )
-    final_abv = _centi(args.final_abv_pct, "final-abv-pct", minimum=1, maximum=3000)
+    final_abv = centi_field(
+        args.final_abv_pct, "final-abv-pct", minimum=1, maximum=3000
+    )
     if final_abv is None:
         raise ValidationError("final-abv-pct is required")
     abv_low, abv_high = STYLE_ABV_CENTI[style]
@@ -427,7 +430,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" the {style} band {format_scaled(abv_low, 100)}-"
             f"{format_scaled(abv_high, 100)}% without an --override"
         )
-    rs = _centi(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=40000)
+    rs = centi_field(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=40000)
     if rs is None:
         raise ValidationError("residual-sugar-g-l is required")
     rs_low, rs_high = STYLE_RS_CENTI_G_L[style]
@@ -438,7 +441,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"{format_scaled(rs_high, 100)} g/L without an"
             " --override"
         )
-    va = _centi(args.va_g_l, "va-g-l", maximum=500)
+    va = centi_field(args.va_g_l, "va-g-l", maximum=500)
     if va is None:
         raise ValidationError("va-g-l is required")
     if va > VA_CEILING_CENTI_G_L and not override:

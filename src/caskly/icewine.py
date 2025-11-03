@@ -51,7 +51,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, get_block, on_date, resolve_ref
+from caskly.common import centi_field, entity_auditor, get_block, on_date, resolve_ref
 from caskly.errors import (
     TransitionError,
     ValidationError,
@@ -90,14 +90,6 @@ ABV_BAND_CENTI = (800, 1300)
 FERMENT_TOLERANCE_CENTI = 150  # 1.50% ABV of arithmetic slack
 
 _audit = entity_auditor("icewine")
-
-
-def _centi(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
 
 
 def _temp_x10(value: str | None, field: str) -> int | None:
@@ -237,7 +229,7 @@ def register_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     if expected_g is None:
         raise ValidationError("expected-kg is required")
-    target_brix = _centi(args.target_brix, "target-brix", minimum=1, maximum=6000)
+    target_brix = centi_field(args.target_brix, "target-brix", minimum=1, maximum=6000)
     if target_brix is None:
         raise ValidationError("target-brix is required")
     if target_brix < MUST_BRIX_FLOOR_CENTI:
@@ -297,7 +289,7 @@ def read_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if read_on < parse_date(str(row["registered_on"])):
         raise ValidationError("a reading cannot predate registration")
     temperature = _temp_x10(args.temperature_c, "temperature-c")
-    berry_brix = _centi(args.berry_brix, "berry-brix", maximum=6000)
+    berry_brix = centi_field(args.berry_brix, "berry-brix", maximum=6000)
     if temperature is None and berry_brix is None:
         raise ValidationError(
             "a reading must measure something: temperature-c or" " berry-brix"
@@ -439,10 +431,10 @@ def press(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " frozen fruit keeps its water as ice in the press --"
             " that yield means the fruit was not frozen"
         )
-    must_brix = _centi(args.must_brix, "must-brix", minimum=1, maximum=6000)
+    must_brix = centi_field(args.must_brix, "must-brix", minimum=1, maximum=6000)
     if must_brix is None:
         raise ValidationError("must-brix is required")
-    must_ta = _centi(args.must_ta_g_l, "must-ta-g-l", maximum=5000)
+    must_ta = centi_field(args.must_ta_g_l, "must-ta-g-l", maximum=5000)
     with store.write(args.actor):
         store.conn.execute(
             "UPDATE icewine_lots SET status = 'pressed',"
@@ -485,7 +477,9 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " name needs an --override naming what it will be"
             " called instead"
         )
-    final_abv = _centi(args.final_abv_pct, "final-abv-pct", minimum=1, maximum=2000)
+    final_abv = centi_field(
+        args.final_abv_pct, "final-abv-pct", minimum=1, maximum=2000
+    )
     if final_abv is None:
         raise ValidationError("final-abv-pct is required")
     low, high = ABV_BAND_CENTI
@@ -495,7 +489,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " outside the 8-13% band where an icewine fermentation"
             " lands; outside it needs an --override"
         )
-    residual = _centi(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=60000)
+    residual = centi_field(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=60000)
     if residual is None:
         raise ValidationError("residual-sugar-g-l is required")
     if residual < SWEET_FLOOR_CENTI_G_L and not override:

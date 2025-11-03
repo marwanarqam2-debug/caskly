@@ -52,7 +52,14 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_vessel
-from caskly.common import entity_auditor, get_block, get_variety, on_date, resolve_ref
+from caskly.common import (
+    centi_field,
+    entity_auditor,
+    get_block,
+    get_variety,
+    on_date,
+    resolve_ref,
+)
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -95,14 +102,6 @@ DRY_CEILING_CENTI_G_L = 600  # 6.00 g/L residual sugar
 MAX_DISGORGE_LOSS_PCT_X10 = 100  # 10.0%
 
 _audit = entity_auditor("petnat")
-
-
-def _centi(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
 
 
 def predicted_pressure_x100(sugar_centi: int) -> int:
@@ -242,7 +241,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " hold a ferment"
         )
     style = require_choice(args.style, "style", STYLES)
-    target = _centi(args.target_pressure_bar, "target-pressure-bar", maximum=800)
+    target = centi_field(args.target_pressure_bar, "target-pressure-bar", maximum=800)
     if target is None:
         raise ValidationError("target-pressure-bar is required")
     low, high = STYLE_PRESSURE_X100[style]
@@ -252,7 +251,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"{format_scaled(high, 100)} bar; a target of"
             f" {format_scaled(target, 100)} bar is a different style"
         )
-    rating = _centi(args.bottle_rating_bar, "bottle-rating-bar", maximum=1200)
+    rating = centi_field(args.bottle_rating_bar, "bottle-rating-bar", maximum=1200)
     if rating is None:
         raise ValidationError("bottle-rating-bar is required")
     if rating < target:
@@ -264,7 +263,9 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     bottle_ml = parse_scaled(args.bottle_ml, "bottle-ml", 1, minimum=100, maximum=3000)
     closure = require_choice(args.closure, "closure", CLOSURES)
     vintage = parse_scaled(args.vintage, "vintage", 1, minimum=1900, maximum=2200)
-    starting_brix = _centi(args.starting_brix, "starting-brix", minimum=1, maximum=4000)
+    starting_brix = centi_field(
+        args.starting_brix, "starting-brix", minimum=1, maximum=4000
+    )
     if starting_brix is None:
         raise ValidationError("starting-brix is required")
     started_on = on_date(args)
@@ -330,7 +331,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             args.temperature_c, "temperature-c", 10, minimum=-100, maximum=500
         )
     )
-    brix = _centi(args.brix, "brix", maximum=4000)
+    brix = centi_field(args.brix, "brix", maximum=4000)
     if temperature is None and brix is None:
         raise ValidationError("a reading must measure something: temperature-c or brix")
     previous = [
@@ -389,7 +390,7 @@ def bottle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if bottled_on < parse_date(str(row["started_on"])):
         raise ValidationError("bottling cannot predate the ferment")
     override = optional_text(args.override)
-    sugar = _centi(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=10000)
+    sugar = centi_field(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=10000)
     if sugar is None:
         raise ValidationError("residual-sugar-g-l is required")
     if sugar < MIN_BOTTLING_SUGAR_CENTI:
@@ -423,7 +424,7 @@ def bottle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"{format_scaled(high, 100)} bar; bottling now needs an"
             " --override naming the style it becomes"
         )
-    abv_now = _centi(args.abv_pct, "abv-pct", minimum=1, maximum=2000)
+    abv_now = centi_field(args.abv_pct, "abv-pct", minimum=1, maximum=2000)
     if abv_now is None:
         raise ValidationError("abv-pct is required")
     final_abv = abv_now + sugar * 100 // SUGAR_PER_ABV_CENTI
@@ -492,7 +493,7 @@ def check(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     event_on = on_date(args)
     if row["bottled_on"] and event_on < parse_date(str(row["bottled_on"])):
         raise ValidationError("a pressure check cannot predate bottling")
-    pressure = _centi(args.pressure_bar, "pressure-bar", maximum=1200)
+    pressure = centi_field(args.pressure_bar, "pressure-bar", maximum=1200)
     if pressure is None:
         raise ValidationError("pressure-bar is required")
     rating = int(row["bottle_rating_bar_x100"])
@@ -558,7 +559,7 @@ def disgorge(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " past 10.0%; that is gushing, not disgorging -- record"
             " an --override"
         )
-    dosage = _centi(args.dosage_g_l or "0", "dosage-g-l", maximum=10000)
+    dosage = centi_field(args.dosage_g_l or "0", "dosage-g-l", maximum=10000)
     if dosage is None:
         dosage = 0
     if dosage > 0 and not override:
@@ -621,7 +622,9 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " declare it with --sediment or record an --override"
             " explaining the clarity"
         )
-    final_abv = _centi(args.final_abv_pct, "final-abv-pct", minimum=1, maximum=2000)
+    final_abv = centi_field(
+        args.final_abv_pct, "final-abv-pct", minimum=1, maximum=2000
+    )
     if final_abv is None:
         raise ValidationError("final-abv-pct is required")
     sugar = int(row["bottling_sugar_centi_g_l"] or 0)
@@ -636,7 +639,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " does not close -- check the analyses or record an"
             " --override"
         )
-    residual = _centi(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=10000)
+    residual = centi_field(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=10000)
     if residual is None:
         raise ValidationError("residual-sugar-g-l is required")
     if residual > DRY_CEILING_CENTI_G_L and not override:
@@ -645,7 +648,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " the bottle ferment stalled sweet; that finish needs"
             " an --override"
         )
-    pressure = _centi(args.pressure_bar, "pressure-bar", maximum=1200)
+    pressure = centi_field(args.pressure_bar, "pressure-bar", maximum=1200)
     if pressure is None:
         raise ValidationError("pressure-bar is required")
     style = str(row["style"])

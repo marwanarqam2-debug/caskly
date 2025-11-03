@@ -40,7 +40,14 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_vessel
-from caskly.common import entity_auditor, get_block, get_variety, on_date, resolve_ref
+from caskly.common import (
+    centi_field,
+    entity_auditor,
+    get_block,
+    get_variety,
+    on_date,
+    resolve_ref,
+)
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -82,14 +89,6 @@ VOLUME_DRIFT_PCT = 15
 VA_CEILING_CENTI_G_L = 40
 
 _audit = entity_auditor("saba")
-
-
-def _centi(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
 
 
 def predicted(row: sqlite3.Row) -> tuple[int, int]:
@@ -218,7 +217,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " saba"
         )
     must_ml = parse_scaled(args.must_volume_l, "must-volume-l", 1000, minimum=1)
-    start_brix = _centi(args.start_brix, "start-brix", minimum=1, maximum=6000)
+    start_brix = centi_field(args.start_brix, "start-brix", minimum=1, maximum=6000)
     if start_brix is None:
         raise ValidationError("start-brix is required")
     if not START_BRIX_CENTI[0] <= start_brix <= START_BRIX_CENTI[1]:
@@ -229,7 +228,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " cooks forever and richer must is somebody else's"
             " syrup"
         )
-    target_brix = _centi(args.target_brix, "target-brix", minimum=1, maximum=9000)
+    target_brix = centi_field(args.target_brix, "target-brix", minimum=1, maximum=9000)
     if target_brix is None:
         raise ValidationError("target-brix is required")
     if not TARGET_BRIX_CENTI[0] <= target_brix <= TARGET_BRIX_CENTI[1]:
@@ -316,7 +315,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     event_on = on_date(args)
     if event_on < parse_date(str(row["started_on"])):
         raise ValidationError("a reading cannot predate the firing")
-    brix = _centi(args.brix, "brix", maximum=9000)
+    brix = centi_field(args.brix, "brix", maximum=9000)
     temperature = (
         None
         if args.temperature_c is None
@@ -387,7 +386,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" {format_scaled(MIN_COOK_HOURS_X10, 10)} hours and"
             " rushed saba is scorched saba -- record an --override"
         )
-    final_brix = _centi(args.final_brix, "final-brix", minimum=1, maximum=9000)
+    final_brix = centi_field(args.final_brix, "final-brix", minimum=1, maximum=9000)
     if final_brix is None:
         raise ValidationError("final-brix is required")
     if not TARGET_BRIX_CENTI[0] <= final_brix <= TARGET_BRIX_CENTI[1] and not override:
@@ -405,7 +404,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" {format_scaled(target_brix, 100)}; the kettle was"
             " aimed at a different syrup -- record an --override"
         )
-    va = _centi(args.va_g_l, "va-g-l", maximum=500)
+    va = centi_field(args.va_g_l, "va-g-l", maximum=500)
     if va is None:
         raise ValidationError("va-g-l is required")
     if va > VA_CEILING_CENTI_G_L and not override:

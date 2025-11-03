@@ -82,7 +82,7 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_lot
-from caskly.common import entity_auditor, on_date, resolve_ref
+from caskly.common import deci_temp_field, entity_auditor, on_date, resolve_ref
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -217,10 +217,6 @@ def yan_verdict(yan_mg_l: int, required_mg_l: int) -> str:
     if yan_mg_l * 100 <= required_mg_l * 150:
         return "adequate"
     return "excess"
-
-
-def _deci_temp(value: str, field: str) -> int:
-    return parse_scaled(value, field, 10, minimum=-100, maximum=500)
 
 
 _STRAIN_SELECT = "SELECT * FROM yeast_strains"
@@ -430,8 +426,8 @@ def add_strain(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     name = require_text(args.name, "name")
     species = require_choice(args.species, "species", SPECIES)
     form = require_choice(args.form, "form", FORMS)
-    temp_min = _deci_temp(args.temp_min_c, "temp-min-c")
-    temp_max = _deci_temp(args.temp_max_c, "temp-max-c")
+    temp_min = deci_temp_field(args.temp_min_c, "temp-min-c")
+    temp_max = deci_temp_field(args.temp_max_c, "temp-max-c")
     if temp_min >= temp_max:
         raise ValidationError(
             "temp-min-c must sit below temp-max-c; a range of zero" " ferments nothing"
@@ -648,7 +644,7 @@ def plan_inoculation(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     must_temp = (
         None
         if args.must_temp_c is None
-        else _deci_temp(args.must_temp_c, "must-temp-c")
+        else deci_temp_field(args.must_temp_c, "must-temp-c")
     )
     must_brix = (
         None
@@ -723,7 +719,7 @@ def rehydrate_inoculation(store: Store, args: argparse.Namespace) -> dict[str, A
             + (f" of {row['strain_form']} yeast" if row["strain_form"] else "")
             + " is not rehydrated; pitch it directly"
         )
-    water = _deci_temp(args.water_temp_c, "water-temp-c")
+    water = deci_temp_field(args.water_temp_c, "water-temp-c")
     if not REHYDRATION_WATER_MIN_DECI_C <= water <= REHYDRATION_WATER_MAX_DECI_C:
         raise ValidationError(
             f"rehydration water at {format_scaled(water, 10)} C kills or"
@@ -801,7 +797,7 @@ def pitch_inoculation(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     must_temp = row["must_temp_deci_c"]
     if args.must_temp_c is not None:
-        must_temp = _deci_temp(args.must_temp_c, "must-temp-c")
+        must_temp = deci_temp_field(args.must_temp_c, "must-temp-c")
     must_brix = row["must_brix_deci"]
     if args.must_brix is not None:
         must_brix = parse_scaled(

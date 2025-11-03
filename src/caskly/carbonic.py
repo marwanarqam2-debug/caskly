@@ -51,7 +51,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from caskly.cellar import get_lot
-from caskly.common import entity_auditor, on_date, resolve_ref
+from caskly.common import centi_field, entity_auditor, on_date, resolve_ref
 from caskly.errors import (
     ConflictError,
     TransitionError,
@@ -100,14 +100,6 @@ BRIX_RISE_TOLERANCE_CENTI = 20  # 0.20 Brix of reading noise
 INTEGRITY_RISE_TOLERANCE_PCT = 2
 
 _audit = entity_auditor("carbonic")
-
-
-def _centi(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
 
 
 def potential_abv_centi(brix_centi: int) -> int:
@@ -439,10 +431,12 @@ def start_batch(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" {format_scaled(fruit_g, 1000)} kg more will not fit"
             " under the lid"
         )
-    starting_brix = _centi(args.starting_brix, "starting-brix", minimum=1, maximum=4000)
+    starting_brix = centi_field(
+        args.starting_brix, "starting-brix", minimum=1, maximum=4000
+    )
     if starting_brix is None:
         raise ValidationError("starting-brix is required")
-    malic_before = _centi(args.malic_before_g_l, "malic-before-g-l", maximum=2000)
+    malic_before = centi_field(args.malic_before_g_l, "malic-before-g-l", maximum=2000)
     started_on = on_date(args)
     with store.write(args.actor):
         try:
@@ -513,7 +507,7 @@ def read_batch(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             maximum=100,
         )
     )
-    juice_brix = _centi(args.juice_brix, "juice-brix", maximum=4000)
+    juice_brix = centi_field(args.juice_brix, "juice-brix", maximum=4000)
     if (
         co2_pct is None
         and integrity is None
@@ -673,7 +667,9 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         raise TransitionError(f"batch {row['code']} is {row['status']}, not pressed")
     finished_on = on_date(args)
     override = optional_text(args.override)
-    final_abv = _centi(args.final_abv_pct, "final-abv-pct", minimum=1, maximum=2000)
+    final_abv = centi_field(
+        args.final_abv_pct, "final-abv-pct", minimum=1, maximum=2000
+    )
     if final_abv is None:
         raise ValidationError("final-abv-pct is required")
     potential = potential_abv_centi(int(row["starting_brix_centi"]))
@@ -685,14 +681,14 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " Brix fruit; alcohol that was not in the sugar needs"
             " an --override naming where it came from"
         )
-    residual = _centi(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=50000)
+    residual = centi_field(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=50000)
     if residual is not None and residual > DRY_SUGAR_MAX_CENTI_G_L and not override:
         raise ValidationError(
             f"residual sugar {format_scaled(residual, 100)} g/L is"
             " not a dry finish; leaving a carbonic wine sweet is a"
             " choice that needs an --override"
         )
-    malic_after = _centi(args.malic_after_g_l, "malic-after-g-l", maximum=2000)
+    malic_after = centi_field(args.malic_after_g_l, "malic-after-g-l", maximum=2000)
     malic_before = row["malic_before_centi_g_l"]
     if (
         malic_after is not None

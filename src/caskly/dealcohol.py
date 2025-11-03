@@ -47,7 +47,7 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_lot
-from caskly.common import entity_auditor, on_date, resolve_ref
+from caskly.common import centi_field, entity_auditor, on_date, resolve_ref
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -102,14 +102,6 @@ LABEL_TOLERANCE_CENTI = 50
 SOURCE_ABV_MIN_CENTI = 500  # under 5% there is little to take out
 
 _audit = entity_auditor("dealcohol")
-
-
-def _centi(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
 
 
 def get_run(store: Store, ref: str) -> sqlite3.Row:
@@ -210,7 +202,9 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     method = require_choice(args.method, "method", METHODS)
     claim = require_choice(args.claim, "claim", CLAIMS)
-    source_abv = _centi(args.source_abv_pct, "source-abv-pct", minimum=1, maximum=2000)
+    source_abv = centi_field(
+        args.source_abv_pct, "source-abv-pct", minimum=1, maximum=2000
+    )
     if source_abv is None:
         raise ValidationError("source-abv-pct is required")
     if source_abv < SOURCE_ABV_MIN_CENTI:
@@ -219,7 +213,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " under 5%; there is little alcohol to take out and"
             " the run would be theatre"
         )
-    target_abv = _centi(args.target_abv_pct, "target-abv-pct", maximum=2000)
+    target_abv = centi_field(args.target_abv_pct, "target-abv-pct", maximum=2000)
     if target_abv is None:
         raise ValidationError("target-abv-pct is required")
     if target_abv >= source_abv:
@@ -299,7 +293,7 @@ def record_pass(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         int(passes[-1]["abv_after_centi"]) if passes else int(row["source_abv_centi"])
     )
     prev_ml = int(passes[-1]["volume_after_ml"]) if passes else int(row["input_ml"])
-    abv_after = _centi(args.abv_after_pct, "abv-after-pct", maximum=2000)
+    abv_after = centi_field(args.abv_after_pct, "abv-after-pct", maximum=2000)
     if abv_after is None:
         raise ValidationError("abv-after-pct is required")
     if abv_after >= prev_abv:
@@ -386,7 +380,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     finished_on = on_date(args)
     override = optional_text(args.override)
-    achieved = _centi(args.achieved_abv_pct, "achieved-abv-pct", maximum=2000)
+    achieved = centi_field(args.achieved_abv_pct, "achieved-abv-pct", maximum=2000)
     if achieved is None:
         raise ValidationError("achieved-abv-pct is required")
     last_abv = int(passes[-1]["abv_after_centi"])
@@ -427,7 +421,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" {MAX_TOTAL_LOSS_PCT[method]}% -- past that needs an"
             " --override"
         )
-    label_abv = _centi(args.label_abv_pct, "label-abv-pct", maximum=2000)
+    label_abv = centi_field(args.label_abv_pct, "label-abv-pct", maximum=2000)
     if label_abv is None:
         raise ValidationError("label-abv-pct is required")
     # The label tolerance is owed to the drinker; an override

@@ -253,6 +253,38 @@ def deci_pct(value: str, field: str) -> int:
     return parse_scaled(value, field, 10, minimum=0, maximum=1000)
 
 
+def deci_field(
+    value: str | None, field: str, maximum: int, *, minimum: int = 0
+) -> int | None:
+    """Optional one-decimal field as deci-units, range-checked.
+
+    The one copy of the ``_deci`` helper amaro, vinsanto and sulfur
+    each used to spell out; ``None`` (an omitted flag) stays ``None``
+    so callers can tell "not given" from zero.
+    """
+    if value is None:
+        return None
+    return parse_scaled(value, field, 10, minimum=minimum, maximum=maximum)
+
+
+def centi_field(
+    value: str | None, field: str, maximum: int, *, minimum: int = 0
+) -> int | None:
+    """Optional two-decimal field as centi-units, range-checked."""
+    if value is None:
+        return None
+    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
+
+
+def deci_temp_field(value: str, field: str) -> int:
+    """A required cellar temperature in deci-degrees C (-10.0..50.0).
+
+    Lees ageing and yeast work judge the same cellar, so they share
+    the one plausible-temperature band instead of copying it.
+    """
+    return parse_scaled(value, field, 10, minimum=-100, maximum=500)
+
+
 def insert_row(store: Store, table: str, **columns: Any) -> int:
     """Insert one row from keyword columns; returns the new id.
 

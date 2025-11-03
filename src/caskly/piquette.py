@@ -42,7 +42,14 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_vessel
-from caskly.common import entity_auditor, get_block, get_variety, on_date, resolve_ref
+from caskly.common import (
+    centi_field,
+    entity_auditor,
+    get_block,
+    get_variety,
+    on_date,
+    resolve_ref,
+)
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -83,14 +90,6 @@ POMACE_LIQUID_ML_PER_G_X100 = 35
 POMACE_BULK_ML_PER_G_X10 = 9
 
 _audit = entity_auditor("piquette")
-
-
-def _centi(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
 
 
 def predicted(row: sqlite3.Row) -> tuple[int, int, int]:
@@ -228,7 +227,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     pomace_g = parse_scaled(args.pomace_mass_kg, "pomace-mass-kg", 1000, minimum=1)
     water_ml = parse_scaled(args.water_volume_l, "water-volume-l", 1000, minimum=1)
-    must_brix = _centi(args.must_brix, "must-brix", minimum=1, maximum=3000)
+    must_brix = centi_field(args.must_brix, "must-brix", minimum=1, maximum=3000)
     if must_brix is None:
         raise ValidationError("must-brix is required")
     bulk_ml = water_ml + pomace_g * POMACE_BULK_ML_PER_G_X10 // 10
@@ -317,8 +316,8 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     event_on = on_date(args)
     if event_on < parse_date(str(row["started_on"])):
         raise ValidationError("a reading cannot predate the rehydration")
-    brix = _centi(args.brix, "brix", maximum=3000)
-    va = _centi(args.va_g_l, "va-g-l", maximum=500)
+    brix = centi_field(args.brix, "brix", maximum=3000)
+    va = centi_field(args.va_g_l, "va-g-l", maximum=500)
     temperature = (
         None
         if args.temperature_c is None
@@ -389,7 +388,9 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" calendar, past the {MACERATION_DAYS[1]} day ceiling"
             " -- record an --override"
         )
-    final_abv = _centi(args.final_abv_pct, "final-abv-pct", minimum=1, maximum=2000)
+    final_abv = centi_field(
+        args.final_abv_pct, "final-abv-pct", minimum=1, maximum=2000
+    )
     if final_abv is None:
         raise ValidationError("final-abv-pct is required")
     abv_low, abv_high = ABV_CENTI
@@ -408,7 +409,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " recorded is not the pomace in the tank -- record an"
             " --override"
         )
-    rs = _centi(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=40000)
+    rs = centi_field(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=40000)
     if rs is None:
         raise ValidationError("residual-sugar-g-l is required")
     if rs > RS_CEILING_CENTI_G_L and not override:
@@ -418,7 +419,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " refermentation waiting for a bottle -- record an"
             " --override"
         )
-    va = _centi(args.va_g_l, "va-g-l", maximum=500)
+    va = centi_field(args.va_g_l, "va-g-l", maximum=500)
     if va is None:
         raise ValidationError("va-g-l is required")
     if va > VA_CEILING_CENTI_G_L and not override:

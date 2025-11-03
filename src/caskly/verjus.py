@@ -41,7 +41,14 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_vessel
-from caskly.common import entity_auditor, get_block, get_variety, on_date, resolve_ref
+from caskly.common import (
+    centi_field,
+    entity_auditor,
+    get_block,
+    get_variety,
+    on_date,
+    resolve_ref,
+)
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -85,14 +92,6 @@ VA_CEILING_CENTI_G_L = 30
 HOT_C_X10 = 240
 
 _audit = entity_auditor("verjus")
-
-
-def _centi(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
 
 
 def yield_l_per_tonne(row: sqlite3.Row) -> int:
@@ -218,7 +217,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     pressed_ml = parse_scaled(
         args.pressed_volume_l, "pressed-volume-l", 1000, minimum=1
     )
-    brix = _centi(args.harvest_brix, "harvest-brix", minimum=1, maximum=4000)
+    brix = centi_field(args.harvest_brix, "harvest-brix", minimum=1, maximum=4000)
     if brix is None:
         raise ValidationError("harvest-brix is required")
     if not BRIX_CENTI[0] <= brix <= BRIX_CENTI[1]:
@@ -229,7 +228,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " the fruit was ripening toward wine and the juice is"
             " must, not verjus"
         )
-    acidity = _centi(args.acidity_g_l, "acidity-g-l", minimum=1, maximum=4500)
+    acidity = centi_field(args.acidity_g_l, "acidity-g-l", minimum=1, maximum=4500)
     if acidity is None:
         raise ValidationError("acidity-g-l is required")
     if acidity < ACIDITY_FLOOR_CENTI_G_L:
@@ -238,7 +237,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " 18 g/L floor; verjus that is not fiercely acid is"
             " just thin grape juice"
         )
-    ph = _centi(args.ph, "ph", minimum=1, maximum=700)
+    ph = centi_field(args.ph, "ph", minimum=1, maximum=700)
     if ph is None:
         raise ValidationError("ph is required")
     if not PH_CENTI[0] <= ph <= PH_CENTI[1]:
@@ -325,9 +324,9 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     event_on = on_date(args)
     if event_on < parse_date(str(row["started_on"])):
         raise ValidationError("a reading cannot predate the pressing")
-    acidity = _centi(args.acidity_g_l, "acidity-g-l", maximum=4500)
-    ph = _centi(args.ph, "ph", maximum=700)
-    brix = _centi(args.brix, "brix", maximum=4000)
+    acidity = centi_field(args.acidity_g_l, "acidity-g-l", maximum=4500)
+    ph = centi_field(args.ph, "ph", maximum=700)
+    brix = centi_field(args.brix, "brix", maximum=4000)
     temperature = (
         None
         if args.temperature_c is None
@@ -468,7 +467,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             "unpasteurised verjus referments in the bottle;"
             " pasteurise it or record an --override"
         )
-    acidity = _centi(args.acidity_g_l, "acidity-g-l", minimum=1, maximum=4500)
+    acidity = centi_field(args.acidity_g_l, "acidity-g-l", minimum=1, maximum=4500)
     if acidity is None:
         raise ValidationError("acidity-g-l is required")
     if acidity < FINAL_ACIDITY_FLOOR_CENTI_G_L and not override:
@@ -477,7 +476,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " under the 16 g/L finishing floor without an"
             " --override"
         )
-    ph = _centi(args.ph, "ph", minimum=1, maximum=700)
+    ph = centi_field(args.ph, "ph", minimum=1, maximum=700)
     if ph is None:
         raise ValidationError("ph is required")
     if ph > FINAL_PH_CEILING_CENTI and not override:
@@ -485,7 +484,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"pH {format_scaled(ph, 100)} is past the 3.3 ceiling"
             " without an --override"
         )
-    brix = _centi(args.brix, "brix", minimum=1, maximum=4000)
+    brix = centi_field(args.brix, "brix", minimum=1, maximum=4000)
     if brix is None:
         raise ValidationError("brix is required")
     if brix > BRIX_CENTI[1] and not override:
@@ -494,7 +493,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " ceiling; sweet verjus is must that escaped -- record"
             " an --override"
         )
-    va = _centi(args.va_g_l, "va-g-l", maximum=500)
+    va = centi_field(args.va_g_l, "va-g-l", maximum=500)
     if va is None:
         raise ValidationError("va-g-l is required")
     if va > VA_CEILING_CENTI_G_L and not override:

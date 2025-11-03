@@ -44,7 +44,7 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_vessel
-from caskly.common import entity_auditor, on_date, resolve_ref
+from caskly.common import centi_field, deci_field, entity_auditor, on_date, resolve_ref
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -103,22 +103,6 @@ ALCOHOL_TOLERANCE_CENTI = 50
 VOLUME_LOSS_PCT = 10
 
 _audit = entity_auditor("amaro")
-
-
-def _centi(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
-
-
-def _deci(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 10, minimum=minimum, maximum=maximum)
 
 
 def predicted_alcohol(row: sqlite3.Row) -> int | None:
@@ -245,7 +229,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" fit vessel {vessel['code']} at"
             f" {format_scaled(int(vessel['capacity_ml']), 1000)} L"
         )
-    base_alcohol = _centi(
+    base_alcohol = centi_field(
         args.base_alcohol_pct, "base-alcohol-pct", minimum=1, maximum=9600
     )
     if base_alcohol is None:
@@ -311,8 +295,8 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     event_on = on_date(args)
     if event_on < parse_date(str(row["started_on"])):
         raise ValidationError("a reading cannot predate the maceration")
-    bitterness = _deci(args.bitterness, "bitterness", maximum=2000)
-    temperature = _deci(args.temperature_c, "temperature-c", maximum=600)
+    bitterness = deci_field(args.bitterness, "bitterness", maximum=2000)
+    temperature = deci_field(args.temperature_c, "temperature-c", maximum=600)
     colour = (
         None
         if args.colour is None
@@ -384,7 +368,7 @@ def sweeten(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" does not fit vessel {row['vessel_code']} at"
             f" {format_scaled(int(row['vessel_capacity_ml']), 1000)} L"
         )
-    sugar = _deci(args.sugar_g_l, "sugar-g-l", maximum=6000)
+    sugar = deci_field(args.sugar_g_l, "sugar-g-l", maximum=6000)
     if sugar is None:
         raise ValidationError("sugar-g-l is required")
     low, high = SUGAR_X10[style]
@@ -451,7 +435,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" {MIN_REST_DAYS} days after sweetening -- record an"
             " --override"
         )
-    alcohol = _centi(args.alcohol_pct, "alcohol-pct", minimum=1, maximum=9600)
+    alcohol = centi_field(args.alcohol_pct, "alcohol-pct", minimum=1, maximum=9600)
     if alcohol is None:
         raise ValidationError("alcohol-pct is required")
     low_a, high_a = ALCOHOL_CENTI[style]
@@ -474,7 +458,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " conserved, so the volumes recorded are not the"
             " volumes used -- record an --override"
         )
-    sugar = _deci(args.sugar_g_l, "sugar-g-l", maximum=6000)
+    sugar = deci_field(args.sugar_g_l, "sugar-g-l", maximum=6000)
     if sugar is None:
         raise ValidationError("sugar-g-l is required")
     low, high = SUGAR_X10[style]
@@ -484,7 +468,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" {style} band {format_scaled(low, 10)}-"
             f"{format_scaled(high, 10)} g/L without an --override"
         )
-    bitterness = _deci(args.bitterness, "bitterness", minimum=1, maximum=2000)
+    bitterness = deci_field(args.bitterness, "bitterness", minimum=1, maximum=2000)
     if bitterness is None:
         raise ValidationError("bitterness is required")
     floor = BITTERNESS_FLOOR_X10[style]

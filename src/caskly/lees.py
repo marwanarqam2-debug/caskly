@@ -69,7 +69,13 @@ from datetime import date, timedelta
 from typing import Any
 
 from caskly.cellar import get_lot, get_vessel
-from caskly.common import entity_auditor, on_date, resolve_ref, sync_vessel_status
+from caskly.common import (
+    deci_temp_field,
+    entity_auditor,
+    on_date,
+    resolve_ref,
+    sync_vessel_status,
+)
 from caskly.common import int_field as _int_field
 from caskly.errors import (
     InsufficientError,
@@ -140,10 +146,6 @@ RACKING_KINDS = ("partial", "final")
 RACKING_STATUSES = ("recorded", "void")
 
 _audit = entity_auditor("lees")
-
-
-def _deci_temp(value: str, field: str) -> int:
-    return parse_scaled(value, field, 10, minimum=-100, maximum=500)
 
 
 def months_between(start: date, end: date) -> str:
@@ -888,7 +890,7 @@ def add_stirring(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             args.turbidity_ntu, "turbidity-ntu", 10, minimum=0, maximum=100000
         )
     )
-    temp = None if args.temp_c is None else _deci_temp(args.temp_c, "temp-c")
+    temp = None if args.temp_c is None else deci_temp_field(args.temp_c, "temp-c")
     so2 = (
         None
         if args.free_so2_mg_l is None
@@ -1020,7 +1022,7 @@ def add_assessment(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             args.turbidity_ntu, "turbidity-ntu", 10, minimum=0, maximum=100000
         )
     )
-    temp = None if args.temp_c is None else _deci_temp(args.temp_c, "temp-c")
+    temp = None if args.temp_c is None else deci_temp_field(args.temp_c, "temp-c")
     oxygen = (
         None
         if args.dissolved_o2_mg_l is None

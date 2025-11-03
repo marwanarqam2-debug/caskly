@@ -82,7 +82,7 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_lot
-from caskly.common import entity_auditor, litres, on_date, resolve_ref
+from caskly.common import deci_field, entity_auditor, litres, on_date, resolve_ref
 from caskly.errors import (
     TransitionError,
     ValidationError,
@@ -253,12 +253,6 @@ def _money(value: str | None, field: str) -> int | None:
     if cents < 0:
         raise ValidationError(f"{field} must not be negative")
     return cents
-
-
-def _deci(value: str | None, field: str, maximum: int) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 10, minimum=0, maximum=maximum)
 
 
 def _require_open_lot(lot: sqlite3.Row, action: str) -> None:
@@ -532,10 +526,10 @@ def add_reading(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _require_open_lot(lot, "sulfur-measured")
     context = require_choice(args.context, "context", CONTEXTS)
     method = require_choice(args.method, "method", METHODS)
-    free_deci = _deci(args.free_mg_l, "free-mg-l", FREE_MAX_DECI)
+    free_deci = deci_field(args.free_mg_l, "free-mg-l", FREE_MAX_DECI)
     if free_deci is None:
         raise ValidationError("a reading needs --free-mg-l")
-    total_deci = _deci(args.total_mg_l, "total-mg-l", TOTAL_MAX_DECI)
+    total_deci = deci_field(args.total_mg_l, "total-mg-l", TOTAL_MAX_DECI)
     if total_deci is None:
         raise ValidationError("a reading needs --total-mg-l")
     if total_deci < free_deci:
@@ -683,12 +677,12 @@ def plan_addition(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         _check_reading_anchor(baseline, lot, "baseline")
     else:
         baseline = _latest_reading(store, int(lot["id"]))
-    increase = _deci(
+    increase = deci_field(
         args.target_increase_mg_l,
         "target-increase-mg-l",
         TARGET_INCREASE_MAX_DECI,
     )
-    target_free = _deci(args.target_free_mg_l, "target-free-mg-l", FREE_MAX_DECI)
+    target_free = deci_field(args.target_free_mg_l, "target-free-mg-l", FREE_MAX_DECI)
     if (increase is None) == (target_free is None):
         raise ValidationError(
             "state exactly one of --target-increase-mg-l or" " --target-free-mg-l"

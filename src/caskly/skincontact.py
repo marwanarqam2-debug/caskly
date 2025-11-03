@@ -50,7 +50,14 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_vessel
-from caskly.common import entity_auditor, get_block, get_variety, on_date, resolve_ref
+from caskly.common import (
+    centi_field,
+    entity_auditor,
+    get_block,
+    get_variety,
+    on_date,
+    resolve_ref,
+)
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -103,14 +110,6 @@ ABV_TOLERANCE_CENTI = 150
 DRY_CEILING_CENTI_G_L = 400  # 4.00 g/L residual sugar
 
 _audit = entity_auditor("skincontact")
-
-
-def _centi(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
 
 
 def get_lot(store: Store, ref: str) -> sqlite3.Row:
@@ -282,7 +281,9 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" {format_scaled(int(vessel['capacity_ml']), 1000)} L"
         )
     vintage = parse_scaled(args.vintage, "vintage", 1, minimum=1900, maximum=2200)
-    starting_brix = _centi(args.starting_brix, "starting-brix", minimum=1, maximum=4000)
+    starting_brix = centi_field(
+        args.starting_brix, "starting-brix", minimum=1, maximum=4000
+    )
     if starting_brix is None:
         raise ValidationError("starting-brix is required")
     started_on = on_date(args)
@@ -394,7 +395,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             args.temperature_c, "temperature-c", 10, minimum=-100, maximum=500
         )
     )
-    brix = _centi(args.brix, "brix", maximum=4000)
+    brix = centi_field(args.brix, "brix", maximum=4000)
     if temperature is None and brix is None:
         raise ValidationError("a reading must measure something: temperature-c or brix")
     previous = [
@@ -507,7 +508,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     finished_on = on_date(args)
     override = optional_text(args.override)
     style = str(row["style"])
-    colour = _centi(args.colour_a420, "colour-a420", maximum=300)
+    colour = centi_field(args.colour_a420, "colour-a420", maximum=300)
     if colour is None:
         raise ValidationError("colour-a420 is required")
     colour_low, colour_high = STYLE_COLOUR_X100[style]
@@ -527,7 +528,9 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" {tannin_low}-{tannin_high} mg/L; extraction does not"
             " match the declared style without an --override"
         )
-    final_abv = _centi(args.final_abv_pct, "final-abv-pct", minimum=1, maximum=2000)
+    final_abv = centi_field(
+        args.final_abv_pct, "final-abv-pct", minimum=1, maximum=2000
+    )
     if final_abv is None:
         raise ValidationError("final-abv-pct is required")
     potential = int(row["starting_brix_centi"]) * POTENTIAL_PER_BRIX_X1000 // 1000
@@ -539,7 +542,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " fermentation arithmetic does not close -- check the"
             " analyses or record an --override"
         )
-    residual = _centi(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=50000)
+    residual = centi_field(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=50000)
     if residual is None:
         raise ValidationError("residual-sugar-g-l is required")
     if residual > DRY_CEILING_CENTI_G_L and not override:

@@ -53,7 +53,14 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_vessel
-from caskly.common import entity_auditor, get_block, get_variety, on_date, resolve_ref
+from caskly.common import (
+    centi_field,
+    entity_auditor,
+    get_block,
+    get_variety,
+    on_date,
+    resolve_ref,
+)
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -107,14 +114,6 @@ EVAP_MAX_PCT_YEAR_X10 = 80  # 8.0%/yr: leaking, not breathing
 TOP_MIN_ULLAGE_PCT_X10 = 80
 
 _audit = entity_auditor("flor")
-
-
-def _centi(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
 
 
 def months_between(start: date, end: date) -> int:
@@ -373,7 +372,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             args.acetaldehyde_mg_l, "acetaldehyde-mg-l", 1, minimum=0, maximum=2000
         )
     )
-    va = _centi(args.va_g_l, "va-g-l", maximum=500)
+    va = centi_field(args.va_g_l, "va-g-l", maximum=500)
     volume_ml = (
         None
         if args.volume_l is None
@@ -518,7 +517,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" band {low}-{high} mg/L; the almond note does not"
             " match the declared style without an --override"
         )
-    va = _centi(args.va_g_l, "va-g-l", maximum=500)
+    va = centi_field(args.va_g_l, "va-g-l", maximum=500)
     if va is None:
         raise ValidationError("va-g-l is required")
     if va > VA_CEILING_CENTI_G_L and not override:
@@ -527,7 +526,9 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " 0.60 g/L; the veil failed and the wine is turning --"
             " that finish needs an --override"
         )
-    final_abv = _centi(args.final_abv_pct, "final-abv-pct", minimum=1, maximum=2000)
+    final_abv = centi_field(
+        args.final_abv_pct, "final-abv-pct", minimum=1, maximum=2000
+    )
     if final_abv is None:
         raise ValidationError("final-abv-pct is required")
     abv_low, abv_high = STYLE_ABV_CENTI[style]

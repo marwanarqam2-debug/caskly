@@ -44,7 +44,15 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_vessel
-from caskly.common import entity_auditor, get_block, get_variety, on_date, resolve_ref
+from caskly.common import (
+    centi_field,
+    deci_field,
+    entity_auditor,
+    get_block,
+    get_variety,
+    on_date,
+    resolve_ref,
+)
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -93,22 +101,6 @@ EVAPORATION_PCT_X10_YEAR = 40
 VOLUME_DRIFT_PCT = 20
 
 _audit = entity_auditor("vinsanto")
-
-
-def _centi(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
-
-
-def _deci(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 10, minimum=minimum, maximum=maximum)
 
 
 def predicted(row: sqlite3.Row) -> tuple[int, int]:
@@ -238,10 +230,12 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" {variety_colour} variety; bianco is white fruit and"
             " occhio di pernice is red"
         )
-    grape_kg = _deci(args.grape_kg, "grape-kg", minimum=1, maximum=1_000_000)
+    grape_kg = deci_field(args.grape_kg, "grape-kg", minimum=1, maximum=1_000_000)
     if grape_kg is None:
         raise ValidationError("grape-kg is required")
-    harvest_brix = _centi(args.harvest_brix, "harvest-brix", minimum=1, maximum=6000)
+    harvest_brix = centi_field(
+        args.harvest_brix, "harvest-brix", minimum=1, maximum=6000
+    )
     if harvest_brix is None:
         raise ValidationError("harvest-brix is required")
     if not HARVEST_BRIX_CENTI[0] <= harvest_brix <= HARVEST_BRIX_CENTI[1]:
@@ -251,7 +245,9 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"{format_scaled(HARVEST_BRIX_CENTI[1], 100)}; the mats"
             " do the concentrating, not the vine"
         )
-    weight_loss = _deci(args.weight_loss_pct, "weight-loss-pct", minimum=1, maximum=900)
+    weight_loss = deci_field(
+        args.weight_loss_pct, "weight-loss-pct", minimum=1, maximum=900
+    )
     if weight_loss is None:
         raise ValidationError("weight-loss-pct is required")
     if not WEIGHT_LOSS_PCT_X10[0] <= weight_loss <= WEIGHT_LOSS_PCT_X10[1]:
@@ -344,7 +340,7 @@ def press(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"{format_scaled(PRESS_YIELD_L_X10[1], 10)}; the fruit"
             " was not dried as declared -- record an --override"
         )
-    madre = _deci(args.madre_pct, "madre-pct", minimum=1, maximum=900)
+    madre = deci_field(args.madre_pct, "madre-pct", minimum=1, maximum=900)
     if madre is None:
         raise ValidationError("madre-pct is required")
     if not MADRE_PCT_X10[0] <= madre <= MADRE_PCT_X10[1] and not override:
@@ -400,9 +396,9 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         if args.ullage_l is None
         else parse_scaled(args.ullage_l, "ullage-l", 1000, minimum=0)
     )
-    alcohol = _centi(args.alcohol_pct, "alcohol-pct", maximum=2500)
-    sugar = _deci(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=5000)
-    va = _centi(args.va_g_l, "va-g-l", maximum=500)
+    alcohol = centi_field(args.alcohol_pct, "alcohol-pct", maximum=2500)
+    sugar = deci_field(args.residual_sugar_g_l, "residual-sugar-g-l", maximum=5000)
+    va = centi_field(args.va_g_l, "va-g-l", maximum=500)
     if all(v is None for v in (ullage_ml, alcohol, sugar, va)):
         raise ValidationError("a reading must measure something")
     with store.write(args.actor):
@@ -459,7 +455,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" {row['style']} needs {minimum} days in the"
             " caratello -- record an --override"
         )
-    alcohol = _centi(args.alcohol_pct, "alcohol-pct", minimum=1, maximum=2500)
+    alcohol = centi_field(args.alcohol_pct, "alcohol-pct", minimum=1, maximum=2500)
     if alcohol is None:
         raise ValidationError("alcohol-pct is required")
     if not ALCOHOL_CENTI[0] <= alcohol <= ALCOHOL_CENTI[1] and not override:
@@ -469,7 +465,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"{format_scaled(ALCOHOL_CENTI[1], 100)}% without an"
             " --override"
         )
-    sugar = _deci(
+    sugar = deci_field(
         args.residual_sugar_g_l, "residual-sugar-g-l", minimum=1, maximum=5000
     )
     if sugar is None:
@@ -482,7 +478,7 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " dried fruit promised sweetness -- record an"
             " --override"
         )
-    va = _centi(args.va_g_l, "va-g-l", maximum=500)
+    va = centi_field(args.va_g_l, "va-g-l", maximum=500)
     if va is None:
         raise ValidationError("va-g-l is required")
     if va > VA_CEILING_CENTI_G_L and not override:

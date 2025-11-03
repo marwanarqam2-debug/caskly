@@ -51,7 +51,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from caskly.cellar import get_lot
-from caskly.common import entity_auditor, on_date, resolve_ref
+from caskly.common import centi_field, entity_auditor, on_date, resolve_ref
 from caskly.errors import (
     ConflictError,
     TransitionError,
@@ -95,14 +95,6 @@ ACIDITY_FALL_TOLERANCE_CENTI = 10  # 0.10 g/100mL
 CULTURE_GENERATION_LIMIT = 20
 
 _audit = entity_auditor("vinegar")
-
-
-def _centi(
-    value: str | None, field: str, *, minimum: int = 0, maximum: int
-) -> int | None:
-    if value is None:
-        return None
-    return parse_scaled(value, field, 100, minimum=minimum, maximum=maximum)
 
 
 def max_acidity_centi(abv_centi: int) -> int:
@@ -481,15 +473,15 @@ def start_batch(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" {format_scaled(int(acetator['capacity_ml']), 1000)} L;"
             " this batch will not fit with headspace for air"
         )
-    starting_abv = _centi(
+    starting_abv = centi_field(
         args.starting_abv_pct, "starting-abv-pct", minimum=1, maximum=2000
     )
     if starting_abv is None:
         raise ValidationError("starting-abv-pct is required")
     starting_acidity = (
-        _centi(args.starting_acidity, "starting-acidity", maximum=2000) or 0
+        centi_field(args.starting_acidity, "starting-acidity", maximum=2000) or 0
     )
-    target = _centi(args.target_acidity, "target-acidity", minimum=1, maximum=2000)
+    target = centi_field(args.target_acidity, "target-acidity", minimum=1, maximum=2000)
     if target is None:
         raise ValidationError("target-acidity is required")
     if target < VINEGAR_FLOOR_CENTI:
@@ -561,10 +553,12 @@ def read_acidity(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"batch {row['code']} is {row['status']}; readings"
             " belong to live batches"
         )
-    acidity = _centi(args.acidity, "acidity", maximum=2000)
+    acidity = centi_field(args.acidity, "acidity", maximum=2000)
     if acidity is None:
         raise ValidationError("acidity is required")
-    residual = _centi(args.residual_alcohol_pct, "residual-alcohol-pct", maximum=2000)
+    residual = centi_field(
+        args.residual_alcohol_pct, "residual-alcohol-pct", maximum=2000
+    )
     read_on = on_date(args)
     if read_on < parse_date(str(row["started_on"])):
         raise ValidationError("a reading cannot predate the batch")
@@ -735,7 +729,7 @@ def bottle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " it will keep acetifying in bottle"
         )
     current_centi = int(float(state["current_acidity_g_100ml"]) * 100)
-    bottled_acidity = _centi(
+    bottled_acidity = centi_field(
         args.bottled_acidity, "bottled-acidity", minimum=1, maximum=2000
     )
     diluent_ml = None

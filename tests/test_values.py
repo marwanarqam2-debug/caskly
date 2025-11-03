@@ -146,3 +146,12 @@ def test_tiered_refund_percent() -> None:
     assert tiered_refund_percent(tiers, 3) == 50
     assert tiered_refund_percent(tiers, 2) == 0
     assert tiered_refund_percent(tiers, -1) == 0
+
+
+def test_percent_rounds_half_up_exactly() -> None:
+    # 107/4000 = 2.675% exactly; binary floats store it a hair
+    # under and round() would give 2.67, the ledger reads 2.68.
+    assert percent(107, 4000, places=2) == 2.68
+    assert percent(1, 8, places=2) == 12.5
+    assert percent(-1, 4) == -25.0
+    assert percent(0, 5) == 0.0

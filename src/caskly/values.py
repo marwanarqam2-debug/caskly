@@ -137,7 +137,18 @@ def require_int(
 
 
 def percent(part: int, whole: int, *, places: int = 1) -> float:
-    """Percentage as a float for display/JSON; 0 when whole is 0."""
+    """Percentage for display/JSON; 0 when whole is 0.
+
+    Rounded half-up with integer arithmetic only: the scaled
+    numerator is divided once, so a value like 2.675% rounds the
+    way the ledger reads instead of the way binary floats fall.
+    The float is only the JSON carrier for an already-exact
+    decimal, never an intermediate.
+    """
     if whole == 0:
         return 0.0
-    return round(part * 100 / whole, places)
+    scale: int = 10**places
+    sign = -1 if (part < 0) != (whole < 0) else 1
+    scaled = (abs(part) * 100 * scale * 2 + abs(whole)) // (2 * abs(whole))
+    result: float = sign * scaled / scale
+    return result

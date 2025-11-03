@@ -245,21 +245,35 @@ def yield_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     blocks = []
     for row in by_block:
-        kg = int(row["kg_grams"]) / 1000
-        area_ha = int(row["area_m2"]) / 10000
+        grams = int(row["kg_grams"])
+        area_m2 = int(row["area_m2"])
         vines = int(row["vines"])
         avg_brix = None
         if row["brix_grams"]:
+            brix_grams = int(row["brix_grams"])
             avg_brix = format_scaled(
-                round(int(row["brix_weighted"]) / int(row["brix_grams"])), 10
+                (2 * int(row["brix_weighted"]) + brix_grams) // (2 * brix_grams),
+                10,
             )
+        # Display ratios rounded half-up in integer arithmetic:
+        # tonnes/ha = grams / (1000 * area_m2 / 10000) / 1000,
+        # kg/vine = grams / 1000 / vines; both to two decimals.
+        tonnes_centi = (
+            (2 * grams * 10000 * 100 + 1000 * 1000 * area_m2)
+            // (2 * 1000 * 1000 * area_m2)
+            if area_m2
+            else 0
+        )
+        kg_vine_centi = (
+            (2 * grams * 100 + 1000 * vines) // (2 * 1000 * vines) if vines else None
+        )
         blocks.append(
             {
                 "block": row["block_code"],
                 "picks": int(row["picks"]),
-                "kg": format_scaled(int(row["kg_grams"]), 1000),
-                "tonnes_per_ha": round(kg / 1000 / area_ha, 2) if area_ha else 0,
-                "kg_per_vine": round(kg / vines, 2) if vines else None,
+                "kg": format_scaled(grams, 1000),
+                "tonnes_per_ha": tonnes_centi / 100,
+                "kg_per_vine": (None if kg_vine_centi is None else kg_vine_centi / 100),
                 "weighted_brix": avg_brix,
             }
         )

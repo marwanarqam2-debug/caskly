@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=65.6"]
+requires = ["setuptools==75.8.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "caskly"
-version = "1.20.0"
+version = "1.21.0"
 description = "Vineyard and winery operations CLI: blocks, plantings, scouting, sprays, harvest, cellar and sales"
 readme = "README.md"
 requires-python = ">=3.10"

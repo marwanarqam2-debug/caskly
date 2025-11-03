@@ -1,0 +1,39 @@
+name: Release
+
+# A version tag is the release: build the sdist and wheel from the
+# pinned build backend, smoke-test the wheel in a clean venv, and
+# attach both artifacts to a GitHub release named for the tag.
+# Publishing to PyPI stays a deliberate manual step; nothing here
+# holds a PyPI token.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-python@v4
+        with:
+          python-version: "3.12"
+      - name: Build sdist and wheel
+        run: |
+          pip install "build==1.2.2"
+          python -m build
+      - name: Smoke-test the wheel
+        run: |
+          python -m venv /tmp/smoke
+          /tmp/smoke/bin/pip install dist/*.whl
+          /tmp/smoke/bin/caskly --help > /dev/null
+          /tmp/smoke/bin/caskly --db /tmp/smoke.db --actor release init
+      - name: Attach artifacts to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "Caskly $GITHUB_REF_NAME" \
+            --generate-notes

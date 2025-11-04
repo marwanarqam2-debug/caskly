@@ -167,3 +167,4 @@ grants.py: programme rates, eligible spend windows, claims, clawback.
 coldchain.py: logger excursion integration, MKT, disposition, carrier claims.
 closures.py: acceptance sampling, TCA/moisture/torque verdicts, draws, recalls.
 deposit.py: placements/returns liability, matured return rate, ledger settlement.
+orders.py/customers.py: grouped exposure, totals and order views for list paths; common.py: shared scaled-field parsers.

@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.21.0] - 2023-12-26
+
+### Added
+
+- Customer and order list paths price exposure, totals, lines and invoices in grouped queries instead of per-row loops, with list views proven identical to the one-at-a-time shows
+- The duplicated one-decimal, two-decimal and cellar-temperature field parsers live once in common.py (deci_field, centi_field, deci_temp_field) across seventeen modules
+- Percentages and harvest yield ratios round half-up in exact integer arithmetic, so the no-binary-floats claim holds for display values too
+- A tag-triggered release workflow builds the sdist and wheel, smoke-tests the wheel in a clean venv and attaches both to a GitHub release; the setuptools build backend is pinned exactly
+
 ## [1.20.0] - 2023-12-26
 
 ### Added

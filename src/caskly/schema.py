@@ -10629,6 +10629,60 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        119,
+        """
+        CREATE TABLE pallet_contracts (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            supplier TEXT NOT NULL,
+            pallet_type TEXT NOT NULL CHECK (pallet_type IN (
+                'euro', 'standard', 'block', 'presswood', 'plastic')),
+            hire_rate_cents INTEGER NOT NULL
+                CHECK (hire_rate_cents > 0),
+            issue_fee_cents INTEGER NOT NULL
+                CHECK (issue_fee_cents >= 0),
+            loss_charge_cents INTEGER NOT NULL
+                CHECK (loss_charge_cents >= 0),
+            damage_charge_cents INTEGER NOT NULL
+                CHECK (damage_charge_cents >= 0),
+            free_days INTEGER NOT NULL
+                CHECK (free_days BETWEEN 0 AND 60),
+            opened_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN (
+                'active', 'suspended', 'closed')),
+            closed_on TEXT,
+            decision_reason TEXT NOT NULL DEFAULT '',
+            override_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE pallet_movements (
+            id INTEGER PRIMARY KEY,
+            contract_id INTEGER NOT NULL
+                REFERENCES pallet_contracts(id),
+            kind TEXT NOT NULL CHECK (kind IN (
+                'issue', 'return', 'loss', 'damage')),
+            pallets INTEGER NOT NULL CHECK (pallets > 0),
+            moved_on TEXT NOT NULL,
+            reference TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE pallet_settlements (
+            id INTEGER PRIMARY KEY,
+            contract_id INTEGER NOT NULL
+                REFERENCES pallet_contracts(id),
+            settled_on TEXT NOT NULL,
+            chargeable_pallet_days INTEGER NOT NULL
+                CHECK (chargeable_pallet_days >= 0),
+            amount_cents INTEGER NOT NULL,
+            reference TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

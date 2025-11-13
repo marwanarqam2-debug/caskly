@@ -94,6 +94,7 @@ from caskly import (
     nursery,
     operations,
     oxygen,
+    pallets,
     petnat,
     phenolics,
     piquette,
@@ -379,6 +380,7 @@ def build_parser() -> argparse.ArgumentParser:
     coldchain.register(sub)
     closures.register(sub)
     deposit.register(sub)
+    pallets.register(sub)
     return parser
 
 

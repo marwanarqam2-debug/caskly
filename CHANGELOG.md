@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.22.0] - 2023-12-26
+
+### Added
+
+- Pallet hire contracts per supplier and pallet type: daily hire rate, issue fee, free days, loss and damage charges, with damage never priced above loss
+- Issues, returns, losses and damage are counted movements that can never pass the balance on site; hire accrues FIFO by pallet-day, each return matched against the oldest issue still out, free days allowed per pallet
+- Settlement is ledger arithmetic -- chargeable pallet-days at the daily rate plus issue fees and loss/damage charges minus earlier settlements -- and a settlement that does not match is refused; batches held over 90 days flag; schema v119: pallet_contracts, pallet_movements and pallet_settlements
+
 ## [1.21.0] - 2023-12-26
 
 ### Added

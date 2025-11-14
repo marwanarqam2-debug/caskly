@@ -788,6 +788,10 @@ Shipments carry a logger under a class contract (band, freeze floor, heat ceilin
 
 Per-market deposit schemes track containers placed and returned, the deposit liability, the return rate against target on matured placements, and operator settlements that must match the ledger exactly -- handling fees, admin fees and surrendered unredeemed deposits.
 
+### Pallet hire
+
+`caskly pallet` runs pool hire contracts: issues and returns are counted against the on-site balance, hire accrues FIFO by the pallet-day after each pallet's free days, loss and damage carry their charges, and settlement with the pool must match the ledger exactly.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

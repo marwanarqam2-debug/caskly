@@ -51,6 +51,7 @@ from caskly import (
     compliance,
     compost,
     contracts,
+    cooperage,
     covercrop,
     crews,
     crop,
@@ -381,6 +382,7 @@ def build_parser() -> argparse.ArgumentParser:
     closures.register(sub)
     deposit.register(sub)
     pallets.register(sub)
+    cooperage.register(sub)
     return parser
 
 

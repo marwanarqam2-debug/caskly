@@ -10683,6 +10683,54 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        120,
+        """
+        CREATE TABLE cooperage_orders (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            barrel_id INTEGER NOT NULL REFERENCES barrels(id),
+            cooper TEXT NOT NULL,
+            work TEXT NOT NULL CHECK (work IN (
+                'retoasting', 'recoopering', 'head_replacement',
+                'hoop_replacement', 'leak_repair', 'shaving')),
+            new_toast TEXT CHECK (new_toast IN (
+                'light', 'medium', 'medium_plus', 'heavy',
+                'untoasted')),
+            quoted_cents INTEGER NOT NULL CHECK (quoted_cents > 0),
+            approved_cents INTEGER
+                CHECK (approved_cents IS NULL OR approved_cents > 0),
+            actual_cents INTEGER
+                CHECK (actual_cents IS NULL OR actual_cents >= 0),
+            promised_days INTEGER NOT NULL
+                CHECK (promised_days BETWEEN 1 AND 365),
+            warranty_months INTEGER NOT NULL DEFAULT 0
+                CHECK (warranty_months BETWEEN 0 AND 60),
+            quoted_on TEXT NOT NULL,
+            approved_on TEXT,
+            shipped_on TEXT,
+            returned_on TEXT,
+            closed_on TEXT,
+            status TEXT NOT NULL DEFAULT 'quoted' CHECK (status IN (
+                'quoted', 'approved', 'at_cooper', 'returned',
+                'closed', 'cancelled')),
+            decision_reason TEXT NOT NULL DEFAULT '',
+            override_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE cooperage_payments (
+            id INTEGER PRIMARY KEY,
+            order_id INTEGER NOT NULL
+                REFERENCES cooperage_orders(id),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            paid_on TEXT NOT NULL,
+            reference TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

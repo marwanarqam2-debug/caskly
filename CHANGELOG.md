@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.23.0] - 2023-12-26
+
+### Added
+
+- Cooperage work orders send an empty barrel to a cooper under a quote: re-toasting (naming a different toast), re-coopering, head and hoop replacement, leak repair and shaving, with one open order per barrel and filled or retired barrels refused
+- Money is staged -- quote, approved ceiling at most 50% over the quote, actual charge on return, an actual over the ceiling needing a recorded override -- and payment is a ledger against the actual, closing only when the barrel is home and the balance is zero
+- The barrel record moves with the order: shipping puts it in repair, return brings it back empty_dirty or empty_clean when sanitised, a re-toast rewrites its toast level; promised turnaround, late flags and warranty are counted; schema v120: cooperage_orders and cooperage_payments
+
 ## [1.22.0] - 2023-12-26
 
 ### Added

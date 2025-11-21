@@ -169,3 +169,4 @@ closures.py: acceptance sampling, TCA/moisture/torque verdicts, draws, recalls.
 deposit.py: placements/returns liability, matured return rate, ledger settlement.
 orders.py/customers.py: grouped exposure, totals and order views for list paths; common.py: shared scaled-field parsers.
 pallets.py: FIFO pallet-day hire, loss/damage charges, ledger settlement.
+cooperage.py: quoted work orders, approval ceiling, barrel state sync.

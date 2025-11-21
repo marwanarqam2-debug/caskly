@@ -792,6 +792,10 @@ Per-market deposit schemes track containers placed and returned, the deposit lia
 
 `caskly pallet` runs pool hire contracts: issues and returns are counted against the on-site balance, hire accrues FIFO by the pallet-day after each pallet's free days, loss and damage carry their charges, and settlement with the pool must match the ledger exactly.
 
+### Cooperage work orders
+
+`caskly cooperage` sends empty barrels to a cooper under a quoted work order -- re-toasting, re-coopering, head/hoop replacement, leak repair, shaving -- with an approved ceiling over the quote, turnaround and warranty counted, the barrel's status and toast moving with the order, and payment ledgered against the actual charge.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

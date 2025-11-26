@@ -10731,6 +10731,68 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        121,
+        """
+        CREATE TABLE library_holdings (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            wine TEXT NOT NULL,
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2100),
+            format_ml INTEGER NOT NULL
+                CHECK (format_ml IN (375, 750, 1500, 3000, 6000)),
+            bottles_laid INTEGER NOT NULL CHECK (bottles_laid > 0),
+            bottles_released INTEGER NOT NULL DEFAULT 0
+                CHECK (bottles_released >= 0),
+            bottles_condemned INTEGER NOT NULL DEFAULT 0
+                CHECK (bottles_condemned >= 0),
+            bottles_withdrawn INTEGER NOT NULL DEFAULT 0
+                CHECK (bottles_withdrawn >= 0),
+            location TEXT NOT NULL,
+            laid_down_on TEXT NOT NULL,
+            release_not_before TEXT NOT NULL,
+            estimate_cents INTEGER NOT NULL CHECK (estimate_cents > 0),
+            original_estimate_cents INTEGER NOT NULL
+                CHECK (original_estimate_cents > 0),
+            status TEXT NOT NULL DEFAULT 'holding' CHECK (status IN (
+                'holding', 'releasing', 'exhausted', 'withdrawn')),
+            decision_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (bottles_released + bottles_condemned
+                   + bottles_withdrawn <= bottles_laid)
+        );
+        CREATE TABLE library_inspections (
+            id INTEGER PRIMARY KEY,
+            holding_id INTEGER NOT NULL
+                REFERENCES library_holdings(id),
+            inspected_on TEXT NOT NULL,
+            sampled INTEGER NOT NULL CHECK (sampled > 0),
+            seeping INTEGER NOT NULL DEFAULT 0 CHECK (seeping >= 0),
+            condemned INTEGER NOT NULL DEFAULT 0 CHECK (condemned >= 0),
+            ullage_mm_x10 INTEGER NOT NULL CHECK (ullage_mm_x10 >= 0),
+            verdict TEXT NOT NULL CHECK (verdict IN (
+                'sound', 'watch', 'recork_due')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE library_releases (
+            id INTEGER PRIMARY KEY,
+            holding_id INTEGER NOT NULL
+                REFERENCES library_holdings(id),
+            released_on TEXT NOT NULL,
+            bottles INTEGER NOT NULL CHECK (bottles > 0),
+            price_cents INTEGER NOT NULL CHECK (price_cents > 0),
+            channel TEXT NOT NULL CHECK (channel IN (
+                'cellar_door', 'club', 'trade', 'auction',
+                'restaurant')),
+            buyer TEXT NOT NULL DEFAULT '',
+            override_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

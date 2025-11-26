@@ -85,6 +85,7 @@ from caskly import (
     kombucha,
     leases,
     lees,
+    library,
     machinery,
     madeira,
     maturity,
@@ -383,6 +384,7 @@ def build_parser() -> argparse.ArgumentParser:
     deposit.register(sub)
     pallets.register(sub)
     cooperage.register(sub)
+    library.register(sub)
     return parser
 
 

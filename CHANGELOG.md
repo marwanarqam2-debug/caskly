@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.24.0] - 2023-12-26
+
+### Added
+
+- Library wine holdings keep the estate's aged bottles exact: one wine, vintage and format laid down with a release-not-before date and a per-bottle estimate, the vintage never postdating the laying down
+- Inspections set their own calendar -- sound earns twelve months, watch six, re-cork-due none -- from ullage and seepage bands; condemned bottles leave the count at once and a re-cork-due holding cannot be released until a fresh inspection clears it
+- Releases before the release date or more than a fifth under the estimate need a recorded override; revaluation and withdrawal carry reasons, appreciation is arithmetic; schema v121: library_holdings, library_inspections and library_releases
+
 ## [1.23.0] - 2023-12-26
 
 ### Added

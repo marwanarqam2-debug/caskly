@@ -796,6 +796,10 @@ Per-market deposit schemes track containers placed and returned, the deposit lia
 
 `caskly cooperage` sends empty barrels to a cooper under a quoted work order -- re-toasting, re-coopering, head/hoop replacement, leak repair, shaving -- with an approved ceiling over the quote, turnaround and warranty counted, the barrel's status and toast moving with the order, and payment ledgered against the actual charge.
 
+### Library wine
+
+`caskly library` holds the estate's aged bottles back on purpose: holdings laid down per wine, vintage and format, condition inspections whose ullage and seepage verdicts set the next inspection date, releases gated by the release-not-before date and a floor under the estimate, and revaluation with reasons so appreciation is arithmetic, not memory.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

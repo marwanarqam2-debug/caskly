@@ -10793,6 +10793,62 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        122,
+        """
+        CREATE TABLE label_designs (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            wine TEXT NOT NULL,
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2100),
+            market TEXT NOT NULL CHECK (market IN (
+                'eu', 'uk', 'us', 'ca', 'au', 'jp', 'domestic')),
+            language TEXT NOT NULL,
+            declared_abv_x10 INTEGER NOT NULL
+                CHECK (declared_abv_x10 BETWEEN 0 AND 300),
+            measured_abv_x10 INTEGER NOT NULL
+                CHECK (measured_abv_x10 BETWEEN 0 AND 300),
+            net_ml INTEGER NOT NULL CHECK (net_ml > 0),
+            allergens TEXT NOT NULL DEFAULT '',
+            so2_mg_l INTEGER NOT NULL DEFAULT 0 CHECK (so2_mg_l >= 0),
+            elements TEXT NOT NULL DEFAULT '',
+            qr_url TEXT NOT NULL DEFAULT '',
+            bottler TEXT NOT NULL DEFAULT '',
+            version_no INTEGER NOT NULL DEFAULT 1 CHECK (version_no > 0),
+            supersedes_id INTEGER REFERENCES label_designs(id),
+            status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN (
+                'draft', 'in_review', 'approved', 'rejected',
+                'superseded', 'retired')),
+            submitted_on TEXT,
+            decided_on TEXT,
+            decision_reason TEXT NOT NULL DEFAULT '',
+            last_unit_cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (last_unit_cost_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE label_prints (
+            id INTEGER PRIMARY KEY,
+            design_id INTEGER NOT NULL REFERENCES label_designs(id),
+            printed_on TEXT NOT NULL,
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            printer TEXT NOT NULL,
+            unit_cost_cents INTEGER NOT NULL CHECK (unit_cost_cents >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE label_draws (
+            id INTEGER PRIMARY KEY,
+            design_id INTEGER NOT NULL REFERENCES label_designs(id),
+            drawn_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('use', 'waste')),
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            purpose TEXT NOT NULL DEFAULT '',
+            reason TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

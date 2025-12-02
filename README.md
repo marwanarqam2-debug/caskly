@@ -800,6 +800,10 @@ Per-market deposit schemes track containers placed and returned, the deposit lia
 
 `caskly library` holds the estate's aged bottles back on purpose: holdings laid down per wine, vintage and format, condition inspections whose ullage and seepage verdicts set the next inspection date, releases gated by the release-not-before date and a floor under the estimate, and revaluation with reasons so appreciation is arithmetic, not memory.
 
+### Label approvals
+
+`caskly labels` keeps one lawful label per wine, vintage and market: drafts carry declared versus measured alcohol, net contents, allergens and SO2, submission enforces each market's alcohol tolerance, nominal quantities, sulfite threshold and required elements (EU ingredients, nutrition and e-label QR; US government warning), revisions supersede only on approval, and printed labels are drawn for bottling or wasted against exact stock.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

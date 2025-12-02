@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.25.0] - 2023-12-26
+
+### Added
+
+- Label designs are drafted per wine, vintage and market (EU, UK, US, CA, AU, JP, domestic) with declared and measured alcohol, net contents, allergens, total SO2 and the elements each market demands; drafts may be incomplete, submission may not
+- Submission runs the market checklist: declared alcohol inside that market's tolerance of the measured value (the US band widens above 14%), a lawful nominal quantity for the market, sulfites declared whenever total SO2 passes 10 mg/L, and every required element present, e-label QR included for the EU
+- Designs move draft to in-review to approved or rejected, the rejection reason kept for the fix; a revision supersedes the approved design only when the new version is itself approved, retiring refuses stranded printed labels, and print runs with use/waste draws keep exact label stock; schema v122: label_designs, label_prints and label_draws
+
 ## [1.24.0] - 2023-12-26
 
 ### Added

@@ -10849,6 +10849,63 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        123,
+        """
+        CREATE TABLE allocation_offers (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            wine TEXT NOT NULL,
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2100),
+            format_ml INTEGER NOT NULL
+                CHECK (format_ml IN (375, 750, 1500, 3000, 6000)),
+            bottles_available INTEGER NOT NULL
+                CHECK (bottles_available > 0),
+            price_cents INTEGER NOT NULL CHECK (price_cents > 0),
+            max_per_member INTEGER NOT NULL CHECK (max_per_member > 0),
+            opens_on TEXT NOT NULL,
+            closes_on TEXT NOT NULL,
+            claim_days INTEGER NOT NULL DEFAULT 14
+                CHECK (claim_days BETWEEN 1 AND 365),
+            status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN (
+                'draft', 'open', 'closed', 'fulfilled', 'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (closes_on >= opens_on),
+            CHECK (max_per_member <= bottles_available)
+        );
+        CREATE TABLE allocation_requests (
+            id INTEGER PRIMARY KEY,
+            offer_id INTEGER NOT NULL REFERENCES allocation_offers(id),
+            customer_id INTEGER NOT NULL REFERENCES customers(id),
+            tier TEXT NOT NULL CHECK (tier IN (
+                'collector', 'reserve', 'classic')),
+            bottles_requested INTEGER NOT NULL
+                CHECK (bottles_requested > 0),
+            bottles_allocated INTEGER NOT NULL DEFAULT 0
+                CHECK (bottles_allocated >= 0),
+            status TEXT NOT NULL DEFAULT 'requested' CHECK (status IN (
+                'requested', 'allocated', 'partially_allocated',
+                'declined', 'expired', 'paid', 'fulfilled',
+                'cancelled')),
+            requested_on TEXT NOT NULL,
+            allocated_on TEXT,
+            claim_by TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (bottles_allocated <= bottles_requested)
+        );
+        CREATE TABLE allocation_payments (
+            id INTEGER PRIMARY KEY,
+            request_id INTEGER NOT NULL
+                REFERENCES allocation_requests(id),
+            paid_on TEXT NOT NULL,
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            method TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

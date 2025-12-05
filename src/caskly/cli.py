@@ -26,6 +26,7 @@ from caskly import (
     acidity,
     additions,
     ageing,
+    allocation,
     amaro,
     apiary,
     appassimento,
@@ -387,6 +388,7 @@ def build_parser() -> argparse.ArgumentParser:
     cooperage.register(sub)
     library.register(sub)
     labels.register(sub)
+    allocation.register(sub)
     return parser
 
 

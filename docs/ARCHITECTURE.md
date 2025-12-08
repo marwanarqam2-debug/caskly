@@ -172,3 +172,4 @@ pallets.py: FIFO pallet-day hire, loss/damage charges, ledger settlement.
 cooperage.py: quoted work orders, approval ceiling, barrel state sync.
 library.py: library wine holdings, inspection verdicts, gated releases.
 labels.py: per-market label approval checklists, revisions, print stock.
+allocation.py: weighted fair-share allocation, claim windows, waitlist top-ups.

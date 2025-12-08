@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.26.0] - 2023-12-26
+
+### Added
+
+- Allocation offers divide a short vintage fairly: one wine and vintage in one format, bottles available, price, a per-member cap, a request window and a claim window, moving draft to open to closed to fulfilled
+- Requests come from active customers, one live request each, naming a tier -- collector weight three, reserve two, classic one -- and allocation shares the bottles in proportion to weight, capped by request and cap, largest-remainder rounding with request order breaking ties, so every bottle is accounted for
+- An allocation is a claim with a deadline: payment in full inside the claim window, then fulfilment; expired or declined bottles return to the pool and a reallocation tops up the waitlist in the same weighted order; schema v123: allocation_offers, allocation_requests and allocation_payments
+
 ## [1.25.0] - 2023-12-26
 
 ### Added

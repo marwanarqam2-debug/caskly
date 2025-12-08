@@ -804,6 +804,10 @@ Per-market deposit schemes track containers placed and returned, the deposit lia
 
 `caskly labels` keeps one lawful label per wine, vintage and market: drafts carry declared versus measured alcohol, net contents, allergens and SO2, submission enforces each market's alcohol tolerance, nominal quantities, sulfite threshold and required elements (EU ingredients, nutrition and e-label QR; US government warning), revisions supersede only on approval, and printed labels are drawn for bottling or wasted against exact stock.
 
+### Scarce-wine allocation
+
+`caskly allocation` divides a short vintage on the record: offers carry bottles, price, per-member cap and request and claim windows, active customers request once each at a tier (collector, reserve, classic), and allocation shares bottles by tier weight with caps and largest-remainder rounding. Claims are paid in full before fulfilment; expired or declined bottles return to the pool for the waitlist.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

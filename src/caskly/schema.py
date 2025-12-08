@@ -10906,6 +10906,50 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        124,
+        """
+        CREATE TABLE residue_limits (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            market TEXT NOT NULL,
+            analyte TEXT NOT NULL,
+            commodity TEXT NOT NULL CHECK (commodity IN ('grapes', 'wine')),
+            mrl_milli INTEGER NOT NULL CHECK (mrl_milli > 0),
+            effective_from TEXT NOT NULL,
+            source TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE residue_samples (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            commodity TEXT NOT NULL CHECK (commodity IN ('grapes', 'wine')),
+            block_id INTEGER REFERENCES blocks(id),
+            wine TEXT NOT NULL DEFAULT '',
+            vintage INTEGER CHECK (vintage IS NULL
+                OR vintage BETWEEN 1900 AND 2100),
+            sampled_on TEXT NOT NULL,
+            lab TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'submitted' CHECK (status IN (
+                'submitted', 'received', 'reported', 'void')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE residue_results (
+            id INTEGER PRIMARY KEY,
+            sample_id INTEGER NOT NULL REFERENCES residue_samples(id),
+            analyte TEXT NOT NULL,
+            measured_milli INTEGER CHECK (measured_milli IS NULL
+                OR measured_milli >= 0),
+            lod_milli INTEGER NOT NULL CHECK (lod_milli > 0),
+            loq_milli INTEGER NOT NULL CHECK (loq_milli >= lod_milli),
+            reported_on TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (sample_id, analyte)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

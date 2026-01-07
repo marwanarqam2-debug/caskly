@@ -6,6 +6,13 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.27.0] - 2023-12-26
+
+### Added
+
+- Residue testing against dated market MRLs: limits in force on the sample date, lab samples with lifecycle, per-analyte results with LOD/LOQ, per-market pass/fail/inconclusive verdicts (not-detected only passes when the lab could have seen a breach), failure and uncovered-result reporting (schema v124)
+- Fixed two energy test expectations to the documented half-up percent rounding (56.25% reads 56.3)
+
 ## [1.26.0] - 2023-12-26
 
 ### Added

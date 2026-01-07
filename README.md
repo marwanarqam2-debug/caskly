@@ -808,6 +808,10 @@ Per-market deposit schemes track containers placed and returned, the deposit lia
 
 `caskly allocation` divides a short vintage on the record: offers carry bottles, price, per-member cap and request and claim windows, active customers request once each at a tier (collector, reserve, classic), and allocation shares bottles by tier weight with caps and largest-remainder rounding. Claims are paid in full before fulfilment; expired or declined bottles return to the pool for the waitlist.
 
+### Residue testing
+
+`caskly residue` keeps the evidence chain behind spray withholding: dated market MRLs per analyte and commodity, lab samples tied to a block or wine, per-analyte results with detection and quantification limits, and per-market assessment where not-detected only passes when the lab could have seen a breach.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

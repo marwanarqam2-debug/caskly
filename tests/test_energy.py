@@ -241,7 +241,7 @@ def test_reading_balance_cost_and_overlap(cli: Cli) -> None:
     # Supply 6000+3500+700=10200; demand 8000+1000+800=9800.
     assert view["supply_kwh"] == "10200"
     assert view["demand_kwh"] == "9800"
-    assert view["self_sufficiency_pct"] == 56.2
+    assert view["self_sufficiency_pct"] == 56.3  # 4500/8000 = 56.25%, half-up
     assert view["self_consumption_pct"] == 83.3
     # Import 3500 kWh: 1000 at 20c + 2500 at 30c = $950.
     assert view["import_cost_cents"] == 95000
@@ -558,7 +558,7 @@ def test_generator_runs_and_report(cli: Cli) -> None:
     report = cli.ok("energy", "report", "--year", "2026")
     assert report["readings"] == 1
     assert report["generated_kwh"] == "6000"
-    assert report["self_sufficiency_pct"] == 56.2
+    assert report["self_sufficiency_pct"] == 56.3  # 4500/8000 = 56.25%, half-up
     assert report["net_cost_cents"] == 132000
     assert report["saving_cents"] == 143000
     assert report["peak_demand_kw"] == "90"

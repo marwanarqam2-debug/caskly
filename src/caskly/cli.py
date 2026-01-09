@@ -107,6 +107,7 @@ from caskly import (
     programme,
     protection,
     protein,
+    provenance,
     pruning,
     recall,
     residues,
@@ -391,6 +392,7 @@ def build_parser() -> argparse.ArgumentParser:
     labels.register(sub)
     allocation.register(sub)
     residues.register(sub)
+    provenance.register(sub)
     return parser
 
 

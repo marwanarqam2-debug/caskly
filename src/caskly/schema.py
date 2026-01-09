@@ -10950,6 +10950,51 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        125,
+        """
+        CREATE TABLE provenance_bottles (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            wine TEXT NOT NULL,
+            vintage INTEGER NOT NULL CHECK (vintage BETWEEN 1900 AND 2100),
+            format_ml INTEGER NOT NULL
+                CHECK (format_ml IN (375, 750, 1500, 3000, 6000, 9000)),
+            closure TEXT NOT NULL DEFAULT '',
+            bottled_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'cellared' CHECK (status IN (
+                'cellared', 'in_circulation', 'verified', 'flagged',
+                'disputed', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE provenance_events (
+            id INTEGER PRIMARY KEY,
+            bottle_id INTEGER NOT NULL REFERENCES provenance_bottles(id),
+            kind TEXT NOT NULL CHECK (kind IN (
+                'issue', 'transfer', 'storage', 'dispute', 'resolution')),
+            from_party TEXT NOT NULL DEFAULT '',
+            to_party TEXT NOT NULL DEFAULT '',
+            location TEXT NOT NULL DEFAULT '',
+            temp_deci INTEGER CHECK (temp_deci IS NULL
+                OR temp_deci BETWEEN -100 AND 500),
+            occurred_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE provenance_checks (
+            id INTEGER PRIMARY KEY,
+            bottle_id INTEGER NOT NULL REFERENCES provenance_bottles(id),
+            kind TEXT NOT NULL CHECK (kind IN (
+                'capsule', 'label', 'glass', 'fill', 'cork', 'etching')),
+            result TEXT NOT NULL CHECK (result IN ('pass', 'suspect', 'fail')),
+            checker TEXT NOT NULL,
+            checked_on TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

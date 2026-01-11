@@ -812,6 +812,10 @@ Per-market deposit schemes track containers placed and returned, the deposit lia
 
 `caskly residue` keeps the evidence chain behind spray withholding: dated market MRLs per analyte and commodity, lab samples tied to a block or wine, per-analyte results with detection and quantification limits, and per-market assessment where not-detected only passes when the lab could have seen a breach.
 
+### Bottle provenance
+
+`caskly provenance` vouches for one bottle at a time: a serial issued at bottling, custody that only moves from the recorded holder, storage attestations, and per-feature authenticity checks. A failed feature disputes and freezes the bottle; three passed features verify it; a counterfeit verdict retires the serial forever.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

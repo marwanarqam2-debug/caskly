@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.28.0] - 2023-12-26
+
+### Added
+
+- Bottle provenance: serials issued per bottle, custody transfers only from the recorded holder, storage attestations with temperature flags, per-feature authenticity checks (capsule, label, glass, fill, cork, etching) where a fail disputes and freezes the bottle, verification from three passed features, counterfeit resolution retiring the serial forever (schema v125)
+
 ## [1.27.0] - 2023-12-26
 
 ### Added

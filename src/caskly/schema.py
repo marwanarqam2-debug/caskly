@@ -10995,6 +10995,55 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        126,
+        """
+        CREATE TABLE renewal_plans (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            reason TEXT NOT NULL CHECK (reason IN (
+                'decline', 'disease', 'variety-change', 'spacing',
+                'rootstock', 'quality')),
+            new_variety TEXT NOT NULL DEFAULT '',
+            grub_year INTEGER NOT NULL CHECK (grub_year BETWEEN 2000 AND 2100),
+            plant_year INTEGER NOT NULL CHECK (plant_year BETWEEN 2000 AND 2100),
+            first_crop_year INTEGER NOT NULL
+                CHECK (first_crop_year BETWEEN 2000 AND 2100),
+            full_crop_year INTEGER NOT NULL
+                CHECK (full_crop_year BETWEEN 2000 AND 2100),
+            first_crop_pct INTEGER NOT NULL
+                CHECK (first_crop_pct BETWEEN 1 AND 100),
+            old_margin_cents_ha INTEGER NOT NULL,
+            mature_margin_cents_ha INTEGER NOT NULL
+                CHECK (mature_margin_cents_ha > 0),
+            old_decline_pct INTEGER NOT NULL
+                CHECK (old_decline_pct BETWEEN 0 AND 100),
+            horizon_years INTEGER NOT NULL DEFAULT 25
+                CHECK (horizon_years BETWEEN 5 AND 60),
+            status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN (
+                'draft', 'approved', 'grubbed', 'fallowed', 'planted',
+                'established', 'complete', 'abandoned')),
+            override_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (plant_year > grub_year),
+            CHECK (first_crop_year > plant_year),
+            CHECK (full_crop_year >= first_crop_year)
+        );
+        CREATE TABLE renewal_costs (
+            id INTEGER PRIMARY KEY,
+            plan_id INTEGER NOT NULL REFERENCES renewal_plans(id),
+            stage TEXT NOT NULL CHECK (stage IN (
+                'grubbing', 'soil-work', 'vines', 'trellis',
+                'irrigation', 'establishment', 'other')),
+            kind TEXT NOT NULL CHECK (kind IN ('planned', 'actual')),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

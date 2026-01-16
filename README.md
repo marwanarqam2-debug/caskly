@@ -816,6 +816,10 @@ Per-market deposit schemes track containers placed and returned, the deposit lia
 
 `caskly provenance` vouches for one bottle at a time: a serial issued at bottling, custody that only moves from the recorded holder, storage attestations, and per-feature authenticity checks. A failed feature disputes and freezes the bottle; three passed features verify it; a counterfeit verdict retires the serial forever.
 
+### Block renewal
+
+`caskly renewal` plans a block's renewal as economics: grub, fallow, plant and crop years in order with a real fallow, capital ledgered by stage, and a renew-versus-keep appraisal that names the payback year -- or says it never pays back, in which case approval needs an override reason on the record.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -175,3 +175,4 @@ labels.py: per-market label approval checklists, revisions, print stock.
 allocation.py: weighted fair-share allocation, claim windows, waitlist top-ups.
 residues.py      market MRLs, lab samples, per-market verdicts
 provenance.py    bottle serials, custody chain, authenticity checks
+renewal.py       block renewal plans, capital ledger, payback

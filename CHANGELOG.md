@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.29.0] - 2023-12-26
+
+### Added
+
+- Block renewal planning: staged grub/fallow/plant/crop programme with enforced fallow, planned versus actual capital ledger by stage, renew-versus-keep appraisal with yield ramp and payback year, approval gate requiring a ledger and an override reason when renewal never pays back inside the horizon, non-skippable execution stages (schema v126)
+
 ## [1.28.0] - 2023-12-26
 
 ### Added

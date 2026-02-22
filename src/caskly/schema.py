@@ -11044,6 +11044,79 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        127,
+        """
+        CREATE TABLE packaging_specs (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            format_ml INTEGER NOT NULL CHECK (format_ml BETWEEN 50 AND 15000),
+            bottles_per_case INTEGER NOT NULL DEFAULT 12
+                CHECK (bottles_per_case BETWEEN 1 AND 48),
+            status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN (
+                'draft', 'active', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE packaging_components (
+            id INTEGER PRIMARY KEY,
+            spec_id INTEGER NOT NULL REFERENCES packaging_specs(id),
+            component TEXT NOT NULL CHECK (component IN (
+                'bottle', 'closure', 'label', 'capsule', 'case',
+                'divider', 'tape', 'pallet-wrap', 'other')),
+            material TEXT NOT NULL CHECK (material IN (
+                'glass', 'aluminium', 'steel', 'cork', 'paper',
+                'cardboard', 'plastic', 'wood', 'other')),
+            weight_mg INTEGER NOT NULL CHECK (weight_mg > 0),
+            recycled_deci_pct INTEGER NOT NULL DEFAULT 0
+                CHECK (recycled_deci_pct BETWEEN 0 AND 1000),
+            recyclable INTEGER NOT NULL DEFAULT 0 CHECK (recyclable IN (0, 1)),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE packaging_rates (
+            id INTEGER PRIMARY KEY,
+            market TEXT NOT NULL,
+            year INTEGER NOT NULL CHECK (year BETWEEN 2000 AND 2100),
+            material TEXT NOT NULL,
+            fee_cents_per_kg INTEGER NOT NULL CHECK (fee_cents_per_kg >= 0),
+            bonus_pct INTEGER NOT NULL DEFAULT 10
+                CHECK (bonus_pct BETWEEN 0 AND 90),
+            malus_pct INTEGER NOT NULL DEFAULT 20
+                CHECK (malus_pct BETWEEN 0 AND 200),
+            threshold_deci_pct INTEGER NOT NULL DEFAULT 500
+                CHECK (threshold_deci_pct BETWEEN 0 AND 1000),
+            created_at TEXT NOT NULL,
+            UNIQUE (market, year, material)
+        );
+        CREATE TABLE packaging_declarations (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            spec_id INTEGER NOT NULL REFERENCES packaging_specs(id),
+            market TEXT NOT NULL,
+            period_start TEXT NOT NULL,
+            period_end TEXT NOT NULL,
+            units INTEGER NOT NULL CHECK (units > 0),
+            fee_cents INTEGER NOT NULL CHECK (fee_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN (
+                'draft', 'submitted', 'paid')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (period_end >= period_start)
+        );
+        CREATE TABLE packaging_declaration_lines (
+            id INTEGER PRIMARY KEY,
+            declaration_id INTEGER NOT NULL
+                REFERENCES packaging_declarations(id),
+            material TEXT NOT NULL,
+            weight_mg INTEGER NOT NULL CHECK (weight_mg > 0),
+            recycled_deci_pct INTEGER NOT NULL DEFAULT 0
+                CHECK (recycled_deci_pct BETWEEN 0 AND 1000),
+            fee_cents INTEGER NOT NULL CHECK (fee_cents >= 0),
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

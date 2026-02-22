@@ -98,6 +98,7 @@ from caskly import (
     nursery,
     operations,
     oxygen,
+    packaging,
     pallets,
     petnat,
     phenolics,
@@ -395,6 +396,7 @@ def build_parser() -> argparse.ArgumentParser:
     residues.register(sub)
     provenance.register(sub)
     renewal.register(sub)
+    packaging.register(sub)
     return parser
 
 

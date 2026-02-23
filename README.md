@@ -820,6 +820,10 @@ Per-market deposit schemes track containers placed and returned, the deposit lia
 
 `caskly renewal` plans a block's renewal as economics: grub, fallow, plant and crop years in order with a real fallow, capital ledgered by stage, and a renew-versus-keep appraisal that names the payback year -- or says it never pays back, in which case approval needs an override reason on the record.
 
+### Packaging and EPR
+
+Packaging specs bill each component in grams per bottle-equivalent by material and recycled content. Market/year/material EPR rates carry bonus/malus modulation by recycled share, declarations snapshot per-material kilograms and fees for a period (overlaps refused), and same-format specs compare side by side so lightweighting shows its fee saving. `caskly packaging spec-add|component|spec-status|rate|declare|declaration-status|compare|list|show|kinds|report`.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

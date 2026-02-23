@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.30.0] - 2023-12-26
+
+### Added
+
+- Packaging specs bill every component per bottle-equivalent (bottle, closure, label, capsule, case, divider, tape, pallet wrap) by material, weight and recycled content; components freeze once a spec is active and activation requires a bottle
+- EPR fee rates are market/year/material data with recycled-content modulation: bonus at the threshold, malus below a quarter recycled, exact integer fee arithmetic
+- Declarations place units on a market for a period with per-material weight and fee lines snapshotted at filing, overlapping declarations for the same spec and market refused, draft to submitted to paid
+- Lightweighting comparison prices two same-format specs side by side; report totals kilograms and fees by market and flags active specs a market has no rate for (schema v127)
+
 ## [1.29.0] - 2023-12-26
 
 ### Added

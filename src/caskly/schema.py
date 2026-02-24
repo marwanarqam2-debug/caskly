@@ -11117,6 +11117,43 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        128,
+        """
+        CREATE TABLE receival_days (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            receival_on TEXT NOT NULL,
+            capacity_kg INTEGER NOT NULL CHECK (capacity_kg > 0),
+            hourly_kg INTEGER NOT NULL CHECK (hourly_kg > 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (hourly_kg <= capacity_kg)
+        );
+        CREATE TABLE receival_bookings (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            day_id INTEGER NOT NULL REFERENCES receival_days(id),
+            block_id INTEGER NOT NULL REFERENCES blocks(id),
+            slot TEXT NOT NULL,
+            expected_kg INTEGER NOT NULL CHECK (expected_kg > 0),
+            variety TEXT NOT NULL DEFAULT '',
+            carrier TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'booked' CHECK (status IN (
+                'booked', 'arrived', 'weighed', 'tipped', 'cancelled')),
+            arrived_at TEXT,
+            gross_kg INTEGER CHECK (gross_kg IS NULL OR gross_kg > 0),
+            tare_kg INTEGER CHECK (tare_kg IS NULL OR tare_kg >= 0),
+            mog_deci_pct INTEGER CHECK (mog_deci_pct IS NULL
+                OR mog_deci_pct BETWEEN 0 AND 1000),
+            tipped_at TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (tare_kg IS NULL OR gross_kg IS NULL
+                OR tare_kg < gross_kg)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

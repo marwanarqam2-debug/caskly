@@ -111,6 +111,7 @@ from caskly import (
     provenance,
     pruning,
     recall,
+    receival,
     renewal,
     residues,
     restaurant,
@@ -396,6 +397,7 @@ def build_parser() -> argparse.ArgumentParser:
     residues.register(sub)
     provenance.register(sub)
     renewal.register(sub)
+    receival.register(sub)
     packaging.register(sub)
     return parser
 

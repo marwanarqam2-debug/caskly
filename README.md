@@ -824,6 +824,10 @@ Per-market deposit schemes track containers placed and returned, the deposit lia
 
 Packaging specs bill each component in grams per bottle-equivalent by material and recycled content. Market/year/material EPR rates carry bonus/malus modulation by recycled share, declarations snapshot per-material kilograms and fees for a period (overlaps refused), and same-format specs compare side by side so lightweighting shows its fee saving. `caskly packaging spec-add|component|spec-status|rate|declare|declaration-status|compare|list|show|kinds|report`.
 
+### Harvest receival
+
+Receival days carry pad capacity and an hourly clear rate; bookings name block, slot and expected tonnes and cannot overbook the day or the slot. Loads move booked, arrived, weighed, tipped with timestamps for queue delay, and the weighbridge records gross, tare and MOG dockage so payable tonnes are exact. `caskly receival day-add|book|advance|list|show|kinds|report`.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

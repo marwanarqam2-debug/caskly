@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.31.0] - 2023-12-26
+
+### Added
+
+- Receival days state crush-pad capacity and hourly clear rate before bookings open; a day cannot be booked past capacity and a slot cannot hold more than the line clears, so overbooking is refused at booking time
+- Loads move booked to arrived to weighed to tipped (cancellation with reason frees capacity), arrival and tipping timestamped so queue delay is measured per load and long delays flagged
+- Weighbridge is gross and tare with net by subtraction and matter-other-than-grapes dockage, so payable tonnes stay distinct from arrived tonnes; expected-versus-actual variance is kept per load
+- Season report totals net and payable tonnes, average queue delay, long-delay loads and forecast error by block (schema v128)
+
 ## [1.30.0] - 2023-12-26
 
 ### Added

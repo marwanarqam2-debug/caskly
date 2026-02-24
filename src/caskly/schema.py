@@ -11154,6 +11154,56 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        129,
+        """
+        CREATE TABLE proficiency_schemes (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            provider TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN (
+                'chemistry', 'microbiology', 'sensory', 'physical')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE proficiency_rounds (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            scheme_id INTEGER NOT NULL REFERENCES proficiency_schemes(id),
+            analyte TEXT NOT NULL,
+            unit TEXT NOT NULL,
+            assigned_milli INTEGER NOT NULL,
+            sdpa_milli INTEGER NOT NULL CHECK (sdpa_milli > 0),
+            assigned_uncertainty_milli INTEGER
+                CHECK (assigned_uncertainty_milli IS NULL
+                    OR assigned_uncertainty_milli >= 0),
+            result_milli INTEGER,
+            lab_uncertainty_milli INTEGER
+                CHECK (lab_uncertainty_milli IS NULL
+                    OR lab_uncertainty_milli > 0),
+            received_on TEXT NOT NULL,
+            due_on TEXT NOT NULL,
+            reported_on TEXT,
+            status TEXT NOT NULL DEFAULT 'received' CHECK (status IN (
+                'received', 'reported', 'closed')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (due_on >= received_on)
+        );
+        CREATE TABLE proficiency_actions (
+            id INTEGER PRIMARY KEY,
+            round_id INTEGER NOT NULL REFERENCES proficiency_rounds(id),
+            classification TEXT NOT NULL CHECK (classification IN (
+                'warning', 'action')),
+            status TEXT NOT NULL DEFAULT 'open' CHECK (status IN (
+                'open', 'closed')),
+            cause TEXT NOT NULL DEFAULT '',
+            change_made TEXT NOT NULL DEFAULT '',
+            closed_on TEXT,
+            created_at TEXT NOT NULL
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

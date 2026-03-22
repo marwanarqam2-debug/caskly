@@ -178,3 +178,4 @@ provenance.py    bottle serials, custody chain, authenticity checks
 renewal.py       block renewal plans, capital ledger, payback
 - schema v127: packaging_specs, packaging_components, packaging_rates, packaging_declarations and packaging_declaration_lines (packaging.py)
 - schema v128: receival_days and receival_bookings (receival.py)
+- schema v129: proficiency_schemes, proficiency_rounds and proficiency_actions (proficiency.py)

@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.32.0] - 2023-12-26
+
+### Added
+
+- Lab proficiency testing: schemes and blind rounds where the assigned value stays hidden until the lab reports its own result
+- Exact z-scores classified satisfactory/warning/action at the conventional bands, En scores against claimed uncertainty, warning/action opening corrective actions that block the next round of the same analyte until closed with cause and change
+- Report with per-analyte signed bias, satisfactory rate, open actions and overdue results (schema v129)
+
 ## [1.31.0] - 2023-12-26
 
 ### Added

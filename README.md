@@ -828,6 +828,10 @@ Packaging specs bill each component in grams per bottle-equivalent by material a
 
 Receival days carry pad capacity and an hourly clear rate; bookings name block, slot and expected tonnes and cannot overbook the day or the slot. Loads move booked, arrived, weighed, tipped with timestamps for queue delay, and the weighbridge records gross, tare and MOG dockage so payable tonnes are exact. `caskly receival day-add|book|advance|list|show|kinds|report`.
 
+### Lab proficiency
+
+`caskly proficiency` judges the lab blind: rounds hide the assigned value until the lab reports, then exact z-scores classify satisfactory, warning or action, En scores test the claimed uncertainty, and warning/action rounds open corrective actions that block the next round of the same analyte until closed. The report tracks per-analyte bias, so a lab always high on volatile acidity shows as a method problem, not noise.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

@@ -64,6 +64,7 @@ from caskly import (
     distribution,
     effluent,
     energy,
+    enrichment,
     erosion,
     excise,
     export,
@@ -399,6 +400,7 @@ def build_parser() -> argparse.ArgumentParser:
     provenance.register(sub)
     renewal.register(sub)
     proficiency.register(sub)
+    enrichment.register(sub)
     receival.register(sub)
     packaging.register(sub)
     return parser

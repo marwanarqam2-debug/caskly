@@ -11204,6 +11204,46 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        130,
+        """
+        CREATE TABLE enrichment_plans (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            zone TEXT NOT NULL CHECK (zone IN (
+                'cool', 'temperate', 'warm', 'hot')),
+            method TEXT NOT NULL CHECK (method IN (
+                'sucrose', 'concentrated-must',
+                'rectified-concentrated-must')),
+            current_deci INTEGER NOT NULL CHECK (current_deci >= 0),
+            target_deci INTEGER NOT NULL
+                CHECK (target_deci > current_deci),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            planned_grams INTEGER NOT NULL CHECK (planned_grams > 0),
+            concentration_g_l INTEGER
+                CHECK (concentration_g_l IS NULL
+                    OR concentration_g_l BETWEEN 100 AND 1000),
+            added_volume_ml INTEGER
+                CHECK (added_volume_ml IS NULL OR added_volume_ml > 0),
+            actual_grams INTEGER
+                CHECK (actual_grams IS NULL OR actual_grams > 0),
+            achieved_lift_deci INTEGER
+                CHECK (achieved_lift_deci IS NULL
+                    OR achieved_lift_deci >= 0),
+            measured_deci INTEGER
+                CHECK (measured_deci IS NULL OR measured_deci >= 0),
+            added_on TEXT,
+            status TEXT NOT NULL DEFAULT 'planned' CHECK (status IN (
+                'planned', 'approved', 'added', 'verified',
+                'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_enrichment_lot
+            ON enrichment_plans(lot_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

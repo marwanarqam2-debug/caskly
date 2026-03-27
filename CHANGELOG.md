@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.33.0] - 2023-12-26
+
+### Added
+
+- Enrichment (chaptalisation) plans for must/fermenting lots under zone caps -- cool 3.0, temperate 2.0, warm 1.5, hot none -- with cumulative lift per lot enforced at planning, approval and addition
+- Exact sugar arithmetic at 17 g/L per percent of potential alcohol; sucrose weighed, concentrated and rectified must measured by stated concentration with added volume checked against the vessel and applied to the lot
+- Planned to approved to added to verified, achieved lift derived from what actually went in, off-target and at-cap flags in the report (schema v130)
+
 ## [1.32.0] - 2023-12-26
 
 ### Added

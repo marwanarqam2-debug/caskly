@@ -832,6 +832,10 @@ Receival days carry pad capacity and an hourly clear rate; bookings name block, 
 
 `caskly proficiency` judges the lab blind: rounds hide the assigned value until the lab reports, then exact z-scores classify satisfactory, warning or action, En scores test the claimed uncertainty, and warning/action rounds open corrective actions that block the next round of the same analyte until closed. The report tracks per-analyte bias, so a lab always high on volatile acidity shows as a method problem, not noise.
 
+### Enrichment
+
+`caskly enrichment` plans chaptalisation under the zone cap: sucrose, concentrated must or rectified concentrated must for a must or fermenting lot, sugar computed exactly at 17 g/L per percent of potential alcohol, cumulative lift per lot held to the cap at planning, approval and addition, and verification against the measured potential alcohol.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

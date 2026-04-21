@@ -105,6 +105,7 @@ from caskly import (
     phenolics,
     piquette,
     pomace,
+    pressing,
     pricing,
     proficiency,
     programme,
@@ -401,6 +402,7 @@ def build_parser() -> argparse.ArgumentParser:
     renewal.register(sub)
     proficiency.register(sub)
     enrichment.register(sub)
+    pressing.register(sub)
     receival.register(sub)
     packaging.register(sub)
     return parser

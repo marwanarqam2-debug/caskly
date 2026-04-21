@@ -11244,6 +11244,58 @@ CREATE TABLE fault_types (
             ON enrichment_plans(lot_id, status);
         """,
     ),
+    (
+        131,
+        """
+        CREATE TABLE presses (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            kind TEXT NOT NULL CHECK (kind IN (
+                'pneumatic', 'basket', 'continuous')),
+            capacity_grams INTEGER NOT NULL CHECK (capacity_grams > 0),
+            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN (
+                'active', 'maintenance', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE press_loads (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            press_id INTEGER NOT NULL REFERENCES presses(id),
+            pick_id INTEGER NOT NULL REFERENCES harvest_picks(id),
+            fruit_grams INTEGER NOT NULL CHECK (fruit_grams > 0),
+            whole_cluster INTEGER NOT NULL DEFAULT 0
+                CHECK (whole_cluster IN (0, 1)),
+            loaded_on TEXT NOT NULL,
+            start_hour INTEGER NOT NULL CHECK (start_hour BETWEEN 0 AND 23),
+            est_minutes INTEGER NOT NULL
+                CHECK (est_minutes BETWEEN 1 AND 1440),
+            cake_grams INTEGER CHECK (cake_grams IS NULL OR cake_grams >= 0),
+            status TEXT NOT NULL DEFAULT 'planned' CHECK (status IN (
+                'planned', 'pressing', 'finished', 'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_press_loads_press
+            ON press_loads(press_id, loaded_on, status);
+        CREATE INDEX idx_press_loads_pick ON press_loads(pick_id, status);
+        CREATE TABLE press_cycles (
+            id INTEGER PRIMARY KEY,
+            load_id INTEGER NOT NULL REFERENCES press_loads(id),
+            seq INTEGER NOT NULL CHECK (seq > 0),
+            fraction TEXT NOT NULL CHECK (fraction IN (
+                'cuvee', 'taille', 'rebeches')),
+            pressure_centi_bar INTEGER NOT NULL
+                CHECK (pressure_centi_bar BETWEEN 1 AND 300),
+            minutes INTEGER NOT NULL CHECK (minutes BETWEEN 1 AND 1440),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            turbidity_ntu INTEGER CHECK (turbidity_ntu IS NULL
+                OR turbidity_ntu BETWEEN 0 AND 4000),
+            created_at TEXT NOT NULL,
+            UNIQUE (load_id, seq)
+        );
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

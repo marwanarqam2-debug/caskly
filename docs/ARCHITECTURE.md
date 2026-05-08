@@ -180,3 +180,4 @@ renewal.py       block renewal plans, capital ledger, payback
 - schema v128: receival_days and receival_bookings (receival.py)
 - schema v129: proficiency_schemes, proficiency_rounds and proficiency_actions (proficiency.py)
 - schema v130: enrichment_plans (enrichment.py)
+- schema v131: presses, press_loads and press_cycles (pressing.py)

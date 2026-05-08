@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.34.0] - 2023-12-26
+
+### Added
+
+- Pressing: presses with fruit capacity and service status, loads planned from harvest picks that cannot claim more fruit than the press holds or the pick still has unpressed, overlapping press windows refused
+- Pressure cycles with fraction ceilings -- cuvee 1.2, taille 1.8, rebeches 2.2 bar -- pressure never falling and fractions never regressing within a load, total yield capped by extraction physics at 850 ml/kg
+- Finishing weighs the press cake and checks juice-plus-cake mass balance against the fruit; report gives yield in litres per tonne, fraction shares and volume-weighted turbidity by press, flagging hard-pressed, taille-heavy and rough-juice loads (schema v131)
+
 ## [1.33.0] - 2023-12-26
 
 ### Added

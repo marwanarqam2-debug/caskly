@@ -126,6 +126,7 @@ from caskly import (
     samples,
     sanitation,
     sensory,
+    settling,
     shipping,
     shows,
     skincontact,
@@ -403,6 +404,7 @@ def build_parser() -> argparse.ArgumentParser:
     proficiency.register(sub)
     enrichment.register(sub)
     pressing.register(sub)
+    settling.register(sub)
     receival.register(sub)
     packaging.register(sub)
     return parser

@@ -11296,6 +11296,36 @@ CREATE TABLE fault_types (
         );
         """,
     ),
+    (
+        132,
+        """
+        CREATE TABLE settling_runs (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            method TEXT NOT NULL CHECK (method IN (
+                'static', 'flotation', 'centrifuge')),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            temp_deci_c INTEGER NOT NULL
+                CHECK (temp_deci_c BETWEEN -100 AND 400),
+            enzyme_deci_g_hl INTEGER CHECK (enzyme_deci_g_hl IS NULL
+                OR enzyme_deci_g_hl BETWEEN 1 AND 50),
+            initial_ntu INTEGER NOT NULL
+                CHECK (initial_ntu BETWEEN 1 AND 4000),
+            final_ntu INTEGER CHECK (final_ntu IS NULL
+                OR final_ntu BETWEEN 0 AND 4000),
+            lees_ml INTEGER CHECK (lees_ml IS NULL OR lees_ml >= 0),
+            hours_deci INTEGER CHECK (hours_deci IS NULL
+                OR hours_deci BETWEEN 0 AND 7200),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'settling' CHECK (status IN (
+                'settling', 'racked', 'cancelled')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_settling_lot ON settling_runs(lot_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.35.0] - 2023-12-26
+
+### Added
+
+- Must settling (debourbage) before fermentation: static, flotation and centrifuge runs on must lots only, one active run per lot, each method inside its working temperature band
+- Pectolytic enzyme dosed in grams per hectolitre under a cap with the total computed exactly; a centrifuge run takes none
+- Racking off gross lees enforces minimum settling hours per method and a real turbidity improvement, judges clear must against the 50-250 NTU band (too-clean strips yeast nutrients, too-dirty is still soup), flags lees past a quarter of the must, and writes the clear volume back to the lot (schema v132)
+
 ## [1.34.0] - 2023-12-26
 
 ### Added

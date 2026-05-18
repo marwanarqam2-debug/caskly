@@ -836,6 +836,10 @@ Receival days carry pad capacity and an hourly clear rate; bookings name block, 
 
 `caskly enrichment` plans chaptalisation under the zone cap: sucrose, concentrated must or rectified concentrated must for a must or fermenting lot, sugar computed exactly at 17 g/L per percent of potential alcohol, cumulative lift per lot held to the cap at planning, approval and addition, and verification against the measured potential alcohol.
 
+### Must settling
+
+`caskly settling` clarifies must before fermentation: static, flotation or centrifuge runs inside per-method temperature bands, enzyme dosed per hectolitre under a cap, minimum hours before racking, final turbidity judged against the 50-250 NTU clear band, and the lot volume reduced to the clear must left behind.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

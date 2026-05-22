@@ -136,6 +136,23 @@ def require_int(
     return value
 
 
+def div_half_up(numerator: int, denominator: int) -> int:
+    """Exact integer division rounded half-up (away from zero).
+
+    Money and tariff paths used ``round(a / b)``, which routes
+    through binary floats and rounds halves to even -- 2.5 cents
+    became 2, contradicting the half-up rule the rest of the
+    ledger states. This is the one replacement: integer-only,
+    halves away from zero, so a stored cent never depends on
+    how a float happened to fall.
+    """
+    if denominator == 0:
+        raise ValidationError("division by zero in scaled arithmetic")
+    sign = -1 if (numerator < 0) != (denominator < 0) else 1
+    quotient = (2 * abs(numerator) + abs(denominator)) // (2 * abs(denominator))
+    return sign * quotient
+
+
 def percent(part: int, whole: int, *, places: int = 1) -> float:
     """Percentage for display/JSON; 0 when whole is 0.
 

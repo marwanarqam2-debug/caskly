@@ -77,6 +77,7 @@ from caskly.errors import (
 )
 from caskly.store import Store, row_dict
 from caskly.values import (
+    div_half_up,
     format_money,
     format_scaled,
     now_iso,
@@ -155,9 +156,9 @@ def tariff_cost_cents(
         tier_rate_deci_cents = base_rate_deci_cents
     import_centi = base_part * base_rate_deci_cents + tier_part * tier_rate_deci_cents
     export_centi = exported_deci_kwh * export_rate_deci_cents
-    demand_cents = round(peak_deci_kw * demand_rate_cents_per_kw / 10)
-    import_cents = round(import_centi / 100)
-    export_cents = round(export_centi / 100)
+    demand_cents = div_half_up(peak_deci_kw * demand_rate_cents_per_kw, 10)
+    import_cents = div_half_up(import_centi, 100)
+    export_cents = div_half_up(export_centi, 100)
     net_cents = import_cents - export_cents + demand_cents
     # Counterfactual: every consumed kWh bought at the tariff,
     # same tier shape and demand charge.
@@ -167,7 +168,9 @@ def tariff_cost_cents(
     else:
         cf_base, cf_tier = consumed_deci_kwh, 0
     counterfactual = (
-        round((cf_base * base_rate_deci_cents + cf_tier * tier_rate_deci_cents) / 100)
+        div_half_up(
+            cf_base * base_rate_deci_cents + cf_tier * tier_rate_deci_cents, 100
+        )
         + demand_cents
     )
     return {
@@ -392,7 +395,7 @@ def cycle_view(row: sqlite3.Row) -> dict[str, Any]:
     ):
         data[target] = format_scaled(int(data.pop(source)), 10)
     data["equivalent_full_cycles"] = (
-        format_scaled(round(discharged * 100 / int(capacity)), 100)
+        format_scaled(div_half_up(discharged * 100, int(capacity)), 100)
         if capacity
         else None
     )
@@ -411,10 +414,10 @@ def run_view(row: sqlite3.Row) -> dict[str, Any]:
     data["fuel_l"] = format_scaled(fuel, 10)
     data["generated_kwh"] = format_scaled(generated, 10)
     data["kwh_per_litre"] = (
-        format_scaled(round(generated * 100 / fuel), 100) if fuel else None
+        format_scaled(div_half_up(generated * 100, fuel), 100) if fuel else None
     )
     data["average_kw"] = (
-        format_scaled(round(generated * 10 / hours), 10) if hours else None
+        format_scaled(div_half_up(generated * 10, hours), 10) if hours else None
     )
     for field in ("void_reason", "notes"):
         data[field] = data[field] or None
@@ -591,7 +594,7 @@ def show_asset(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 percent(discharged, charged) if charged else None
             ),
             "equivalent_full_cycles": (
-                format_scaled(round(discharged * 100 / capacity), 100)
+                format_scaled(div_half_up(discharged * 100, capacity), 100)
                 if capacity
                 else None
             ),
@@ -1079,7 +1082,7 @@ def add_cycle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     soc_end = parse_scaled(args.soc_end_pct, "soc-end-pct", 10, minimum=0, maximum=1000)
     override = optional_text(args.override_reason, max_len=500)
     if capacity:
-        expected_deci_pct = round((charged - discharged) * 1000 / capacity)
+        expected_deci_pct = div_half_up((charged - discharged) * 1000, capacity)
         actual_deci_pct = soc_end - soc_start
         if (
             abs(actual_deci_pct - expected_deci_pct) > SOC_TOLERANCE_POINTS * 10

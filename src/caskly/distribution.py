@@ -82,6 +82,7 @@ from caskly.errors import (
 from caskly.stock import get_stock
 from caskly.store import Store, row_dict
 from caskly.values import (
+    div_half_up,
     format_money,
     format_scaled,
     now_iso,
@@ -792,9 +793,9 @@ def plan_shipment(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if list_price <= 0:
         raise ValidationError("list-price-per-case must be positive")
     gross = cases * list_price
-    discount_cents = round(gross * int(agreement["discount_deci_pct"]) / 1000)
+    discount_cents = div_half_up(gross * int(agreement["discount_deci_pct"]), 1000)
     net = gross - discount_cents
-    margin_value = round(net * int(agreement["margin_deci_pct"]) / 1000)
+    margin_value = div_half_up(net * int(agreement["margin_deci_pct"]), 1000)
     with store.write(args.actor):
         fresh = get_stock(store, args.stock)
         available = int(fresh["cases_on_hand"]) - int(fresh["cases_reserved"])
@@ -1148,7 +1149,7 @@ def earn_rebate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f" threshold of {agreement['rebate_tier1_cases']} cases;"
             " no rebate is earned"
         )
-    amount = round(basis * rate / 1000)
+    amount = div_half_up(basis * rate, 1000)
     with store.write(args.actor):
         try:
             cur = store.conn.execute(

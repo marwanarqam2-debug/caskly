@@ -30,6 +30,7 @@ from caskly.errors import (
 from caskly.stock import get_stock, stock_view
 from caskly.store import Store, row_dict
 from caskly.values import (
+    div_half_up,
     format_money,
     format_scaled,
     now_iso,
@@ -85,10 +86,10 @@ def _run_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
         data["full_cases"] = actual // int(data["bottles_per_case"])
         data["loose_bottles"] = actual % int(data["bottles_per_case"])
         data["cost_per_bottle"] = (
-            None if actual == 0 else format_money(round(cost_cents / actual))
+            None if actual == 0 else format_money(div_half_up(cost_cents, actual))
         )
         data["cost_per_case"] = format_money(
-            round(cost_cents / actual) * int(data["bottles_per_case"])
+            div_half_up(cost_cents, actual) * int(data["bottles_per_case"])
         )
     qc = store.all(
         "SELECT * FROM bottling_qc WHERE run_id = ? ORDER BY id", (row["id"],)

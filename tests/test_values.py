@@ -16,6 +16,7 @@ import pytest
 from caskly.common import on_date, tiered_refund_percent
 from caskly.errors import ValidationError
 from caskly.values import (
+    div_half_up,
     format_money,
     format_scaled,
     optional_text,
@@ -155,3 +156,24 @@ def test_percent_rounds_half_up_exactly() -> None:
     assert percent(1, 8, places=2) == 12.5
     assert percent(-1, 4) == -25.0
     assert percent(0, 5) == 0.0
+
+
+def test_div_half_up_is_exact_and_not_bankers() -> None:
+    # Halves go up, never to even: round(2.5) is 2, the ledger
+    # reads 3. This is the defect the 1.35 grade flagged in the
+    # energy, distribution and bottling money paths.
+    assert div_half_up(5, 2) == 3
+    assert div_half_up(25, 10) == 3
+    assert div_half_up(35, 10) == 4
+    assert div_half_up(24, 10) == 2
+    assert div_half_up(26, 10) == 3
+    assert div_half_up(100, 100) == 1
+    assert div_half_up(0, 7) == 0
+    # Sign-symmetric: halves away from zero.
+    assert div_half_up(-5, 2) == -3
+    assert div_half_up(5, -2) == -3
+    assert div_half_up(-24, 10) == -2
+    # Large values stay exact where float division would not.
+    assert div_half_up(10**18 + 5, 10) == 10**17 + 1
+    with pytest.raises(ValidationError):
+        div_half_up(1, 0)

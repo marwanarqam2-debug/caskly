@@ -25,6 +25,7 @@ call -- is what the estate holds the cooper to:
 from __future__ import annotations
 
 import argparse
+import calendar
 import sqlite3
 from datetime import date
 from typing import Any
@@ -93,12 +94,16 @@ def _payments(store: Store, order_id: int) -> list[sqlite3.Row]:
 
 
 def _add_months(day: date, months: int) -> date:
+    """Same day-of-month ``months`` later, clamped to month end.
+
+    The clamp is to the target month's actual last day -- a
+    warranty from 31 January ends 29 February in a leap year,
+    not the 28th a blanket fallback used to give.
+    """
     year = day.year + (day.month - 1 + months) // 12
     month = (day.month - 1 + months) % 12 + 1
-    try:
-        return date(year, month, day.day)
-    except ValueError:  # 31st into a shorter month
-        return date(year, month, 28)
+    last_day = calendar.monthrange(year, month)[1]
+    return date(year, month, min(day.day, last_day))
 
 
 def order_view(

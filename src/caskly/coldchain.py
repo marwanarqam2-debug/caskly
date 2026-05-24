@@ -101,6 +101,14 @@ def _readings(store: Store, shipment_id: int) -> list[sqlite3.Row]:
 
 
 def parse_moment(value: str, field: str = "at") -> datetime:
+    """Parse a local ISO datetime; anything else is unusable input.
+
+    ``fromisoformat`` raising ``ValueError`` is the one failure
+    mode here and it is not swallowed: it becomes the typed
+    validation error (exit 2) every bad field gets, with the
+    expected shape named. Offset-bearing values parse but are
+    then refused below -- logger time is local, by convention.
+    """
     try:
         moment = datetime.fromisoformat(value.strip())
     except ValueError:

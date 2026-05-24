@@ -226,3 +226,17 @@ def test_cancel_and_report(cli: Cli) -> None:
     assert report["late"] == 1  # 53 days against 21 promised
     listed = cli.ok("cooperage", "list", "--barrel", "BBL1")["orders"]
     assert len(listed) == 2
+
+
+def test_add_months_clamps_to_actual_month_end() -> None:
+    from datetime import date
+
+    from caskly.cooperage import _add_months
+
+    # 31st into a shorter month clamps to that month's last day,
+    # which in a leap February is the 29th, not a blanket 28th.
+    assert _add_months(date(2028, 1, 31), 1) == date(2028, 2, 29)
+    assert _add_months(date(2027, 1, 31), 1) == date(2027, 2, 28)
+    assert _add_months(date(2026, 3, 31), 1) == date(2026, 4, 30)
+    assert _add_months(date(2026, 1, 15), 13) == date(2027, 2, 15)
+    assert _add_months(date(2026, 12, 31), 2) == date(2027, 2, 28)

@@ -346,3 +346,22 @@ def test_reject_needs_reason_and_report(cli: Cli) -> None:
     assert report["rejected"] == 1
     assert report["in-transit"] == 1
     assert any("past-eta" in v["flags"] for v in report["flagged"])
+
+
+def test_parse_moment_rejects_garbage_and_offsets() -> None:
+    import pytest as _pytest
+
+    from caskly.coldchain import parse_moment
+    from caskly.errors import ValidationError
+
+    # A well-formed local moment parses, seconds truncated.
+    assert parse_moment("2026-03-01T08:30:45") == datetime(2026, 3, 1, 8, 30)
+    # Garbage is a typed validation error, never a bare ValueError
+    # escaping or a silently defaulted time.
+    with _pytest.raises(ValidationError):
+        parse_moment("next tuesday")
+    with _pytest.raises(ValidationError):
+        parse_moment("2026-13-01T08:00")
+    # Offset-bearing values are refused: logger time is local.
+    with _pytest.raises(ValidationError):
+        parse_moment("2026-03-01T08:30+02:00")

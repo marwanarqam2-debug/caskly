@@ -6,6 +6,13 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.36.0] - 2023-12-26
+
+### Added
+
+- Fixed the float rounding the 1.35 grade verified: energy tariff, distribution discount/margin and bottling cost-per-bottle paths used round() on integer division, routing stored cents through binary floats with banker's rounding (2.5 cents became 2)
+- New values.div_half_up is the one exact integer replacement -- halves away from zero, no float intermediate -- with unit tests pinning the half cases and large-value exactness
+
 ## [1.35.0] - 2023-12-26
 
 ### Added

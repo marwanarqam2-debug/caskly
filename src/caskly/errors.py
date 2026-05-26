@@ -47,6 +47,13 @@ class WithholdingError(CasklyError):
     exit_code = 1
 
 
+class EntryBlockedError(CasklyError):
+    """Entry into a monitored zone refused on safety grounds."""
+
+    code = "entry_blocked"
+    exit_code = 1
+
+
 class InsufficientError(CasklyError):
     """Not enough of a measured quantity (stock, volume, cases)."""
 

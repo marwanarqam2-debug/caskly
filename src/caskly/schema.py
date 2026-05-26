@@ -11326,6 +11326,76 @@ CREATE TABLE fault_types (
         CREATE INDEX idx_settling_lot ON settling_runs(lot_id, status);
         """,
     ),
+    (
+        133,
+        """
+        CREATE TABLE co2_zones (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            location TEXT NOT NULL DEFAULT '',
+            alarm_state TEXT NOT NULL DEFAULT 'normal' CHECK (alarm_state IN (
+                'normal', 'warning', 'alarm', 'lockout')),
+            alarm_since TEXT,
+            clear_streak INTEGER NOT NULL DEFAULT 0
+                CHECK (clear_streak >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE co2_sensors (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            zone_id INTEGER NOT NULL REFERENCES co2_zones(id),
+            model TEXT NOT NULL DEFAULT '',
+            calibration_due_on TEXT NOT NULL,
+            last_calibrated_on TEXT,
+            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN (
+                'active', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_co2_sensors_zone
+            ON co2_sensors(zone_id, status);
+        CREATE TABLE co2_readings (
+            id INTEGER PRIMARY KEY,
+            sensor_id INTEGER NOT NULL REFERENCES co2_sensors(id),
+            zone_id INTEGER NOT NULL REFERENCES co2_zones(id),
+            ppm INTEGER NOT NULL CHECK (ppm BETWEEN 0 AND 100000),
+            recorded_at TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_co2_readings_zone
+            ON co2_readings(zone_id, recorded_at);
+        CREATE TABLE co2_ventilations (
+            id INTEGER PRIMARY KEY,
+            zone_id INTEGER NOT NULL REFERENCES co2_zones(id),
+            method TEXT NOT NULL CHECK (method IN (
+                'fan', 'purge', 'natural')),
+            started_at TEXT NOT NULL,
+            minutes INTEGER NOT NULL CHECK (minutes BETWEEN 1 AND 1440),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_co2_ventilations_zone
+            ON co2_ventilations(zone_id, started_at);
+        CREATE TABLE co2_permits (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            zone_id INTEGER NOT NULL REFERENCES co2_zones(id),
+            entrant TEXT NOT NULL,
+            purpose TEXT NOT NULL DEFAULT '',
+            issued_at TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            closed_at TEXT,
+            status TEXT NOT NULL DEFAULT 'open' CHECK (status IN (
+                'open', 'closed', 'expired')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_co2_permits_zone
+            ON co2_permits(zone_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

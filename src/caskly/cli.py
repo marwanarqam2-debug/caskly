@@ -47,6 +47,7 @@ from caskly import (
     cider,
     closures,
     club,
+    co2,
     coldchain,
     coldsoak,
     compliance,
@@ -407,6 +408,7 @@ def build_parser() -> argparse.ArgumentParser:
     settling.register(sub)
     receival.register(sub)
     packaging.register(sub)
+    co2.register(sub)
     return parser
 
 

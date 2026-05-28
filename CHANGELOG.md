@@ -6,6 +6,13 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.37.0] - 2023-12-26
+
+### Added
+
+- Cellar CO2 safety: monitored zones and calibrated sensors drive a normal/warning/alarm/lockout state machine against the 5000 ppm TWA, 30000 ppm STEL and 40000 ppm IDLH limits (schema v133)
+- Latched alarms clear only after a recorded ventilation run started after the alarm plus three consecutive readings below the TWA limit; entry permits are refused in alarm/lockout, on overdue sensor calibration, or into an unmonitored zone, and permits closed after expiry record as expired
+
 ## [1.36.0] - 2023-12-26
 
 ### Added

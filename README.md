@@ -840,6 +840,10 @@ Receival days carry pad capacity and an hourly clear rate; bookings name block, 
 
 `caskly settling` clarifies must before fermentation: static, flotation or centrifuge runs inside per-method temperature bands, enzyme dosed per hectolitre under a cap, minimum hours before racking, final turbidity judged against the 50-250 NTU clear band, and the lot volume reduced to the clear must left behind.
 
+### Cellar CO2 safety
+
+`caskly co2` watches the gas fermentation exhales into low cellar corners: monitored zones with calibrated sensors, readings driving a normal/warning/alarm/lockout state machine against the 5,000 ppm TWA, 30,000 ppm STEL and 40,000 ppm IDLH limits, latched alarms that clear only after a recorded ventilation run plus three sustained low readings, and entry permits refused in alarm or lockout, on overdue calibration, or into an unmonitored zone.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

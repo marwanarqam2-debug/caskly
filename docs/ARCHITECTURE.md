@@ -183,3 +183,4 @@ renewal.py       block renewal plans, capital ledger, payback
 - schema v131: presses, press_loads and press_cycles (pressing.py)
 - schema v132: settling_runs (settling.py)
 - values.py: div_half_up, the exact half-up integer division money paths share
+- schema v133: co2_zones, co2_sensors, co2_readings, co2_ventilations and co2_permits (co2.py)

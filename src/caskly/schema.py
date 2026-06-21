@@ -11396,6 +11396,136 @@ CREATE TABLE fault_types (
             ON co2_permits(zone_id, status);
         """,
     ),
+    (
+        134,
+        """
+        CREATE TABLE beer_lots (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+            style TEXT NOT NULL CHECK (style IN (
+                'pilsner', 'pale-ale', 'stout', 'wheat', 'sour')),
+            batch_volume_ml INTEGER NOT NULL CHECK (batch_volume_ml > 0),
+            base_malt_kg_x10 INTEGER NOT NULL
+                CHECK (base_malt_kg_x10 > 0),
+            specialty_malt_kg_x10 INTEGER NOT NULL
+                CHECK (specialty_malt_kg_x10 >= 0),
+            adjunct_kg_x10 INTEGER NOT NULL CHECK (adjunct_kg_x10 >= 0),
+            wheat_pct INTEGER NOT NULL
+                CHECK (wheat_pct BETWEEN 0 AND 100),
+            strike_water_ml INTEGER NOT NULL CHECK (strike_water_ml > 0),
+            mash_temp_c_x10 INTEGER NOT NULL
+                CHECK (mash_temp_c_x10 BETWEEN 620 AND 720),
+            mash_minutes INTEGER NOT NULL
+                CHECK (mash_minutes BETWEEN 30 AND 120),
+            mash_ph_x100 INTEGER
+                CHECK (mash_ph_x100 IS NULL
+                       OR mash_ph_x100 BETWEEN 520 AND 560),
+            started_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'brewing' CHECK (status IN (
+                'brewing', 'fermenting', 'conditioning', 'finished',
+                'discarded')),
+            boiled_on TEXT,
+            boil_minutes INTEGER
+                CHECK (boil_minutes IS NULL
+                       OR boil_minutes BETWEEN 15 AND 240),
+            pre_boil_ml INTEGER
+                CHECK (pre_boil_ml IS NULL OR pre_boil_ml > 0),
+            post_boil_ml INTEGER
+                CHECK (post_boil_ml IS NULL OR post_boil_ml > 0),
+            conversion_pct INTEGER
+                CHECK (conversion_pct IS NULL
+                       OR conversion_pct BETWEEN 0 AND 100),
+            efficiency_pct INTEGER
+                CHECK (efficiency_pct IS NULL
+                       OR efficiency_pct BETWEEN 55 AND 90),
+            og_milli INTEGER
+                CHECK (og_milli IS NULL OR og_milli BETWEEN 1001 AND 1120),
+            pitched_on TEXT,
+            yeast_name TEXT,
+            yeast_type TEXT CHECK (yeast_type IS NULL OR yeast_type IN (
+                'ale', 'lager', 'wheat', 'sour-blend')),
+            pitch_cells_billion INTEGER
+                CHECK (pitch_cells_billion IS NULL
+                       OR pitch_cells_billion > 0),
+            pitch_temp_c_x10 INTEGER
+                CHECK (pitch_temp_c_x10 IS NULL
+                       OR pitch_temp_c_x10 BETWEEN 0 AND 400),
+            conditioned_on TEXT,
+            condition_method TEXT
+                CHECK (condition_method IS NULL
+                       OR condition_method IN ('priming', 'force')),
+            package TEXT CHECK (package IS NULL OR package IN (
+                'keg', 'bottle', 'can', 'cask')),
+            target_co2_x10 INTEGER
+                CHECK (target_co2_x10 IS NULL
+                       OR target_co2_x10 BETWEEN 5 AND 40),
+            predicted_co2_x10 INTEGER
+                CHECK (predicted_co2_x10 IS NULL
+                       OR predicted_co2_x10 BETWEEN 0 AND 45),
+            priming_sugar_g_l_x10 INTEGER
+                CHECK (priming_sugar_g_l_x10 IS NULL
+                       OR priming_sugar_g_l_x10 BETWEEN 1 AND 200),
+            condition_pressure_kpa INTEGER
+                CHECK (condition_pressure_kpa IS NULL
+                       OR condition_pressure_kpa BETWEEN 1 AND 400),
+            condition_temp_c_x10 INTEGER
+                CHECK (condition_temp_c_x10 IS NULL
+                       OR condition_temp_c_x10 BETWEEN 0 AND 300),
+            finished_on TEXT,
+            fg_milli INTEGER
+                CHECK (fg_milli IS NULL OR fg_milli BETWEEN 990 AND 1120),
+            final_volume_ml INTEGER
+                CHECK (final_volume_ml IS NULL OR final_volume_ml > 0),
+            clarity TEXT CHECK (clarity IS NULL OR clarity IN (
+                'bright', 'hazy', 'cloudy')),
+            label_abv_centi INTEGER
+                CHECK (label_abv_centi IS NULL
+                       OR label_abv_centi BETWEEN 0 AND 2000),
+            final_ph_x100 INTEGER
+                CHECK (final_ph_x100 IS NULL
+                       OR final_ph_x100 BETWEEN 200 AND 700),
+            override_reason TEXT,
+            discard_reason TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_beer_lots_status
+            ON beer_lots(status, started_on);
+        CREATE TABLE beer_events (
+            id INTEGER PRIMARY KEY,
+            lot_id INTEGER NOT NULL REFERENCES beer_lots(id),
+            event_on TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN (
+                'hop', 'dry-hop', 'reading', 'rest')),
+            variety TEXT,
+            grams INTEGER CHECK (grams IS NULL OR grams > 0),
+            alpha_acid_pct_x10 INTEGER
+                CHECK (alpha_acid_pct_x10 IS NULL
+                       OR alpha_acid_pct_x10 BETWEEN 10 AND 200),
+            boil_minutes INTEGER
+                CHECK (boil_minutes IS NULL
+                       OR boil_minutes BETWEEN 0 AND 120),
+            ibu_x10 INTEGER CHECK (ibu_x10 IS NULL OR ibu_x10 >= 0),
+            gravity_milli INTEGER
+                CHECK (gravity_milli IS NULL
+                       OR gravity_milli BETWEEN 990 AND 1120),
+            temperature_c_x10 INTEGER
+                CHECK (temperature_c_x10 IS NULL
+                       OR temperature_c_x10 BETWEEN 0 AND 400),
+            ph_x100 INTEGER
+                CHECK (ph_x100 IS NULL OR ph_x100 BETWEEN 200 AND 700),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_beer_events_lot
+            ON beer_events(lot_id, event_on, id);
+        CREATE UNIQUE INDEX idx_beer_events_one_reading_per_day
+            ON beer_events(lot_id, event_on) WHERE kind = 'reading';
+        CREATE UNIQUE INDEX idx_beer_events_one_rest_per_day
+            ON beer_events(lot_id, event_on) WHERE kind = 'rest';
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

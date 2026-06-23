@@ -32,6 +32,7 @@ from caskly import (
     appassimento,
     auctions,
     barrels,
+    beer,
     biosecurity,
     blending,
     botrytis,
@@ -409,6 +410,7 @@ def build_parser() -> argparse.ArgumentParser:
     receival.register(sub)
     packaging.register(sub)
     co2.register(sub)
+    beer.register(sub)
     return parser
 
 

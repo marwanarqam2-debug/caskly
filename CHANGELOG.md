@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.38.0] - 2023-12-26
+
+### Added
+
+- Estate brewery beside the winery (schema v134): grist bills with base/specialty/adjunct ceilings and wheat-beer wheat floors, strike-water ratio and mash-temperature fermentability bands
+- Bitterness computed per kettle addition from weight, alpha-acid and boil-time utilisation; original gravity cross-checked against malt extract and efficiency so a hydrometer far from prediction is refused as measurement error
+- Pitching rate by style (lager roughly double), gravity/attenuation readings, lager diacetyl rest, priming vs force carbonation arithmetic with a non-waivable package safety cap, ABV derived from gravity drop and label must match; overrides only for style-band deviations with a recorded reason
+
 ## [1.37.0] - 2023-12-26
 
 ### Added

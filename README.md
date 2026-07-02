@@ -844,6 +844,10 @@ Receival days carry pad capacity and an hourly clear rate; bookings name block, 
 
 `caskly co2` watches the gas fermentation exhales into low cellar corners: monitored zones with calibrated sensors, readings driving a normal/warning/alarm/lockout state machine against the 5,000 ppm TWA, 30,000 ppm STEL and 40,000 ppm IDLH limits, latched alarms that clear only after a recorded ventilation run plus three sustained low readings, and entry permits refused in alarm or lockout, on overdue calibration, or into an unmonitored zone.
 
+### Estate brewery
+
+`caskly beer` runs the estate brewery beside the winery on arithmetic: grist bills with malt/adjunct ceilings, mash temperature setting the expected attenuation band, IBU computed per kettle addition from alpha-acid and boil utilisation, original gravity cross-checked against extract and efficiency, pitching rates by style, a lager diacetyl rest, priming and force carbonation both computed with a non-waivable package cap, and ABV derived from the gravity drop that the label must match.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

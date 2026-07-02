@@ -11526,6 +11526,51 @@ CREATE TABLE fault_types (
             ON beer_events(lot_id, event_on) WHERE kind = 'rest';
         """,
     ),
+    (
+        135,
+        """
+        CREATE TABLE cap_plans (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            technique TEXT NOT NULL CHECK (technique IN (
+                'punchdown', 'pumpover', 'rack_return', 'delestage',
+                'submerged_cap')),
+            goal TEXT NOT NULL CHECK (goal IN ('gentle', 'moderate', 'firm')),
+            rounds_per_day INTEGER NOT NULL
+                CHECK (rounds_per_day BETWEEN 1 AND 6),
+            target_days INTEGER NOT NULL CHECK (target_days BETWEEN 1 AND 60),
+            max_cap_temp_deci INTEGER NOT NULL
+                CHECK (max_cap_temp_deci BETWEEN -100 AND 600),
+            started_on TEXT NOT NULL,
+            completed_on TEXT,
+            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN (
+                'active', 'completed', 'abandoned')),
+            decision_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_cap_plans_lot ON cap_plans(lot_id, status);
+        CREATE TABLE cap_rounds (
+            id INTEGER PRIMARY KEY,
+            plan_id INTEGER NOT NULL REFERENCES cap_plans(id),
+            performed_on TEXT NOT NULL,
+            slot INTEGER NOT NULL CHECK (slot BETWEEN 1 AND 6),
+            cap_temp_deci INTEGER NOT NULL
+                CHECK (cap_temp_deci BETWEEN -100 AND 600),
+            juice_temp_deci INTEGER
+                CHECK (juice_temp_deci IS NULL
+                       OR juice_temp_deci BETWEEN -100 AND 600),
+            minutes INTEGER NOT NULL CHECK (minutes BETWEEN 1 AND 480),
+            operator TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (plan_id, performed_on, slot)
+        );
+        CREATE INDEX idx_cap_rounds_plan
+            ON cap_rounds(plan_id, performed_on, slot);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

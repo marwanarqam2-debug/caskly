@@ -39,6 +39,7 @@ from caskly import (
     bottling,
     calibration,
     canopy,
+    capwork,
     carbon,
     carbonic,
     cellar,
@@ -411,6 +412,7 @@ def build_parser() -> argparse.ArgumentParser:
     packaging.register(sub)
     co2.register(sub)
     beer.register(sub)
+    capwork.register(sub)
     return parser
 
 

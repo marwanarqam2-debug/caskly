@@ -185,3 +185,4 @@ renewal.py       block renewal plans, capital ledger, payback
 - values.py: div_half_up, the exact half-up integer division money paths share
 - schema v133: co2_zones, co2_sensors, co2_readings, co2_ventilations and co2_permits (co2.py)
 - schema v134: beer_lots and beer_events (beer.py)
+- schema v135: cap_plans and cap_rounds (capwork.py)

@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.39.0] - 2023-12-26
+
+### Added
+
+- Cap management for red ferments (schema v135): one active plan per must/fermenting lot binding technique, rounds-per-day cadence, target days on skins and a cap-temperature ceiling; skin-work techniques refuse a white lot
+- Rounds are dated daily slots with cap/juice temperatures and minutes, no slot twice and none past the cadence; cap past the ceiling flags over-ceiling and three degrees past is a hot cap
+- Adherence is rounds recorded against rounds owed capped at target days; completing early or under half adherence needs a recorded reason, cadence can be steered mid-ferment with an audited reason
+
 ## [1.38.0] - 2023-12-26
 
 ### Added

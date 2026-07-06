@@ -848,6 +848,10 @@ Receival days carry pad capacity and an hourly clear rate; bookings name block, 
 
 `caskly beer` runs the estate brewery beside the winery on arithmetic: grist bills with malt/adjunct ceilings, mash temperature setting the expected attenuation band, IBU computed per kettle addition from alpha-acid and boil utilisation, original gravity cross-checked against extract and efficiency, pitching rates by style, a lager diacetyl rest, priming and force carbonation both computed with a non-waivable package cap, and ABV derived from the gravity drop that the label must match.
 
+### Cap management
+
+`caskly capwork` records the daily work that decides extraction: a plan binds a must or fermenting lot to a technique (punchdown, pumpover, rack-and-return, delestage, submerged cap), a rounds-per-day cadence, target days on skins and a cap-temperature ceiling, with skin-work refused for white lots. Rounds are dated slots that cannot repeat or pass the cadence, hot caps flag against the ceiling, adherence is recorded against owed rounds, and completing early or under half adherence needs a recorded reason.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

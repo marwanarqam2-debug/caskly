@@ -11571,6 +11571,56 @@ CREATE TABLE fault_types (
             ON cap_rounds(plan_id, performed_on, slot);
         """,
     ),
+    (
+        136,
+        """
+        CREATE TABLE recork_clinics (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            holding_id INTEGER NOT NULL REFERENCES library_holdings(id),
+            bottles INTEGER NOT NULL CHECK (bottles BETWEEN 1 AND 100000),
+            provider TEXT NOT NULL,
+            quoted_cents INTEGER NOT NULL CHECK (quoted_cents > 0),
+            quoted_per_bottle_cents INTEGER NOT NULL
+                CHECK (quoted_per_bottle_cents > 0),
+            booked_on TEXT NOT NULL,
+            promised_on TEXT NOT NULL,
+            started_on TEXT,
+            certified_on TEXT,
+            returned_on TEXT,
+            closed_on TEXT,
+            status TEXT NOT NULL DEFAULT 'booked' CHECK (status IN (
+                'booked', 'in_clinic', 'certified', 'returned', 'closed',
+                'cancelled')),
+            passed INTEGER CHECK (passed IS NULL OR passed >= 0),
+            condemned INTEGER CHECK (condemned IS NULL OR condemned >= 0),
+            topping_vintage INTEGER
+                CHECK (topping_vintage IS NULL
+                       OR topping_vintage BETWEEN 1900 AND 2100),
+            topping_ml INTEGER NOT NULL DEFAULT 0 CHECK (topping_ml >= 0),
+            cork_lot TEXT NOT NULL DEFAULT '',
+            actual_cents INTEGER
+                CHECK (actual_cents IS NULL OR actual_cents >= 0),
+            override_reason TEXT NOT NULL DEFAULT '',
+            decision_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_recork_clinics_holding
+            ON recork_clinics(holding_id, status);
+        CREATE TABLE recork_payments (
+            id INTEGER PRIMARY KEY,
+            clinic_id INTEGER NOT NULL REFERENCES recork_clinics(id),
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+            paid_on TEXT NOT NULL,
+            reference TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_recork_payments_clinic
+            ON recork_payments(clinic_id, paid_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

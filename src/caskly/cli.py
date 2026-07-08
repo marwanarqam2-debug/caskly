@@ -118,6 +118,7 @@ from caskly import (
     pruning,
     recall,
     receival,
+    recork,
     renewal,
     residues,
     restaurant,
@@ -413,6 +414,7 @@ def build_parser() -> argparse.ArgumentParser:
     co2.register(sub)
     beer.register(sub)
     capwork.register(sub)
+    recork.register(sub)
     return parser
 
 

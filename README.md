@@ -852,6 +852,10 @@ Receival days carry pad capacity and an hourly clear rate; bookings name block, 
 
 `caskly capwork` records the daily work that decides extraction: a plan binds a must or fermenting lot to a technique (punchdown, pumpover, rack-and-return, delestage, submerged cap), a rounds-per-day cadence, target days on skins and a cap-temperature ceiling, with skin-work refused for white lots. Rounds are dated slots that cannot repeat or pass the cadence, hot caps flag against the ceiling, adherence is recorded against owed rounds, and completing early or under half adherence needs a recorded reason.
 
+### Re-corking clinics
+
+`caskly recork` runs re-corking clinics for library bottles: booking requires a latest inspection verdict of re-cork due, certification accounts for every bottle as passed or condemned, topping wine must be the same or a younger vintage at no more than 60 ml a passed bottle, and actual cost beyond 125% of the quote needs a recorded override. Returning writes a fresh sound inspection from the clinic evidence so releases unblock exactly when the work is done, and a clinic closes only when the bottles are back and the balance is zero.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

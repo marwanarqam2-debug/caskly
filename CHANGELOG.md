@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.40.0] - 2023-12-26
+
+### Added
+
+- Re-corking clinics for library holdings (schema v136): a clinic books only against a latest inspection verdict of re-cork due, bottles cannot pass what the holding holds, one open clinic per holding
+- Certification accounts passed plus condemned for every bottle, topping wine must be the same or a younger vintage and at most 60 ml a passed bottle -- more ullage is condemnation, not topping; actual cost over 125% of quote needs a recorded override
+- Returning condemned bottles out of the holding count and writing a fresh sound inspection from the clinic evidence, so releases unblock when the work is done; payment ledger against the actual and close only at zero balance
+
 ## [1.39.0] - 2023-12-26
 
 ### Added

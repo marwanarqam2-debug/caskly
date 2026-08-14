@@ -11621,6 +11621,98 @@ CREATE TABLE fault_types (
             ON recork_payments(clinic_id, paid_on);
         """,
     ),
+    (
+        137,
+        """
+        CREATE TABLE oakalt_products (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            form TEXT NOT NULL CHECK (form IN (
+                'powder', 'chips', 'cubes', 'spirals', 'staves')),
+            toast TEXT NOT NULL CHECK (toast IN (
+                'untoasted', 'light', 'medium', 'medium_plus', 'heavy')),
+            origin TEXT NOT NULL CHECK (origin IN (
+                'french', 'american', 'hungarian', 'slavonian',
+                'spanish', 'other')),
+            recommended_rate_g_hl INTEGER NOT NULL CHECK (
+                (form = 'powder'
+                    AND recommended_rate_g_hl BETWEEN 20 AND 200)
+                OR (form = 'chips'
+                    AND recommended_rate_g_hl BETWEEN 50 AND 500)
+                OR (form = 'cubes'
+                    AND recommended_rate_g_hl BETWEEN 50 AND 400)
+                OR (form = 'spirals'
+                    AND recommended_rate_g_hl BETWEEN 50 AND 300)
+                OR (form = 'staves'
+                    AND recommended_rate_g_hl BETWEEN 50 AND 250)),
+            price_cents_per_kg INTEGER NOT NULL
+                CHECK (price_cents_per_kg BETWEEN 1 AND 10000000),
+            stock_grams INTEGER NOT NULL DEFAULT 0
+                CHECK (stock_grams BETWEEN 0 AND 10000000),
+            supplier TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_oakalt_products_form
+            ON oakalt_products(form, code);
+        CREATE TABLE oakalt_restocks (
+            id INTEGER PRIMARY KEY,
+            product_id INTEGER NOT NULL REFERENCES oakalt_products(id),
+            grams INTEGER NOT NULL CHECK (grams BETWEEN 1 AND 10000000),
+            price_cents_per_kg INTEGER NOT NULL
+                CHECK (price_cents_per_kg BETWEEN 1 AND 10000000),
+            cost_cents INTEGER NOT NULL CHECK (cost_cents >= 0),
+            on_date TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_oakalt_restocks_product
+            ON oakalt_restocks(product_id, on_date);
+        CREATE TABLE oakalt_plans (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            product_id INTEGER NOT NULL REFERENCES oakalt_products(id),
+            lot_id INTEGER NOT NULL REFERENCES wine_lots(id),
+            rate_g_hl INTEGER NOT NULL CHECK (rate_g_hl BETWEEN 20 AND 500),
+            volume_ml INTEGER NOT NULL CHECK (volume_ml > 0),
+            grams INTEGER NOT NULL CHECK (grams > 0),
+            cost_cents INTEGER NOT NULL CHECK (cost_cents >= 0),
+            exposure_deci_pct INTEGER NOT NULL
+                CHECK (exposure_deci_pct BETWEEN 0 AND 2000),
+            planned_contact_days INTEGER NOT NULL
+                CHECK (planned_contact_days BETWEEN 3 AND 365),
+            status TEXT NOT NULL DEFAULT 'planned' CHECK (status IN (
+                'planned', 'dosed', 'removed', 'cancelled')),
+            planned_on TEXT NOT NULL,
+            dosed_on TEXT,
+            removed_on TEXT,
+            actual_contact_days INTEGER CHECK (actual_contact_days IS NULL
+                OR actual_contact_days >= 0),
+            variance_days INTEGER,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK ((status IN ('planned', 'cancelled')
+                    AND dosed_on IS NULL AND removed_on IS NULL
+                    AND actual_contact_days IS NULL
+                    AND variance_days IS NULL)
+                OR (status = 'dosed'
+                    AND dosed_on IS NOT NULL AND removed_on IS NULL
+                    AND actual_contact_days IS NULL
+                    AND variance_days IS NULL)
+                OR (status = 'removed'
+                    AND dosed_on IS NOT NULL AND removed_on IS NOT NULL
+                    AND actual_contact_days IS NOT NULL
+                    AND variance_days IS NOT NULL))
+        );
+        CREATE INDEX idx_oakalt_plans_lot
+            ON oakalt_plans(lot_id, status);
+        CREATE INDEX idx_oakalt_plans_product
+            ON oakalt_plans(product_id, status);
+        CREATE INDEX idx_oakalt_plans_status
+            ON oakalt_plans(status, code);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

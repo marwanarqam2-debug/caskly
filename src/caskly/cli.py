@@ -100,6 +100,7 @@ from caskly import (
     mistelle,
     netting,
     nursery,
+    oakalt,
     operations,
     oxygen,
     packaging,
@@ -415,6 +416,7 @@ def build_parser() -> argparse.ArgumentParser:
     beer.register(sub)
     capwork.register(sub)
     recork.register(sub)
+    oakalt.register(sub)
     return parser
 
 

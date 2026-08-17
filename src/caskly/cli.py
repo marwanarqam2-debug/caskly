@@ -47,6 +47,7 @@ from caskly import (
     census,
     certification,
     cider,
+    climate,
     closures,
     club,
     co2,
@@ -417,6 +418,7 @@ def build_parser() -> argparse.ArgumentParser:
     capwork.register(sub)
     recork.register(sub)
     oakalt.register(sub)
+    climate.register(sub)
     return parser
 
 

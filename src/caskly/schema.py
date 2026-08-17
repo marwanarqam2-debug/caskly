@@ -11713,6 +11713,48 @@ CREATE TABLE fault_types (
             ON oakalt_plans(status, code);
         """,
     ),
+    (
+        138,
+        """
+        CREATE TABLE climate_stations (
+            id INTEGER PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            name TEXT NOT NULL,
+            hemisphere TEXT NOT NULL CHECK (hemisphere IN ('north', 'south')),
+            latitude_deci INTEGER NOT NULL
+                CHECK (latitude_deci BETWEEN -900 AND 900),
+            elevation_m INTEGER CHECK (elevation_m IS NULL
+                OR elevation_m BETWEEN -500 AND 6000),
+            location TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN (
+                'active', 'retired')),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (hemisphere = 'south' OR latitude_deci >= 0),
+            CHECK (hemisphere = 'north' OR latitude_deci <= 0)
+        );
+        CREATE TABLE climate_days (
+            id INTEGER PRIMARY KEY,
+            station_id INTEGER NOT NULL REFERENCES climate_stations(id),
+            observed_on TEXT NOT NULL,
+            tmin_deci_c INTEGER NOT NULL
+                CHECK (tmin_deci_c BETWEEN -400 AND 600),
+            tmax_deci_c INTEGER NOT NULL
+                CHECK (tmax_deci_c BETWEEN -400 AND 600),
+            rain_deci_mm INTEGER NOT NULL
+                CHECK (rain_deci_mm BETWEEN 0 AND 5000),
+            rh_pct INTEGER CHECK (rh_pct IS NULL OR rh_pct BETWEEN 0 AND 100),
+            wind_deci_kmh INTEGER CHECK (wind_deci_kmh IS NULL
+                OR wind_deci_kmh BETWEEN 0 AND 3000),
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            CHECK (tmin_deci_c <= tmax_deci_c),
+            UNIQUE (station_id, observed_on)
+        );
+        CREATE INDEX idx_climate_days_station
+            ON climate_days(station_id, observed_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

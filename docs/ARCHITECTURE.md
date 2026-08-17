@@ -187,4 +187,4 @@ renewal.py       block renewal plans, capital ledger, payback
 - schema v134: beer_lots and beer_events (beer.py)
 - schema v135: cap_plans and cap_rounds (capwork.py)
 - schema v136: recork_clinics and recork_payments (recork.py)
-- schema v137: oak_products and oak_doses (oakalt.py)
+- schema v137: oakalt_products, oakalt_restocks and oakalt_plans (oakalt.py)

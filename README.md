@@ -856,6 +856,10 @@ Receival days carry pad capacity and an hourly clear rate; bookings name block, 
 
 `caskly recork` runs re-corking clinics for library bottles: booking requires a latest inspection verdict of re-cork due, certification accounts for every bottle as passed or condemned, topping wine must be the same or a younger vintage at no more than 60 ml a passed bottle, and actual cost beyond 125% of the quote needs a recorded override. Returning writes a fresh sound inspection from the clinic evidence so releases unblock exactly when the work is done, and a clinic closes only when the bottles are back and the balance is zero.
 
+### Oak alternatives
+
+`caskly oakalt` doses oak alternatives -- powder, chips, cubes, spirals and staves -- into tank wine that will not see a new barrel: products register form, toast, origin, a recommended rate inside the band their form allows, price per kilogram and grams on hand, while dose plans bind a product to a wine lot with exact integer grams from the lot's volume, cost in cents, and a contact window per form (powder extracts in days, staves in months). Dosing draws stock down and refuses a dose the shelf cannot cover; removal records actual contact days against the plan, flagging early pulls and over-extraction past the form's maximum. Each dose adds a new-oak-equivalent exposure estimate, so `oakalt exposure` judges a lot's cumulative oak against a 100% cap and `oakalt report` flags overdue removals, lots over the cap and stock-short products.
+
 ### Reporting and audit
 
 `caskly doctor` checks schema version, SQLite integrity and foreign

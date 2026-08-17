@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.41.0] - 2023-12-26
+
+### Added
+
+- Oak alternatives dosing (schema v137): powder, chips, cubes, spirals and staves register form, toast, origin, a recommended rate inside the band their form allows, price per kilogram and grams on hand
+- Dose plans bind a product to a wine lot with exact integer grams from lot volume, cost in cents and a per-form contact window; dosing draws stock down and refuses a dose the shelf cannot cover
+- Removal records actual contact days flagging early pulls and over-extraction; cumulative new-oak-equivalent exposure per lot judged against a 100% cap, report flags overdue removals, over-cap lots and stock-short products
+
 ## [1.40.0] - 2023-12-26
 
 ### Added

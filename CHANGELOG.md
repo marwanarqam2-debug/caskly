@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.42.0] - 2023-12-26
+
+### Added
+
+- Climate indices from station daily series (schema v138): stations carry hemisphere and latitude, one observation per station per date, indices computed on read in exact deci-degree integer arithmetic
+- Winkler growing degree-days base 10C regions I-V, Huglin heliothermal index with latitude day-length coefficient, cool night index over the ripening month, growing-season mean temperature, rainfall by phenological period, frost and heat-spike days, diurnal range
+- Coverage of the season window always reported, flagged incomplete and unreliable below 90%; compare seasons/stations with year-on-year GDD deltas
+
 ## [1.41.0] - 2023-12-26
 
 ### Added

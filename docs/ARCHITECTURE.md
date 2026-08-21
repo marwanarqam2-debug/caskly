@@ -188,3 +188,4 @@ renewal.py       block renewal plans, capital ledger, payback
 - schema v135: cap_plans and cap_rounds (capwork.py)
 - schema v136: recork_clinics and recork_payments (recork.py)
 - schema v137: oakalt_products, oakalt_restocks and oakalt_plans (oakalt.py)
+- schema v138: climate_stations and climate_days (climate.py)

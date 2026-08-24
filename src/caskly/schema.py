@@ -11755,6 +11755,61 @@ CREATE TABLE fault_types (
             ON climate_days(station_id, observed_on);
         """,
     ),
+    (
+        139,
+        """
+        CREATE TABLE mildew_weather (
+                    id INTEGER PRIMARY KEY,
+                    block_id INTEGER NOT NULL REFERENCES blocks(id),
+                    observed_on TEXT NOT NULL,
+                    temp_min_deci_c INTEGER NOT NULL
+                        CHECK (temp_min_deci_c BETWEEN -200 AND 500),
+                    temp_max_deci_c INTEGER NOT NULL
+                        CHECK (temp_max_deci_c BETWEEN -200 AND 500),
+                    rain_deci_mm INTEGER NOT NULL
+                        CHECK (rain_deci_mm BETWEEN 0 AND 2000),
+                    leaf_wetness_deci_h INTEGER NOT NULL
+                        CHECK (leaf_wetness_deci_h BETWEEN 0 AND 240),
+                    rh_pct INTEGER NOT NULL CHECK (rh_pct BETWEEN 0 AND 100),
+                    warm_hours_deci_h INTEGER NOT NULL DEFAULT 0
+                        CHECK (warm_hours_deci_h BETWEEN 0 AND 240),
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (temp_max_deci_c >= temp_min_deci_c),
+                    UNIQUE (block_id, observed_on)
+                );
+                CREATE INDEX idx_mildew_weather_block
+                    ON mildew_weather(block_id, observed_on);
+                CREATE TABLE mildew_events (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    block_id INTEGER NOT NULL REFERENCES blocks(id),
+                    disease TEXT NOT NULL CHECK (disease IN (
+                        'downy', 'powdery')),
+                    kind TEXT NOT NULL CHECK (kind IN (
+                        'primary', 'secondary', 'index')),
+                    status TEXT NOT NULL DEFAULT 'forecast' CHECK (status IN (
+                        'forecast', 'incubating', 'symptoms-due',
+                        'confirmed', 'refuted', 'expired')),
+                    infection_on TEXT NOT NULL,
+                    expected_symptoms_on TEXT NOT NULL
+                        CHECK (expected_symptoms_on >= infection_on),
+                    symptoms_due_on TEXT
+                        CHECK (symptoms_due_on IS NULL
+                               OR symptoms_due_on > infection_on),
+                    risk_index INTEGER
+                        CHECK (risk_index IS NULL
+                               OR risk_index BETWEEN 0 AND 100),
+                    scouted_on TEXT
+                        CHECK (scouted_on IS NULL OR scouted_on >= infection_on),
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    UNIQUE (block_id, disease, kind, infection_on)
+                );
+                CREATE INDEX idx_mildew_events_block
+                    ON mildew_events(block_id, status);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

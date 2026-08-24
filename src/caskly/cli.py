@@ -98,6 +98,7 @@ from caskly import (
     maturity,
     mead,
     microbial,
+    mildew,
     mistelle,
     netting,
     nursery,
@@ -419,6 +420,7 @@ def build_parser() -> argparse.ArgumentParser:
     recork.register(sub)
     oakalt.register(sub)
     climate.register(sub)
+    mildew.register(sub)
     return parser
 
 

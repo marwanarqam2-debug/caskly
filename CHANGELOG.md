@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.43.0] - 2023-12-26
+
+### Added
+
+- Mildew infection-period forecasting (schema v139): daily block weather drives downy primary infection by the 10:10:24 rule once a season and secondary periods by a mean-temperature leaf-wetness table, wet spells coalesced
+- Powdery mildew Gubler-Thomas style index: three consecutive warm days trigger, further warm days add to 100, quiet days decay, a day over 35C resets; first crossing into the high band raises an event
+- Events incubate on degree-days over 10C (100 downy, 70 powdery) forecast to incubating to symptoms-due, scout confirm/refute closes them, unscouted fourteen days past due expires; assess is idempotent
+
 ## [1.42.0] - 2023-12-26
 
 ### Added

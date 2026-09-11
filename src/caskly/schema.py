@@ -11810,6 +11810,78 @@ CREATE TABLE fault_types (
                     ON mildew_events(block_id, status);
         """,
     ),
+    (
+        140,
+        """
+        CREATE TABLE blanket_gases (
+                    id INTEGER PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    kind TEXT NOT NULL CHECK (kind IN (
+                        'nitrogen', 'argon', 'co2', 'blend')),
+                    stock_ml INTEGER NOT NULL DEFAULT 0 CHECK (stock_ml >= 0),
+                    capacity_ml INTEGER NOT NULL CHECK (capacity_ml > 0),
+                    pressure_deci_bar INTEGER NOT NULL DEFAULT 0
+                        CHECK (pressure_deci_bar BETWEEN 0 AND 3000),
+                    price_cents_per_litre INTEGER NOT NULL DEFAULT 0
+                        CHECK (price_cents_per_litre >= 0),
+                    low_stock_ml INTEGER NOT NULL DEFAULT 0
+                        CHECK (low_stock_ml >= 0),
+                    supplier TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (stock_ml <= capacity_ml),
+                    CHECK (low_stock_ml <= capacity_ml)
+                );
+                CREATE TABLE blanket_events (
+                    id INTEGER PRIMARY KEY,
+                    vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+                    lot_id INTEGER REFERENCES wine_lots(id),
+                    gas_id INTEGER NOT NULL REFERENCES blanket_gases(id),
+                    applied_on TEXT NOT NULL,
+                    style TEXT NOT NULL CHECK (style IN (
+                        'white', 'sparkling', 'rose', 'red', 'dessert',
+                        'fortified')),
+                    seal TEXT NOT NULL DEFAULT 'standard' CHECK (seal IN (
+                        'tight', 'standard', 'poor')),
+                    capacity_ml INTEGER NOT NULL CHECK (capacity_ml > 0),
+                    wine_ml INTEGER NOT NULL CHECK (wine_ml > 0),
+                    headspace_ml INTEGER NOT NULL CHECK (headspace_ml > 0),
+                    exchanges_x10 INTEGER NOT NULL CHECK (exchanges_x10 > 0),
+                    gas_ml INTEGER NOT NULL CHECK (gas_ml > 0),
+                    target_o2_deci INTEGER NOT NULL
+                        CHECK (target_o2_deci BETWEEN 5 AND 50),
+                    protection_days INTEGER NOT NULL
+                        CHECK (protection_days > 0),
+                    due_on TEXT NOT NULL,
+                    cost_cents INTEGER NOT NULL DEFAULT 0
+                        CHECK (cost_cents >= 0),
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK (wine_ml + headspace_ml = capacity_ml),
+                    CHECK (due_on > applied_on)
+                );
+                CREATE INDEX idx_blanket_events_vessel
+                    ON blanket_events(vessel_id, applied_on);
+                CREATE INDEX idx_blanket_events_gas
+                    ON blanket_events(gas_id, applied_on);
+                CREATE TABLE blanket_verifications (
+                    id INTEGER PRIMARY KEY,
+                    event_id INTEGER NOT NULL REFERENCES blanket_events(id),
+                    vessel_id INTEGER NOT NULL REFERENCES vessels(id),
+                    measured_on TEXT NOT NULL,
+                    o2_deci INTEGER NOT NULL CHECK (o2_deci BETWEEN 0 AND 209),
+                    target_o2_deci INTEGER NOT NULL
+                        CHECK (target_o2_deci BETWEEN 5 AND 50),
+                    verdict TEXT NOT NULL CHECK (verdict IN ('pass', 'fail')),
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    CHECK ((verdict = 'pass' AND o2_deci <= target_o2_deci)
+                        OR (verdict = 'fail' AND o2_deci > target_o2_deci))
+                );
+                CREATE INDEX idx_blanket_verifications_event
+                    ON blanket_verifications(event_id, measured_on);
+        """,
+    ),
 ]
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]

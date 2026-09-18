@@ -34,6 +34,7 @@ from caskly import (
     barrels,
     beer,
     biosecurity,
+    blanketing,
     blending,
     botrytis,
     bottling,
@@ -421,6 +422,7 @@ def build_parser() -> argparse.ArgumentParser:
     oakalt.register(sub)
     climate.register(sub)
     mildew.register(sub)
+    blanketing.register(sub)
     return parser
 
 

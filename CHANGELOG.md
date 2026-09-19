@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.44.0] - 2023-12-26
+
+### Added
+
+- Inert-gas headspace blanketing of part-full vessels (schema v140), distinct from dissolved-oxygen measurement: gas banks register kind, stock, cylinder pressure and price, restock refills them
+- Blanketing derives headspace from vessel capacity minus wine, computes gas by exact dilution exchanges per gas (argon stratifies, nitrogen mixes) to a style oxygen target, draws stock and pressure down together and refuses a blanket the stock cannot cover whole, due date from protection span scaled by seal quality
+- Verification readings against target shorten or restore protection; status derives protected/due/overdue/never with estimated oxygen pickup, report lists overdue by style-sensitivity tier, never-blanketed vessels and low-stock gases
+
 ## [1.43.0] - 2023-12-26
 
 ### Added

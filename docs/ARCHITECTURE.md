@@ -190,3 +190,4 @@ renewal.py       block renewal plans, capital ledger, payback
 - schema v137: oakalt_products, oakalt_restocks and oakalt_plans (oakalt.py)
 - schema v138: climate_stations and climate_days (climate.py)
 - schema v139: mildew_weather and mildew_events (mildew.py)
+- schema v140: blanket_gases, blanket_events and blanket_verifications (blanketing.py)

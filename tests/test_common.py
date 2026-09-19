@@ -10,6 +10,7 @@ from helpers import Cli
 from caskly.cli import configure_logging, main
 from caskly.common import (
     by_code,
+    check,
     deci_pct,
     entity_auditor,
     insert_row,
@@ -214,3 +215,9 @@ def test_batched_vessel_and_invoice_lists_match_single_views(cli: Cli) -> None:
     assert invoices["INV1"]["effective_status"] == "overdue"
     assert len(invoices["INV1"]["payments"]) == 2
     assert invoices["INV2"]["payments"] == []
+
+
+def test_check_guard_raises_validation_with_message() -> None:
+    check(True, "never raised")
+    with pytest.raises(ValidationError, match="rule named"):
+        check(False, "rule named")

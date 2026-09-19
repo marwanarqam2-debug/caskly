@@ -60,11 +60,10 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any, NamedTuple
 
-from caskly.common import entity_auditor, get_block, insert_row, int_field
+from caskly.common import check, entity_auditor, get_block, insert_row, int_field
 from caskly.errors import (
     NotFoundError,
     TransitionError,
-    ValidationError,
     conflict_or_validation,
 )
 from caskly.store import Store, row_dict
@@ -138,11 +137,6 @@ class WeatherDay(NamedTuple):
     @property
     def mean_deci_c(self) -> int:
         return div_half_up(self.temp_min_deci_c + self.temp_max_deci_c, 2)
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def primary_conditions(day: WeatherDay) -> bool:
@@ -348,7 +342,7 @@ def add_weather(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     on = parse_date(args.on, "on")
     temp_min = parse_scaled(args.temp_min, "temp-min", 10, minimum=-200, maximum=500)
     temp_max = parse_scaled(args.temp_max, "temp-max", 10, minimum=-200, maximum=500)
-    _check(temp_max >= temp_min, "temp-max must not be below temp-min")
+    check(temp_max >= temp_min, "temp-max must not be below temp-min")
     rain = parse_scaled(args.rain_mm, "rain-mm", 10, minimum=0, maximum=2000)
     wetness = parse_scaled(
         args.leaf_wetness_h, "leaf-wetness-h", 10, minimum=0, maximum=240
@@ -474,17 +468,17 @@ def assess(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     block = get_block(store, args.block)
     start = parse_date(args.start, "from")
     end = parse_date(args.end, "to")
-    _check(end >= start, "to must not be before from")
-    _check(
+    check(end >= start, "to must not be before from")
+    check(
         (end - start).days < MAX_ASSESS_DAYS,
         f"assess range must be under {MAX_ASSESS_DAYS} days",
     )
     as_of = parse_date(args.as_of, "as-of") if args.as_of else end
-    _check(as_of >= start, "as-of must not be before from")
-    _check(start.year == end.year, "assess range must sit in one season year")
+    check(as_of >= start, "as-of must not be before from")
+    check(start.year == end.year, "assess range must sit in one season year")
     days = _weather_days(store, int(block["id"]))
     in_range = [day for day in days if start <= day.on <= end]
-    _check(
+    check(
         bool(in_range),
         f"no weather recorded for block {block['code']} between"
         f" {start.isoformat()} and {end.isoformat()}",
@@ -680,7 +674,7 @@ def _scout(store: Store, args: argparse.Namespace, status: str) -> dict[str, Any
         )
     on = parse_date(args.on, "on") if args.on else date.today()
     infection_on = parse_date(str(row["infection_on"]))
-    _check(on >= infection_on, "a scout visit cannot predate the infection")
+    check(on >= infection_on, "a scout visit cannot predate the infection")
     notes = optional_text(args.notes)
     with store.write(args.actor):
         store.conn.execute(

@@ -36,8 +36,15 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, insert_row, int_field, on_date, resolve_ref
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.common import (
+    check,
+    entity_auditor,
+    insert_row,
+    int_field,
+    on_date,
+    resolve_ref,
+)
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.library import get_holding
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -70,11 +77,6 @@ _CLINIC_SELECT = (
     " h.vintage AS holding_vintage, h.status AS holding_status"
     " FROM recork_clinics c JOIN library_holdings h ON h.id = c.holding_id"
 )
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def get_clinic(store: Store, ref: str) -> sqlite3.Row:
@@ -190,34 +192,34 @@ def _status(row: sqlite3.Row, allowed: tuple[str, ...], what: str) -> None:
 def book(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     code = require_code(args.code)
     holding = get_holding(store, args.holding)
-    _check(
+    check(
         holding["status"] in ("holding", "releasing"),
         f"holding {holding['code']} is {holding['status']}; only an"
         " open holding goes to clinic",
     )
     verdict = _latest_verdict(store, int(holding["id"]))
-    _check(
+    check(
         verdict == "recork_due",
         f"holding {holding['code']} latest verdict is {verdict or 'none'};"
         " a clinic answers a re-cork-due inspection, not a hunch",
     )
     bottles = int_field(args.bottles, "bottles", minimum=1, maximum=MAX_BOTTLES)
     on_hand = _holding_on_hand(store, int(holding["id"]))
-    _check(
+    check(
         bottles <= on_hand,
         f"booking {bottles} bottles passes the {on_hand} on hand",
     )
     quoted = parse_money(args.quoted_per_bottle, "quoted-per-bottle")
-    _check(quoted > 0, "quoted-per-bottle must be positive")
+    check(quoted > 0, "quoted-per-bottle must be positive")
     booked_on = on_date(args)
     promised = parse_date(args.promised_on, "promised-on")
-    _check(promised >= booked_on, "promised date precedes the booking")
+    check(promised >= booked_on, "promised date precedes the booking")
     open_clinic = store.one(
         "SELECT code FROM recork_clinics WHERE holding_id = ?"
         " AND status IN ('booked', 'in_clinic', 'certified', 'returned')",
         (int(holding["id"]),),
     )
-    _check(
+    check(
         open_clinic is None,
         f"holding {holding['code']} already has open clinic"
         f" {open_clinic['code'] if open_clinic else ''}",
@@ -259,7 +261,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_clinic(store, args.code)
     _status(row, ("booked",), "only a booked clinic starts")
     started = on_date(args)
-    _check(started >= parse_date(str(row["booked_on"])), "start precedes booking")
+    check(started >= parse_date(str(row["booked_on"])), "start precedes booking")
     return _save(
         store,
         args,
@@ -276,7 +278,7 @@ def certify(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _status(row, ("in_clinic",), "only a clinic in work certifies")
     passed = int_field(args.passed, "passed", minimum=0, maximum=MAX_BOTTLES)
     condemned = int_field(args.condemned, "condemned", minimum=0, maximum=MAX_BOTTLES)
-    _check(
+    check(
         passed + condemned == int(row["bottles"]),
         f"passed {passed} plus condemned {condemned} must account for"
         f" all {row['bottles']} bottles booked",
@@ -284,31 +286,31 @@ def certify(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     topping_vintage = int_field(
         args.topping_vintage, "topping-vintage", minimum=1900, maximum=2100
     )
-    _check(
+    check(
         topping_vintage >= int(row["holding_vintage"]),
         f"topping wine {topping_vintage} is older than the holding"
         f" {row['holding_vintage']}; top with the same or a younger vintage",
     )
     topping_ml = parse_scaled(args.topping_l, "topping-l", 1000, minimum=0)
     per_bottle = topping_ml_per_bottle(topping_ml, passed) if passed else 0
-    _check(
+    check(
         per_bottle <= MAX_TOPPING_ML_PER_BOTTLE,
         f"topping {per_bottle} ml a bottle passes the"
         f" {MAX_TOPPING_ML_PER_BOTTLE} ml cap; that much ullage is"
         " condemnation, not topping",
     )
     actual = parse_money(args.actual, "actual")
-    _check(actual >= 0, "actual cannot be negative")
+    check(actual >= 0, "actual cannot be negative")
     ceiling = int(row["quoted_cents"]) * (100 + COST_HEADROOM_PCT) // 100
     override = optional_text(args.override)
-    _check(
+    check(
         actual <= ceiling or bool(override),
         f"actual {format_money(actual)} passes the ceiling"
         f" {format_money(ceiling)} ({COST_HEADROOM_PCT}% over quote);"
         " record an --override",
     )
     certified_on = on_date(args)
-    _check(
+    check(
         certified_on >= parse_date(str(row["started_on"])),
         "certification precedes the clinic start",
     )
@@ -335,7 +337,7 @@ def return_bottles(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_clinic(store, args.code)
     _status(row, ("certified",), "only a certified clinic returns")
     returned_on = on_date(args)
-    _check(
+    check(
         returned_on >= parse_date(str(row["certified_on"])),
         "return precedes certification",
     )
@@ -387,15 +389,15 @@ def pay(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_clinic(store, args.code)
     _status(row, ("returned",), "payment follows the bottles home")
     amount = parse_money(args.amount, "amount")
-    _check(amount > 0, "amount must be positive")
+    check(amount > 0, "amount must be positive")
     paid = sum(int(p["amount_cents"]) for p in _payments(store, int(row["id"])))
     balance = int(row["actual_cents"]) - paid
-    _check(
+    check(
         amount <= balance,
         f"paying {format_money(amount)} passes the balance" f" {format_money(balance)}",
     )
     paid_on = on_date(args)
-    _check(
+    check(
         paid_on >= parse_date(str(row["returned_on"])),
         "payment precedes the return it pays for",
     )
@@ -428,7 +430,7 @@ def close(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _status(row, ("returned",), "only a returned clinic closes")
     paid = sum(int(p["amount_cents"]) for p in _payments(store, int(row["id"])))
     balance = int(row["actual_cents"]) - paid
-    _check(
+    check(
         balance == 0,
         f"balance {format_money(balance)} is still owed; pay it before closing",
     )

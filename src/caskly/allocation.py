@@ -37,7 +37,14 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import entity_auditor, insert_row, int_field, on_date, resolve_ref
+from caskly.common import (
+    check,
+    entity_auditor,
+    insert_row,
+    int_field,
+    on_date,
+    resolve_ref,
+)
 from caskly.customers import get_customer
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
@@ -70,11 +77,6 @@ FORMATS_ML = (375, 750, 1500, 3000, 6000)
 MAX_BOTTLES = 1_000_000
 
 _audit = entity_auditor("allocation")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def fair_shares(demands: list[tuple[int, int]], available: int, cap: int) -> list[int]:
@@ -243,7 +245,7 @@ def add_offer(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     code = require_code(args.code)
     vintage = int_field(args.vintage, "vintage", minimum=1900, maximum=2100)
     format_ml = int_field(args.format_ml, "format-ml", minimum=1, maximum=30000)
-    _check(
+    check(
         format_ml in FORMATS_ML,
         f"format-ml {format_ml} is not an allocation format {list(FORMATS_ML)}",
     )
@@ -251,12 +253,12 @@ def add_offer(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     cap = int_field(
         args.max_per_member, "max-per-member", minimum=1, maximum=MAX_BOTTLES
     )
-    _check(cap <= available, "max-per-member passes the bottles available")
+    check(cap <= available, "max-per-member passes the bottles available")
     price = parse_money(args.price, "price")
-    _check(price > 0, "price must be positive")
+    check(price > 0, "price must be positive")
     opens = parse_date(args.opens_on, "opens-on")
     closes = parse_date(args.closes_on, "closes-on")
-    _check(closes >= opens, "closes-on precedes opens-on")
+    check(closes >= opens, "closes-on precedes opens-on")
     claim_days = int_field(args.claim_days, "claim-days", minimum=1, maximum=365)
     with store.write(args.actor):
         try:
@@ -348,7 +350,7 @@ def request(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"offer {row['code']} is {row['status']}; requests need an open offer"
         )
     customer = get_customer(store, args.customer)
-    _check(
+    check(
         customer["status"] == "active",
         f"customer {customer['code']} is {customer['status']};"
         " only active customers request an allocation",
@@ -356,7 +358,7 @@ def request(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     tier = require_choice(args.tier, "tier", TIERS)
     bottles = int_field(args.bottles, "bottles", minimum=1, maximum=MAX_BOTTLES)
     requested_on = on_date(args)
-    _check(
+    check(
         parse_date(str(row["opens_on"]))
         <= requested_on
         <= parse_date(str(row["closes_on"])),
@@ -368,7 +370,7 @@ def request(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         if int(r["customer_id"]) == int(customer["id"])
         and r["status"] not in ("declined", "cancelled")
     ]
-    _check(
+    check(
         not existing,
         f"customer {customer['code']} already has a live request on"
         f" {row['code']}; amend the relationship, not the count",
@@ -426,8 +428,8 @@ def allocate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         if r["status"] in ("requested", "allocated", "partially_allocated")
         and int(r["bottles_allocated"]) < int(r["bottles_requested"])
     ]
-    _check(pool > 0, "no uncommitted bottles to allocate")
-    _check(bool(hungry), "no hungry requests; everyone is filled or gone")
+    check(pool > 0, "no uncommitted bottles to allocate")
+    check(bool(hungry), "no hungry requests; everyone is filled or gone")
     demands = [
         (
             int(r["bottles_requested"]) - int(r["bottles_allocated"]),
@@ -511,16 +513,16 @@ def pay(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"the claim is {req['status']}; only an allocated claim is paid"
         )
     paid_on = on_date(args)
-    _check(
+    check(
         not req["claim_by"] or paid_on <= parse_date(str(req["claim_by"])),
         f"the claim expired on {req['claim_by']}; the bottles return"
         " to the pool for the waitlist",
     )
     amount = parse_money(args.amount, "amount")
-    _check(amount > 0, "amount must be positive")
+    check(amount > 0, "amount must be positive")
     due = int(req["bottles_allocated"]) * int(row["price_cents"])
     already = _paid(store, int(req["id"]))
-    _check(
+    check(
         already + amount <= due,
         f"paying {format_money(amount)} passes the {format_money(due - already)}"
         " still due",
@@ -604,7 +606,7 @@ def decline(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         raise TransitionError(
             f"the claim is {req['status']}; only a live unpaid claim declines"
         )
-    _check(
+    check(
         _paid(store, int(req["id"])) == 0,
         "part payment is on the claim; settle that before declining",
     )

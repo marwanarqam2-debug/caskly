@@ -46,6 +46,7 @@ from datetime import date
 from typing import Any
 
 from caskly.common import (
+    check,
     entity_auditor,
     get_block,
     insert_row,
@@ -100,11 +101,6 @@ MIN_FALLOW_YEARS = 1
 DEFAULT_HORIZON_YEARS = 25
 
 _audit = entity_auditor("renewal")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def appraisal(
@@ -258,19 +254,19 @@ def add_plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         args.first_crop_year, "first-crop-year", minimum=2000, maximum=2100
     )
     full = int_field(args.full_crop_year, "full-crop-year", minimum=2000, maximum=2100)
-    _check(
+    check(
         plant - grub >= MIN_FALLOW_YEARS,
         f"planting {plant} follows grubbing {grub} with no fallow;"
         " the soil needs at least a year clear",
     )
-    _check(first > plant, "first crop cannot precede planting")
-    _check(full >= first, "full crop precedes first crop")
+    check(first > plant, "first crop cannot precede planting")
+    check(full >= first, "full crop precedes first crop")
     first_pct = int_field(args.first_crop_pct, "first-crop-pct", minimum=1, maximum=100)
     decline = int_field(args.old_decline_pct, "old-decline-pct", minimum=0, maximum=100)
     horizon = int_field(args.horizon_years, "horizon-years", minimum=5, maximum=60)
     old_margin = parse_money(args.old_margin_ha, "old-margin-ha")
     mature_margin = parse_money(args.mature_margin_ha, "mature-margin-ha")
-    _check(mature_margin > 0, "mature margin must be positive")
+    check(mature_margin > 0, "mature margin must be positive")
     with store.write(args.actor):
         try:
             plan_id = insert_row(
@@ -324,7 +320,7 @@ def add_cost(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " only actuals are ledgered, so the appraisal stands"
         )
     amount = parse_money(args.amount, "amount")
-    _check(amount > 0, "amount must be positive")
+    check(amount > 0, "amount must be positive")
     with store.write(args.actor):
         insert_row(
             store,
@@ -361,7 +357,7 @@ def approve_plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         raise TransitionError(
             f"plan {row['code']} is {row['status']}; only a draft approves"
         )
-    _check(
+    check(
         _capital(store, int(row["id"]), "planned") > 0,
         "the cost ledger is empty; approve arithmetic, not intentions",
     )
@@ -405,7 +401,7 @@ def advance_plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             if row["status"] in EXECUTION_ORDER
             else -1
         )
-        _check(
+        check(
             index >= 0 and EXECUTION_ORDER.index(target) == index + 1,
             f"plan {row['code']} is {row['status']}; stages run"
             f" {' -> '.join(EXECUTION_ORDER)} without skipping",

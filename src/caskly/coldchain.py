@@ -33,7 +33,7 @@ import sqlite3
 from datetime import date, datetime
 from typing import Any
 
-from caskly.common import by_code, entity_auditor, insert_row, int_field, on_date
+from caskly.common import by_code, check, entity_auditor, insert_row, int_field, on_date
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -78,11 +78,6 @@ _audit = entity_auditor("coldchain")
 _fmt = format_scaled
 
 
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
-
-
 def _status(row: sqlite3.Row, allowed: tuple[str, ...], what: str) -> None:
     if row["status"] not in allowed:
         raise TransitionError(f"shipment {row['code']} is {row['status']}; {what}")
@@ -115,7 +110,7 @@ def parse_moment(value: str, field: str = "at") -> datetime:
         raise ValidationError(
             f"{field} must be an ISO datetime (YYYY-MM-DDTHH:MM)"
         ) from None
-    _check(moment.tzinfo is None, f"{field} is recorded in local time, no offset")
+    check(moment.tzinfo is None, f"{field} is recorded in local time, no offset")
     return moment.replace(second=0, microsecond=0)
 
 
@@ -281,9 +276,9 @@ def register_shipment(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     departed = on_date(args)
     eta = parse_date(args.eta, "eta")
-    _check(eta >= departed, "the ETA precedes departure")
+    check(eta >= departed, "the ETA precedes departure")
     declared = parse_money(args.declared_value, "declared-value")
-    _check(declared > 0, "declared-value must be positive")
+    check(declared > 0, "declared-value must be positive")
     with store.write(args.actor):
         try:
             shipment_id = insert_row(
@@ -325,12 +320,12 @@ def reading(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _status(row, ("in-transit", "arrived"), "readings land before disposition")
     moment = parse_moment(args.at)
     departed = parse_date(str(row["departed_on"]))
-    _check(
+    check(
         moment.date() >= departed,
         f"reading {moment} predates departure {departed}",
     )
     if row["arrived_on"]:
-        _check(
+        check(
             moment.date() <= parse_date(str(row["arrived_on"])),
             "reading postdates arrival; the logger stopped at the dock",
         )
@@ -373,12 +368,12 @@ def arrive(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_shipment(store, args.code)
     _status(row, ("in-transit",), "only an in-transit shipment arrives")
     arrived = on_date(args)
-    _check(
+    check(
         arrived >= parse_date(str(row["departed_on"])),
         "arrival precedes departure",
     )
     stats = _stats(store, row)
-    _check(
+    check(
         stats["readings"] > 0 or bool(optional_text(args.override)),
         "no logger readings; arrival without evidence needs an --override",
     )
@@ -399,7 +394,7 @@ def disposition(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_shipment(store, args.code)
     _status(row, ("arrived",), "disposition follows arrival")
     decided = on_date(args)
-    _check(
+    check(
         decided >= parse_date(str(row["arrived_on"])),
         "disposition precedes arrival",
     )
@@ -421,16 +416,16 @@ def disposition(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 f"logger coverage {stats['coverage_pct']}% is under"
                 f" {MIN_COVERAGE_PCT}%"
             )
-        _check(
+        check(
             not problems or bool(override),
             "; ".join(problems) + " -- quarantine it or record an --override",
         )
         columns: dict[str, Any] = {"status": "accepted"}
     elif args.outcome == "quarantined":
-        _check(args.recheck is not None, "quarantine declares --recheck")
+        check(args.recheck is not None, "quarantine declares --recheck")
         recheck = parse_date(args.recheck, "recheck")
-        _check(recheck > decided, "the recheck follows the quarantine")
-        _check(
+        check(recheck > decided, "the recheck follows the quarantine")
+        check(
             (recheck - decided).days <= 90,
             "a recheck more than 90 days out is storage, not quarantine",
         )
@@ -458,7 +453,7 @@ def release(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_shipment(store, args.code)
     _status(row, ("quarantined",), "only quarantined wine is released")
     decided = on_date(args)
-    _check(
+    check(
         decided >= parse_date(str(row["recheck_on"])),
         f"the recheck is {row['recheck_on']}; the wine rests until then",
     )
@@ -484,9 +479,9 @@ def claim(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         ("arrived", "quarantined", "rejected", "accepted"),
         "a claim follows arrival",
     )
-    _check(not row["claim_cents"], "a claim already stands on this shipment")
+    check(not row["claim_cents"], "a claim already stands on this shipment")
     stats = _stats(store, row)
-    _check(
+    check(
         stats["over_budget"]
         or stats["freeze_breach"]
         or stats["heat_breach"]
@@ -496,15 +491,15 @@ def claim(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     claimed = on_date(args)
     arrived = parse_date(str(row["arrived_on"]))
-    _check(claimed >= arrived, "the claim precedes arrival")
-    _check(
+    check(claimed >= arrived, "the claim precedes arrival")
+    check(
         (claimed - arrived).days <= CLAIM_WINDOW_DAYS,
         f"claimed {(claimed - arrived).days} days after arrival;"
         f" carriers allow {CLAIM_WINDOW_DAYS}",
     )
     amount = parse_money(args.amount, "amount")
-    _check(amount > 0, "amount must be positive")
-    _check(
+    check(amount > 0, "amount must be positive")
+    check(
         amount <= int(row["declared_value_cents"]),
         f"claim {format_money(amount)} is past the declared value"
         f" {format_money(int(row['declared_value_cents']))}",
@@ -527,13 +522,13 @@ def settle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_shipment(store, args.code)
     _status(row, ("claimed",), "settlement follows a claim")
     settled = on_date(args)
-    _check(
+    check(
         settled >= parse_date(str(row["claimed_on"])),
         "settlement precedes the claim",
     )
     amount = parse_money(args.amount, "amount")
-    _check(amount >= 0, "amount cannot be negative")
-    _check(
+    check(amount >= 0, "amount cannot be negative")
+    check(
         amount <= int(row["claim_cents"]),
         f"settlement {format_money(amount)} is past the claim"
         f" {format_money(int(row['claim_cents']))}",

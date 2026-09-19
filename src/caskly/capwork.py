@@ -39,6 +39,7 @@ from typing import Any
 
 from caskly.cellar import get_lot
 from caskly.common import (
+    check,
     deci_temp_field,
     entity_auditor,
     insert_row,
@@ -46,7 +47,7 @@ from caskly.common import (
     on_date,
     resolve_ref,
 )
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_scaled,
@@ -78,11 +79,6 @@ _PLAN_SELECT = (
     " l.status AS lot_status, l.vintage AS lot_vintage"
     " FROM cap_plans p JOIN wine_lots l ON l.id = p.lot_id"
 )
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def get_plan(store: Store, ref: str) -> sqlite3.Row:
@@ -197,12 +193,12 @@ def plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     code = require_code(args.code)
     lot = get_lot(store, args.lot)
     technique = require_choice(args.technique, "technique", TECHNIQUES)
-    _check(
+    check(
         lot["status"] in ("must", "fermenting"),
         f"lot {lot['code']} is {lot['status']}; cap work belongs to"
         " a must or fermenting lot",
     )
-    _check(
+    check(
         technique not in SKIN_TECHNIQUES or lot["style"] != "white",
         f"lot {lot['code']} is white; {technique} works a skin cap"
         " a white ferment does not grow",
@@ -219,7 +215,7 @@ def plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         "SELECT code FROM cap_plans WHERE lot_id = ? AND status = 'active'",
         (int(lot["id"]),),
     )
-    _check(
+    check(
         open_plan is None,
         f"lot {lot['code']} already has active cap plan"
         f" {open_plan['code'] if open_plan else ''}",
@@ -262,12 +258,12 @@ def record_round(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_plan(store, args.code)
     _active(row, "only an active plan takes rounds")
     slot = int_field(args.slot, "slot", minimum=1, maximum=MAX_ROUNDS_PER_DAY)
-    _check(
+    check(
         slot <= int(row["rounds_per_day"]),
         f"slot {slot} passes the cadence of {row['rounds_per_day']} rounds a day",
     )
     performed = on_date(args)
-    _check(
+    check(
         performed >= parse_date(str(row["started_on"])),
         "round precedes the plan start",
     )
@@ -321,7 +317,7 @@ def steer(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     rounds_per_day = int_field(
         args.rounds_per_day, "rounds-per-day", minimum=1, maximum=MAX_ROUNDS_PER_DAY
     )
-    _check(
+    check(
         rounds_per_day != int(row["rounds_per_day"]),
         "the cadence already reads that; steering moves it",
     )
@@ -345,16 +341,16 @@ def complete(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _active(row, "only an active plan completes")
     completed_on = on_date(args)
     started = parse_date(str(row["started_on"]))
-    _check(completed_on >= started, "completion precedes the plan start")
+    check(completed_on >= started, "completion precedes the plan start")
     view = plan_view(store, row, completed_on)
     reason = optional_text(args.reason)
     early = (completed_on - started).days + 1 < int(row["target_days"])
-    _check(
+    check(
         not early or bool(reason),
         f"completing on day {(completed_on - started).days + 1} of"
         f" {row['target_days']} target days needs a --reason",
     )
-    _check(
+    check(
         view["adherence_pct"] >= COMPLETION_FLOOR_PCT or bool(reason),
         f"adherence {view['adherence_pct']}% is under the"
         f" {COMPLETION_FLOOR_PCT}% floor; record a --reason",

@@ -31,8 +31,8 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import by_code, entity_auditor, insert_row, int_field, on_date
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.common import by_code, check, entity_auditor, insert_row, int_field, on_date
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_money,
@@ -62,11 +62,6 @@ TARGET_WARN_PCT = 5  # within this many points of target is a warning
 
 _audit = entity_auditor("deposit")
 _fmt = format_scaled
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def _status(row: sqlite3.Row, allowed: tuple[str, ...], what: str) -> None:
@@ -242,7 +237,7 @@ def open_scheme(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     material = require_choice(args.material, "material", MATERIALS)
     deposit = parse_money(args.deposit, "deposit")
     floor, ceiling = DEPOSIT_BANDS[material]
-    _check(
+    check(
         floor <= deposit <= ceiling,
         f"a {material} deposit of {format_money(deposit)} is outside"
         f" {format_money(floor)}-{format_money(ceiling)}",
@@ -252,8 +247,8 @@ def open_scheme(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     handling = parse_money(args.handling_fee, "handling-fee")
     admin = parse_money(args.admin_fee, "admin-fee")
-    _check(handling >= 0, "handling-fee cannot be negative")
-    _check(admin >= 0, "admin-fee cannot be negative")
+    check(handling >= 0, "handling-fee cannot be negative")
+    check(admin >= 0, "admin-fee cannot be negative")
     opened = on_date(args)
     with store.write(args.actor):
         try:
@@ -296,13 +291,13 @@ def move(store: Store, args: argparse.Namespace, kind: str) -> dict[str, Any]:
         args.containers, "containers", minimum=1, maximum=100_000_000
     )
     moved = on_date(args)
-    _check(
+    check(
         moved >= parse_date(str(row["opened_on"])),
         "the movement precedes the scheme opening",
     )
     _movements_rows, _settlement_rows, totals = _totals(store, row, moved)
     if kind == "returned":
-        _check(
+        check(
             totals["returned"] + containers <= totals["placed"],
             f"returning {containers} would pass the {totals['placed']}"
             " placed; more empties than fulls is fraud or a miscount",
@@ -343,13 +338,13 @@ def settle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_scheme(store, args.code)
     _status(row, ("active", "suspended"), "settlement needs a live scheme")
     settled = on_date(args)
-    _check(
+    check(
         settled >= parse_date(str(row["opened_on"])),
         "settlement precedes the scheme opening",
     )
     _m, _s, totals = _totals(store, row, settled)
     amount = parse_money(args.amount, "amount")
-    _check(
+    check(
         amount == totals["settlement_due"],
         f"settlement {format_money(amount)} does not match the ledger"
         f" {format_money(totals['settlement_due'])}: handling fees on"
@@ -408,13 +403,13 @@ def close(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _status(row, ("active", "suspended"), "the scheme is already closed")
     closed = on_date(args)
     _m, _s, totals = _totals(store, row, closed)
-    _check(
+    check(
         totals["settlement_due"] == 0
         and totals["surrender_due"] == 0
         or bool(optional_text(args.override)),
         "the ledger is not settled; settle first or record an --override",
     )
-    _check(
+    check(
         totals["outstanding"] == 0 or bool(optional_text(args.override)),
         f"{totals['outstanding']} containers are still out;"
         " closing strands their deposits -- record an --override",

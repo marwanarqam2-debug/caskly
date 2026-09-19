@@ -43,7 +43,7 @@ import argparse
 import sqlite3
 from typing import Any
 
-from caskly.common import by_code, entity_auditor, insert_row, int_field
+from caskly.common import by_code, check, entity_auditor, insert_row, int_field
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -89,11 +89,6 @@ MALUS_BELOW_DECI_PCT = 250
 DEFAULT_BONUS_THRESHOLD_DECI_PCT = 500
 
 _audit = entity_auditor("packaging")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def modulated_fee_cents(
@@ -251,12 +246,12 @@ def set_spec_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     if target == "active":
         components = _components(store, int(spec["id"]))
-        _check(
+        check(
             any(c["component"] == "bottle" for c in components),
             "a spec with no bottle component declares everything"
             " except the packaging that matters",
         )
-        _check(
+        check(
             sum(int(c["weight_mg"]) for c in components) > 0,
             "spec weighs nothing",
         )
@@ -282,7 +277,7 @@ def add_rate(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     material = require_choice(args.material, "material", MATERIALS)
     year = int_field(args.year, "year", minimum=2000, maximum=2100)
     fee = parse_money(args.fee_per_kg, "fee-per-kg")
-    _check(fee >= 0, "fee-per-kg must not be negative")
+    check(fee >= 0, "fee-per-kg must not be negative")
     bonus = int_field(args.bonus_pct, "bonus-pct", minimum=0, maximum=90)
     malus = int_field(args.malus_pct, "malus-pct", minimum=0, maximum=200)
     threshold = parse_scaled(
@@ -385,8 +380,8 @@ def declare(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     market = require_choice(args.market, "market", MARKETS)
     start = parse_date(args.period_start, "period-start")
     end = parse_date(args.period_end, "period-end")
-    _check(end >= start, "period ends before it starts")
-    _check(
+    check(end >= start, "period ends before it starts")
+    check(
         start.year == end.year,
         "a declaration sits inside one fee year; split it at"
         " the year boundary so each part prices at its own rates",
@@ -527,7 +522,7 @@ def compare(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 for x in lines
             ],
         }
-    _check(
+    check(
         views["a"]["format_ml"] == views["b"]["format_ml"],
         "comparing different formats prices the wine, not the"
         " packaging; lightweighting is same-format arithmetic",

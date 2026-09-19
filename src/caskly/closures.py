@@ -32,8 +32,8 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import by_code, entity_auditor, insert_row, int_field, on_date
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.common import by_code, check, entity_auditor, insert_row, int_field, on_date
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_money,
@@ -82,11 +82,6 @@ CLAIM_WINDOW_DAYS = 180
 
 _audit = entity_auditor("closures")
 _fmt = format_scaled
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def _status(row: sqlite3.Row, allowed: tuple[str, ...], what: str) -> None:
@@ -215,7 +210,7 @@ def receive(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     kind = require_choice(args.kind, "kind", tuple(KINDS))
     quantity = int_field(args.quantity, "quantity", minimum=1, maximum=10_000_000)
     unit_cost = parse_money(args.unit_cost, "unit-cost")
-    _check(unit_cost > 0, "unit-cost must be positive")
+    check(unit_cost > 0, "unit-cost must be positive")
     received = on_date(args)
     with store.write(args.actor):
         try:
@@ -252,23 +247,23 @@ def inspect(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_lot(store, args.code)
     _status(row, ("quarantined",), "inspection releases quarantine")
     inspected = on_date(args)
-    _check(
+    check(
         inspected >= parse_date(str(row["received_on"])),
         "inspection precedes receipt",
     )
     sample, critical_ac, major_ac, minor_ac = sampling_plan(int(row["quantity"]))
     sampled = int_field(args.sampled, "sampled", minimum=1, maximum=10_000_000)
-    _check(
+    check(
         sampled >= sample,
         f"the plan for {row['quantity']} closures samples {sample};"
         f" {sampled} does not judge the lot",
     )
-    _check(sampled <= int(row["quantity"]), "sampled more than the lot holds")
+    check(sampled <= int(row["quantity"]), "sampled more than the lot holds")
     defects = {
         name: int_field(getattr(args, name), name, minimum=0, maximum=sampled)
         for name in ("critical", "major", "minor")
     }
-    _check(
+    check(
         sum(defects.values()) <= sampled,
         "more defects than closures sampled",
     )
@@ -284,7 +279,7 @@ def inspect(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if defects["minor"] > minor_ac:
         failures.append(f"minor defects {defects['minor']} past accept {minor_ac}")
     if needs_tca:
-        _check(args.tca_ppt is not None, f"{row['kind']} declares --tca-ppt")
+        check(args.tca_ppt is not None, f"{row['kind']} declares --tca-ppt")
         tca = parse_scaled(args.tca_ppt, "tca-ppt", 10, minimum=0, maximum=1000)
         if tca > TCA_CEILING_PPT_X10:
             failures.append(
@@ -292,7 +287,7 @@ def inspect(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 f" {_fmt(TCA_CEILING_PPT_X10, 10)} ppt ceiling"
             )
     if moisture_band is not None:
-        _check(args.moisture_pct is not None, f"{row['kind']} declares --moisture-pct")
+        check(args.moisture_pct is not None, f"{row['kind']} declares --moisture-pct")
         moisture = parse_scaled(
             args.moisture_pct, "moisture-pct", 10, minimum=0, maximum=1000
         )
@@ -302,7 +297,7 @@ def inspect(store: Store, args: argparse.Namespace) -> dict[str, Any]:
                 f" {_fmt(moisture_band[0], 10)}-{_fmt(moisture_band[1], 10)}%"
             )
     if torque_band is not None:
-        _check(args.torque_cnm is not None, f"{row['kind']} declares --torque-cnm")
+        check(args.torque_cnm is not None, f"{row['kind']} declares --torque-cnm")
         torque = int_field(args.torque_cnm, "torque-cnm", minimum=0, maximum=1000)
         if not torque_band[0] <= torque <= torque_band[1]:
             failures.append(
@@ -349,12 +344,12 @@ def draw(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _status(row, ("accepted",), "only an accepted lot feeds a bottling run")
     count = int_field(args.count, "count", minimum=1, maximum=10_000_000)
     remaining = int(row["quantity"]) - int(row["used"])
-    _check(
+    check(
         count <= remaining,
         f"drawing {count} from {remaining} remaining closures",
     )
     drawn = on_date(args)
-    _check(
+    check(
         drawn >= parse_date(str(row["decided_on"])),
         "the draw precedes acceptance",
     )
@@ -396,7 +391,7 @@ def recall(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         "recall follows acceptance; a rejected lot never shipped",
     )
     recalled = on_date(args)
-    _check(
+    check(
         recalled >= parse_date(str(row["received_on"])),
         "recall precedes receipt",
     )
@@ -416,19 +411,19 @@ def recall(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 def claim(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_lot(store, args.code)
     _status(row, ("recalled", "rejected"), "a claim follows rejection or recall")
-    _check(not row["claim_cents"], "a claim already stands on this lot")
+    check(not row["claim_cents"], "a claim already stands on this lot")
     claimed = on_date(args)
     since = parse_date(str(row["recalled_on"] or row["decided_on"]))
-    _check(claimed >= since, "the claim precedes the verdict")
-    _check(
+    check(claimed >= since, "the claim precedes the verdict")
+    check(
         (claimed - since).days <= CLAIM_WINDOW_DAYS,
         f"claimed {(claimed - since).days} days after the verdict;"
         f" suppliers allow {CLAIM_WINDOW_DAYS}",
     )
     amount = parse_money(args.amount, "amount")
-    _check(amount > 0, "amount must be positive")
+    check(amount > 0, "amount must be positive")
     lot_value = int(row["quantity"]) * int(row["unit_cost_cents"])
-    _check(
+    check(
         amount <= lot_value,
         f"claim {format_money(amount)} is past the lot value"
         f" {format_money(lot_value)}",
@@ -447,16 +442,16 @@ def claim(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def settle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_lot(store, args.code)
-    _check(bool(row["claim_cents"]), "settlement follows a claim")
+    check(bool(row["claim_cents"]), "settlement follows a claim")
     _status(row, ("recalled", "rejected"), "settlement closes a claimed lot")
     settled = on_date(args)
-    _check(
+    check(
         settled >= parse_date(str(row["claimed_on"])),
         "settlement precedes the claim",
     )
     amount = parse_money(args.amount, "amount")
-    _check(amount >= 0, "amount cannot be negative")
-    _check(
+    check(amount >= 0, "amount cannot be negative")
+    check(
         amount <= int(row["claim_cents"]),
         f"settlement {format_money(amount)} is past the claim"
         f" {format_money(int(row['claim_cents']))}",

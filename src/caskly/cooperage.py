@@ -31,8 +31,15 @@ from datetime import date
 from typing import Any
 
 from caskly.barrels import get_barrel
-from caskly.common import entity_auditor, insert_row, int_field, on_date, resolve_ref
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.common import (
+    check,
+    entity_auditor,
+    insert_row,
+    int_field,
+    on_date,
+    resolve_ref,
+)
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_money,
@@ -70,11 +77,6 @@ _ORDER_SELECT = (
     " b.status AS barrel_status, b.oak_origin AS barrel_oak_origin"
     " FROM cooperage_orders o JOIN barrels b ON b.id = o.barrel_id"
 )
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def _status(row: sqlite3.Row, allowed: tuple[str, ...], what: str) -> None:
@@ -205,27 +207,27 @@ def quote(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         require_choice(args.new_toast, "new-toast", TOASTS) if args.new_toast else None
     )
     if work == "retoasting":
-        _check(
+        check(
             new_toast is not None,
             "a re-toast quote names the --new-toast it will apply",
         )
-        _check(
+        check(
             new_toast != barrel["toast"],
             f"barrel {barrel['code']} is already {barrel['toast']} toast;"
             " re-toasting to the same level is freight for nothing",
         )
     else:
-        _check(
+        check(
             new_toast is None,
             "--new-toast only belongs to retoasting work",
         )
-    _check(
+    check(
         barrel["status"] in SHIPPABLE,
         f"barrel {barrel['code']} is {barrel['status']}; only an empty"
         " barrel travels to a cooper",
     )
     quoted = parse_money(args.quoted, "quoted")
-    _check(quoted > 0, "quoted must be positive")
+    check(quoted > 0, "quoted must be positive")
     promised = int_field(
         args.promised_days, "promised-days", minimum=1, maximum=MAX_PROMISED_DAYS
     )
@@ -241,7 +243,7 @@ def quote(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         " AND status IN ('quoted', 'approved', 'at_cooper', 'returned')",
         (int(barrel["id"]),),
     )
-    _check(
+    check(
         open_order is None,
         f"barrel {barrel['code']} already has open order"
         f" {open_order['code'] if open_order else ''}",
@@ -287,15 +289,15 @@ def approve(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     approved = parse_money(args.approved, "approved")
     quoted = int(row["quoted_cents"])
     ceiling = quoted * (100 + APPROVAL_HEADROOM_PCT) // 100
-    _check(approved > 0, "approved must be positive")
-    _check(
+    check(approved > 0, "approved must be positive")
+    check(
         approved <= ceiling,
         f"approved {format_money(approved)} passes the ceiling"
         f" {format_money(ceiling)} ({APPROVAL_HEADROOM_PCT}% over the"
         " quote); re-quote instead of approving blind",
     )
     approved_on = on_date(args)
-    _check(
+    check(
         approved_on >= parse_date(str(row["quoted_on"])),
         "approval precedes the quote",
     )
@@ -316,13 +318,13 @@ def ship(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_order(store, args.code)
     _status(row, ("approved",), "only an approved order ships")
     barrel = get_barrel(store, str(row["barrel_code"]))
-    _check(
+    check(
         barrel["status"] in SHIPPABLE,
         f"barrel {barrel['code']} is {barrel['status']} now; it was"
         " empty at quote time and is not any more",
     )
     shipped_on = on_date(args)
-    _check(
+    check(
         shipped_on >= parse_date(str(row["approved_on"])),
         "shipment precedes approval",
     )
@@ -342,17 +344,17 @@ def receive(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_order(store, args.code)
     _status(row, ("at_cooper",), "only an order at the cooper returns")
     actual = parse_money(args.actual, "actual")
-    _check(actual >= 0, "actual cannot be negative")
+    check(actual >= 0, "actual cannot be negative")
     approved = int(row["approved_cents"])
     override = optional_text(args.override)
-    _check(
+    check(
         actual <= approved or bool(override),
         f"actual {format_money(actual)} passes the approved ceiling"
         f" {format_money(approved)}; record an --override saying why"
         " the quote stopped meaning anything",
     )
     returned_on = on_date(args)
-    _check(
+    check(
         returned_on >= parse_date(str(row["shipped_on"])),
         "the barrel returned before it shipped",
     )
@@ -380,15 +382,15 @@ def pay(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_order(store, args.code)
     _status(row, ("returned",), "payment follows the barrel home")
     amount = parse_money(args.amount, "amount")
-    _check(amount > 0, "amount must be positive")
+    check(amount > 0, "amount must be positive")
     paid = sum(int(p["amount_cents"]) for p in _payments(store, int(row["id"])))
     balance = int(row["actual_cents"]) - paid
-    _check(
+    check(
         amount <= balance,
         f"paying {format_money(amount)} passes the balance" f" {format_money(balance)}",
     )
     paid_on = on_date(args)
-    _check(
+    check(
         paid_on >= parse_date(str(row["returned_on"])),
         "payment precedes the return it pays for",
     )
@@ -421,7 +423,7 @@ def close(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _status(row, ("returned",), "only a returned order closes")
     paid = sum(int(p["amount_cents"]) for p in _payments(store, int(row["id"])))
     balance = int(row["actual_cents"]) - paid
-    _check(
+    check(
         balance == 0,
         f"balance {format_money(balance)} is still owed; pay it before"
         " closing the order",

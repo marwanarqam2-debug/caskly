@@ -37,7 +37,14 @@ import sqlite3
 from datetime import date, datetime
 from typing import Any
 
-from caskly.common import by_code, entity_auditor, get_block, insert_row, int_field
+from caskly.common import (
+    by_code,
+    check,
+    entity_auditor,
+    get_block,
+    insert_row,
+    int_field,
+)
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -57,11 +64,6 @@ LIVE_STATUSES = ("booked", "arrived", "weighed", "tipped")
 DELAY_FLAG_MINUTES = 180
 
 _audit = entity_auditor("receival")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def net_payable_kg(gross_kg: int, tare_kg: int, mog_deci_pct: int) -> dict[str, int]:
@@ -184,7 +186,7 @@ def add_day(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     on = parse_date(args.on, "on")
     capacity_kg = parse_scaled(args.capacity_t, "capacity-t", 1000, minimum=1)
     hourly_kg = parse_scaled(args.hourly_t, "hourly-t", 1000, minimum=1)
-    _check(
+    check(
         hourly_kg <= capacity_kg,
         "hourly rate exceeds the whole day's capacity",
     )
@@ -218,10 +220,10 @@ def add_day(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 
 def _slot(value: str) -> str:
     parts = value.split(":")
-    _check(len(parts) == 2, f"slot {value!r} is not HH:MM")
+    check(len(parts) == 2, f"slot {value!r} is not HH:MM")
     hour = int_field(parts[0], "slot-hour", minimum=0, maximum=23)
     minute = int_field(parts[1], "slot-minute", minimum=0, maximum=59)
-    _check(minute in (0, 30), "slots start on the hour or half hour")
+    check(minute in (0, 30), "slots start on the hour or half hour")
     return f"{hour:02d}:{minute:02d}"
 
 
@@ -232,7 +234,7 @@ def book(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     slot = _slot(args.slot)
     expected_kg = parse_scaled(args.expected_t, "expected-t", 1000, minimum=1)
     booked = _booked_kg(store, int(day["id"]))
-    _check(
+    check(
         booked + expected_kg <= int(day["capacity_kg"]),
         f"{day['code']} has {format_scaled(int(day['capacity_kg']) - booked, 1000)}"
         f" t of capacity left; {args.expected_t} t does not fit --"
@@ -241,7 +243,7 @@ def book(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     slot_kg = _booked_kg(store, int(day["id"]), slot)
     # An hour slot clears the hourly rate; a half-hour slot half.
     slot_capacity = int(day["hourly_kg"])
-    _check(
+    check(
         slot_kg + expected_kg <= slot_capacity,
         f"slot {slot} already holds {format_scaled(slot_kg, 1000)} t"
         f" against an hourly clear rate of"
@@ -313,11 +315,11 @@ def advance(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         if target == "arrived":
             updates["arrived_at"] = _stamp(args.at, "at")
         elif target == "weighed":
-            _check(args.gross_t is not None, "weighing needs --gross-t")
-            _check(args.tare_t is not None, "weighing needs --tare-t")
+            check(args.gross_t is not None, "weighing needs --gross-t")
+            check(args.tare_t is not None, "weighing needs --tare-t")
             gross = parse_scaled(str(args.gross_t), "gross-t", 1000, minimum=1)
             tare = parse_scaled(str(args.tare_t), "tare-t", 1000, minimum=0)
-            _check(
+            check(
                 tare < gross,
                 "tare is at or past gross; the truck cannot weigh"
                 " more empty than full of fruit",
@@ -331,7 +333,7 @@ def advance(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         elif target == "tipped":
             tipped_at = _stamp(args.at, "at")
             if booking["arrived_at"]:
-                _check(
+                check(
                     _minutes_between(str(booking["arrived_at"]), tipped_at) >= 0,
                     "tipped before it arrived; check the timestamps",
                 )

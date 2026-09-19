@@ -44,6 +44,7 @@ from datetime import date
 from typing import Any
 
 from caskly.common import (
+    check,
     deci_field,
     entity_auditor,
     insert_row,
@@ -51,7 +52,7 @@ from caskly.common import (
     on_date,
     resolve_ref,
 )
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_scaled,
@@ -82,11 +83,6 @@ COLD_DECI = 50  # 5.0 C; below this corks and wine both suffer
 VERIFY_FEATURES = 3
 
 _audit = entity_auditor("provenance")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def authenticity_score(
@@ -140,8 +136,8 @@ def _custodian(events: list[sqlite3.Row]) -> str:
 
 def _latest_checks(checks: list[sqlite3.Row]) -> dict[str, sqlite3.Row]:
     latest: dict[str, sqlite3.Row] = {}
-    for check in checks:
-        latest[str(check["kind"])] = check
+    for entry in checks:
+        latest[str(entry["kind"])] = entry
     return latest
 
 
@@ -230,12 +226,12 @@ def issue_bottle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     code = require_code(args.code)
     vintage = int_field(args.vintage, "vintage", minimum=1900, maximum=2100)
     format_ml = int_field(args.format_ml, "format-ml", minimum=1, maximum=30000)
-    _check(
+    check(
         format_ml in FORMATS_ML,
         f"format-ml {format_ml} is not a provenance format {list(FORMATS_ML)}",
     )
     bottled_on = parse_date(args.bottled_on, "bottled-on")
-    _check(
+    check(
         bottled_on.year >= vintage,
         "bottled-on precedes the vintage; the wine did not exist yet",
     )
@@ -296,17 +292,17 @@ def transfer_bottle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     holder = _custodian(events)
     sender = require_text(args.from_party, "from")
     receiver = require_text(args.to_party, "to")
-    _check(
+    check(
         sender.casefold() == holder.casefold(),
         f"{sender} does not hold {row['code']}; the record says {holder} does",
     )
-    _check(
+    check(
         receiver.casefold() != holder.casefold(),
         "a transfer to the current custodian moves nothing",
     )
     occurred_on = on_date(args)
     last = max(parse_date(str(e["occurred_on"])) for e in events)
-    _check(
+    check(
         occurred_on >= last,
         f"transfer dated {occurred_on} precedes the last custody"
         f" event {last}; bottles do not travel backwards in time",
@@ -346,7 +342,7 @@ def attest_storage(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     events = _events(store, int(row["id"]))
     holder = _custodian(events)
     attester = require_text(args.custodian, "custodian")
-    _check(
+    check(
         attester.casefold() == holder.casefold(),
         f"only the custodian {holder} attests where {row['code']} sleeps",
     )
@@ -384,7 +380,7 @@ def record_check(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     kind = require_choice(args.kind, "kind", CHECK_KINDS)
     result = require_choice(args.result, "result", CHECK_RESULTS)
     checked_on = on_date(args)
-    _check(
+    check(
         checked_on >= parse_date(str(row["bottled_on"])),
         "checked-on precedes bottling",
     )

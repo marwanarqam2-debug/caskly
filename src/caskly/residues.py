@@ -40,8 +40,15 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, get_block, insert_row, on_date, resolve_ref
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.common import (
+    check,
+    entity_auditor,
+    get_block,
+    insert_row,
+    on_date,
+    resolve_ref,
+)
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_scaled,
@@ -61,11 +68,6 @@ VERDICTS = ("pass", "fail", "inconclusive", "no-limit")
 STALE_DAYS = 14
 
 _audit = entity_auditor("residue")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def _milli(value: str, field: str) -> int:
@@ -167,7 +169,7 @@ def sample_view(
 def add_limit(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     code = require_code(args.code)
     mrl = _milli(args.mrl, "mrl")
-    _check(mrl > 0, "mrl must be positive; a zero limit is a ban, record it as one")
+    check(mrl > 0, "mrl must be positive; a zero limit is a ban, record it as one")
     effective = parse_date(args.effective_from, "effective-from")
     with store.write(args.actor):
         try:
@@ -225,7 +227,7 @@ def add_sample(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if args.block:
         block_id = int(get_block(store, args.block)["id"])
     wine = optional_text(args.wine)
-    _check(
+    check(
         block_id is not None or bool(wine),
         "a sample names its block or its wine; an orphan result proves nothing",
     )
@@ -310,23 +312,23 @@ def record_result(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     analyte = require_text(args.analyte, "analyte")
     lod = _milli(args.lod, "lod")
     loq = _milli(args.loq, "loq")
-    _check(lod > 0, "lod must be positive; no lab detects nothing")
-    _check(loq >= lod, "loq sits below lod; quantification cannot beat detection")
+    check(lod > 0, "lod must be positive; no lab detects nothing")
+    check(loq >= lod, "loq sits below lod; quantification cannot beat detection")
     measured: int | None = None
     if args.not_detected:
-        _check(
+        check(
             not args.measured,
             "give a measured value or --not-detected, not both",
         )
     else:
-        _check(bool(args.measured), "give --measured or --not-detected")
+        check(bool(args.measured), "give --measured or --not-detected")
         measured = _milli(str(args.measured), "measured")
-        _check(
+        check(
             measured >= lod,
             "a measured value below the lod is not detected, record it so",
         )
     reported_on = on_date(args)
-    _check(
+    check(
         reported_on >= parse_date(str(row["sampled_on"])),
         "reported-on precedes the sample date",
     )

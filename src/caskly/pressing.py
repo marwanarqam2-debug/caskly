@@ -37,7 +37,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, insert_row, resolve_ref
+from caskly.common import check, entity_auditor, insert_row, resolve_ref
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -66,11 +66,6 @@ TAILLE_SHARE_FLAG_PCT = 25
 TURBIDITY_FLAG_NTU = 300
 
 _audit = entity_auditor("pressing")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def yield_ml_per_kg(volume_ml: int, fruit_grams: int) -> int:
@@ -211,7 +206,7 @@ def set_press_status(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " AND status = 'pressing'",
             (int(row["id"]),),
         )
-        _check(
+        check(
             busy is None,
             f"press {row['code']} is mid-load ({busy['code'] if busy else ''});"
             " finish it before taking the press out of service",
@@ -254,13 +249,13 @@ def add_load(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if pick["status"] == "rejected":
         raise TransitionError(f"pick {args.pick} was rejected; never pressed")
     fruit = parse_scaled(args.fruit_kg, "fruit-kg", 1000, minimum=1)
-    _check(
+    check(
         fruit <= int(press["capacity_grams"]),
         f"{format_scaled(fruit, 1000)} kg passes press {press['code']}"
         f" capacity of {format_scaled(int(press['capacity_grams']), 1000)} kg",
     )
     remaining = int(pick["kg_grams"]) - _pressed_grams(store, int(pick["id"]))
-    _check(
+    check(
         fruit <= remaining,
         f"pick {args.pick} has {format_scaled(max(remaining, 0), 1000)} kg"
         " unpressed; the same fruit cannot be pressed twice",
@@ -276,7 +271,7 @@ def add_load(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         " AND start_hour * 60 < ? AND ? < start_hour * 60 + est_minutes",
         (int(press["id"]), loaded_on.isoformat(), start * 60 + est_minutes, start * 60),
     )
-    _check(
+    check(
         clash is None,
         f"press {press['code']} already holds load"
         f" {clash['code'] if clash else ''} in that window",
@@ -345,7 +340,7 @@ def add_cycle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         args.pressure_bar, "pressure-bar", 100, minimum=1, maximum=300
     )
     ceiling = FRACTION_CEILING_CENTI_BAR[fraction]
-    _check(
+    check(
         pressure <= ceiling,
         f"{fraction} taken at {format_scaled(pressure, 100)} bar passes"
         f" its {format_scaled(ceiling, 100)} bar ceiling; that juice"
@@ -363,18 +358,18 @@ def add_cycle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     cycles = _cycles(store, int(row["id"]))
     if cycles:
         last = cycles[-1]
-        _check(
+        check(
             pressure >= int(last["pressure_centi_bar"]),
             "pressure does not fall within a load; the last cycle"
             f" ran at {format_scaled(int(last['pressure_centi_bar']), 100)} bar",
         )
-        _check(
+        check(
             FRACTIONS.index(fraction) >= FRACTIONS.index(str(last["fraction"])),
             f"fractions do not regress: {last['fraction']} juice is"
             f" already taken, {fraction} cannot follow it",
         )
     total_ml = sum(int(c["volume_ml"]) for c in cycles) + volume_ml
-    _check(
+    check(
         total_ml * 1000 <= MAX_YIELD_ML_PER_KG * int(row["fruit_grams"]),
         f"yield would pass {MAX_YIELD_ML_PER_KG} ml/kg of fruit;"
         " more juice than the fruit holds is a recording error",
@@ -412,12 +407,12 @@ def finish_load(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"load {row['code']} is {row['status']}; only a pressing" " load can finish"
         )
     cycles = _cycles(store, int(row["id"]))
-    _check(bool(cycles), "a load with no cycles pressed nothing")
+    check(bool(cycles), "a load with no cycles pressed nothing")
     cake = parse_scaled(args.cake_kg, "cake-kg", 1000, minimum=0)
     fruit = int(row["fruit_grams"])
-    _check(cake < fruit, "press cake cannot outweigh the fruit loaded")
+    check(cake < fruit, "press cake cannot outweigh the fruit loaded")
     juice_ml = sum(int(c["volume_ml"]) for c in cycles)
-    _check(
+    check(
         juice_ml + cake <= fruit * 105 // 100,
         "juice plus cake outweighs the fruit by more than 5%;"
         " one of the three weighings is wrong",

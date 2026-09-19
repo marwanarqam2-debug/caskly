@@ -32,8 +32,8 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import by_code, entity_auditor, insert_row, on_date
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.common import by_code, check, entity_auditor, insert_row, on_date
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_money,
@@ -112,14 +112,9 @@ _audit = entity_auditor("grants")
 _fmt = format_scaled
 
 
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
-
-
 def _money(value: str, field: str) -> int:
     cents = parse_money(value, field)
-    _check(cents > 0, f"{field} must be positive")
+    check(cents > 0, f"{field} must be positive")
     return cents
 
 
@@ -311,20 +306,20 @@ def apply(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     programme = require_choice(args.programme, "programme", tuple(PROGRAMMES))
     max_rate, ceiling, _eligible, retention_years = PROGRAMMES[programme]
     rate = parse_scaled(args.rate_pct, "rate-pct", 10, minimum=1, maximum=1000)
-    _check(
+    check(
         rate <= max_rate,
         f"{programme} pays at most {_fmt(max_rate, 10)}%; "
         f"{_fmt(rate, 10)}% is past the programme rate",
     )
     requested = _money(args.requested, "requested")
-    _check(
+    check(
         requested <= ceiling,
         f"requested {format_money(requested)} is past the {programme} "
         f"ceiling {format_money(ceiling)}",
     )
     deadline = parse_date(args.deadline, "deadline")
     created_on = on_date(args)
-    _check(deadline >= created_on, "the deadline is already past")
+    check(deadline >= created_on, "the deadline is already past")
     with store.write(args.actor):
         try:
             grant_id = insert_row(
@@ -361,7 +356,7 @@ def budget(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _status(row, ("draft",), "the budget is set while drafting")
     category = require_choice(args.category, "category", CATEGORIES)
     eligible = PROGRAMMES[str(row["programme"])][2]
-    _check(
+    check(
         category in eligible,
         f"{row['programme']} does not pay for {category}; "
         f"eligible: {', '.join(eligible)}",
@@ -399,19 +394,19 @@ def submit(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_grant(store, args.code)
     _status(row, ("draft",), "only a draft can be submitted")
     submitted_on = on_date(args)
-    _check(
+    check(
         submitted_on <= parse_date(str(row["deadline"])),
         f"submitted {submitted_on} past the {row['deadline']} deadline",
     )
     lines, _spend_rows, _claim_rows, totals = _totals(store, row)
-    _check(bool(lines), "no budget lines; an application budgets its project")
-    _check(
+    check(bool(lines), "no budget lines; an application budgets its project")
+    check(
         totals["budget"] >= MIN_BUDGET_CENTS,
         f"eligible budget {format_money(totals['budget'])} is under the "
         f"{format_money(MIN_BUDGET_CENTS)} minimum",
     )
     max_request = rate_amount_cents(int(row["rate_deci_pct"]), totals["budget"])
-    _check(
+    check(
         int(row["requested_cents"]) <= max_request,
         f"requested {format_money(int(row['requested_cents']))} is past "
         f"{_fmt(int(row['rate_deci_pct']), 10)}% of the eligible budget "
@@ -432,7 +427,7 @@ def decide(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_grant(store, args.code)
     _status(row, ("submitted",), "only a submitted application is decided")
     decided_on = on_date(args)
-    _check(
+    check(
         decided_on >= parse_date(str(row["submitted_on"])),
         "a decision cannot predate the submission",
     )
@@ -448,17 +443,17 @@ def decide(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             decided_on=decided_on.isoformat(),
             decision_reason=require_text(args.reason, "reason"),
         )
-    _check(args.approved is not None, "approval declares --approved")
-    _check(args.complete_by is not None, "approval declares --complete-by")
+    check(args.approved is not None, "approval declares --approved")
+    check(args.complete_by is not None, "approval declares --complete-by")
     approved = _money(args.approved, "approved")
-    _check(
+    check(
         approved <= int(row["requested_cents"]),
         f"approved {format_money(approved)} is past the requested "
         f"{format_money(int(row['requested_cents']))}",
     )
     complete_by = parse_date(args.complete_by, "complete-by")
-    _check(complete_by > decided_on, "completion must follow approval")
-    _check(
+    check(complete_by > decided_on, "completion must follow approval")
+    check(
         (complete_by - decided_on).days <= MAX_PROJECT_YEARS * 366,
         f"a project runs at most {MAX_PROJECT_YEARS} years",
     )
@@ -482,7 +477,7 @@ def spend(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _status(row, ("approved", "claiming"), "spend follows approval")
     category = require_choice(args.category, "category", CATEGORIES)
     budgeted = {str(line["category"]) for line in _lines(store, int(row["id"]))}
-    _check(
+    check(
         category in budgeted,
         f"{category} has no budget line; unbudgeted spend is not eligible",
     )
@@ -491,12 +486,12 @@ def spend(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     override = optional_text(args.override)
     approved_on = parse_date(str(row["decided_on"]))
     eligible = spent_on >= approved_on
-    _check(
+    check(
         eligible or bool(override),
         f"spent {spent_on} before approval {approved_on}: retrospective "
         "spend is ineligible -- record an --override to keep it on file",
     )
-    _check(
+    check(
         spent_on <= parse_date(str(row["complete_by"])) or bool(override),
         f"spent {spent_on} past the {row['complete_by']} completion "
         "deadline -- record an --override",
@@ -545,7 +540,7 @@ def claim(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     override = optional_text(args.override)
     _lines_rows, _spend_rows, _claim_rows, totals = _totals(store, row)
     amount = _money(args.amount, "amount")
-    _check(
+    check(
         amount <= totals["drawable"],
         f"claim {format_money(amount)} is past the drawable "
         f"{format_money(totals['drawable'])}: the rate on eligible "
@@ -554,13 +549,13 @@ def claim(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     final = bool(args.final)
     columns: dict[str, Any] = {"status": "claiming"}
     if final:
-        _check(
+        check(
             totals["claimable_spend"] * 100 >= totals["budget"] * FINAL_SPEND_PCT
             or bool(override),
             f"eligible spend is under {FINAL_SPEND_PCT}% of the budget; "
             "a final claim closes a delivered project -- record an --override",
         )
-        _check(
+        check(
             claimed_on <= parse_date(str(row["complete_by"])) or bool(override),
             f"final claim {claimed_on} past the {row['complete_by']} "
             "deadline -- record an --override",
@@ -617,11 +612,11 @@ def pay(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     amount = _money(args.amount, "amount")
     claims = _claims(store, int(row["id"]))
     unpaid = [c for c in claims if int(c["paid_cents"] or 0) < int(c["amount_cents"])]
-    _check(bool(unpaid), "no unpaid claim on this grant")
+    check(bool(unpaid), "no unpaid claim on this grant")
     outstanding = sum(
         int(c["amount_cents"]) - int(c["paid_cents"] or 0) for c in unpaid
     )
-    _check(
+    check(
         amount <= outstanding,
         f"payment {format_money(amount)} is past the outstanding "
         f"{format_money(outstanding)}",
@@ -657,7 +652,7 @@ def clawback(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _l, _s, _c, totals = _totals(store, row)
     amount = _money(args.amount, "amount")
     already = int(row["clawback_cents"] or 0)
-    _check(
+    check(
         already + amount <= totals["paid"],
         f"clawback {format_money(already + amount)} is past the "
         f"{format_money(totals['paid'])} actually paid",

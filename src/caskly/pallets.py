@@ -29,8 +29,8 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import by_code, entity_auditor, insert_row, int_field, on_date
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.common import by_code, check, entity_auditor, insert_row, int_field, on_date
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_money,
@@ -52,11 +52,6 @@ LONG_HELD_DAYS = 90
 MAX_FREE_DAYS = 60
 
 _audit = entity_auditor("pallet")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def _status(row: sqlite3.Row, allowed: tuple[str, ...], what: str) -> None:
@@ -239,7 +234,7 @@ def _save(
 
 def _money_field(args: argparse.Namespace, attr: str, field: str) -> int:
     cents = parse_money(getattr(args, attr), field)
-    _check(cents >= 0, f"{field} cannot be negative")
+    check(cents >= 0, f"{field} cannot be negative")
     return cents
 
 
@@ -247,11 +242,11 @@ def open_contract(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     code = require_code(args.code)
     pallet_type = require_choice(args.pallet_type, "pallet-type", PALLET_TYPES)
     hire_rate = _money_field(args, "hire_rate", "hire-rate")
-    _check(hire_rate > 0, "hire-rate must be positive; a free pool is not a pool")
+    check(hire_rate > 0, "hire-rate must be positive; a free pool is not a pool")
     issue_fee = _money_field(args, "issue_fee", "issue-fee")
     loss_charge = _money_field(args, "loss_charge", "loss-charge")
     damage_charge = _money_field(args, "damage_charge", "damage-charge")
-    _check(
+    check(
         damage_charge <= loss_charge,
         "a damaged pallet returned cannot cost more than one lost outright",
     )
@@ -296,13 +291,13 @@ def move(store: Store, args: argparse.Namespace, kind: str) -> dict[str, Any]:
     _status(row, ("active",), "pallets move under an active contract")
     pallets = int_field(args.pallets, "pallets", minimum=1, maximum=1_000_000)
     moved = on_date(args)
-    _check(
+    check(
         moved >= parse_date(str(row["opened_on"])),
         "the movement precedes the contract opening",
     )
     _m, _s, totals = _totals(store, row, moved)
     if kind != "issue":
-        _check(
+        check(
             pallets <= totals["balance"],
             f"{kind} of {pallets} passes the {totals['balance']} pallets"
             " on site; the pool only takes back its own",
@@ -351,19 +346,19 @@ def settle(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_contract(store, args.code)
     _status(row, ("active", "suspended"), "settlement needs a live contract")
     settled_on = on_date(args)
-    _check(
+    check(
         settled_on >= parse_date(str(row["opened_on"])),
         "settlement precedes the contract opening",
     )
     _m, settlements, totals = _totals(store, row, settled_on)
     if settlements:
         last = max(parse_date(str(s["settled_on"])) for s in settlements)
-        _check(
+        check(
             settled_on >= last,
             "settlements run forward; this one precedes the last",
         )
     amount = parse_money(args.amount, "amount")
-    _check(
+    check(
         amount == totals["settlement_due"],
         f"settlement {format_money(amount)} does not match the ledger"
         f" {format_money(totals['settlement_due'])}: chargeable"
@@ -423,12 +418,12 @@ def close(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     closed = on_date(args)
     _m, _s, totals = _totals(store, row, closed)
     override = optional_text(args.override)
-    _check(
+    check(
         totals["balance"] == 0 or bool(override),
         f"{totals['balance']} pallets are still on site; closing"
         " strands the hire meter -- return them or record an --override",
     )
-    _check(
+    check(
         totals["settlement_due"] == 0 or bool(override),
         "the ledger is not settled; settle first or record an --override",
     )

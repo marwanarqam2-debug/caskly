@@ -52,11 +52,10 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any, NamedTuple
 
-from caskly.common import by_code, entity_auditor, insert_row, int_field
+from caskly.common import by_code, check, entity_auditor, insert_row, int_field
 from caskly.errors import (
     NotFoundError,
     TransitionError,
-    ValidationError,
     conflict_or_validation,
 )
 from caskly.store import Store, row_dict
@@ -132,11 +131,6 @@ class DayObs(NamedTuple):
     rain_deci_mm: int
     rh_pct: int | None
     wind_deci_kmh: int | None
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def season_window(hemisphere: str, season: int) -> tuple[date, date]:
@@ -466,11 +460,11 @@ def add_station(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     code = require_code(args.code)
     hemisphere = require_choice(args.hemisphere, "hemisphere", HEMISPHERES)
     latitude = parse_scaled(args.latitude, "latitude", 10, minimum=-900, maximum=900)
-    _check(
+    check(
         not (hemisphere == "north" and latitude < 0),
         "a northern station cannot sit at a southern latitude",
     )
-    _check(
+    check(
         not (hemisphere == "south" and latitude > 0),
         "a southern station cannot sit at a northern latitude",
     )
@@ -537,10 +531,10 @@ def add_day(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             f"station {station['code']} is retired; its series is closed"
         )
     on = parse_date(args.on, "on")
-    _check(on <= date.today(), "a daily observation cannot be dated in the future")
+    check(on <= date.today(), "a daily observation cannot be dated in the future")
     tmin = parse_scaled(args.tmin_c, "tmin-c", 10, minimum=-400, maximum=600)
     tmax = parse_scaled(args.tmax_c, "tmax-c", 10, minimum=-400, maximum=600)
-    _check(tmin <= tmax, "tmin-c must not exceed tmax-c")
+    check(tmin <= tmax, "tmin-c must not exceed tmax-c")
     rain = parse_scaled(args.rain_mm, "rain-mm", 10, minimum=0, maximum=5_000)
     rh = (
         None
@@ -626,7 +620,7 @@ def list_days(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if args.date_to:
         sql += " AND d.observed_on <= ?"
         params.append(parse_date(args.date_to, "to").isoformat())
-    _check(
+    check(
         not (args.date_from and args.date_to and args.date_from > args.date_to),
         "from must not be after to",
     )

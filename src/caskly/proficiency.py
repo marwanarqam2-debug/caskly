@@ -39,8 +39,8 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import by_code, entity_auditor, insert_row
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.common import by_code, check, entity_auditor, insert_row
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_scaled,
@@ -93,11 +93,6 @@ CAUSES = (
 VALUE_SCALE = 1000
 
 _audit = entity_auditor("proficiency")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def z_score_centi(result_milli: int, assigned_milli: int, sdpa_milli: int) -> int:
@@ -249,7 +244,7 @@ def add_round(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     sdpa = parse_scaled(args.sdpa, "sdpa", VALUE_SCALE, minimum=1)
     received = parse_date(args.received_on, "received-on")
     due = parse_date(args.due_on, "due-on")
-    _check(due >= received, "results are due before the sample arrives")
+    check(due >= received, "results are due before the sample arrives")
     assigned_u = (
         parse_scaled(
             args.assigned_uncertainty,
@@ -321,7 +316,7 @@ def report_result(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         else None
     )
     reported_on = parse_date(args.on, "on") if args.on else date.today()
-    _check(
+    check(
         reported_on.isoformat() >= str(row["received_on"]),
         "result reported before the sample arrived",
     )
@@ -367,7 +362,7 @@ def close_action(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     cause = require_choice(args.cause, "cause", CAUSES)
     change = require_text(args.change, "change")
     closed_on = parse_date(args.on, "on") if args.on else date.today()
-    _check(
+    check(
         row["reported_on"] is None or closed_on.isoformat() >= str(row["reported_on"]),
         "corrective action closed before the result was reported",
     )

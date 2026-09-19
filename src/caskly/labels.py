@@ -40,8 +40,15 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, insert_row, int_field, on_date, resolve_ref
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.common import (
+    check,
+    entity_auditor,
+    insert_row,
+    int_field,
+    on_date,
+    resolve_ref,
+)
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_money,
@@ -114,11 +121,6 @@ LOW_STOCK_LABELS = 500
 MAX_LABELS = 10_000_000
 
 _audit = entity_auditor("labels")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def tolerance_x10(market: str, measured_x10: int) -> int:
@@ -259,7 +261,7 @@ def _parse_list(value: str | None, field: str, allowed: tuple[str, ...]) -> str:
     items = [item.strip() for item in (value or "").split(",") if item.strip()]
     for item in items:
         require_choice(item, field, allowed)
-    _check(len(items) == len(set(items)), f"{field} repeats an entry")
+    check(len(items) == len(set(items)), f"{field} repeats an entry")
     return ",".join(items)
 
 
@@ -281,12 +283,12 @@ def add_design(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     version_no = 1
     if args.supersedes:
         old = get_design(store, args.supersedes)
-        _check(
+        check(
             old["status"] == "approved",
             f"design {old['code']} is {old['status']}; only an approved"
             " design is revised",
         )
-        _check(
+        check(
             old["wine"].lower() == args.wine.strip().lower()
             and int(old["vintage"]) == vintage
             and old["market"] == market,
@@ -345,7 +347,7 @@ def submit(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " (or a rejected design, fixed) is submitted"
         )
     problems = submission_problems(row)
-    _check(
+    check(
         not problems,
         "not submittable: " + "; ".join(problems),
     )
@@ -369,7 +371,7 @@ def approve(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " design is approved"
         )
     problems = submission_problems(row)
-    _check(not problems, "no longer submittable: " + "; ".join(problems))
+    check(not problems, "no longer submittable: " + "; ".join(problems))
     decided = on_date(args)
     with store.write(args.actor):
         store.conn.execute(
@@ -445,7 +447,7 @@ def amend(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         columns["elements"] = _parse_list(args.elements, "elements", ELEMENTS)
     if args.qr_url is not None:
         columns["qr_url"] = optional_text(args.qr_url)
-    _check(bool(columns), "nothing to amend; name a field to change")
+    check(bool(columns), "nothing to amend; name a field to change")
     return _save(store, args, row, "amend", on_date(args), **columns)
 
 
@@ -457,7 +459,7 @@ def retire(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " design retires"
         )
     _, _, _, on_hand = _stock(store, int(row["id"]))
-    _check(
+    check(
         on_hand == 0,
         f"{on_hand} printed labels of {row['code']} remain on hand;"
         " draw or waste them before retiring the design",
@@ -483,7 +485,7 @@ def print_labels(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     quantity = int_field(args.quantity, "quantity", minimum=1, maximum=MAX_LABELS)
     unit_cost = parse_money(args.unit_cost, "unit-cost")
-    _check(unit_cost >= 0, "unit-cost cannot be negative")
+    check(unit_cost >= 0, "unit-cost cannot be negative")
     printed_on = on_date(args)
     with store.write(args.actor):
         insert_row(
@@ -519,7 +521,7 @@ def draw(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     kind = require_choice(args.kind, "kind", ("use", "waste"))
     quantity = int_field(args.quantity, "quantity", minimum=1, maximum=MAX_LABELS)
     _, _, _, on_hand = _stock(store, int(row["id"]))
-    _check(
+    check(
         quantity <= on_hand,
         f"drawing {quantity} labels passes the {on_hand} on hand",
     )

@@ -35,7 +35,7 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_vessel
-from caskly.common import entity_auditor, insert_row, on_date, resolve_ref
+from caskly.common import check, entity_auditor, insert_row, on_date, resolve_ref
 from caskly.errors import TransitionError, ValidationError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
@@ -85,11 +85,6 @@ VESSEL_KINDS = ("tank", "amphora")
 
 _audit = entity_auditor("kombucha")
 _fmt = format_scaled
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def _band(
@@ -305,7 +300,7 @@ def lot_view(
 def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     code = require_code(args.code)
     vessel = get_vessel(store, args.vessel)
-    _check(
+    check(
         vessel["kind"] in VESSEL_KINDS,
         f"vessel {vessel['code']} is a {vessel['kind']}; "
         "a SCOBY needs a tank or amphora",
@@ -320,7 +315,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     style = require_choice(args.style, "style", STYLES)
     volume_ml = _scaled(args.volume_l, "volume-l", 1000, 1)
     capacity_ml = int(vessel["capacity_ml"])
-    _check(
+    check(
         volume_ml * 100 <= capacity_ml * MAX_FILL_PCT,
         f"batch fills {volume_ml * 100 // capacity_ml}% of {vessel['code']};"
         f" a SCOBY needs {100 - MAX_FILL_PCT}% headspace to breathe",
@@ -332,7 +327,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     starter_ml = _scaled(args.starter_volume_l, "starter-volume-l", 1000, 1)
     _band(starter_ml * 1000 // volume_ml, STARTER_PCT_X10, 10, "starter % of batch")
     starter_ph = _scaled(args.starter_ph, "starter-ph", 100, 200, 600)
-    _check(
+    check(
         starter_ph <= STARTER_PH_MAX_X100,
         f"starter pH {_fmt(starter_ph, 100)} is past 3.5; it cannot acidify the batch",
     )
@@ -340,7 +335,7 @@ def start(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _band(initial_ph, INITIAL_PH_X100, 100, "pitched pH")
     generation = _scaled(args.scoby_generation, "scoby-generation", 1, 1, 50)
     override = optional_text(args.override)
-    _check(
+    check(
         generation <= SCOBY_GENERATION_SOFT_MAX or bool(override),
         f"SCOBY generation {generation} drifts -- record an --override",
     )
@@ -392,7 +387,7 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         row, ("brewing", "flavouring", "conditioning"), "readings need a fermenting lot"
     )
     event_on = on_date(args)
-    _check(
+    check(
         event_on >= parse_date(str(row["started_on"])),
         "a reading cannot predate the pitch",
     )
@@ -409,11 +404,11 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     previous = _latest(_events(store, int(row["id"])))
     if previous is not None and not override:
         # Acidification moves one way; a reversal needs explaining.
-        _check(
+        check(
             ph - int(previous["ph_x100"]) <= PH_RISE_X100,
             f"pH rose to {_fmt(ph, 100)} -- record an --override",
         )
-        _check(
+        check(
             int(previous["ta_g_l_x10"]) - ta_x10 <= TA_FALL_X10,
             "acidity fell sharply; acid is not unmade -- record an --override",
         )
@@ -422,18 +417,18 @@ def read(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             parse_date(str(previous["event_on"]))
             >= parse_date(str(row["flavoured_on"]))
         )
-        _check(
+        check(
             not same_phase
             or sugar_x10 - int(previous["residual_sugar_g_l_x10"]) <= SUGAR_RISE_X10,
             "residual sugar rose with no addition -- record an --override",
         )
-        _check(
+        check(
             alcohol is None
             or previous["alcohol_centi"] is None
             or int(previous["alcohol_centi"]) - alcohol <= ALCOHOL_FALL_CENTI,
             "alcohol fell sharply -- record an --override",
         )
-    _check(
+    check(
         str(row["claim"]) != "soft"
         or alcohol is None
         or alcohol <= CLAIMS["soft"][1]
@@ -480,7 +475,7 @@ def flavour(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _status(row, ("brewing",), "flavouring follows first ferment, once")
     flavoured_on, override = on_date(args), optional_text(args.override)
     days = (flavoured_on - parse_date(str(row["started_on"]))).days
-    _check(
+    check(
         days >= MIN_BREW_DAYS or bool(override),
         f"{days} days is short for first ferment -- record an --override",
     )
@@ -488,9 +483,9 @@ def flavour(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     if latest is None:
         raise ValidationError("no reading on the lot; flavouring needs measured values")
     age = (flavoured_on - parse_date(str(latest["event_on"]))).days
-    _check(0 <= age <= 3, "the latest reading is not within three days of flavouring")
+    check(0 <= age <= 3, "the latest reading is not within three days of flavouring")
     ph = int(latest["ph_x100"])
-    _check(
+    check(
         ph <= FLAVOUR_PH_X100[1],
         f"pH {_fmt(ph, 100)} is past 3.5; not safely acid, no override makes it so",
     )
@@ -502,12 +497,12 @@ def flavour(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             "the latest reading carries no alcohol to check the claim"
         )
     alcohol, claim = int(latest["alcohol_centi"]), str(row["claim"])
-    _check(
+    check(
         claim != "soft" or alcohol <= CLAIMS["soft"][1],
         f"alcohol {_fmt(alcohol, 100)}% is past the soft 0.5% cap; "
         "redeclare or discard",
     )
-    _check(
+    check(
         claim != "hard" or alcohol >= 200 or bool(override),
         f"alcohol {_fmt(alcohol, 100)}% is short of hard kombucha; "
         "record an --override",
@@ -516,16 +511,16 @@ def flavour(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     pellicle = require_choice(args.pellicle, "pellicle", PELLICLE_FATES)
     volume_ml = int(row["volume_ml"])
     if kind == "plain":
-        _check(
+        check(
             args.volume_l is None and args.sugar_g_l is None,
             "a plain lot takes no addition; declare the kind it is",
         )
         name, addition_ml, addition_sugar_x10 = optional_text(args.name), 0, 0
     else:
         name = require_text(args.name, "name")
-        _check(args.volume_l is not None, f"a {kind} flavouring declares --volume-l")
+        check(args.volume_l is not None, f"a {kind} flavouring declares --volume-l")
         addition_ml = _scaled(args.volume_l, "volume-l", 1000, 1)
-        _check(
+        check(
             addition_ml * 100 <= volume_ml * MAX_FLAVOUR_PCT,
             f"addition is {addition_ml * 100 // volume_ml}% of the lot,"
             f" past the {MAX_FLAVOUR_PCT}% a flavouring may be",
@@ -582,31 +577,29 @@ def stabilise(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     stabilised_on = on_date(args)
     temp_x10 = minutes = units_x10 = pore_x100 = sorbate = None
     if method == "pasteurised":
-        _check(
+        check(
             args.temperature_c is not None and args.minutes is not None,
             "pasteurisation declares --temperature-c and --minutes",
         )
         temp_x10 = _scaled(args.temperature_c, "temperature-c", 10, 500, 900)
         minutes = _scaled(args.minutes, "minutes", 1, 1, 240)
         units_x10 = pasteurisation_units_x10(temp_x10, minutes)
-        _check(
+        check(
             units_x10 >= MIN_PASTEURISATION_UNITS_X10,
             f"{_fmt(units_x10, 10)} pasteurisation units is short of the 30 claimed",
         )
     elif method == "sterile-filtered":
-        _check(
-            args.pore_micron is not None, "sterile filtration declares --pore-micron"
-        )
+        check(args.pore_micron is not None, "sterile filtration declares --pore-micron")
         pore_x100 = _scaled(args.pore_micron, "pore-micron", 100, 1, 100)
-        _check(
+        check(
             pore_x100 <= FILTER_PORE_MAX_X100,
             f"a {_fmt(pore_x100, 100)} micron membrane passes yeast; "
             "sterile is 0.45 or under",
         )
     else:
-        _check(args.sorbate_mg_l is not None, "sorbate declares --sorbate-mg-l")
+        check(args.sorbate_mg_l is not None, "sorbate declares --sorbate-mg-l")
         sorbate = _scaled(args.sorbate_mg_l, "sorbate-mg-l", 1, 1, 1000)
-        _check(
+        check(
             sorbate <= SORBATE_MAX_MG_L,
             f"sorbate {sorbate} mg/L is past the {SORBATE_MAX_MG_L} mg/L ceiling",
         )
@@ -633,7 +626,7 @@ def condition(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     conditioned_on, override = on_date(args), optional_text(args.override)
     flavoured_on = parse_date(str(row["flavoured_on"]))
     days = (conditioned_on - flavoured_on).days
-    _check(
+    check(
         days >= MIN_FLAVOUR_DAYS or bool(override),
         f"{days} days is short for flavouring to marry -- record an --override",
     )
@@ -658,27 +651,25 @@ def condition(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         if args.volume_l is None
         else _scaled(args.volume_l, "volume-l", 1000, 1)
     )
-    _check(
-        conditioned_ml <= blended_ml, "conditioned volume exceeds the blended volume"
-    )
+    check(conditioned_ml <= blended_ml, "conditioned volume exceeds the blended volume")
     stabiliser = row["stabiliser"]
     if method == "natural":
-        _check(
+        check(
             not stabiliser,
             f"lot is {stabiliser}; a dead culture cannot carbonate naturally",
         )
-        _check(
+        check(
             args.priming_sugar_g_l is not None,
             "natural conditioning declares --priming-sugar-g-l",
         )
         priming_x10 = _scaled(args.priming_sugar_g_l, "priming-sugar-g-l", 10, 0)
         _band(priming_x10, PRIMING_G_L_X10, 10, "priming sugar g/L")
-        _check(
+        check(
             residual_x10 <= SEAL_SUGAR_MAX_X10 or package != "glass-bottle",
             f"residual sugar {_fmt(residual_x10, 10)} g/L sealed live in glass"
             " is a refermentation hazard; stabilise it or keg it",
         )
-        _check(
+        check(
             residual_x10 <= SEAL_SUGAR_MAX_X10 or bool(override),
             f"residual sugar {_fmt(residual_x10, 10)} g/L is high to seal live"
             " -- record an --override",
@@ -687,29 +678,29 @@ def condition(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         predicted_co2 = residual_co2_x100(temperature) + co2_gain
         predicted_alcohol = alcohol + alcohol_gain
     else:
-        _check(
+        check(
             args.priming_sugar_g_l is None,
             "force carbonation takes no priming sugar; cylinder gas needs no ferment",
         )
-        _check(
+        check(
             package == "keg" or bool(stabiliser),
             f"a live lot in a {package} keeps fermenting; stabilise it or keg it",
         )
         priming_x10, predicted_co2, predicted_alcohol = 0, target_x100, alcohol
-    _check(
+    check(
         abs(predicted_co2 - target_x100) <= CO2_TARGET_TOLERANCE_X100,
         f"dose predicts {_fmt(predicted_co2, 100)} volumes against a"
         f" {_fmt(target_x100, 100)} target; adjust priming "
         f"({PRIMING_G_PER_VOL} g/L per vol)",
     )
     cap = PACKAGES[package]
-    _check(
+    check(
         predicted_co2 <= cap,
         f"predicted {_fmt(predicted_co2, 100)} volumes is past the {_fmt(cap, 100)}"
         f" safety cap of a {package}; pressure takes no override",
     )
     claim = str(row["claim"])
-    _check(
+    check(
         predicted_alcohol <= CLAIMS[claim][1],
         f"dose predicts {_fmt(predicted_alcohol, 100)}% alcohol, past the"
         f" {_fmt(CLAIMS[claim][1], 100)}% a {claim} claim may carry",
@@ -747,13 +738,13 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     finished_on, override = on_date(args), optional_text(args.override)
     method = str(row["carbonation_method"])
     days = (finished_on - parse_date(str(row["conditioned_on"]))).days
-    _check(
+    check(
         days >= MIN_CONDITION_DAYS[method] or bool(override),
         f"{days} days is short for {method} conditioning -- record an --override",
     )
     storage = require_choice(args.storage, "storage", STORAGES)
     ph = _scaled(args.ph, "ph", 100, 200, 600)
-    _check(
+    check(
         ph <= FINISH_PH_X100[1],
         f"final pH {_fmt(ph, 100)} is past 3.5; not safely acid, not finished",
     )
@@ -768,39 +759,39 @@ def finish(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     alcohol = _scaled(args.alcohol_pct, "alcohol-pct", 100, 0, 1000)
     claim = str(row["claim"])
     claim_low, claim_high = CLAIMS[claim]
-    _check(
+    check(
         claim_low <= alcohol <= claim_high,
         f"final alcohol {_fmt(alcohol, 100)}% is outside the {claim} claim"
         f" {_fmt(claim_low, 100)}-{_fmt(claim_high, 100)}%; "
         "the label takes no override",
     )
     predicted_alcohol = int(row["predicted_alcohol_centi"])
-    _check(
+    check(
         abs(alcohol - predicted_alcohol) <= ALCOHOL_TOLERANCE_CENTI or bool(override),
         f"alcohol {_fmt(alcohol, 100)}% drifts from the {_fmt(predicted_alcohol, 100)}%"
         " predicted -- record an --override",
     )
     co2_x100 = _scaled(args.co2_vol, "co2-vol", 100, 0, 450)
     cap = PACKAGES[str(row["package"])]
-    _check(
+    check(
         co2_x100 <= cap,
         f"measured {_fmt(co2_x100, 100)} volumes is past the {_fmt(cap, 100)} cap"
         f" of a {row['package']}; that package does not leave the building",
     )
     predicted_co2 = int(row["predicted_co2_vol_x100"])
-    _check(
+    check(
         abs(co2_x100 - predicted_co2) <= CO2_FINISH_TOLERANCE_X100 or bool(override),
         f"carbonation {_fmt(co2_x100, 100)} volumes drifts from the"
         f" {_fmt(predicted_co2, 100)} predicted -- record an --override",
     )
-    _check(
+    check(
         storage != "ambient"
         or bool(row["stabiliser"])
         or sugar_x10 <= AMBIENT_SUGAR_MAX_X10,
         "a live lot with sugar left does not sit at ambient; stabilise or refrigerate",
     )
     final_ml = _scaled(args.final_volume_l, "final-volume-l", 1000, 1)
-    _check(
+    check(
         final_ml <= int(row["conditioned_volume_ml"]),
         "final volume exceeds the conditioned volume",
     )

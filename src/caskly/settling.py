@@ -39,8 +39,8 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_lot
-from caskly.common import entity_auditor, insert_row, resolve_ref
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.common import check, entity_auditor, insert_row, resolve_ref
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_scaled,
@@ -72,11 +72,6 @@ NTU_TOO_DIRTY = 250
 LEES_SHARE_FLAG_PCT = 25
 
 _audit = entity_auditor("settling")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def ntu_reduction_pct(initial_ntu: int, final_ntu: int) -> float:
@@ -154,19 +149,19 @@ def add_run(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " to must before fermentation"
         )
     volume_ml = int(lot["volume_ml"])
-    _check(volume_ml > 0, f"lot {lot['code']} has no must to settle")
+    check(volume_ml > 0, f"lot {lot['code']} has no must to settle")
     active = store.one(
         "SELECT code FROM settling_runs WHERE lot_id = ?" " AND status = 'settling'",
         (int(lot["id"]),),
     )
-    _check(
+    check(
         active is None,
         f"lot {lot['code']} is already settling as"
         f" {active['code'] if active else ''}",
     )
     temp = parse_scaled(args.temp_c, "temp-c", 10, minimum=-100, maximum=400)
     low, high = TEMP_BAND_DECI[method]
-    _check(
+    check(
         low <= temp <= high,
         f"{method} settling works at {format_scaled(low, 10)}-"
         f"{format_scaled(high, 10)} C; {format_scaled(temp, 10)} C"
@@ -174,7 +169,7 @@ def add_run(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     dose: int | None = None
     if method == "centrifuge":
-        _check(
+        check(
             args.enzyme_g_per_hl is None,
             "a centrifuge needs no enzyme; drop --enzyme-g-per-hl",
         )
@@ -238,21 +233,21 @@ def rack_run(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     hours = parse_scaled(args.hours, "hours", 10, minimum=0, maximum=7200)
     minimum = MIN_HOURS_DECI[str(row["method"])]
-    _check(
+    check(
         hours >= minimum,
         f"{row['method']} settling needs at least"
         f" {format_scaled(minimum, 10)} hours before racking;"
         f" {format_scaled(hours, 10)} has not settled",
     )
     final_ntu = parse_scaled(args.final_ntu, "final-ntu", 1, minimum=0, maximum=4000)
-    _check(
+    check(
         final_ntu < int(row["initial_ntu"]),
         f"final turbidity {final_ntu} NTU does not improve on the"
         f" initial {row['initial_ntu']} NTU; nothing settled",
     )
     lees_ml = parse_scaled(args.lees_l, "lees-l", 1000, minimum=0)
     volume_ml = int(row["volume_ml"])
-    _check(
+    check(
         lees_ml < volume_ml,
         "lees cannot take the whole must; no clear juice would remain",
     )

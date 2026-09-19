@@ -38,8 +38,8 @@ from datetime import date
 from typing import Any
 
 from caskly.cellar import get_lot
-from caskly.common import entity_auditor, insert_row, resolve_ref
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.common import check, entity_auditor, insert_row, resolve_ref
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_scaled,
@@ -68,11 +68,6 @@ SUGAR_G_PER_L_PER_PCT = 17
 VERIFY_TOLERANCE_DECI = 2
 
 _audit = entity_auditor("enrichment")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def sugar_grams(volume_ml: int, lift_deci: int) -> int:
@@ -118,7 +113,7 @@ def _check_cap(
     store: Store, lot_id: int, zone: str, lift: int, exclude_id: int = -1
 ) -> None:
     cap = ZONES[zone]
-    _check(cap > 0, f"enrichment is not permitted in the {zone} zone")
+    check(cap > 0, f"enrichment is not permitted in the {zone} zone")
     already = _cumulative_lift(store, lot_id, exclude_id)
     if already + lift > cap:
         raise TransitionError(
@@ -172,26 +167,26 @@ def add_plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     method = require_choice(args.method, "method", METHODS)
     current = parse_scaled(args.current_pct, "current-pct", 10, minimum=0, maximum=200)
     target = parse_scaled(args.target_pct, "target-pct", 10, minimum=1, maximum=200)
-    _check(target > current, "target potential alcohol must exceed current")
+    check(target > current, "target potential alcohol must exceed current")
     if lot["status"] not in ("must", "fermenting"):
         raise TransitionError(
             f"lot {lot['code']} is {lot['status']}; enrichment belongs"
             " before or during fermentation"
         )
     volume_ml = int(lot["volume_ml"])
-    _check(volume_ml > 0, f"lot {lot['code']} has no volume to enrich")
+    check(volume_ml > 0, f"lot {lot['code']} has no volume to enrich")
     lift = target - current
     _check_cap(store, int(lot["id"]), zone, lift)
     concentration: int | None = None
     added_ml: int | None = None
     grams = sugar_grams(volume_ml, lift)
     if method == "sucrose":
-        _check(
+        check(
             args.concentration_g_l is None,
             "sucrose is weighed, not concentrated; drop --concentration-g-l",
         )
     else:
-        _check(
+        check(
             args.concentration_g_l is not None,
             f"{method} needs --concentration-g-l",
         )
@@ -204,7 +199,7 @@ def add_plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
         added_ml = (2 * grams * 1000 + concentration) // (2 * concentration)
         if lot["vessel_capacity_ml"] is not None:
-            _check(
+            check(
                 volume_ml + added_ml <= int(lot["vessel_capacity_ml"]),
                 "concentrated must would overflow the lot's vessel",
             )
@@ -283,19 +278,19 @@ def add_sugar(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " enrichment window has closed"
         )
     if row["method"] == "sucrose":
-        _check(args.actual_kg is not None, "sucrose needs --actual-kg")
-        _check(args.actual_l is None, "sucrose is weighed; drop --actual-l")
+        check(args.actual_kg is not None, "sucrose needs --actual-kg")
+        check(args.actual_l is None, "sucrose is weighed; drop --actual-l")
         actual_grams = parse_scaled(args.actual_kg, "actual-kg", 1000, minimum=1)
         added_ml = None
     else:
-        _check(args.actual_l is not None, f"{row['method']} needs --actual-l")
-        _check(args.actual_kg is None, "must is measured; drop --actual-kg")
+        check(args.actual_l is not None, f"{row['method']} needs --actual-l")
+        check(args.actual_kg is None, "must is measured; drop --actual-kg")
         added_ml = parse_scaled(args.actual_l, "actual-l", 1000, minimum=1)
         concentration = int(row["concentration_g_l"])
         actual_grams = (2 * added_ml * concentration + 1000) // 2000
         lot = get_lot(store, str(row["lot_code"]))
         if lot["vessel_capacity_ml"] is not None:
-            _check(
+            check(
                 int(lot["volume_ml"]) + added_ml <= int(lot["vessel_capacity_ml"]),
                 "concentrated must would overflow the lot's vessel",
             )

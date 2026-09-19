@@ -37,8 +37,15 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from caskly.common import entity_auditor, insert_row, int_field, on_date, resolve_ref
-from caskly.errors import TransitionError, ValidationError, conflict_or_validation
+from caskly.common import (
+    check,
+    entity_auditor,
+    insert_row,
+    int_field,
+    on_date,
+    resolve_ref,
+)
+from caskly.errors import TransitionError, conflict_or_validation
 from caskly.store import Store, row_dict
 from caskly.values import (
     format_money,
@@ -73,11 +80,6 @@ RELEASE_DISCOUNT_PCT = 20
 MAX_BOTTLES = 100_000
 
 _audit = entity_auditor("library")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def _add_months(day: date, months: int) -> date:
@@ -233,20 +235,20 @@ def add_holding(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     code = require_code(args.code)
     vintage = int_field(args.vintage, "vintage", minimum=1900, maximum=2100)
     format_ml = int_field(args.format_ml, "format-ml", minimum=1, maximum=30000)
-    _check(
+    check(
         format_ml in FORMATS_ML,
         f"format-ml {format_ml} is not a library format {list(FORMATS_ML)}",
     )
     bottles = int_field(args.bottles, "bottles", minimum=1, maximum=MAX_BOTTLES)
     estimate = parse_money(args.estimate, "estimate")
-    _check(estimate > 0, "estimate must be positive")
+    check(estimate > 0, "estimate must be positive")
     laid = on_date(args)
-    _check(
+    check(
         vintage <= laid.year,
         f"vintage {vintage} postdates laying down in {laid.year}",
     )
     release_from = parse_date(args.release_not_before, "release-not-before")
-    _check(
+    check(
         release_from >= laid,
         "release-not-before precedes the laying down",
     )
@@ -293,15 +295,15 @@ def inspect(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     seeping = int_field(args.seeping, "seeping", minimum=0, maximum=MAX_BOTTLES)
     condemned = int_field(args.condemned, "condemned", minimum=0, maximum=MAX_BOTTLES)
     on_hand = _on_hand(row)
-    _check(
+    check(
         sampled <= on_hand,
         f"sampled {sampled} passes the {on_hand} bottles on hand",
     )
-    _check(seeping <= sampled, "seeping cannot pass the sample")
-    _check(condemned <= sampled, "condemned cannot pass the sample")
+    check(seeping <= sampled, "seeping cannot pass the sample")
+    check(condemned <= sampled, "condemned cannot pass the sample")
     ullage = parse_scaled(args.ullage_mm, "ullage-mm", 10, minimum=0, maximum=2000)
     inspected_on = on_date(args)
-    _check(
+    check(
         inspected_on >= parse_date(str(row["laid_down_on"])),
         "inspection precedes the laying down",
     )
@@ -353,28 +355,28 @@ def release(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     _open(row, "only an open holding releases")
     bottles = int_field(args.bottles, "bottles", minimum=1, maximum=MAX_BOTTLES)
     on_hand = _on_hand(row)
-    _check(
+    check(
         bottles <= on_hand,
         f"releasing {bottles} passes the {on_hand} bottles on hand",
     )
     price = parse_money(args.price, "price")
-    _check(price > 0, "price must be positive")
+    check(price > 0, "price must be positive")
     channel = require_choice(args.channel, "channel", CHANNELS)
     released_on = on_date(args)
     override = optional_text(args.override)
     inspections = _inspections(store, int(row["id"]))
-    _check(
+    check(
         not inspections or inspections[-1]["verdict"] != "recork_due",
         f"holding {row['code']} is re-cork due; clear it with a fresh"
         " inspection before selling under the estate's name",
     )
-    _check(
+    check(
         released_on >= parse_date(str(row["release_not_before"])) or bool(override),
         f"release precedes {row['release_not_before']}; record an"
         " --override saying why the library opens early",
     )
     floor = int(row["estimate_cents"]) * (100 - RELEASE_DISCOUNT_PCT) // 100
-    _check(
+    check(
         price >= floor or bool(override),
         f"price {format_money(price)} undercuts the estimate"
         f" {format_money(int(row['estimate_cents']))} by more than"
@@ -422,8 +424,8 @@ def revalue(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_holding(store, args.code)
     _open(row, "only an open holding revalues")
     estimate = parse_money(args.estimate, "estimate")
-    _check(estimate > 0, "estimate must be positive")
-    _check(
+    check(estimate > 0, "estimate must be positive")
+    check(
         estimate != int(row["estimate_cents"]),
         "the estimate already reads that; a revaluation moves it",
     )
@@ -446,7 +448,7 @@ def withdraw(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     row = get_holding(store, args.code)
     _open(row, "only an open holding withdraws")
     on_hand = _on_hand(row)
-    _check(on_hand > 0, "nothing remains to withdraw")
+    check(on_hand > 0, "nothing remains to withdraw")
     return _save(
         store,
         args,

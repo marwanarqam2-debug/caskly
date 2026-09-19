@@ -41,7 +41,7 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any
 
-from caskly.common import by_code, entity_auditor, insert_row, int_field, on_date
+from caskly.common import by_code, check, entity_auditor, insert_row, int_field, on_date
 from caskly.errors import (
     InsufficientError,
     TransitionError,
@@ -107,11 +107,6 @@ DUE_SOON_DAYS = 7
 _audit = entity_auditor("oakalt")
 
 
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
-
-
 def grams_for(rate_g_hl: int, volume_ml: int) -> int:
     """Grams to dose ``volume_ml`` at ``rate_g_hl``, half-up.
 
@@ -147,7 +142,7 @@ def extraction_status(form: str, contact_days: int) -> str:
 
 def _rate_checked(form: str, rate: int) -> int:
     low, high = RATE_RANGE_G_HL[form]
-    _check(
+    check(
         low <= rate <= high,
         f"{form} dose rate must be {low}-{high} g/hL, not {rate}",
     )
@@ -314,7 +309,7 @@ def add_product(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         else (low + high) // 2
     )
     price = parse_money(args.price_per_kg, "price-per-kg")
-    _check(
+    check(
         0 < price <= MAX_PRICE_CENTS_PER_KG,
         "price-per-kg must be a positive amount",
     )
@@ -365,7 +360,7 @@ def restock_product(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     price = int(product["price_cents_per_kg"])
     if args.price_per_kg:
         price = parse_money(args.price_per_kg, "price-per-kg")
-        _check(
+        check(
             0 < price <= MAX_PRICE_CENTS_PER_KG,
             "price-per-kg must be a positive amount",
         )
@@ -420,7 +415,7 @@ def add_plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " go into wine still in the cellar"
         )
     volume_ml = int(lot["volume_ml"])
-    _check(volume_ml > 0, f"lot {lot['code']} holds no wine to dose")
+    check(volume_ml > 0, f"lot {lot['code']} holds no wine to dose")
     rate = (
         _rate_checked(
             form, int_field(args.rate_g_hl, "rate-g-hl", minimum=1, maximum=500)
@@ -434,12 +429,12 @@ def add_plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         if args.contact_days
         else default
     )
-    _check(
+    check(
         minimum <= contact <= maximum,
         f"{form} contact must be {minimum}-{maximum} days, not {contact}",
     )
     grams = grams_for(rate, volume_ml)
-    _check(
+    check(
         grams >= 1,
         f"at {rate} g/hL this lot needs under a gram; raise the rate",
     )
@@ -504,7 +499,7 @@ def dose_plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " it can no longer be dosed"
         )
     on = on_date(args)
-    _check(
+    check(
         on >= parse_date(str(plan["planned_on"])),
         "a dose cannot go in before its plan was made",
     )
@@ -512,9 +507,9 @@ def dose_plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     # dose is judged on the wine actually there today, so grams,
     # cost and exposure are recomputed from the current volume.
     volume_ml = int(joined["lot_volume_ml"])
-    _check(volume_ml > 0, f"lot {joined['lot_code']} holds no wine to dose")
+    check(volume_ml > 0, f"lot {joined['lot_code']} holds no wine to dose")
     grams = grams_for(int(plan["rate_g_hl"]), volume_ml)
-    _check(grams >= 1, "at this rate the lot needs under a gram of oak")
+    check(grams >= 1, "at this rate the lot needs under a gram of oak")
     product = get_product(store, str(plan["product_id"]))
     stock = int(product["stock_grams"])
     if grams > stock:
@@ -559,7 +554,7 @@ def remove_plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         )
     on = on_date(args)
     dosed = parse_date(str(plan["dosed_on"]))
-    _check(on >= dosed, "oak cannot come out before it went in")
+    check(on >= dosed, "oak cannot come out before it went in")
     actual = (on - dosed).days
     variance = actual - int(plan["planned_contact_days"])
     joined = _plan_join(store, int(plan["id"]))

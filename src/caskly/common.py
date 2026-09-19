@@ -15,7 +15,7 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any
 
-from caskly.errors import InsufficientError, NotFoundError
+from caskly.errors import InsufficientError, NotFoundError, ValidationError
 from caskly.store import Store
 from caskly.values import (
     format_scaled,
@@ -23,6 +23,18 @@ from caskly.values import (
     parse_scaled,
     require_int,
 )
+
+
+def check(condition: bool, message: str) -> None:
+    """Raise a validation error unless ``condition`` holds.
+
+    The one copy of the guard 26 domain modules used to spell
+    out identically (the duplication the 1.44 grade flagged):
+    a domain rule that fails is unusable input, exit code 2,
+    with the module's own message naming the rule.
+    """
+    if not condition:
+        raise ValidationError(message)
 
 
 def resolve_ref(

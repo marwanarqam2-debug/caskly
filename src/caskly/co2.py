@@ -36,11 +36,10 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from caskly.coldchain import parse_moment
-from caskly.common import by_code, entity_auditor, insert_row, int_field
+from caskly.common import by_code, check, entity_auditor, insert_row, int_field
 from caskly.errors import (
     EntryBlockedError,
     TransitionError,
-    ValidationError,
     conflict_or_validation,
 )
 from caskly.store import Store, row_dict
@@ -67,11 +66,6 @@ CLEAR_READINGS = 3
 MAX_PPM = 100_000
 
 _audit = entity_auditor("co2")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def next_state(state: str, ppm: int, ventilated: bool, streak: int) -> tuple[str, int]:
@@ -339,7 +333,7 @@ def add_reading(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         else datetime.now().replace(second=0, microsecond=0)
     )
     readings = _readings(store, int(zone["id"]))
-    _check(
+    check(
         not readings or at >= readings[-1][0],
         "readings are chronological; this one predates the"
         " zone's latest and cannot move the alarm backwards",
@@ -528,7 +522,7 @@ def close_permit(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         else datetime.now().replace(second=0, microsecond=0)
     )
     issued = parse_moment(str(row["issued_at"]))
-    _check(at >= issued, "a permit cannot close before it was issued")
+    check(at >= issued, "a permit cannot close before it was issued")
     expires = parse_moment(str(row["expires_at"]))
     status = "closed" if at <= expires else "expired"
     stamp = at.strftime("%Y-%m-%dT%H:%M")

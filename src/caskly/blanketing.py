@@ -49,6 +49,7 @@ from typing import Any
 from caskly.cellar import get_vessel
 from caskly.common import (
     by_code,
+    check,
     deci_pct,
     entity_auditor,
     insert_row,
@@ -118,11 +119,6 @@ MAX_TARGET_DECI = 50
 MAX_PRESSURE_DECI_BAR = 3_000
 
 _audit = entity_auditor("blanketing")
-
-
-def _check(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValidationError(message)
 
 
 def exchanges_x10(kind: str, target_deci: int) -> int:
@@ -411,8 +407,8 @@ def add_gas(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     capacity_ml = (
         parse_litres(args.cylinder_l, "cylinder-l") if args.cylinder_l else stock_ml
     )
-    _check(capacity_ml > 0, "cylinder-l must be more than zero")
-    _check(
+    check(capacity_ml > 0, "cylinder-l must be more than zero")
+    check(
         stock_ml <= capacity_ml,
         f"stock {litres(stock_ml)} L exceeds the cylinder bank"
         f" capacity {litres(capacity_ml)} L",
@@ -429,13 +425,13 @@ def add_gas(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         else 0
     )
     price = parse_money(args.price_per_l, "price-per-l") if args.price_per_l else 0
-    _check(price >= 0, "price-per-l cannot be negative")
+    check(price >= 0, "price-per-l cannot be negative")
     low_stock_ml = (
         parse_litres(args.low_stock_l, "low-stock-l")
         if args.low_stock_l
         else div_half_up(capacity_ml, 5)
     )
-    _check(
+    check(
         low_stock_ml <= capacity_ml,
         "low-stock-l cannot exceed the cylinder bank capacity",
     )
@@ -484,10 +480,10 @@ def show_gas(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 def restock_gas(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     gas = get_gas(store, args.code)
     added_ml = parse_litres(args.volume_l, "volume-l")
-    _check(added_ml > 0, "volume-l must be more than zero")
+    check(added_ml > 0, "volume-l must be more than zero")
     stock_ml = int(gas["stock_ml"])
     new_stock = stock_ml + added_ml
-    _check(
+    check(
         new_stock <= int(gas["capacity_ml"]),
         f"restock would take {gas['code']} to {litres(new_stock)} L,"
         f" over its {litres(int(gas['capacity_ml']))} L bank capacity",
@@ -503,7 +499,7 @@ def restock_gas(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     elif stock_ml > 0:
         # Same bank, more gas in it: pressure follows the fill.
         pressure = div_half_up(int(gas["pressure_deci_bar"]) * new_stock, stock_ml)
-        _check(
+        check(
             pressure <= MAX_PRESSURE_DECI_BAR,
             "restock would over-pressure the bank; give the gauge"
             " reading with --pressure-bar",
@@ -515,7 +511,7 @@ def restock_gas(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         if args.price_per_l
         else int(gas["price_cents_per_litre"])
     )
-    _check(price >= 0, "price-per-l cannot be negative")
+    check(price >= 0, "price-per-l cannot be negative")
     with store.write(args.actor):
         store.conn.execute(
             "UPDATE blanket_gases SET stock_ml = ?, pressure_deci_bar = ?,"
@@ -554,7 +550,7 @@ def apply_blanket(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     capacity_ml = int(vessel["capacity_ml"])
     wine_ml = sum(int(lot["volume_ml"]) for lot in occupants)
     headspace_ml = capacity_ml - wine_ml
-    _check(
+    check(
         headspace_ml > 0,
         f"vessel {vessel['code']} is full to {litres(capacity_ml)} L;"
         " a topped vessel has no headspace to blanket",
@@ -562,7 +558,7 @@ def apply_blanket(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     style = _style_of(occupants) or "red"
     if args.target_o2_pct:
         target = deci_pct(args.target_o2_pct, "target-o2-pct")
-        _check(
+        check(
             MIN_TARGET_DECI <= target <= MAX_TARGET_DECI,
             "target-o2-pct must be between 0.5 and 5.0",
         )
@@ -570,7 +566,7 @@ def apply_blanket(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         target = TARGET_O2_DECI[style]
     latest = _latest_event(store, int(vessel["id"]))
     if latest is not None:
-        _check(
+        check(
             applied >= parse_date(str(latest["applied_on"])),
             f"vessel {vessel['code']} was last blanketed on"
             f" {latest['applied_on']}; a blanket cannot be"
@@ -662,7 +658,7 @@ def verify_blanket(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     vessel = get_vessel(store, args.vessel)
     measured = on_date(args)
     oxygen = deci_pct(args.o2_pct, "o2-pct")
-    _check(
+    check(
         oxygen <= AIR_O2_DECI,
         "o2-pct cannot exceed air's 20.9%; check the analyser",
     )
@@ -673,7 +669,7 @@ def verify_blanket(store: Store, args: argparse.Namespace) -> dict[str, Any]:
             " there is no blanket to verify"
         )
     applied = parse_date(str(event["applied_on"]))
-    _check(
+    check(
         measured >= applied,
         f"the blanket on {vessel['code']} was applied"
         f" {event['applied_on']}; a verification cannot predate it",
@@ -681,7 +677,7 @@ def verify_blanket(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     verifications = _verifications(store, int(event["id"]))
     if verifications:
         last = parse_date(str(verifications[-1]["measured_on"]))
-        _check(
+        check(
             measured >= last,
             "verifications are chronological; this one predates"
             f" the {last.isoformat()} reading",

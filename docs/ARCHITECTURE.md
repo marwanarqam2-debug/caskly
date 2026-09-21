@@ -65,49 +65,49 @@ Data safety (backup/export/import) lives in transfer.py; no schema change.
 - crop.py: sampled yield forecasts (draft/confirmed/superseded/void) with confidence bands and forecast-vs-actual variance against harvest picks.
 - soil.py: lab analyses with nutrient rating bands, deficiency/warning derivation and depth-scaled lime/P/K planning figures.
 - programme.py: season spray programmes with withholding-vs-harvest checks, rotation warnings and once-only activation into planned sprays.
-supplies.py: dry-goods lots, FEFO issuing, quarantine, reorder/expiry/valuation (schema 18).
-contracts.py: growers, grape contracts, priced deliveries, fulfilment report (schema 19).
-census.py: vine health censuses, survival trend, gap-capped replanting (schema 20).
-sensory.py: blind panels, masked samples, 100-point cards, consensus and taster calibration (schema 21).
-crews.py: harvest crews, shifts, piece/hourly/mixed pay capped by pick weight (schema 22).
-certification.py: schemes, audits, severity findings, corrective actions, issue guards (schema 23).
-nursery.py: propagation batches, callusing, grading, dispatch, take report (schema 24).
-water.py: sources, seasonal allocations, capped metered use, season report (schema 25).
-export.py: consignments, case reservation, document gating, dispatch (schema 26).
-sparkling.py: tirage, lees ageing gate, riddling, pressure, tranche disgorging with dosage sweetness, per-stage losses (schema 27).
-returns.py: customer returns, inspection fates, quarantine release, credit notes applied/refund-due/account-credit (schema 28).
-barrels.py: oak assets, fills with lot-overfill warning, angel's share, sanitation gate, repairs, depreciation (schema 29).
-shows.py: wine-show entries, fee gate, sample shipping from stock, derived medals (schema 30).
-safety.py: chemical register with SDS expiry and storage incompatibility, incidents and corrective actions (schema 31).
-pricing.py: channel price lists, quantity tiers, promotions and quotes with below-cost warning (schema 32).
-giftcards.py: gift cards/vouchers liability ledger, freeze/replace, expiry breakage (schema 33).
-futures.py: en primeur campaigns, allocations, tranche payments, stock fulfilment (schema 34).
-insurance.py: crop insurance policies over blocks, double-insurance refusal, claim assessment with deductible and aggregate caps (schema 35).
-recall.py: product recall incidents, forward trace to shipped customers, quarantine, recovery accounting and cost ledger (schema 36).
-effluent.py: discharge permits, daily volume caps, BOD/TSS/pH sample breaches with auto-suspension and reinstatement gates (schema 37).
-excise.py: bonded warehouses, duty-suspended movements, shortage duty, guarantee-capped exposure and duty ledger (schema 38).
-calibration.py: instrument register, derived calibration results, verification checks, quarantine and compliance reporting (schema 39).
-training.py: staff register, qualification types, superseding training records, verification, revocation, competency check and requirement gaps (schema 40).
-compost.py: waste streams with diversion rate, C:N recipe compost batches, hot-phase logs, maturity gates and block application (schema 41).
-tours.py: tour products, sessions, capacity-capped bookings, waitlist promotion, deposit/refund ladder and visitor report (schema 42).
-shipping.py: state DTC permits, recipient/state annual caps, dry areas, eligibility check, shipment lifecycle and tax reporting (schema 43).
-leases.py: land leases, escalating rent schedules, instalment payment ledger, rent reviews, renewal options, termination and arrears reporting (schema 44).
-netting.py: net assets, deployment coverage gates, wear, repair ledger, book value (schema 45).
-machinery.py: fleet register, forward-only meter, service due, fuel, breakdown downtime (schema 46).
-cellarage.py: client storage accounts, insured-cap deposits, monthly fee accrual, arrears gate (schema 47).
-till.py: cellar-door till sessions, tender ledger, gift-card tender, sale lines, cash-up variance, daily takings (schema 48).
-auctions.py: auction catalogue, increment bidding, reserve hammer/pass rules, buyer premium, settlement ledger (schema 49).
-weddings.py: venue spaces, enquiry-to-confirmed bookings, deposit and date-conflict gates, tiered cancellation refunds (schema 50).
-restaurant.py: dining tables, menu with plate cost, slot reservations, deposit gate, line state machine, service bill and tips (schema 51).
-stays.py: guest rooms, seasonal rates, per-night frozen pricing, housekeeping gate, extension and ADR report (schema 52).
-trials.py: research trials, one-control design, replicate gates, scaled measurements, delta-vs-control analysis (schema 53).
+- supplies.py: dry-goods lots, FEFO issuing, quarantine, reorder/expiry/valuation (schema 18).
+- contracts.py: growers, grape contracts, priced deliveries, fulfilment report (schema 19).
+- census.py: vine health censuses, survival trend, gap-capped replanting (schema 20).
+- sensory.py: blind panels, masked samples, 100-point cards, consensus and taster calibration (schema 21).
+- crews.py: harvest crews, shifts, piece/hourly/mixed pay capped by pick weight (schema 22).
+- certification.py: schemes, audits, severity findings, corrective actions, issue guards (schema 23).
+- nursery.py: propagation batches, callusing, grading, dispatch, take report (schema 24).
+- water.py: sources, seasonal allocations, capped metered use, season report (schema 25).
+- export.py: consignments, case reservation, document gating, dispatch (schema 26).
+- sparkling.py: tirage, lees ageing gate, riddling, pressure, tranche disgorging with dosage sweetness, per-stage losses (schema 27).
+- returns.py: customer returns, inspection fates, quarantine release, credit notes applied/refund-due/account-credit (schema 28).
+- barrels.py: oak assets, fills with lot-overfill warning, angel's share, sanitation gate, repairs, depreciation (schema 29).
+- shows.py: wine-show entries, fee gate, sample shipping from stock, derived medals (schema 30).
+- safety.py: chemical register with SDS expiry and storage incompatibility, incidents and corrective actions (schema 31).
+- pricing.py: channel price lists, quantity tiers, promotions and quotes with below-cost warning (schema 32).
+- giftcards.py: gift cards/vouchers liability ledger, freeze/replace, expiry breakage (schema 33).
+- futures.py: en primeur campaigns, allocations, tranche payments, stock fulfilment (schema 34).
+- insurance.py: crop insurance policies over blocks, double-insurance refusal, claim assessment with deductible and aggregate caps (schema 35).
+- recall.py: product recall incidents, forward trace to shipped customers, quarantine, recovery accounting and cost ledger (schema 36).
+- effluent.py: discharge permits, daily volume caps, BOD/TSS/pH sample breaches with auto-suspension and reinstatement gates (schema 37).
+- excise.py: bonded warehouses, duty-suspended movements, shortage duty, guarantee-capped exposure and duty ledger (schema 38).
+- calibration.py: instrument register, derived calibration results, verification checks, quarantine and compliance reporting (schema 39).
+- training.py: staff register, qualification types, superseding training records, verification, revocation, competency check and requirement gaps (schema 40).
+- compost.py: waste streams with diversion rate, C:N recipe compost batches, hot-phase logs, maturity gates and block application (schema 41).
+- tours.py: tour products, sessions, capacity-capped bookings, waitlist promotion, deposit/refund ladder and visitor report (schema 42).
+- shipping.py: state DTC permits, recipient/state annual caps, dry areas, eligibility check, shipment lifecycle and tax reporting (schema 43).
+- leases.py: land leases, escalating rent schedules, instalment payment ledger, rent reviews, renewal options, termination and arrears reporting (schema 44).
+- netting.py: net assets, deployment coverage gates, wear, repair ledger, book value (schema 45).
+- machinery.py: fleet register, forward-only meter, service due, fuel, breakdown downtime (schema 46).
+- cellarage.py: client storage accounts, insured-cap deposits, monthly fee accrual, arrears gate (schema 47).
+- till.py: cellar-door till sessions, tender ledger, gift-card tender, sale lines, cash-up variance, daily takings (schema 48).
+- auctions.py: auction catalogue, increment bidding, reserve hammer/pass rules, buyer premium, settlement ledger (schema 49).
+- weddings.py: venue spaces, enquiry-to-confirmed bookings, deposit and date-conflict gates, tiered cancellation refunds (schema 50).
+- restaurant.py: dining tables, menu with plate cost, slot reservations, deposit gate, line state machine, service bill and tips (schema 51).
+- stays.py: guest rooms, seasonal rates, per-night frozen pricing, housekeeping gate, extension and ADR report (schema 52).
+- trials.py: research trials, one-control design, replicate gates, scaled measurements, delta-vs-control analysis (schema 53).
 Quality round 0.55.0: common.py owns the shared helpers; logging never touches the JSON payload.
 Carbon v54 and apiary v55: factors and frozen inventories; varroa alerts and withholding.
-distillery.py: stills, marc charges, cuts, proofing by alcohol conservation, bottling minima, LPA report (schema 56).
-biosecurity.py: risk zones, hygiene gates, phylloxera auto-quarantine, plant-material quarantine (schema 57).
-smoke.py: exposure index, marker-derived risk, decision gates, costed mitigations (schema 58).
-solera.py: contiguous scales, age-weighted mixing, saca draw/rest gates, rocio/sobretabla, merma, checks, turnover report (schema 59).
-kegs.py: keg state machine, ATP cleaning gate, pressure-test fill gate, deposit ledger, overdue report (schema 60).
+- distillery.py: stills, marc charges, cuts, proofing by alcohol conservation, bottling minima, LPA report (schema 56).
+- biosecurity.py: risk zones, hygiene gates, phylloxera auto-quarantine, plant-material quarantine (schema 57).
+- smoke.py: exposure index, marker-derived risk, decision gates, costed mitigations (schema 58).
+- solera.py: contiguous scales, age-weighted mixing, saca draw/rest gates, rocio/sobretabla, merma, checks, turnover report (schema 59).
+- kegs.py: keg state machine, ATP cleaning gate, pressure-test fill gate, deposit ledger, overdue report (schema 60).
 - v61 customcrush.py: crush clients/contracts/intakes/operations/charges/payments/releases; tolerance ceiling and settled-balance release gate.
 - v62 sanitation.py: CIP plans/steps, assets, cleans, swabs, chemical batches; passed-clean due dates and cleared-for-use gate.
 - v63 faults.py: fault catalogue/cases/observations/plans/steps; threshold confirmation, legal dose caps, bottling clearance gate.
@@ -137,42 +137,42 @@ kegs.py: keg state machine, ATP cleaning gate, pressure-test fill gate, deposit 
 `lees.py` owns sur-lie ageing and batonnage (the `lees` command, distinct from ageing programmes and cellar transfers): per-lot lees programmes by kind and style with interval and minimum/target months; stirring events with method/vessel rules and schedule derivation; chemistry assessments deriving autolysis stage and reductive-risk verdicts; partial and final rackings with yield-loss accounting moving real lot volume; and overdue, risk-list and distribution reporting.
 `energy.py` owns the winery energy book (the `energy` command, distinct from carbon accounting): kind-true generation/storage assets; tiered grid tariffs in deci-cents; period readings enforcing export and supply/demand balance with derived self-sufficiency and tariff cost; load allocations capped by consumption; battery cycles with efficiency and state-of-charge checks; generator runs under nameplate rating; and cost, load-mix and efficiency reporting.
 `distribution.py` owns wholesale distribution (the `distribution` command, distinct from sales orders and shipping): distributors and agreements with margin/discount caps, minimum commitments and ascending rebate tiers; exclusivity enforced at activation; shipments reserving and drawing finished stock like sales, priced net of discount; depletions capped by deliveries deriving sell-through; once-only tier rebates with approval and payment; and expiring, attainment and liability reporting.
-filtration.py: media catalogue, filterability verdicts and runs with integrity evidence; loss leaves the lot.
-irrigation.py: method-true zones, water-status stress bands, purpose-gated events, metered variance checks.
-additions.py: agent compatibility tables, bench ladders, dose arithmetic, labelling derivation.
-appassimento.py: style windows, sugar-conservation prediction, mould bands, press gates.
-vermouth.py: Artemisia rule, sugar bands, fortification arithmetic, name gate.
-vinegar.py: theory ceiling, mother cultures, over-oxidation risk, dilution floor.
-carbonic.py: method bands, blanket and temperature flags, press and finish gates.
-icewine.py: freeze gates, hanging loss, frozen-press yield and fermentation arithmetic.
-common.py: shared scalar/field/insert helpers; batched vessel/yield/invoice list reads (0.99).
-skincontact.py: white-only maceration, style bands, cap work, natural-claim check.
-petnat.py: ancestral method, sugar-pressure arithmetic, bottle-rating ceiling.
-flor.py: biological ageing, ullage and calendar gates, veil readings, topping rules.
-botrytis.py: noble vs grey rot, selective passes, yield ceilings, sugar account.
-mistelle.py: mutage blend arithmetic, spirit pairing, ageing calendars.
-piquette.py: pomace colour rules, rehydration arithmetic, maceration calendar.
-verjus.py: unripe ceilings, acid floors, settling and pasteurisation gates.
-saba.py: reduction arithmetic, simmer readings, target-Brix finishing.
-vinsanto.py: drying arithmetic, caratelli, madre and sealed years.
-amaro.py: style contracts, maceration readings, dilution arithmetic.
-madeira.py: fortification arithmetic, estufagem/canteiro heat calendars.
-coldsoak.py: molecular SO2, purpose calendars, warming to inoculation.
-mead.py: must arithmetic, yeast tolerance, nitrogen scheduling.
-cider.py: fruit-class contract, keeving, carbonation arithmetic.
-sake.py: polishing grades, sandan shikomi, warimizu dilution.
-dealcohol.py: claim bands, per-pass method limits, label honesty.
-kombucha.py: SCOBY acidification, flavour blending, priming pressure.
-grants.py: programme rates, eligible spend windows, claims, clawback.
-coldchain.py: logger excursion integration, MKT, disposition, carrier claims.
-closures.py: acceptance sampling, TCA/moisture/torque verdicts, draws, recalls.
-deposit.py: placements/returns liability, matured return rate, ledger settlement.
+- filtration.py: media catalogue, filterability verdicts and runs with integrity evidence; loss leaves the lot.
+- irrigation.py: method-true zones, water-status stress bands, purpose-gated events, metered variance checks.
+- additions.py: agent compatibility tables, bench ladders, dose arithmetic, labelling derivation.
+- appassimento.py: style windows, sugar-conservation prediction, mould bands, press gates.
+- vermouth.py: Artemisia rule, sugar bands, fortification arithmetic, name gate.
+- vinegar.py: theory ceiling, mother cultures, over-oxidation risk, dilution floor.
+- carbonic.py: method bands, blanket and temperature flags, press and finish gates.
+- icewine.py: freeze gates, hanging loss, frozen-press yield and fermentation arithmetic.
+- common.py: shared scalar/field/insert helpers; batched vessel/yield/invoice list reads (0.99).
+- skincontact.py: white-only maceration, style bands, cap work, natural-claim check.
+- petnat.py: ancestral method, sugar-pressure arithmetic, bottle-rating ceiling.
+- flor.py: biological ageing, ullage and calendar gates, veil readings, topping rules.
+- botrytis.py: noble vs grey rot, selective passes, yield ceilings, sugar account.
+- mistelle.py: mutage blend arithmetic, spirit pairing, ageing calendars.
+- piquette.py: pomace colour rules, rehydration arithmetic, maceration calendar.
+- verjus.py: unripe ceilings, acid floors, settling and pasteurisation gates.
+- saba.py: reduction arithmetic, simmer readings, target-Brix finishing.
+- vinsanto.py: drying arithmetic, caratelli, madre and sealed years.
+- amaro.py: style contracts, maceration readings, dilution arithmetic.
+- madeira.py: fortification arithmetic, estufagem/canteiro heat calendars.
+- coldsoak.py: molecular SO2, purpose calendars, warming to inoculation.
+- mead.py: must arithmetic, yeast tolerance, nitrogen scheduling.
+- cider.py: fruit-class contract, keeving, carbonation arithmetic.
+- sake.py: polishing grades, sandan shikomi, warimizu dilution.
+- dealcohol.py: claim bands, per-pass method limits, label honesty.
+- kombucha.py: SCOBY acidification, flavour blending, priming pressure.
+- grants.py: programme rates, eligible spend windows, claims, clawback.
+- coldchain.py: logger excursion integration, MKT, disposition, carrier claims.
+- closures.py: acceptance sampling, TCA/moisture/torque verdicts, draws, recalls.
+- deposit.py: placements/returns liability, matured return rate, ledger settlement.
 orders.py/customers.py: grouped exposure, totals and order views for list paths; common.py: shared scaled-field parsers.
-pallets.py: FIFO pallet-day hire, loss/damage charges, ledger settlement.
-cooperage.py: quoted work orders, approval ceiling, barrel state sync.
-library.py: library wine holdings, inspection verdicts, gated releases.
-labels.py: per-market label approval checklists, revisions, print stock.
-allocation.py: weighted fair-share allocation, claim windows, waitlist top-ups.
+- pallets.py: FIFO pallet-day hire, loss/damage charges, ledger settlement.
+- cooperage.py: quoted work orders, approval ceiling, barrel state sync.
+- library.py: library wine holdings, inspection verdicts, gated releases.
+- labels.py: per-market label approval checklists, revisions, print stock.
+- allocation.py: weighted fair-share allocation, claim windows, waitlist top-ups.
 residues.py      market MRLs, lab samples, per-market verdicts
 provenance.py    bottle serials, custody chain, authenticity checks
 renewal.py       block renewal plans, capital ledger, payback
@@ -191,3 +191,4 @@ renewal.py       block renewal plans, capital ledger, payback
 - schema v138: climate_stations and climate_days (climate.py)
 - schema v139: mildew_weather and mildew_events (mildew.py)
 - schema v140: blanket_gases, blanket_events and blanket_verifications (blanketing.py)
+- common.py: check, the shared domain-rule guard the 26 modules bind

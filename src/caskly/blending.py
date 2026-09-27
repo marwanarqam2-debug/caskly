@@ -356,8 +356,13 @@ def remove_component(store: Store, args: argparse.Namespace) -> dict[str, Any]:
 def approve_plan(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     plan = get_plan(store, args.code)
     _require_draft(plan, "approval")
-    components = validate_recipe(store, plan, check_volume=True)
     with store.write(args.actor):
+        # Re-read and re-validate under the write lock: a source
+        # lot may have moved since the plan was drafted, and the
+        # approval must judge the cellar as it stands now.
+        fresh = get_plan(store, args.code)
+        _require_draft(fresh, "approval")
+        components = validate_recipe(store, fresh, check_volume=True)
         store.conn.execute(
             "UPDATE blend_plans SET status = 'approved' WHERE id = ?",
             (plan["id"],),

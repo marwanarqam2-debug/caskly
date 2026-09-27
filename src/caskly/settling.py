@@ -186,6 +186,27 @@ def add_run(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     started_on = parse_date(args.on, "on") if args.on else date.today()
     with store.write(args.actor):
+        # Re-check under the write lock: the lot may have started
+        # fermenting, or another run may have opened, since the
+        # checks above read it.
+        fresh = get_lot(store, args.lot)
+        if fresh["status"] != "must":
+            raise TransitionError(
+                f"lot {fresh['code']} is {fresh['status']}; settling"
+                " belongs to must before fermentation"
+            )
+        volume_ml = int(fresh["volume_ml"])
+        check(volume_ml > 0, f"lot {fresh['code']} has no must to settle")
+        active_now = store.one(
+            "SELECT code FROM settling_runs WHERE lot_id = ?"
+            " AND status = 'settling'",
+            (int(fresh["id"]),),
+        )
+        check(
+            active_now is None,
+            f"lot {fresh['code']} is already settling as"
+            f" {active_now['code'] if active_now else ''}",
+        )
         try:
             run_id = insert_row(
                 store,

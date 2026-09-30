@@ -156,7 +156,7 @@ def _lot_view(row: sqlite3.Row) -> dict[str, Any]:
     return data
 
 
-def _check_vessel_accepts(
+def check_vessel_accepts(
     store: Store, vessel: sqlite3.Row, lot_id: int | None, volume_ml: int
 ) -> None:
     """Raise unless ``vessel`` may hold ``volume_ml`` for ``lot_id``."""
@@ -309,7 +309,7 @@ def add_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     )
     with store.write(args.actor):
         if vessel is not None:
-            _check_vessel_accepts(store, vessel, None, volume_ml)
+            check_vessel_accepts(store, vessel, None, volume_ml)
         try:
             cur = store.conn.execute(
                 "INSERT INTO wine_lots (code, name, vintage, variety_id,"
@@ -431,7 +431,7 @@ def transfer_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     old_vessel_id = None if lot["vessel_id"] is None else int(lot["vessel_id"])
     with store.write(args.actor):
         if vessel is not None:
-            _check_vessel_accepts(store, vessel, int(lot["id"]), int(lot["volume_ml"]))
+            check_vessel_accepts(store, vessel, int(lot["id"]), int(lot["volume_ml"]))
         store.conn.execute(
             "UPDATE wine_lots SET vessel_id = ? WHERE id = ?",
             (None if vessel is None else vessel["id"], lot["id"]),
@@ -471,7 +471,7 @@ def split_lot(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     vessel = get_vessel(store, args.vessel) if args.vessel else None
     with store.write(args.actor):
         if vessel is not None:
-            _check_vessel_accepts(store, vessel, None, volume_ml)
+            check_vessel_accepts(store, vessel, None, volume_ml)
         store.conn.execute(
             "UPDATE wine_lots SET volume_ml = volume_ml - ? WHERE id = ?",
             (volume_ml, lot["id"]),
@@ -543,7 +543,7 @@ def adjust_lot_volume(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     with store.write(args.actor):
         if lot["vessel_id"] is not None and delta_ml > 0:
             vessel = get_vessel(store, str(lot["vessel_code"]))
-            _check_vessel_accepts(store, vessel, int(lot["id"]), new_volume)
+            check_vessel_accepts(store, vessel, int(lot["id"]), new_volume)
         store.conn.execute(
             "UPDATE wine_lots SET volume_ml = ? WHERE id = ?",
             (new_volume, lot["id"]),
@@ -634,7 +634,7 @@ def add_crush(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         new_volume = int(lot["volume_ml"]) + juice_ml
         if lot["vessel_id"] is not None:
             vessel = get_vessel(store, str(lot["vessel_code"]))
-            _check_vessel_accepts(store, vessel, int(lot["id"]), new_volume)
+            check_vessel_accepts(store, vessel, int(lot["id"]), new_volume)
         cur = store.conn.execute(
             "INSERT INTO crush_sources (lot_id, pick_id, kg_grams,"
             " juice_ml, crushed_on, notes, created_at)"

@@ -14,8 +14,8 @@ approval.
 from __future__ import annotations
 
 import argparse
-import math
 import sqlite3
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from caskly.blending import (
@@ -25,16 +25,21 @@ from caskly.blending import (
     plan_view,
     validate_recipe,
 )
-from caskly.cellar import get_lot
+from caskly.cellar import check_vessel_accepts, get_lot
 from caskly.common import litres, sync_vessel_status
 from caskly.errors import (
-    InsufficientError,
     NotFoundError,
     TransitionError,
     conflict_or_validation,
 )
 from caskly.store import Store
-from caskly.values import format_scaled, now_iso, parse_date, percent
+from caskly.values import (
+    div_half_up,
+    format_scaled,
+    now_iso,
+    parse_date,
+    percent,
+)
 
 # Lab fields carried into the weighted estimate: column -> view name.
 _LAB_FIELDS = (
@@ -53,42 +58,58 @@ def _weighted_lab(
     """Volume-weighted lab estimate from each source's latest reading.
 
     Returns the lab_readings column values plus the share of the
-    blend volume that had any lab data (coverage percent).
+    blend volume that had any lab data (coverage percent). The
+    latest reading per source lot is fetched in one batched
+    query; totals accumulate as integers and divide half-up, so
+    no binary float touches a stored quantity. pH combines
+    through hydrogen-ion concentration in Decimal, because pH
+    itself does not average.
     """
-    totals: dict[str, float] = {}
+    lot_ids = [int(row["source_lot_id"]) for row in components]
+    latest: dict[int, sqlite3.Row] = {}
+    if lot_ids:
+        marks = ", ".join("?" for _ in lot_ids)
+        for candidate in store.all(
+            "SELECT * FROM lab_readings"  # noqa: S608 - marks are placeholders
+            f" WHERE lot_id IN ({marks})"
+            " ORDER BY taken_on DESC, id DESC",
+            tuple(lot_ids),
+        ):
+            latest.setdefault(int(candidate["lot_id"]), candidate)
+    totals: dict[str, int] = {}
     weights: dict[str, int] = {}
+    hydrogen = Decimal(0)
+    hydrogen_weight = 0
     covered_ml = 0
     total_ml = sum(draws.values())
     for row in components:
-        reading = store.one(
-            "SELECT * FROM lab_readings WHERE lot_id = ?"
-            " ORDER BY taken_on DESC, id DESC LIMIT 1",
-            (row["source_lot_id"],),
-        )
+        reading: sqlite3.Row | None = latest.get(int(row["source_lot_id"]))
         if reading is None:
             continue
         draw = draws[int(row["id"])]
         covered_ml += draw
         for column, _name, _scale in _LAB_FIELDS:
             if reading[column] is not None:
-                totals[column] = totals.get(column, 0.0) + draw * int(reading[column])
+                totals[column] = totals.get(column, 0) + draw * int(reading[column])
                 weights[column] = weights.get(column, 0) + draw
         if reading["ph_x100"] is not None:
-            # Combine through [H+]: pH itself does not average.
-            totals["ph_x100"] = totals.get("ph_x100", 0.0) + draw * 10 ** (
-                -int(reading["ph_x100"]) / 100
+            hydrogen += draw * (
+                Decimal(10) ** (Decimal(-int(reading["ph_x100"])) / 100)
             )
-            weights["ph_x100"] = weights.get("ph_x100", 0) + draw
+            hydrogen_weight += draw
     values: dict[str, int | None] = {}
     for column, _name, _scale in _LAB_FIELDS:
         values[column] = (
-            round(totals[column] / weights[column]) if weights.get(column) else None
+            div_half_up(totals[column], weights[column])
+            if weights.get(column)
+            else None
         )
-    values["ph_x100"] = (
-        round(-100 * math.log10(totals["ph_x100"] / weights["ph_x100"]))
-        if weights.get("ph_x100")
-        else None
-    )
+    if hydrogen_weight:
+        mean_h = hydrogen / hydrogen_weight
+        ph_centi = (-100 * mean_h.log10()).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+        values["ph_x100"] = int(ph_centi)
+    else:
+        values["ph_x100"] = None
     values["temp_c_x10"] = None
     return values, percent(covered_ml, total_ml)
 
@@ -96,28 +117,11 @@ def _weighted_lab(
 def _check_vessel_room(
     store: Store, vessel_id: int, lot_id: int | None, volume_ml: int
 ) -> sqlite3.Row:
+    """Fetch the vessel and bind cellar's accepts guard to it."""
     vessel = store.one("SELECT * FROM vessels WHERE id = ?", (vessel_id,))
     if vessel is None:  # pragma: no cover - FK guards this
         raise NotFoundError(f"no vessel {vessel_id}")
-    if vessel["status"] in ("cleaning", "maintenance", "retired"):
-        raise TransitionError(
-            f"vessel {vessel['code']} is {vessel['status']}; " "it cannot receive wine"
-        )
-    occupant = store.one(
-        "SELECT id, code FROM wine_lots WHERE vessel_id = ?"
-        " AND volume_ml > 0 AND status NOT IN ('bottled', 'archived')"
-        " ORDER BY id LIMIT 1",
-        (vessel_id,),
-    )
-    if occupant is not None and int(occupant["id"]) != lot_id:
-        raise TransitionError(
-            f"vessel {vessel['code']} already holds lot {occupant['code']}"
-        )
-    if volume_ml > int(vessel["capacity_ml"]):
-        raise InsufficientError(
-            f"{litres(volume_ml)} L does not fit vessel {vessel['code']} "
-            f"(capacity {litres(int(vessel['capacity_ml']))} L)"
-        )
+    check_vessel_accepts(store, vessel, lot_id, volume_ml)
     return vessel
 
 

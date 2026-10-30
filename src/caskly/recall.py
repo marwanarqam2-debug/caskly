@@ -115,45 +115,81 @@ def _recovered(store: Store, recall_id: int, customer_id: int) -> int:
 
 
 def _totals(store: Store, row: sqlite3.Row) -> dict[str, int]:
-    affected = _affected(store, int(row["stock_id"]))
-    shipped = sum(int(a["cases_shipped"]) for a in affected)
-    recovered = int(
-        store.scalar(
-            "SELECT COALESCE(SUM(cases), 0) FROM recall_recoveries"
-            " WHERE recall_id = ?",
-            (row["id"],),
-        )
-    )
-    written_off = int(
-        store.scalar(
-            "SELECT COALESCE(SUM(cases), 0) FROM recall_writeoffs"
-            " WHERE recall_id = ?",
-            (row["id"],),
-        )
-    )
-    costs = int(
-        store.scalar(
-            "SELECT COALESCE(SUM(amount_cents), 0) FROM recall_costs"
-            " WHERE recall_id = ?",
-            (row["id"],),
-        )
-    )
-    return {
-        "shipped": shipped,
-        "recovered": recovered,
-        "written_off": written_off,
-        "outstanding": shipped - recovered - written_off,
-        "costs_cents": costs,
-        "customers": len(affected),
-    }
+    return _totals_many(store, [row])[int(row["id"])]
+
+
+def _totals_many(store: Store, rows: list[sqlite3.Row]) -> dict[int, dict[str, int]]:
+    """Totals for many recalls in a fixed number of queries.
+
+    Shipped cases and affected customers group by stock;
+    recoveries, write-offs and costs group by recall. The list
+    and report paths bind this instead of paying four queries
+    per recall.
+    """
+    if not rows:
+        return {}
+    stock_ids = sorted({int(r["stock_id"]) for r in rows})
+    marks = ", ".join("?" for _ in stock_ids)
+    shipped_by_stock: dict[int, int] = {}
+    customers_by_stock: dict[int, int] = {}
+    for entry in store.all(
+        "SELECT ol.stock_id AS stock_id, SUM(ol.cases) AS cases,"  # noqa: S608
+        " COUNT(DISTINCT o.customer_id) AS customers"
+        " FROM order_lines ol JOIN orders o ON o.id = ol.order_id"
+        f" WHERE ol.stock_id IN ({marks})"
+        " AND o.status IN ('shipped', 'delivered')"
+        " GROUP BY ol.stock_id",
+        tuple(stock_ids),
+    ):
+        shipped_by_stock[int(entry["stock_id"])] = int(entry["cases"])
+        customers_by_stock[int(entry["stock_id"])] = int(entry["customers"])
+    recall_ids = [int(r["id"]) for r in rows]
+    marks = ", ".join("?" for _ in recall_ids)
+    sums: dict[str, dict[int, int]] = {}
+    for key, table, column in (
+        ("recovered", "recall_recoveries", "cases"),
+        ("written_off", "recall_writeoffs", "cases"),
+        ("costs_cents", "recall_costs", "amount_cents"),
+    ):
+        sums[key] = {
+            int(entry["recall_id"]): int(entry["total"])
+            for entry in store.all(
+                f"SELECT recall_id, SUM({column}) AS total FROM {table}"  # noqa: S608
+                f" WHERE recall_id IN ({marks}) GROUP BY recall_id",
+                tuple(recall_ids),
+            )
+        }
+    result: dict[int, dict[str, int]] = {}
+    for row in rows:
+        shipped = shipped_by_stock.get(int(row["stock_id"]), 0)
+        recovered = sums["recovered"].get(int(row["id"]), 0)
+        written_off = sums["written_off"].get(int(row["id"]), 0)
+        result[int(row["id"])] = {
+            "shipped": shipped,
+            "recovered": recovered,
+            "written_off": written_off,
+            "outstanding": shipped - recovered - written_off,
+            "costs_cents": sums["costs_cents"].get(int(row["id"]), 0),
+            "customers": customers_by_stock.get(int(row["stock_id"]), 0),
+        }
+    return result
 
 
 def recall_view(store: Store, row: sqlite3.Row) -> dict[str, Any]:
     totals = _totals(store, row)
     notices = _notices(store, int(row["id"]))
+    recovered_by_customer = {
+        int(entry["customer_id"]): int(entry["total"])
+        for entry in store.all(
+            "SELECT customer_id, SUM(cases) AS total"
+            " FROM recall_recoveries WHERE recall_id = ?"
+            " GROUP BY customer_id",
+            (row["id"],),
+        )
+    }
     affected = []
     for party in _affected(store, int(row["stock_id"])):
-        recovered = _recovered(store, int(row["id"]), int(party["customer_id"]))
+        recovered = recovered_by_customer.get(int(party["customer_id"]), 0)
         notice = notices.get(int(party["customer_id"]))
         affected.append(
             {
@@ -668,25 +704,23 @@ def recall_list(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         sql += " AND r.severity = ?"
         params.append(require_choice(args.severity, "severity", SEVERITIES))
     rows = store.all(sql + " ORDER BY r.opened_on, r.code", tuple(params))
+    totals = _totals_many(store, rows)
     views = []
     for row in rows:
-        view = recall_view(store, row)
+        total = totals[int(row["id"])]
         views.append(
             {
-                key: view[key]
-                for key in (
-                    "code",
-                    "stock",
-                    "reason",
-                    "severity",
-                    "status",
-                    "opened_on",
-                    "cases_shipped",
-                    "cases_recovered",
-                    "cases_outstanding",
-                    "recovery_percent",
-                    "costs",
-                )
+                "code": row["code"],
+                "stock": row["stock_code"],
+                "reason": row["reason"],
+                "severity": row["severity"],
+                "status": row["status"],
+                "opened_on": row["opened_on"],
+                "cases_shipped": total["shipped"],
+                "cases_recovered": total["recovered"],
+                "cases_outstanding": total["outstanding"],
+                "recovery_percent": percent(total["recovered"], total["shipped"]),
+                "costs": format_money(total["costs_cents"]),
             }
         )
     return {"recalls": views, "count": len(views)}
@@ -703,9 +737,17 @@ def recall_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     by_severity: dict[str, dict[str, Any]] = {}
     shipped = recovered = written = costs = 0
     live: list[dict[str, Any]] = []
+    totals_many = _totals_many(store, rows)
+    notice_counts = {
+        int(entry["recall_id"]): int(entry["total"])
+        for entry in store.all(
+            "SELECT recall_id, COUNT(*) AS total FROM recall_notices"
+            " GROUP BY recall_id"
+        )
+    }
     for row in rows:
         by_status[str(row["status"])] = by_status.get(str(row["status"]), 0) + 1
-        totals = _totals(store, row)
+        totals = totals_many[int(row["id"])]
         bucket = by_severity.setdefault(
             str(row["severity"]), {"recalls": 0, "costs_cents": 0}
         )
@@ -716,17 +758,16 @@ def recall_report(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         written += totals["written_off"]
         costs += totals["costs_cents"]
         if row["status"] in ("open", "contained"):
-            view = recall_view(store, row)
             live.append(
                 {
-                    "code": view["code"],
-                    "stock": view["stock"],
-                    "severity": view["severity"],
-                    "status": view["status"],
-                    "opened_on": view["opened_on"],
-                    "cases_outstanding": view["cases_outstanding"],
-                    "customers_notified": view["customers_notified"],
-                    "customers_affected": view["customers_affected"],
+                    "code": row["code"],
+                    "stock": row["stock_code"],
+                    "severity": row["severity"],
+                    "status": row["status"],
+                    "opened_on": row["opened_on"],
+                    "cases_outstanding": totals["outstanding"],
+                    "customers_notified": notice_counts.get(int(row["id"]), 0),
+                    "customers_affected": totals["customers"],
                 }
             )
     for bucket in by_severity.values():

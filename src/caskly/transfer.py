@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -27,7 +26,7 @@ from typing import Any
 from caskly import __version__
 from caskly.errors import ConflictError, NotFoundError, ValidationError
 from caskly.schema import SCHEMA_VERSION
-from caskly.store import Store, rows_dict
+from caskly.store import Store, restrict_file, rows_dict
 from caskly.values import now_iso
 
 EXPORT_FORMAT = "caskly-export/1"
@@ -58,13 +57,6 @@ def _prepare_target(path_text: str, force: bool) -> Path:
     return path
 
 
-def _restrict(path: Path) -> None:
-    try:
-        os.chmod(path, 0o600)
-    except OSError:
-        pass
-
-
 def backup_create(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     target = _prepare_target(args.path, args.force)
     if target.resolve() == store.path.resolve():
@@ -74,7 +66,7 @@ def backup_create(store: Store, args: argparse.Namespace) -> dict[str, Any]:
         store.conn.backup(dest)
     finally:
         dest.close()
-    _restrict(target)
+    restrict_file(target)
     digest = hashlib.sha256(target.read_bytes()).hexdigest()
     return {
         "backup": str(target),
@@ -156,7 +148,7 @@ def export_data(store: Store, args: argparse.Namespace) -> dict[str, Any]:
     }
     payload["counts"] = {table: len(rows) for table, rows in payload["tables"].items()}
     target.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
-    _restrict(target)
+    restrict_file(target)
     return {
         "export": str(target),
         "bytes": target.stat().st_size,

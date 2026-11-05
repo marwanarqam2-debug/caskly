@@ -3,8 +3,7 @@
 Lookups, the ``--on`` date convention, audit-row writers, refund
 tiers, payment-ledger sums and the small scalar/field/insert
 helpers live here exactly once; domain modules bind them with
-their own prefix/entity instead of copying the bodies (the
-duplication the 0.53 and 0.98 grades flagged)."""
+their own prefix/entity instead of copying the bodies."""
 
 from __future__ import annotations
 
@@ -28,10 +27,10 @@ from caskly.values import (
 def check(condition: bool, message: str) -> None:
     """Raise a validation error unless ``condition`` holds.
 
-    The one copy of the guard 26 domain modules used to spell
-    out identically (the duplication the 1.44 grade flagged):
-    a domain rule that fails is unusable input, exit code 2,
-    with the module's own message naming the rule.
+    The one copy of the guard domain modules used to spell
+    out identically: a domain rule that fails is unusable
+    input, exit code 2, with the module's own message naming
+    the rule.
     """
     if not condition:
         raise ValidationError(message)
@@ -51,9 +50,9 @@ def resolve_ref(
     WHERE clause; ``key`` names the human-facing column, optionally
     table-qualified (``"h.code"``), and the id half of the match is
     qualified the same way. This is the one copy of the lookup every
-    domain module used to spell out -- the duplication the 0.77
-    grade flagged -- so the matching rule (exact code ignoring
-    case, else the numeric id, else a typed not-found naming the
+    domain module used to spell out, so the matching rule
+    (exact code ignoring case, else the numeric id, else a
+    typed not-found naming the
     entity) can only drift in one place.
     """
     if not _IDENTIFIER.match(key.replace(".", "_")) or key.count(".") > 1:

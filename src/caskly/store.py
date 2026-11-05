@@ -57,7 +57,7 @@ class Store:
         store = cls(db_path, conn)
         store._migrate()
         if create or not exists:
-            _restrict(db_path)
+            restrict_file(db_path, sidecars=True)
         return store
 
     def _migrate(self) -> None:
@@ -140,9 +140,17 @@ class Store:
         return None if row is None else row[0]
 
 
-def _restrict(path: Path) -> None:
-    """Best-effort 0600 on the database and its WAL sidecars."""
-    for candidate in (path, Path(f"{path}-wal"), Path(f"{path}-shm")):
+def restrict_file(path: Path, *, sidecars: bool = False) -> None:
+    """Best-effort 0600 on a private file (and WAL sidecars).
+
+    The database, its sidecars, backups and exports all carry
+    the estate's records, so every one is owner-only; this is
+    the single implementation the store and transfer share.
+    """
+    candidates = [path]
+    if sidecars:
+        candidates += [Path(f"{path}-wal"), Path(f"{path}-shm")]
+    for candidate in candidates:
         try:
             os.chmod(candidate, 0o600)
         except OSError:

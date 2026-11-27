@@ -192,3 +192,4 @@ renewal.py       block renewal plans, capital ledger, payback
 - schema v139: mildew_weather and mildew_events (mildew.py)
 - schema v140: blanket_gases, blanket_events and blanket_verifications (blanketing.py)
 - common.py: check, the shared domain-rule guard the 26 modules bind
+- store.py: restrict_file, the shared 0600 restriction

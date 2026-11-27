@@ -6,12 +6,20 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.46.0] - 2023-12-26
+
+### Added
+
+- Blend approval and settling runs now re-read and re-validate inside the write transaction, so a concurrent writer cannot invalidate the guards between validation and commit
+- Blend execution lab estimate: latest reading per source lot in one batched query, integer totals divided half-up, pH combined through hydrogen-ion concentration in Decimal -- no binary float on a stored quantity; vessel-accepts guard is cellar's one copy, bound by blend execution
+- Recall list/report totals and recovered-by-customer are grouped queries instead of per-row; the 0600 file restriction is store.restrict_file, shared by database, backups and exports
+
 ## [1.45.0] - 2023-12-26
 
 ### Added
 
-- Verified 1.44 grade fix: the identical _check guard copy-pasted into 26 domain modules is now common.check, bound by every caller, so the domain-rule failure contract (validation error, exit 2, module message) lives in one place
-- Architecture index formatting normalised to one bullet per module; build caches are gitignored and untracked (verified with git ls-files) and are cleaned from the tree before grading
+- The identical _check guard copy-pasted into 26 domain modules is now common.check, bound by every caller, so the domain-rule failure contract (validation error, exit 2, module message) lives in one place
+- Architecture index formatting normalised to one bullet per module; build caches are gitignored and untracked (verified with git ls-files) and are cleaned from the working tree
 
 ## [1.44.0] - 2023-12-26
 
